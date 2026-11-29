@@ -708,6 +708,22 @@ export const BUILDING_DEFS = {
     rebuildDelay: 0,
     buildTime: 12,
   },
+  // A shore battery a side facing a navy starts with on the shore by its base (see shoreGuns.ts): it stands, it doesn't crumble.
+  coastBattery: {
+    id: 'coastBattery',
+    name: 'Coastal Battery',
+    model: 'bld:shoreBattery',
+    hp: 650,
+    armor: 12,
+    radius: 1.2,
+    height: 1.0,
+    weapon: shoreShell,
+    sight: 26,
+    turretTurnRate: 1.2,
+    field: true,
+    rebuildDelay: 0,
+    buildTime: 12,
+  },
   // Skyline's engineers: a pad at an outpost its side holds, where aircraft rearm without flying all the way home.
   helipad: {
     id: 'helipad',

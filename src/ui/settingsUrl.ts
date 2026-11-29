@@ -1,3 +1,4 @@
+import { COAST_GUNS } from '../game/shoreGuns';
 import { cleanScars } from '../world/scars';
 import { isTech } from '../game/techs';
 import { DEFAULT_BASE_TIER, isBaseTier, isMapEdge } from '../game/baseTiers';
@@ -54,6 +55,7 @@ const NUMBERS: { key: string; limit: keyof typeof LIMITS; get: (s: BattleSetting
   { key: 'obonus', limit: 'outpostBonus', get: (s) => s.armies.outpostBonus, set: (s, v) => (s.armies.outpostBonus = v) },
   { key: 'siegelen', limit: 'siegeLimit', get: (s) => s.armies.siegeLimit ?? 0, set: (s, v) => (s.armies.siegeLimit = Math.round(v)) },
   { key: 'maxlen', limit: 'timeLimit', get: (s) => s.armies.timeLimit ?? 0, set: (s, v) => (s.armies.timeLimit = Math.round(v)) },
+  { key: 'coast', limit: 'coastGuns', get: (s) => s.armies.coastGuns ?? COAST_GUNS, set: (s, v) => (s.armies.coastGuns = Math.round(v)) },
   { key: 'bhp', limit: 'buildingHp', get: (s) => s.armies.buildingHp, set: (s, v) => (s.armies.buildingHp = v) },
 ];
 

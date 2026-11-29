@@ -272,6 +272,8 @@ export interface BattleSettings {
     siegeLimit?: number;
     /** Safety time limit, minutes (0 or missing is none): at it, the stronger army by the battle picture wins. */
     timeLimit?: number;
+    /** Coastal batteries each side facing a navy starts with by its base (see shoreGuns.ts); missing is COAST_GUNS, 0 none. */
+    coastGuns?: number;
   };
   units: Record<UnitId, UnitTuning>;
   /** Two or more sides, up to MAX_FACTIONS. */
@@ -356,6 +358,7 @@ export const LIMITS = {
   heat: { min: 0, max: 1 },
   siegeLimit: { min: 0, max: 240 },
   timeLimit: { min: 0, max: 240 },
+  coastGuns: { min: 0, max: 6 },
 } as const;
 
 function defaultUnitTuning(): Record<UnitId, UnitTuning> {

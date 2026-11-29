@@ -69,6 +69,7 @@ import { lodestarSystem } from './lodestar';
 import { leviathanSystem } from './leviathan';
 import { retreatSystem } from './retreat';
 import { dashSystem } from './systems/melee';
+import { raiseCoastGuns } from './shoreGuns';
 
 export type { GameEvents, Outcome } from './context';
 
@@ -380,6 +381,8 @@ export class Game {
     for (const outpost of this.ctx.outposts) buildOutpost(this.world, this.ctx, outpost, outpostRng);
     // Map traits' relics (old walls, hulks, columns), nobody's.
     raiseRelics(this.world, this.ctx);
+    // Shore guns by the bases of sides facing a navy.
+    raiseCoastGuns(this.world, this.ctx);
   }
 
   /** Opening armies form up where they'll mass for the first attack, so the first clash comes quickly. */
