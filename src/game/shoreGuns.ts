@@ -15,7 +15,7 @@ import { spawnBuilding } from './spawn';
  */
 
 /** Most coastal batteries a side starts with, and how near the base's edge water has to be for them. */
-export const COAST_GUNS = 2;
+export const COAST_GUNS = 3;
 export const COAST_REACH = 30;
 /** Directions looked along for the shore, how far inland of the water's edge a battery goes (tried in turn till it fits), and how far apart two stand. */
 const RAYS = 32;
