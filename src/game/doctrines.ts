@@ -233,7 +233,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
       // Boats launch from the dock's door into the water, and only boats: skimmers come from a hover pad,
       // which engineers put up in a base that has a dock (see commander/engineers.ts).
       // The dock also lays down a Dreadnought now and then: a second super unit, beside the Hover Fortress.
-      dock: { table: [{ unit: 'missileBoat', weight: 1, count: 2 }], interval: 22, flagship: { unit: 'dreadnought', interval: 80 } },
+      dock: { table: [{ unit: 'missileBoat', weight: 1, count: 2 }], interval: 30, flagship: { unit: 'dreadnought', interval: 80 } },
       hoverPad: { table: [{ unit: 'skimmer', weight: 1, count: 1 }, { unit: 'amphib', weight: 0.5, count: 1 }], interval: 26 },
       mechbay: { table: [{ unit: 'hoverFortress', weight: 1, count: 1 }] },
     },
