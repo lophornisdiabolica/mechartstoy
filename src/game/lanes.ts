@@ -52,6 +52,10 @@ const RALLY_STEPS = 6;
 const RALLY_ROOM = 5;
 /** A rally point follows the way out by land instead of the straight line where that's this much longer. */
 const RALLY_DETOUR = 1.25;
+/** Facing an enemy with boats, a rally point keeps this far beyond their reach of boat-deep water (see Lanes.navyReach). */
+const RALLY_SHORE_SLACK = 3;
+/** Water at least this deep counts as where boats can come (a missile boat's draught, with a little over). */
+const BOAT_WATER = 0.3;
 /** A waypoint this close to its lane's outpost or town is the site's own (see onTheWay). */
 const SITE_KEPT = 5;
 /** Sites closer than this to the straight line are on the centre lane already. */
@@ -78,6 +82,9 @@ export class Lanes {
     private readonly nav: NavGrid,
     private readonly seed: number,
   ) {}
+
+  /** How far a side's boats can shoot (0 for a side with none): set once the sides are known (see game.ts). */
+  navyReach: (side: number) => number = () => 0;
 
   /** Waypoints of every lane from `from`'s base to `to`'s, in travel order. Index by LaneId. */
   lanes(from: number, to: number): Point[][] {
@@ -247,8 +254,56 @@ export class Lanes {
     const at = (k: number) => (way ? alongPath(way, straight * k) : { x: base.x + (first.x - base.x) * k, z: base.z + (first.z - base.z) * k });
     let spot = at(RALLY_OUT);
     for (let n = 1; !this.roomAround(base, spot) && n <= RALLY_STEPS; n++) spot = at(RALLY_OUT * (1 - n / (RALLY_STEPS + 1)));
+    // Facing boats: not where they can shell the army while it masses.
+    const reach = this.navyReach(to);
+    if (reach > 0) spot = this.offShore(base, spot, at, reach + RALLY_SHORE_SLACK);
     this.rallies.set(key, spot);
     return spot;
+  }
+
+  /**
+   * A rally point out of reach of boat-deep water by `keep`: the one found,
+   * if it is; else the first that is of the spots back along the way toward
+   * the base, then of those round the base (the nearest the lane's way
+   * first); else whichever of them all is furthest from the water. Each
+   * must have room round it (see roomAround).
+   */
+  private offShore(base: { x: number; z: number; radius: number }, spot: Point, at: (k: number) => Point, keep: number): Point {
+    const candidates: Point[] = [spot];
+    for (let n = 1; n <= RALLY_STEPS; n++) candidates.push(at(RALLY_OUT * (1 - n / (RALLY_STEPS + 1))));
+    const out = D.atan2(spot.z - base.z, spot.x - base.x);
+    for (let k = 1; k <= 8; k++) {
+      const a = out + (k % 2 === 1 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 4.5);
+      for (const r of [base.radius + 6, base.radius + 12]) candidates.push({ x: base.x + D.cos(a) * r, z: base.z + D.sin(a) * r });
+    }
+    let best = spot;
+    let bestD = -1;
+    for (const p of candidates) {
+      if (p !== spot && !this.roomAround(base, p)) continue;
+      const d = this.waterDistance(p, keep);
+      if (d >= keep) return p;
+      if (d > bestD) {
+        bestD = d;
+        best = p;
+      }
+    }
+    return best;
+  }
+
+  /** How far a point is from boat-deep water, looking out to `limit` (which it returns if there's none that near). */
+  private waterDistance(p: Point, limit: number): number {
+    const f = this.field;
+    let best = limit;
+    for (let dz = -limit; dz <= limit; dz += 1.5) {
+      for (let dx = -limit; dx <= limit; dx += 1.5) {
+        const d = D.hypot(dx, dz);
+        if (d >= best) continue;
+        const x = p.x + dx;
+        const z = p.z + dz;
+        if (f.contains(x, z) && f.heightAt(x, z) < f.seaLevel - BOAT_WATER) best = d;
+      }
+    }
+    return best;
   }
 
   /** Rally points as worked out (see rally), by from, to and lane. */
