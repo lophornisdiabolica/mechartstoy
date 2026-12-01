@@ -306,6 +306,26 @@ export class Lanes {
     return best;
   }
 
+  /** The nearest boat-deep water to a point, out to `limit`, or null if there's none that near. */
+  boatWater(p: Point, limit: number): Point | null {
+    const f = this.field;
+    let best: Point | null = null;
+    let bestD = limit;
+    for (let dz = -limit; dz <= limit; dz += 1.5) {
+      for (let dx = -limit; dx <= limit; dx += 1.5) {
+        const d = D.hypot(dx, dz);
+        if (d >= bestD) continue;
+        const x = p.x + dx;
+        const z = p.z + dz;
+        if (f.contains(x, z) && f.heightAt(x, z) < f.seaLevel - BOAT_WATER) {
+          bestD = d;
+          best = { x, z };
+        }
+      }
+    }
+    return best;
+  }
+
   /** Rally points as worked out (see rally), by from, to and lane. */
   private readonly rallies = new Map<string, Point>();
 
