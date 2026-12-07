@@ -33,6 +33,28 @@ owner's decisions.
   true when written. Current numbers come from running the tools
   ([../tooling.md](../tooling.md)).
 
+## Known out of date
+
+Read these for intent only, and check the code (or the newer doc named)
+before relying on them. Add to this list when you find another; remove an
+entry once its doc is corrected.
+
+- [continent-atlas.md](continent-atlas.md): the tech tree sections are
+  overtaken by the Campaign Tech Tree page (round 12) and
+  [campaign-tech-tree.md](campaign-tech-tree.md); map and nation details by
+  [campaign-mode.md](campaign-mode.md) and the built maps in
+  `src/campaign/maps/`.
+- [campaign-tech-tree.md](campaign-tech-tree.md): exported from round
+  12, but several tables came through empty; the interactive page (linked
+  below) has them and the owner's star ratings.
+- [campaign-mode.md](campaign-mode.md): the roadmap and feature sections
+  were written before Phase 1; for what's built, trust the "What's built"
+  table in [../systems/campaign.md](../systems/campaign.md). Battlefield
+  variety (C31 to C37) is mostly built for single battles.
+- The old notes below (`plans-and-ideas-recap.md` and friends) list as
+  "planned" many things built since (Commander, god powers, ticker, photo
+  mode, cities, new doctrines...).
+
 ## Not in the repo
 
 These are referenced by the docs above but live in the owner's claude.ai

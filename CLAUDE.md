@@ -132,19 +132,30 @@ limit is the scarce resource. These rules save the most:
 - **Run only what answers the question.** One test file while iterating,
   the failing tests while fixing, `npm test` once before you push. A run
   that passed with no files changed since doesn't need running again.
-- **Size sims to the question.** A coarse question (8% or 25%?) needs about
-  60 to 80 battles (±11%); cap sweeps with `--battles`. `--latin` plays
-  every doctrine pairing (231 battles per variant with 22 doctrines): use
-  it only when the per-doctrine breakdown matters. Say up front how many
-  battles a run is and roughly how long it takes.
-- **Long runs go on the owner's PC** through Remote Control, in a separate
-  git worktree (`../mechartstoy-sims`) checked out at the pushed branch,
-  never the owner's own working copy. Two threads may share the PC: use
-  about half the cores (`--workers 5`). Ask the PC session for only the
-  tables you need (doctrine, map, length...), not the whole summary; the
-  PC can't push, so results come back in its message. If the PC can't be
-  reached in a couple of minutes, run a smaller version in the cloud and
-  say so.
+- **Size sims to the question, with judgment.** No fixed rule fits, since
+  the PC isn't always free and questions differ, but in this order:
+  - *Narrow first.* Play only the battles your change can move:
+    `--latin --involving tidewater` for one doctrine (every battle with it,
+    against everyone, same seeds as a full run), `--only`, `--maps`,
+    `--seeds`, `--duel` for one unit.
+  - *Iterate small, confirm big.* While trying ideas, a few dozen battles
+    in the cloud, or `--sweep` to size a number before changing it. A
+    coarse question (8% or 25%?) needs about 60 to 80 battles (±11%). A
+    full `--latin` (231 battles per variant with 22 doctrines) or bigger is
+    worth it once, for the version you mean to ship, or when the
+    per-doctrine table is the point.
+  - *Reuse runs.* `--compare` against a saved run and `--pool` saved passes
+    instead of replaying main; check `sims-results/` on the PC for a run
+    at the same commit before starting one.
+  - Say up front how many battles a run is and roughly how long it takes,
+    and where it runs. If the PC is busy or offline, run what fits in the
+    cloud and say in the PR which bigger run is still owed.
+- **Code beats docs, and dated beats undated.** If a doc and the code
+  disagree, the code is right: fix the doc in your PR. Design docs record
+  intent; their status line (with its date) says how much is built, and the
+  "Known out of date" list in [docs/design/](docs/design/README.md) names
+  docs and sections that have been overtaken. When you find another, add
+  it there.
 - **Keep threads to one goal.** A long thread re-reads its whole history
   every turn; start a new thread for a new piece of work and leave notes
   in these docs (or project memory) for it.
