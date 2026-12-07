@@ -179,6 +179,29 @@ reads the battle, so its decisions take effect next tick.
   battery on the first dry ground toward home, facing the water: a squat,
   twin-barrelled gun (range 24, 42 a shot) waiting for the next time the
   boats come. It crumbles in 15 minutes like the walls. Up to three a side.
+- **Shore guard** (*Shore guard* under Armies, on by default, URL
+  `shore=0` turns it off). Facing an enemy whose doctrine builds boats, a
+  side's rally points keep their reach of boat-deep water plus 3 away
+  where they can (`Lanes.offShore`: back along the way out, or round the
+  base), its engineers put shore batteries up beforehand on the water
+  nearest the rally point and the base (`exposedShores` in
+  `engineers.ts`), and while the army masses the home watch posts a guard
+  on the shore nearest the rally point, sized to 60% of the enemy's fleet
+  (`guardRally` in `watch.ts`). Only squads whose shortest gun is at most
+  4 short of the boats' reach go down to the water for any shore job, the
+  watch's interceptions of boats included, and artillery may: shorter guns
+  would be shelled from out past where they can shoot back.
+- **Not sitting under fire** (`game/commander/bleed.ts`, *Under fire*
+  under Armies, off by default, URL `bleed=1`). While a side masses, its
+  Commander counts the health its units at the rally point lose to fire
+  they can't answer: an attacker outranging the longest gun there by more
+  than 2 (boats, long artillery), or aircraft while its anti-air is under
+  30% of the enemy's air strength. Once that's 12% of the health massing
+  there (halving every 45 s), it moves every rally point 12 back, away
+  from those attackers (`Lanes.shifts`), up to twice; if it's still
+  bleeding 25 s after a move, it stops waiting for a full army and attacks
+  as soon as it outweighs the enemy base's defence at the least margin
+  (`Offensive.update`). The shift is dropped when the attack sets out.
 - **Not pinned by boats** (`game/offensive.ts`). A base under attack
   only from the water (at least 60% of the enemy strength near it
   afloat) doesn't keep its army home: the side goes on massing and hits

@@ -162,6 +162,11 @@ A map style re-roll gives most maps a trait or two (the link key is
   spent; *On the tide* attacks on the tide's clock instead. The HUD shows
   what each side is doing (massing and how ready, attacking whom,
   regrouping, defending).
+- **Commander tactics** (Armies section): each of the Commander's jobs
+  has a checkbox there with its explanation (task forces, avoidance, gun
+  hunts, home guard, reserve, shortcuts, shore guard and the newer ones,
+  off until measured), and a URL key; [systems/battle-ai.md](systems/battle-ai.md)
+  says what each does.
 - **Tide ramp** and **siege ramp** (both modes, their own values for each):
   how fast a battle escalates. On by default in Conquest so long battles
   build to a finish, off by default in Eternal (both off gives the steadier,
