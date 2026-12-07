@@ -111,6 +111,7 @@ you finish, go through this table for your change:
 | Build, change or drop part of a design doc | That doc's status line in [docs/design/](docs/design/README.md) (not its body) |
 | Add or change a setting, control, panel or anything the player sees | [docs/player-guide.md](docs/player-guide.md) |
 | Add or change an `npm run` tool or its options | [docs/tooling.md](docs/tooling.md); the README's command list if it's a main tool |
+| Finish a balance run that informed a decision or ships with a PR | An entry in [docs/balance-log.md](docs/balance-log.md) |
 | Change sound | [docs/systems/audio.md](docs/systems/audio.md) |
 | Learn something the owner decided (a direction, a rule, something ruled out) | [docs/vision.md](docs/vision.md) or the relevant design doc |
 | Finish a step toward the current goal | "Current goal" in [docs/vision.md](docs/vision.md) |
@@ -145,8 +146,9 @@ limit is the scarce resource. These rules save the most:
     worth it once, for the version you mean to ship, or when the
     per-doctrine table is the point.
   - *Reuse runs.* `--compare` against a saved run and `--pool` saved passes
-    instead of replaying main; check `sims-results/` on the PC for a run
-    at the same commit before starting one.
+    instead of replaying main; check [docs/balance-log.md](docs/balance-log.md)
+    and `sims-results/` on the PC for a run at the same commit before
+    starting one.
   - Say up front how many battles a run is and roughly how long it takes,
     and where it runs. If the PC is busy or offline, run what fits in the
     cloud and say in the PR which bigger run is still owed.

@@ -1,0 +1,33 @@
+# Balance log
+
+Headline results of finished balance runs, newest first, so a thread can
+compare against a known result instead of replaying a baseline. Only the
+numbers that answered the question go here: the full tables stay in
+`sims-results/` on the machine that ran them (git-ignored).
+
+**Add an entry** when a run informs a decision or ships with a PR: date,
+commit, where it ran, the exact command, how many battles, and a few lines
+of results. Keep each entry under about ten lines.
+
+**Prune** an entry once a newer run answers the same question on a later
+commit, or when it's older than two months and nothing points to it. A
+result only holds for the code it ran on: a balance change since makes it
+history, not a baseline.
+
+---
+
+### 2026-12-01 · Tidewater canals (branch `-canals` at 4c7d41d, became #142) · PC · 315 battles
+Tidewater 52% overall across 5 map types; wet maps still 80-85% (goal ~70%).
+Canals on vs off (42 battles, medium + wet, cloud): medium 24% → 70%.
+missileBoat damage ×0.85 and skimmer hp ×0.8 sweeps: no change on wet.
+
+### 2026-11-30 · Campaign tempo, main before #141 · PC · 330 province battles
+Campaign battles median 7.2 min (open 1v1: 14.5). Open → campaign win %:
+nomad 55→41, mirage 44→28, aegis 50→53, zenith 55→54, bastion 58→45,
+raiders 58→39, sabre 44→68, tidewater 48→63, lodestar 42→53.
+Tempo barely predicts it (r −0.25); slow doctrines don't lose more strength per win.
+
+### 2026-11-24 · Roster pass 3 (#95) · PC · 1,155 battles
+Win-rate spread (std dev) 9.4 on main → 6.0; range 27-63% → 37-60%.
+Open after it: Hive < Cipher, Zenith < Veil and Hive, Sabre < Bastion,
+Mirage weak early, Lodestar fades late. Stale: many doctrines changed since.
