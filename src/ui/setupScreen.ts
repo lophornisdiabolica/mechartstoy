@@ -80,7 +80,6 @@ const ROW_ROLL: Record<string, string> = {
   'Under fire': 'bleed',
   'High ground': 'crest',
   Opportunism: 'pounce',
-  Crossings: 'xorder',
   Outposts: 'outposts',
 };
 
@@ -1113,16 +1112,6 @@ export class SetupScreen {
     row(armies, 'Opportunism', pounceBoxLabel);
     armies.append(el('p', { class: 'hint' }, 'An outpost near home that was just lost goes straight to the top of the Commander’s list, to be taken back before the enemy settles in; and when the reserve slips past to hit the enemy’s base, it goes in on the approach with the thinnest guard.'));
     this.sync.push(() => (pounceBox.checked = this.settings.armies.pounce));
-    const xorderBox = el('input', { type: 'checkbox', 'aria-label': 'Spread over crossings' });
-    xorderBox.addEventListener('change', () => {
-      this.settings.armies.crossOrder = xorderBox.checked;
-      this.changed();
-    });
-    const xorderBoxLabel = el('label', { class: 'check' });
-    xorderBoxLabel.append(xorderBox, document.createTextNode(' Spread over crossings'));
-    row(armies, 'Crossings', xorderBoxLabel);
-    armies.append(el('p', { class: 'hint' }, 'Where an army’s way crosses a river or channel, squads spread over the bridges and fords near it instead of all queueing nose to tail on one, and a jammed crossing sends the squads behind to the next.'));
-    this.sync.push(() => (xorderBox.checked = this.settings.armies.crossOrder));
     // Each mode keeps its own ramps: Conquest ramps by default, Eternal doesn't.
     const ramped = (v: number) => (v === 0 ? 'Off' : `+${percent(v)}`);
     slider(armies, 'Tide ramp', 'ramp', 0.05, (s) => s.armies.ramp[rampMode(s.mode)].tide, (s, v) => (s.armies.ramp[rampMode(s.mode)].tide = v), ramped);

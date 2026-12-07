@@ -149,7 +149,6 @@ const build = (): Rollable[] => [
   flag('bleed', 'Under fire', (s) => s.armies.bleed, (s, v) => (s.armies.bleed = v)),
   flag('crest', 'High ground', (s) => s.armies.highGround, (s, v) => (s.armies.highGround = v)),
   flag('pounce', 'Opportunism', (s) => s.armies.pounce, (s, v) => (s.armies.pounce = v)),
-  flag('xorder', 'Crossings', (s) => s.armies.crossOrder, (s, v) => (s.armies.crossOrder = v)),
   // The ramps of whichever mode the battle is in.
   range('rtide', 'Tide ramp', 'ramp', 0.05, (s) => s.armies.ramp[rampMode(s.mode)].tide, (s, v) => (s.armies.ramp[rampMode(s.mode)].tide = v)),
   range('rsiege', 'Siege ramp', 'ramp', 0.05, (s) => s.armies.ramp[rampMode(s.mode)].siege, (s, v) => (s.armies.ramp[rampMode(s.mode)].siege = v)),
