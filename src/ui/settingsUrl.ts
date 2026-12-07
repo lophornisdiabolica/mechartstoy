@@ -91,7 +91,6 @@ export function settingsToParams(s: BattleSettings): URLSearchParams {
   if (s.armies.bleed !== d.armies.bleed) p.set('bleed', s.armies.bleed ? '1' : '0');
   if (s.armies.highGround !== d.armies.highGround) p.set('crest', s.armies.highGround ? '1' : '0');
   if (s.armies.pounce !== d.armies.pounce) p.set('pounce', s.armies.pounce ? '1' : '0');
-  if (s.armies.crossOrder !== d.armies.crossOrder) p.set('xorder', s.armies.crossOrder ? '1' : '0');
   if (s.map.size !== d.map.size) p.set('size', s.map.size);
   if (s.map.biome !== d.map.biome) p.set('biome', s.map.biome);
   if (s.map.terrain !== d.map.terrain) p.set('terrain', s.map.terrain);
@@ -191,8 +190,6 @@ export function applyParams(s: BattleSettings, p: URLSearchParams): void {
   if (crestKey === '0' || crestKey === '1') s.armies.highGround = crestKey === '1';
   const pounceKey = p.get('pounce');
   if (pounceKey === '0' || pounceKey === '1') s.armies.pounce = pounceKey === '1';
-  const xorderKey = p.get('xorder');
-  if (xorderKey === '0' || xorderKey === '1') s.armies.crossOrder = xorderKey === '1';
   const size = p.get('size');
   if (size && size in MAP_SIZES) s.map.size = size as MapSize;
   // Links from before there could be several towns say town=0 or town=1.

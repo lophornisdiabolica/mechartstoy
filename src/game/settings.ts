@@ -277,8 +277,6 @@ export interface BattleSettings {
     highGround: boolean;
     /** Whether a lost outpost near home goes to the top of the task forces' list while the enemy's hold on it is new, and a reserve or task force aims at the enemy base's most thinly guarded approach (see commander/taskForces.ts, commander/flanks.ts). */
     pounce: boolean;
-    /** Whether squads heading the same way over water spread over the bridges and fords near their way instead of queueing on one (see commander/crossings.ts). */
-    crossOrder: boolean;
     /**
      * Siege time limit, minutes (0 or missing is none): at it, every camp still besieging a home base
      * withdraws, and the defenders have held (see pools.ts).
@@ -420,7 +418,6 @@ export function defaultSettings(): BattleSettings {
       bleed: false,
       highGround: false,
       pounce: false,
-      crossOrder: false,
     },
     units: defaultUnitTuning(),
     factions: [defaultFaction(0), defaultFaction(1)],
