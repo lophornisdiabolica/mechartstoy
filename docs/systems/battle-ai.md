@@ -191,6 +191,17 @@ reads the battle, so its decisions take effect next tick.
   4 short of the boats' reach go down to the water for any shore job, the
   watch's interceptions of boats included, and artillery may: shorter guns
   would be shelled from out past where they can shoot back.
+- **Not sitting under fire** (`game/commander/bleed.ts`, *Under fire*
+  under Armies, off by default, URL `bleed=1`). While a side masses, its
+  Commander counts the health its units at the rally point lose to fire
+  they can't answer: an attacker outranging the longest gun there by more
+  than 2 (boats, long artillery), or aircraft while its anti-air is under
+  30% of the enemy's air strength. Once that's 12% of the health massing
+  there (halving every 45 s), it moves every rally point 12 back, away
+  from those attackers (`Lanes.shifts`), up to twice; if it's still
+  bleeding 25 s after a move, it stops waiting for a full army and attacks
+  as soon as it outweighs the enemy base's defence at the least margin
+  (`Offensive.update`). The shift is dropped when the attack sets out.
 - **Not pinned by boats** (`game/offensive.ts`). A base under attack
   only from the water (at least 60% of the enemy strength near it
   afloat) doesn't keep its army home: the side goes on massing and hits
