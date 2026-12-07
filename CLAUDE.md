@@ -54,8 +54,9 @@ npm run campaign    # ~3 s: 200 all-AI Strait campaigns on quick-resolve
 answers and what it costs. Long balance runs (hundreds of battles, hours)
 belong on the owner's PC, not in a cloud session: in the cloud, use probes
 (duels, single battles, `--quick`, a few dozen battles) and say in the PR
-which bigger run should confirm a result. Tools marked "needs Playwright"
-want `npm i --no-save playwright && npx playwright install chromium`.
+which bigger run should confirm a result. Tools marked "needs Playwright":
+cloud sessions already have Playwright and Chromium (don't install them);
+elsewhere, `npm i --no-save playwright && npx playwright install chromium`.
 
 ## Rules that break things far away
 
@@ -119,6 +120,39 @@ it's for and why, specifics over adjectives. Describe how things work, not
 the history of the change (that's for commits). Keep each doc to what a
 reader needs; link to file headers rather than repeating them. If you find
 a doc that's wrong, fix it even if your change didn't cause it.
+
+## Working here as a Claude project thread
+
+The owner runs this project through Claude project threads, and the usage
+limit is the scarce resource. These rules save the most:
+
+- **Orient from the docs, not the code.** This file, then the one doc for
+  your area, then header comments and `grep`. Don't read the large files
+  whole, and don't survey the repo "to be safe".
+- **Run only what answers the question.** One test file while iterating,
+  the failing tests while fixing, `npm test` once before you push. A run
+  that passed with no files changed since doesn't need running again.
+- **Size sims to the question.** A coarse question (8% or 25%?) needs about
+  60 to 80 battles (±11%); cap sweeps with `--battles`. `--latin` plays
+  every doctrine pairing (231 battles per variant with 22 doctrines): use
+  it only when the per-doctrine breakdown matters. Say up front how many
+  battles a run is and roughly how long it takes.
+- **Long runs go on the owner's PC** through Remote Control, in a separate
+  git worktree (`../mechartstoy-sims`) checked out at the pushed branch,
+  never the owner's own working copy. Two threads may share the PC: use
+  about half the cores (`--workers 5`). Ask the PC session for only the
+  tables you need (doctrine, map, length...), not the whole summary; the
+  PC can't push, so results come back in its message. If the PC can't be
+  reached in a couple of minutes, run a smaller version in the cloud and
+  say so.
+- **Keep threads to one goal.** A long thread re-reads its whole history
+  every turn; start a new thread for a new piece of work and leave notes
+  in these docs (or project memory) for it.
+
+Branches are `claude/project-thread-<id>-<topic>`, one PR each. Stacked PRs
+are fine: when the base merges, retarget the next one to `main` (GitHub
+usually does it) and merge `main` into it; never rebase or force-push a
+branch with an open PR. The owner merges with merge commits.
 
 ## Finishing a change
 

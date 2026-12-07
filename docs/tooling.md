@@ -27,12 +27,29 @@ in git-ignored folders (`sims-results/`, `bench-results/`, `fps-results/`,
 | Do whole campaigns play out sensibly? | `npm run campaign` (quick-resolve) | ~3 s for 200 Strait campaigns |
 | Is quick-resolve still accurate? | `npm run calibrate` on real province battles | the battles take hours; the fit is quick |
 
-Playwright isn't a dependency: `npm i --no-save playwright && npx
-playwright install chromium` when a tool needs it (as CI does). Times in seconds were measured on a desktop on 2026-12-02; the rest are estimates.
+Playwright isn't a dependency. Cloud sessions have it and Chromium
+preinstalled (`require('playwright')` works; don't install another
+version); elsewhere, `npm i --no-save playwright && npx playwright install
+chromium` when a tool needs it (as CI does). Times in seconds were measured on a desktop on 2026-12-02; the rest are estimates.
 
 Long balance runs (hundreds of battles) are run on the owner's PC, not in
 cloud sessions. In a cloud session, keep to probes: duels, single battles,
-`--quick` runs and runs of a few dozen battles. See
+`--quick` runs and runs of a few dozen battles (a cloud container has about
+4 cores; the PC about 12, and 504 battles took it 49 minutes on 11
+workers).
+
+On the PC, a Claude thread runs through Remote Control in its own git
+worktree (`../mechartstoy-sims`, at the pushed branch) so the owner's
+working copy is never touched, and uses about half the cores (`--workers
+5`) since two threads may share it. The PC can't push or hand files back,
+so ask it for only the tables you need (per doctrine, map, length, weapon);
+for bigger outputs it sends them gzipped and base64-encoded in its message.
+
+How big a run a question needs: about 80 battles tells 8% from 25% (±11%);
+cap tuning sweeps at 60 to 80 battles per variant with `--battles`.
+`--latin` plays every doctrine pairing, 231 battles per variant with 22
+doctrines, so use it only when the per-doctrine table is the point. Say
+how many battles and how long before starting a run. See
 [design/balance-testing.md](design/balance-testing.md) for how balance
 experiments are designed and how big a run a question needs.
 

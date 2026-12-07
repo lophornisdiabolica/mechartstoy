@@ -35,15 +35,32 @@ owner's decisions.
 
 ## Not in the repo
 
-These are referenced by the docs above but live only in the owner's
-claude.ai account. Agents can't read them; ask the owner if one matters.
+These are referenced by the docs above but live in the owner's claude.ai
+account. Claude project threads can read them with the artifact tools
+(`read_artifact` on the link); other agents can't, so ask the owner if one
+matters. Treat them like the docs here: intent, not a description of the
+code.
 
-- Doctrine families, rivalries and campaign maps; New doctrine ideas: wave
-  after next
-- Feature ideas; Reinforcement learning; Performance; the Commander AI plan
-  (code comments say "see the Commander plan")
-- Roster balance passes: a results dashboard of balance pass 3 (2026-11-24:
-  18 of 19 serious doctrines inside 40 to 60% win rate). Results, not
-  design, and out of date since.
-- Older notes: plans-and-ideas-recap.md (stale since 2026-11-05),
-  tide-and-map-layout.md, damage-and-factions.md
+| Doc | Link |
+| --- | --- |
+| Commander AI plan (code says "see the Commander plan") | https://claude.ai/artifact/E5EcS1WnqWFBaf613r7PVH |
+| Tools plan | https://claude.ai/artifact/76fmBq4rR1vYsuDdwzbzeE |
+| Reinforcement learning | https://claude.ai/artifact/5HEvrX7mUTrB989FhfQ4TP |
+| Feature ideas | https://claude.ai/artifact/PHyMGAFdnAbPkqgp8NuojD |
+| Performance | https://claude.ai/artifact/LpNBfMi1tdNMqBTPB7eF8y |
+| New doctrine ideas: wave after next | https://claude.ai/artifact/Rvr1XUmTJYLK7mUeMdAHhu |
+| Doctrine families, rivalries and campaign maps | https://claude.ai/artifact/LJvTTDmzMUQ7CLpp47xF41 |
+| Doctrine dynamics: the whole roster (2026-11-24) | https://claude.ai/artifact/SofYu5fMUpUfUqsNekHFr2 |
+| Roster balance passes dashboard (results, out of date: 18 of 19 doctrines in 40 to 60% on 2026-11-24) | https://claude.ai/artifact/Hr1mvVFd7WrxiNYfF3VeAa |
+| Campaign Mode design (the live original of campaign-mode.md) | https://claude.ai/artifact/4gyEM8hEi9NVwQGnXWFHpt |
+| Campaign Map and Turn Loop plan (original of campaign-turn-loop.md) | https://claude.ai/artifact/9LhAPhFnSNur1P1BnfdHmj |
+| Balance Testing (original of balance-testing.md) | https://claude.ai/artifact/JTEaKFTQqRpqygCeTdLAHC |
+| Campaign Tech Tree page (interactive, with the owner's star ratings; round 12 is newer than campaign-tech-tree.md) | https://claude.ai/artifact/T4rLXnsKxRzTw4YQU5GHCz, source in `mech-battle/campaign/tech-tree/` |
+| Continent Atlas (original of continent-atlas.md) | https://claude.ai/artifact/JfPE2FHvAkE87xwgvD1s7u |
+
+If an original and the copy here disagree, the copy here was taken
+2026-12-02; check the original's date before trusting either.
+
+Older notes, stale: `plans-and-ideas-recap.md` (to 2026-11-05),
+`tide-and-map-layout.md`, `damage-and-factions.md`, in the project's shared
+files (`/mnt/project-files/mech-battle/notes/` in a project thread).
