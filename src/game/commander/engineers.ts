@@ -246,6 +246,12 @@ const BATTERY_REACH = 0.65;
 /** Seconds a place boats shelled the side from is remembered, and how far from a battery's site enemies (boats included) have to be before an engineer goes to put it up. */
 const SHELLED_REMEMBERED = 300;
 const CALM_REACH = 26;
+/**
+ * Facing an enemy with boats, batteries also go up beforehand on the shores
+ * nearest the side's rally point and its base, where the boats will come to
+ * shell them: water within the boats' reach and this much more counts.
+ */
+const GUARD_SLACK = 4;
 
 /** Skyline's forward helipads: most a side has standing, how far behind an outpost (toward home) one goes, and how near another counts as already there. */
 export const HELIPADS_MOST = 2;
@@ -485,6 +491,8 @@ export class Engineers {
   private batteries: number[] = [];
   /** Per side: places enemy boats have shelled it from, and when last (see batteryJob). */
   private shelled: { x: number; z: number; at: number }[][] = [];
+  /** Per side: boat-deep water nearest its rally point and its base, within an enemy navy's reach (see batteryJob), worked out once. */
+  private exposed: (Point[] | undefined)[] = [];
   private open: number[] = [];
   private trainAt: number[] = [];
   /** Every crumbling building standing or going up, as of the last update plus those put up since (some may be gone). */
@@ -1912,7 +1920,8 @@ export class Engineers {
       else spots.push({ x: t.x, z: t.z, at: world.time });
     }
     for (let k = spots.length - 1; k >= 0; k--) if (world.time - spots[k].at > SHELLED_REMEMBERED) spots.splice(k, 1);
-    if ((this.batteries[side] ?? 0) >= BATTERIES_MOST || spots.length === 0) return null;
+    const exposed = (this.exposed[side] ??= this.exposedShores(ctx, side, enemy));
+    if ((this.batteries[side] ?? 0) >= BATTERIES_MOST || spots.length + exposed.length === 0) return null;
     const def = ctx.buildings.shoreBattery;
     const nav = ctx.navs.land;
     const standing: Point[] = [];
@@ -1921,7 +1930,7 @@ export class Engineers {
       standing.push(world.req(e, Transform));
     }
     // The places shelled from most lately first.
-    for (const spot of [...spots].sort((p, q) => q.at - p.at)) {
+    for (const spot of [...[...spots].sort((p, q) => q.at - p.at), ...exposed]) {
       const d = D.hypot(home.x - spot.x, home.z - spot.z);
       if (d < 1) continue;
       const ux = (home.x - spot.x) / d;
@@ -1950,6 +1959,18 @@ export class Engineers {
       }
     }
     return null;
+  }
+
+  /** Boat-deep water nearest the side's rally point and its base, if an enemy's boats would reach them from it (see GUARD_SLACK). */
+  private exposedShores(ctx: SimContext, side: number, enemy: number): Point[] {
+    const reach = ctx.lanes.navyReach(enemy);
+    if (reach <= 0) return [];
+    const out: Point[] = [];
+    for (const p of [ctx.lanes.rally(side, enemy, 0), ctx.field.baseSites[side]]) {
+      const w = ctx.lanes.boatWater(p, reach + GUARD_SLACK);
+      if (w && !out.some((o) => D.hypot(o.x - w.x, o.z - w.z) < BATTERY_APART)) out.push(w);
+    }
+    return out;
   }
 
   /** No enemy unit (boats included) within CALM_REACH of a point. */

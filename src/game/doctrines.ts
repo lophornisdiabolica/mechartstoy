@@ -646,6 +646,20 @@ export function doctrineOf(ctx: SimContext, faction: number): DoctrineDef {
   return DOCTRINES[ctx.settings.factions[faction]?.doctrine ?? 'armour'];
 }
 
+/** How far a side's boats can shoot: the longest reach among the boats its doctrine builds (0 for one with none). */
+export function navyReach(ctx: SimContext, faction: number): number {
+  if (faction < 0) return 0;
+  let reach = 0;
+  for (const p of Object.values(doctrineOf(ctx, faction).production)) {
+    const ids = [...p!.table.map((e) => e.unit), ...(p!.flagship ? [p!.flagship.unit] : [])];
+    for (const id of ids) {
+      const def = ctx.units[id];
+      if (def?.move === 'naval') reach = Math.max(reach, def.weapon?.range ?? 0);
+    }
+  }
+  return reach;
+}
+
 /** Whether a side's units are at home in dense forest (DoctrineDef.woodland): no slowing, no felling, shots pass between the trees. */
 export function woodland(ctx: SimContext, faction: number): boolean {
   return faction >= 0 && DOCTRINES[ctx.settings.factions[faction]?.doctrine ?? 'armour']?.woodland === true;
