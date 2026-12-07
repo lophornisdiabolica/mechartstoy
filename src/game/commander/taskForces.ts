@@ -109,6 +109,9 @@ function enemyNear(world: World, ctx: SimContext, side: number, x: number, z: nu
   return sum;
 }
 
+/** With the Opportunism setting: seconds after losing an outpost near home that taking it back comes first. */
+const RETAKE_WITHIN = 90;
+
 /** Each side's task forces, refreshed with the Commander's picture. */
 export class TaskForces {
   forces: TaskForce[] = [];
@@ -116,6 +119,9 @@ export class TaskForces {
   private nextId = 0;
   /** Per side and outpost (side * outposts + outpost), when the side may next send a force there. */
   private retryAt = new Map<number, number>();
+  /** Each outpost's holder at the last update, and per side and outpost, when the side (or an ally) last lost it to an enemy. */
+  private owners: number[] = [];
+  private lostAt = new Map<number, number>();
 
   /** The task force a squad is on, if any. */
   forSquad(squad: number): TaskForce | undefined {
@@ -129,6 +135,14 @@ export class TaskForces {
     const scale = Math.max(1, ctx.field.config.cols / MAP_SIZES.medium.cols);
     const squads = base > 0 ? squadsOf(world) : new Map<number, SquadInfo>();
     const kept: TaskForce[] = [];
+    // Outposts that changed hands since last time (see RETAKE_WITHIN).
+    for (const o of ctx.outposts) {
+      const was = this.owners[o.index];
+      if (was !== undefined && was !== o.owner && was >= 0 && o.owner >= 0) {
+        for (let side = 0; side < ctx.sides.count; side++) if (ctx.sides.allied(was, side) && ctx.sides.hostile(side, o.owner)) this.lostAt.set(side * ctx.outposts.length + o.index, time);
+      }
+      this.owners[o.index] = o.owner;
+    }
     for (let side = 0; side < ctx.sides.count; side++) {
       const mine = this.forces.filter((tf) => tf.side === side);
       // The side's style scales how much it sends out (see advice.ts).
@@ -168,6 +182,13 @@ export class TaskForces {
     for (const tf of kept) for (const q of tf.squads) this.bySquad.set(q, tf);
   }
 
+  /** Whether an outpost is nearer a side's base than any enemy's. */
+  private nearHome(ctx: SimContext, side: number, o: { x: number; z: number }): boolean {
+    const home = ctx.field.baseSites[side];
+    const d = D.hypot(o.x - home.x, o.z - home.z);
+    return ctx.sides.enemiesOf(side).every((g) => ctx.sides.eliminated[g] || D.hypot(o.x - ctx.field.baseSites[g].x, o.z - ctx.field.baseSites[g].z) > d);
+  }
+
   /** Whether a side's army is free for task forces: auto stance, no rally flag, not attacking and its base not under attack. */
   private free(ctx: SimContext, side: number, time: number): boolean {
     const orders = ctx.orders[side];
@@ -205,7 +226,9 @@ export class TaskForces {
       if (ours && (o.claimant < 0 || !ctx.sides.hostile(side, o.claimant))) continue;
       const need = Math.max(LEAST_FORCE, enemyNear(world, ctx, side, o.x, o.z) * TAKE_MARGIN);
       if (need > budget) continue;
-      const cost = need + D.hypot(o.x - home.x, o.z - home.z) * DISTANCE_COST * distanceWeight;
+      let cost = need + D.hypot(o.x - home.x, o.z - home.z) * DISTANCE_COST * distanceWeight;
+      // With the Opportunism setting: one near home lost lately goes first, while the enemy's hold on it is new.
+      if (ctx.settings.armies.pounce && !ours && time - (this.lostAt.get(side * ctx.outposts.length + o.index) ?? -Infinity) < RETAKE_WITHIN && this.nearHome(ctx, side, o)) cost = -1 / need;
       if (!best || cost < best.cost) best = { outpost: o.index, kind: ours ? 'hold' : 'take', need, cost };
     }
     if (!best) return;
