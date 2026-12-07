@@ -190,10 +190,7 @@ reads the battle, so its decisions take effect next tick.
   (`guardRally` in `watch.ts`). Only squads whose shortest gun is at most
   4 short of the boats' reach go down to the water for any shore job, the
   watch's interceptions of boats included, and artillery may: shorter guns
-  would be shelled from out past where they can shoot back. Measured
-  (cloud, 21 wet Tidewater battles): battles longer (median 13.5 → 18.6
-  min), Tidewater's win rate within the noise; on wet maps it mostly wins
-  on the strength it fields early, not on bleeding the enemy at its rally.
+  would be shelled from out past where they can shoot back.
 - **Not pinned by boats** (`game/offensive.ts`). A base under attack
   only from the water (at least 60% of the enemy strength near it
   afloat) doesn't keep its army home: the side goes on massing and hits
