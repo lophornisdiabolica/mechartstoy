@@ -87,6 +87,11 @@ export function settingsToParams(s: BattleSettings): URLSearchParams {
   if (s.armies.watch !== d.armies.watch) p.set('watch', s.armies.watch ? '1' : '0');
   if (s.armies.reserve !== d.armies.reserve) p.set('reserve', s.armies.reserve ? '1' : '0');
   if (s.armies.shortcuts !== d.armies.shortcuts) p.set('span', s.armies.shortcuts ? '1' : '0');
+  if (s.armies.shoreGuard !== d.armies.shoreGuard) p.set('shore', s.armies.shoreGuard ? '1' : '0');
+  if (s.armies.bleed !== d.armies.bleed) p.set('bleed', s.armies.bleed ? '1' : '0');
+  if (s.armies.highGround !== d.armies.highGround) p.set('crest', s.armies.highGround ? '1' : '0');
+  if (s.armies.pounce !== d.armies.pounce) p.set('pounce', s.armies.pounce ? '1' : '0');
+  if (s.armies.crossOrder !== d.armies.crossOrder) p.set('xorder', s.armies.crossOrder ? '1' : '0');
   if (s.map.size !== d.map.size) p.set('size', s.map.size);
   if (s.map.biome !== d.map.biome) p.set('biome', s.map.biome);
   if (s.map.terrain !== d.map.terrain) p.set('terrain', s.map.terrain);
@@ -178,6 +183,16 @@ export function applyParams(s: BattleSettings, p: URLSearchParams): void {
   if (reserve === '0' || reserve === '1') s.armies.reserve = reserve === '1';
   const span = p.get('span');
   if (span === '0' || span === '1') s.armies.shortcuts = span === '1';
+  const shoreKey = p.get('shore');
+  if (shoreKey === '0' || shoreKey === '1') s.armies.shoreGuard = shoreKey === '1';
+  const bleedKey = p.get('bleed');
+  if (bleedKey === '0' || bleedKey === '1') s.armies.bleed = bleedKey === '1';
+  const crestKey = p.get('crest');
+  if (crestKey === '0' || crestKey === '1') s.armies.highGround = crestKey === '1';
+  const pounceKey = p.get('pounce');
+  if (pounceKey === '0' || pounceKey === '1') s.armies.pounce = pounceKey === '1';
+  const xorderKey = p.get('xorder');
+  if (xorderKey === '0' || xorderKey === '1') s.armies.crossOrder = xorderKey === '1';
   const size = p.get('size');
   if (size && size in MAP_SIZES) s.map.size = size as MapSize;
   // Links from before there could be several towns say town=0 or town=1.

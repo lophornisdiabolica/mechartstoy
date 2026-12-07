@@ -76,6 +76,11 @@ const ROW_ROLL: Record<string, string> = {
   'Home guard': 'watch',
   Reserve: 'reserve',
   Shortcuts: 'span',
+  'Shore guard': 'shore',
+  'Under fire': 'bleed',
+  'High ground': 'crest',
+  Opportunism: 'pounce',
+  Crossings: 'xorder',
   Outposts: 'outposts',
 };
 
@@ -1068,6 +1073,56 @@ export class SetupScreen {
     row(armies, 'Shortcuts', spanLabel);
     armies.append(el('p', { class: 'hint' }, 'Land armies’ Commanders look along the shores for narrow water where a bridge would make the way to the enemy, or to an outpost on the next island, much shorter, and send an engineer to throw one across, even out past the front.'));
     this.sync.push(() => (span.checked = this.settings.armies.shortcuts));
+    const shoreBox = el('input', { type: 'checkbox', 'aria-label': 'Guard the shores' });
+    shoreBox.addEventListener('change', () => {
+      this.settings.armies.shoreGuard = shoreBox.checked;
+      this.changed();
+    });
+    const shoreBoxLabel = el('label', { class: 'check' });
+    shoreBoxLabel.append(shoreBox, document.createTextNode(' Guard the shores'));
+    row(armies, 'Shore guard', shoreBoxLabel);
+    armies.append(el('p', { class: 'hint' }, 'Facing an enemy with boats, each Commander masses its army out of the boats’ reach, has its engineers put shore batteries up early on the water nearest the rally point and the base, and posts a guard of its longest guns on that shore. Only guns that nearly match the boats’ reach go down to the water; shorter ones stay back.'));
+    this.sync.push(() => (shoreBox.checked = this.settings.armies.shoreGuard));
+    const bleedBox = el('input', { type: 'checkbox', 'aria-label': 'Don’t sit under fire' });
+    bleedBox.addEventListener('change', () => {
+      this.settings.armies.bleed = bleedBox.checked;
+      this.changed();
+    });
+    const bleedBoxLabel = el('label', { class: 'check' });
+    bleedBoxLabel.append(bleedBox, document.createTextNode(' Don’t sit under fire'));
+    row(armies, 'Under fire', bleedBoxLabel);
+    armies.append(el('p', { class: 'hint' }, 'An army gathering for its next attack that keeps losing units to fire it can’t answer (boats, guns out of its reach, aircraft when it has no flak) moves its rally point back out of reach; if it still bleeds, it sets off with what it has instead of waiting to be whittled down.'));
+    this.sync.push(() => (bleedBox.checked = this.settings.armies.bleed));
+    const crestBox = el('input', { type: 'checkbox', 'aria-label': 'Take the high ground' });
+    crestBox.addEventListener('change', () => {
+      this.settings.armies.highGround = crestBox.checked;
+      this.changed();
+    });
+    const crestBoxLabel = el('label', { class: 'check' });
+    crestBoxLabel.append(crestBox, document.createTextNode(' Take the high ground'));
+    row(armies, 'High ground', crestBoxLabel);
+    armies.append(el('p', { class: 'hint' }, 'Squads gathering at the rally point or holding an outpost form up on the best crest nearby, facing the way the enemy will come, so attackers come uphill at them. Where the way to the base crosses a bridge, a ford or a narrow pass, the home guard holds it there instead of at the base’s edge.'));
+    this.sync.push(() => (crestBox.checked = this.settings.armies.highGround));
+    const pounceBox = el('input', { type: 'checkbox', 'aria-label': 'Retake and hit thin spots' });
+    pounceBox.addEventListener('change', () => {
+      this.settings.armies.pounce = pounceBox.checked;
+      this.changed();
+    });
+    const pounceBoxLabel = el('label', { class: 'check' });
+    pounceBoxLabel.append(pounceBox, document.createTextNode(' Retake and hit thin spots'));
+    row(armies, 'Opportunism', pounceBoxLabel);
+    armies.append(el('p', { class: 'hint' }, 'An outpost near home that was just lost goes straight to the top of the Commander’s list, to be taken back before the enemy settles in; and when the reserve slips past to hit the enemy’s base, it goes in on the approach with the thinnest guard.'));
+    this.sync.push(() => (pounceBox.checked = this.settings.armies.pounce));
+    const xorderBox = el('input', { type: 'checkbox', 'aria-label': 'Spread over crossings' });
+    xorderBox.addEventListener('change', () => {
+      this.settings.armies.crossOrder = xorderBox.checked;
+      this.changed();
+    });
+    const xorderBoxLabel = el('label', { class: 'check' });
+    xorderBoxLabel.append(xorderBox, document.createTextNode(' Spread over crossings'));
+    row(armies, 'Crossings', xorderBoxLabel);
+    armies.append(el('p', { class: 'hint' }, 'Where an army’s way crosses a river or channel, squads spread over the bridges and fords near it instead of all queueing nose to tail on one, and a jammed crossing sends the squads behind to the next.'));
+    this.sync.push(() => (xorderBox.checked = this.settings.armies.crossOrder));
     // Each mode keeps its own ramps: Conquest ramps by default, Eternal doesn't.
     const ramped = (v: number) => (v === 0 ? 'Off' : `+${percent(v)}`);
     slider(armies, 'Tide ramp', 'ramp', 0.05, (s) => s.armies.ramp[rampMode(s.mode)].tide, (s, v) => (s.armies.ramp[rampMode(s.mode)].tide = v), ramped);
