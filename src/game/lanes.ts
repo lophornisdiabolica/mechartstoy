@@ -233,13 +233,31 @@ export class Lanes {
   }
 
   /**
+   * Per side, how far its rally points have been moved off where they'd be, or null: a Commander moves them
+   * out of reach of fire its army can't answer (see commander/bleed.ts).
+   */
+  shifts: (Point | null)[] = [];
+
+  /** Where a side's squads on a lane mass before attacking `to` (see spotFor), moved by the side's shift if it has one. */
+  rally(from: number, to: number, lane: LaneId): Point {
+    const spot = this.spotFor(from, to, lane);
+    const shift = this.shifts[from];
+    return shift ? { x: spot.x + shift.x, z: spot.z + shift.z } : spot;
+  }
+
+  /** Whether land units can stand at a point (for moving a rally point). */
+  standable(p: Point): boolean {
+    return this.field.contains(p.x, p.z, 3) && !this.field.isWater(p.x, p.z) && this.nav.terrainAllowsAt(p.x, p.z);
+  }
+
+  /**
    * Where a squad forms up before attacking `to` down this lane: in front of
    * its base, leaning toward the lane. On a coast or an island, halfway out
    * to the lane can be at the water's edge or in it, and land units sent to
    * spots round it all pile up against the shore: it's pulled back toward
    * the base until there's dry ground all round it.
    */
-  rally(from: number, to: number, lane: LaneId): Point {
+  private spotFor(from: number, to: number, lane: LaneId): Point {
     const key = `${from}-${to}-${lane}`;
     const known = this.rallies.get(key);
     if (known) return known;
