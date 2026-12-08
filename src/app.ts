@@ -454,6 +454,7 @@ export class App implements MatchControls {
     this.history.attach(game);
     // The panel only belongs to a live battle, not the backdrop behind setup.
     const controls = this.menuUp ? null : new Controls(game, this.stage, this.loop, factions, this, this.panelCollapsed);
+    if (controls && sim) controls.readinessSource = (e) => sim.readiness(e);
     this.battle = { game, seed, settings, label, factions, controls };
     this.banner.hidden = true;
     this.bannerShownFor = null;

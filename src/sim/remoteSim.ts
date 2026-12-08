@@ -1,5 +1,6 @@
 import { Entity } from '../core/ecs';
 import { Game } from '../game/game';
+import type { Readiness } from '../game/readiness';
 import { BattleSettings } from '../game/settings';
 import { Frame, FromSim, SimView, ToSim } from './mirror';
 
@@ -72,6 +73,7 @@ export class RemoteSim {
     this.post({ type: 'start', battle, seed, settings, skip });
     this.routesOn = false;
     this.watching = null;
+    this.inspecting = null;
     this.waiting = false;
     this.due = 0;
     this.inbox = null;
@@ -100,6 +102,17 @@ export class RemoteSim {
     return e !== null && g && g[0] === e && g.length >= 3 ? { x: g[1], z: g[2] } : null;
   }
   private watching: number | null = null;
+
+  /** How ready an entity's weapons, abilities and builds are (for the inspect panel): ask the worker to send it with each frame. Null until it arrives. */
+  readiness(e: number | null): Readiness | null {
+    if (e !== this.inspecting) {
+      this.inspecting = e;
+      this.post({ type: 'inspect', battle: this.battle, entity: e });
+    }
+    const r = this.view?.readiness;
+    return e !== null && r && r.entity === e ? r.readiness : null;
+  }
+  private inspecting: number | null = null;
 
   /** The battle's settings changed live (the control panel): pass them on. */
   settings(settings: BattleSettings): void {

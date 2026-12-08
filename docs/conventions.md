@@ -19,6 +19,11 @@ replays, the page's view of the worker's battle, and who fights whom.
   movement class and a role, below), register
   a model under its `model` key (see `render/models/units.ts`), and add it to
   the wave table in `game/systems/reinforcements.ts`.
+- **An ability with a clock** (a recharge, a pulse, a batch) gets a progress
+  circle in the inspect panel: if its state is on a component, add it to
+  `readinessOf` in `game/readiness.ts`; if it lives inside a system, post it
+  with `ctx.timers.set(e, label, share)` as the system runs and `drop` the
+  entity when the system forgets it.
 - **Adding a building.** Add an entry to `BUILDING_DEFS` in
   `game/buildings.ts` (give it `production` to make units, or `weapon` to
   defend), register a model, and place it in `world/settlements.ts`.

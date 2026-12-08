@@ -15,6 +15,8 @@ import { factionColors } from '../render/models';
 import { CameraMode, ShadowQuality, Stage } from '../render/stage';
 import { el, hex, segmented, textHex } from './dom';
 import { saveViewPrefs } from './viewPrefs';
+import { dial } from './readinessDial';
+import { Readiness, readinessOf } from '../game/readiness';
 import { GodPanel } from './godPanel';
 import { BattleAudio } from '../audio/battleAudio';
 import { CATEGORIES, defaultAudioPrefs, MIX_MAX } from '../audio/prefs';
@@ -127,6 +129,12 @@ const ROLE_LABELS: Record<Role, string> = {
 };
 
 export class Controls {
+  /**
+   * Where the inspect panel's progress circles come from when the battle
+   * runs in the worker (see RemoteSim.readiness); null to read the battle
+   * here, as with ?worker=0.
+   */
+  readinessSource: ((e: Entity) => Readiness | null) | null = null;
   private selected: Entity | null = null;
   private lastSpeed = 1;
   private readonly panel = el('div', { id: 'panel' });
@@ -139,6 +147,7 @@ export class Controls {
   private plansShownAt = NaN;
   private readonly sync: (() => void)[] = [];
   private inspectTimer = 0;
+  private dialTimer = 0;
   /** Removes every listener this panel added outside itself. */
   private readonly listeners = new AbortController();
   /** The god powers tab: drops, orders, airstrikes and the rest (see GodPanel). */
@@ -180,9 +189,16 @@ export class Controls {
     this.god.update(frameSeconds);
     // Drop the selection when the thing is gone (destroyed, or a wreck sank).
     if (this.selected !== null && !this.game.world.isAlive(this.selected)) this.select(null);
+    // The inspect panel keeps its progress circles moving; the rest of the panel can lag a little more.
     this.inspectTimer -= frameSeconds;
+    this.dialTimer -= frameSeconds;
+    if (this.dialTimer <= 0 && this.inspectTimer > 0) {
+      this.dialTimer = 0.1;
+      this.renderInspect();
+    }
     if (this.inspectTimer <= 0) {
       this.inspectTimer = 0.2;
+      this.dialTimer = 0.1;
       this.renderInspect();
       const { tide, siege } = this.game.ctx.escalation;
       this.intensity.textContent = `Now: tide ${(1 + tide).toFixed(2)}×, siege ${(1 + siege).toFixed(2)}×`;
@@ -646,36 +662,46 @@ export class Controls {
       const armour = h.armor > 0 ? `, armour ${h.armor}` : '';
       this.inspect.append(bar, el('div', { class: 'sub' }, `${Math.ceil(Math.max(0, h.hp))} / ${h.max} HP${armour}`));
     }
-    const lines: string[] = [];
+    // A line, with a progress circle after it when it's something that reloads, recharges or gets built (see game/readiness.ts).
+    const lines: [string, number?][] = [];
+    const ready = w.has(e, Unit) || w.has(e, Building) ? (this.readinessSource ? this.readinessSource(e) : readinessOf(w, this.game.ctx, e)) : null;
     // Every weapon it carries, each with its own target (see UnitDef.mounts).
-    for (const armed of armsOf(w, e)) lines.push(`${armed.weapon.name}${armed.weapon.melee ? ' (melee)' : ''}: ${armed.target !== null ? 'engaging' : 'no target'}`);
+    armsOf(w, e).forEach((armed, k) => {
+      const arm = ready?.arms[k];
+      const engaged = arm ? arm.engaged : armed.target !== null;
+      lines.push([`${armed.weapon.name}${armed.weapon.melee ? ' (melee)' : ''}: ${engaged ? 'engaging' : 'no target'}`, arm?.frac]);
+    });
+    for (const g of ready?.abilities ?? []) lines.push([g.label, g.frac]);
     if (unit) {
-      lines.push(`${MOVE_LABELS[unit.def.move]}, ${ROLE_LABELS[unit.def.role]}`);
-      lines.push(`Speed ${unit.def.speed}, range ${unit.def.weapon.range}`);
+      lines.push([`${MOVE_LABELS[unit.def.move]}, ${ROLE_LABELS[unit.def.role]}`]);
+      lines.push([`Speed ${unit.def.speed}, range ${unit.def.weapon.range}`]);
     }
-    if (w.has(e, FallingBack)) lines.push('Falling back to mend');
+    if (w.has(e, FallingBack)) lines.push(['Falling back to mend']);
     const guard = w.get(e, Guard);
-    if (guard) lines.push('Guarding its outpost');
+    if (guard) lines.push(['Guarding its outpost']);
     const part = w.get(e, OutpostPart);
     if (part) {
       const o = this.game.ctx.outposts[part.outpost];
-      lines.push(`${o.kind.name}: ${describeBonus(o.kind, this.game.settings.armies.outpostBonus)} for its holder`);
-      if (o.claimant >= 0) lines.push(`${this.factions[o.claimant].name} taking it: ${Math.round(o.progress * 100)}%`);
+      lines.push([`${o.kind.name}: ${describeBonus(o.kind, this.game.settings.armies.outpostBonus)} for its holder`]);
+      if (o.claimant >= 0) lines.push([`${this.factions[o.claimant].name} taking it: ${Math.round(o.progress * 100)}%`]);
     }
     const construction = w.get(e, Construction);
-    if (construction) lines.push(`Under construction: ${Math.round((construction.elapsed / construction.duration) * 100)}%`);
+    if (construction) lines.push([`Under construction: ${Math.round((construction.elapsed / construction.duration) * 100)}%`, construction.elapsed / construction.duration]);
     const producer = w.get(e, Producer);
     if (producer && !construction) {
-      const ids = producer.table.map((p) => p.unit);
-      if (producer.flagship) ids.push(producer.flagship);
-      const names = [...new Set(ids.map((id) => this.game.ctx.units[id].name))].join(', ');
-      lines.push(`Builds ${names}`);
+      const names = [...new Set(producer.table.map((p) => this.game.ctx.units[p.unit].name))].join(', ');
+      lines.push([`Builds ${names}`, ready?.build ?? undefined]);
+      if (producer.flagship) lines.push([`Flagship: ${this.game.ctx.units[producer.flagship].name}`, ready?.flagship ?? undefined]);
     }
     if (rubble) {
-      lines.push(this.game.settings.mode === 'eternal' ? `Rebuilding in ${Math.max(0, Math.ceil(rubble.rebuildAt - w.time))}s` : 'Ruins');
+      lines.push([this.game.settings.mode === 'eternal' ? `Rebuilding in ${Math.max(0, Math.ceil(rubble.rebuildAt - w.time))}s` : 'Ruins']);
     }
-    if (w.has(e, Wreck)) lines.push('Destroyed');
-    for (const line of lines) this.inspect.append(el('div', { class: 'line' }, line));
+    if (w.has(e, Wreck)) lines.push(['Destroyed']);
+    for (const [text, frac] of lines) {
+      const line = el('div', { class: 'line' }, text);
+      if (frac !== undefined) line.append(dial(frac, text));
+      this.inspect.append(line);
+    }
   }
 
   private showToast(text: string): void {

@@ -9,6 +9,7 @@ import { wrapAngle } from '../game/systems/movement';
 import { CellState } from '../world/battlefield';
 import { CellArea } from '../world/ground';
 import { GodState } from '../game/god';
+import { Readiness, readinessOf } from '../game/readiness';
 
 /**
  * Playing a battle in one place (the sim worker) and showing it in another
@@ -117,7 +118,9 @@ export type ToSim =
   /** Send units' planned routes with frames (for the debug overlays), or stop. */
   | { type: 'routes'; battle: number; on: boolean }
   /** Send where this unit is headed with each frame (for the unit camera), or stop (null). */
-  | { type: 'watch'; battle: number; entity: number | null };
+  | { type: 'watch'; battle: number; entity: number | null }
+  /** Send how ready this entity's weapons, abilities and builds are with each frame (the inspect panel's), or stop (null). */
+  | { type: 'inspect'; battle: number; entity: number | null };
 
 /** Worker to page. */
 export type FromSim =
@@ -171,6 +174,8 @@ export interface Frame {
   routes?: number[][];
   /** When asked for (see SimHost.watch): the watched unit and where it's headed, [entity, x, z], or [entity] while it's going nowhere. */
   goal?: number[];
+  /** When asked for (see SimHost.inspect): the inspected entity and how ready its weapons, abilities and builds are. */
+  readiness?: { entity: number; readiness: Readiness | null };
 }
 
 /** Seconds between the routes sent for the debug overlays. */
@@ -294,6 +299,8 @@ export class SimHost {
   private routesAt = -Infinity;
   /** A unit whose goal to send with each frame (the unit camera's), or null. */
   watch: Entity | null = null;
+  /** The entity the inspect panel shows, whose readiness to send with each frame, or null. */
+  inspect: Entity | null = null;
 
   constructor(seed: number, settings: BattleSettings) {
     this.game = new Game(seed, { settings });
@@ -403,7 +410,14 @@ export class SimHost {
   frame(): { frame: Frame; transfer: ArrayBuffer[] } {
     const { world, field, ctx } = this.game;
     const transfer: ArrayBuffer[] = [];
-    const base = { time: world.time, tick: world.tick, ticks: this.ticks, simMs: this.simMs, worstMs: this.worstMs };
+    const base = {
+      time: world.time,
+      tick: world.tick,
+      ticks: this.ticks,
+      simMs: this.simMs,
+      worstMs: this.worstMs,
+      ...(this.inspect !== null ? { readiness: { entity: this.inspect, readiness: world.isAlive(this.inspect) ? readinessOf(world, ctx, this.inspect) : null } } : {}),
+    };
     const profile = world.profile ? [...world.profile] : null;
     world.profile?.clear();
     this.ticks = this.simMs = this.worstMs = 0;
@@ -573,6 +587,8 @@ export class SimView {
   routes: number[][] | null = null;
   /** The watched unit's goal, when the worker was asked for it (see Frame.goal). */
   goal: number[] | null = null;
+  /** The inspected entity's readiness, when the worker was asked for it (see Frame.readiness). */
+  readiness: Frame['readiness'] | null = null;
 
   constructor(readonly game: Game) {
     this.refs = new Refs(game);
@@ -583,6 +599,7 @@ export class SimView {
     const { world, field, ctx } = this.game;
     world.time = frame.time;
     world.tick = frame.tick;
+    if (frame.readiness) this.readiness = frame.readiness;
     if (!frame.changed) return;
 
     // Trees first: the cells they stand in turn to forest with the map changes.

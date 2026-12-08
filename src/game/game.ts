@@ -1,4 +1,5 @@
 import { EventBus } from '../core/events';
+import { AbilityTimers } from './readiness';
 import { World } from '../core/ecs';
 import { Rng } from '../core/rng';
 import { SpatialGrid } from '../core/spatialGrid';
@@ -162,6 +163,7 @@ export class Game {
       offensive: new Offensive(sides, tide, () => settings.armies.attackTiming, this.field.config.cols),
       squads: 0,
       rosters: new Map(),
+      timers: new AbilityTimers(),
       escalation: { tide: 0, siege: 0 },
       outcome: null,
       commander: new Commander({ field: this.field, navs }, settings.factions.length),

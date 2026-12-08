@@ -18,6 +18,7 @@ import { floodEscape } from '../flood';
 import { campSpot } from '../nomad';
 import { mendingPlace } from '../retreat';
 import { presenting } from '../alternate';
+import { REARM_TIME } from '../readiness';
 
 /** How far an outpost's guards chase from the post before going back. */
 const GUARD_LEASH = CAPTURE_RADIUS + 12;
@@ -617,8 +618,7 @@ function attackRun(ai: Ai, mover: Mover, t: Transform, tt: Transform, time: numb
   mover.targetZ = tt.z;
 }
 
-/** Seconds an aircraft sits on its airpad being loaded, and how near the pad counts as on it. */
-const REARM_TIME = 5;
+/** How near the pad counts as on it (and see REARM_TIME, how long loading takes). */
 const PAD_REACH = 3;
 
 /**

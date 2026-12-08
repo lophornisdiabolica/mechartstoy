@@ -48,13 +48,18 @@ export function mirageSystem(ctx: SimContext): System {
         ctx.events.emit('fizzle', { x: t.x, y: t.y, z: t.z, radius: world.get(e, Unit)?.def.radius ?? 1 });
         world.destroy(e);
       }
-      for (const k of timers.keys()) if (!world.isAlive(k)) timers.delete(k);
+      for (const k of timers.keys()) {
+        if (world.isAlive(k)) continue;
+        timers.delete(k);
+        ctx.timers.drop(k);
+      }
       for (const e of world.query(Transform, Faction)) {
         const projects = world.get(e, Unit)?.def.projects ?? world.get(e, Building)?.def.projects;
         if (!projects || world.has(e, Construction) || world.has(e, Guard) || world.has(e, Decoy)) continue;
         const faction = world.req(e, Faction).id;
         if (faction < 0) continue;
         const left = (timers.get(e) ?? projects.every * ctx.rng.range(0.3, 1)) - spell;
+        ctx.timers.set(e, 'Holograms', 1 - left / projects.every);
         if (left > 0) {
           timers.set(e, left);
           continue;
@@ -65,6 +70,7 @@ export function mirageSystem(ctx: SimContext): System {
           continue;
         }
         timers.set(e, projects.every * ctx.rng.range(0.9, 1.1));
+        ctx.timers.set(e, 'Holograms', 0);
         const { x, z } = world.req(at.from, Transform);
         const f = world.req(at.foe, Transform);
         const d = D.hypot(f.x - x, f.z - z) || 1;
