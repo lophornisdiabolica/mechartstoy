@@ -200,6 +200,16 @@ const CANAL_SIEGE_FROM = 600;
 const CANAL_SIEGE_BY = 1200;
 /** Seconds between looks for a shore while the water hasn't changed (buildings may have). */
 const SHORE_RECHECK = 20;
+/**
+ * Tidewater: seconds into the battle before engineers add a hover pad to a
+ * base that already has a dock. A coastal base starts with its dock; a base
+ * inland starts with a hover pad and only gets its dock once a harbour or a
+ * canal is dug, which takes minutes. Without this wait a coastal base had a
+ * production building more than everyone else from the first minute (the
+ * pad went up in about 30 s), which made Tidewater win most battles on wet
+ * maps in the first few minutes.
+ */
+export const PAD_AFTER_DOCK = 720;
 
 /** Tidewater's harbour basin, where there's no water to dig a canal from: its length (out from the base), half its width, and how far out from the base pad it goes. */
 const BASIN_LENGTH = 10;
@@ -1042,7 +1052,7 @@ export class Engineers {
     return [work('trench', -half, 0, 0), work('trench', 0, half, 0), work('berm', -half - 0.5, half + 0.5, BERM_AHEAD)];
   }
 
-  /** Tidewater: a hover pad in a base that has a dock, and a dock on the nearest shore for a base that has none. */
+  /** Tidewater: a hover pad in a base that has a dock (once PAD_AFTER_DOCK has gone by), and a dock on the nearest shore for a base that has none. */
   private harbourJobs(world: World, ctx: SimContext, side: number): BuildJob[] {
     const have = new Set<string>();
     for (const e of world.query(Building, Faction)) if (world.req(e, Faction).id === side) have.add(world.req(e, Building).def.id);
@@ -1055,7 +1065,7 @@ export class Engineers {
     const { field } = ctx;
     const home = field.baseSites[side];
     const nav = ctx.navs.land;
-    if (!have.has('hoverPad')) {
+    if (!have.has('hoverPad') && (!have.has('dock') || world.time >= PAD_AFTER_DOCK)) {
       const def: BuildingDef = { ...ctx.buildings.hoverPad, field: true };
       const enemy = this.nearestEnemy(ctx, side);
       const forward = enemy !== null ? D.atan2(-(field.baseSites[enemy].z - home.z), field.baseSites[enemy].x - home.x) : 0;

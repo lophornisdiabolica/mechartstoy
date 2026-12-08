@@ -402,7 +402,8 @@ A map style re-roll gives most maps a trait or two (the link key is
     a **hover pad** that turns out skimmers instead. Its engineers build
     whichever of the two the base lacks (a dock on a shore a little
     further out, or on a harbour basin they dig by the base when the map
-    has no boat-deep water at all), before anything else, and dig canals
+    has no boat-deep water at all), before anything else, though a base
+    that starts with a dock gets its hover pad only after 12 minutes, and dig canals
     out toward the enemy so the boats can reach it. Boats can't take outposts or
     follow the land lanes: they head for the enemy base and stop at the
     nearest water to it. Super unit: the Hover Fortress.

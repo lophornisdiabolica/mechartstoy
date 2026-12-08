@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dig, Earthwork, landStaysLinked, layGround } from '../src/game/commander/engineers';
+import { dig, Earthwork, landStaysLinked, layGround, PAD_AFTER_DOCK } from '../src/game/commander/engineers';
 import { Ai, Building, Faction, Health, Transform } from '../src/game/components';
 import { DOCTRINES } from '../src/game/doctrines';
 import { BUILDING_DEFS } from '../src/game/buildings';
@@ -64,7 +64,7 @@ describe('Tidewater engineering', () => {
     }
   });
 
-  it('engineers put up a hover pad in a base that has a dock', () => {
+  it('engineers put up a hover pad in a base that has a dock, but not straight away', () => {
     const s = defaultSettings();
     s.map.water = 1;
     s.factions[0].doctrine = 'tidewater';
@@ -73,6 +73,9 @@ describe('Tidewater engineering', () => {
     const ids = () => [...game.world.query(Building, Faction)].filter((e) => game.world.req(e, Faction).id === 0).map((e) => game.world.req(e, Building).def);
     expect(ids().some((d) => d.id === 'dock')).toBe(true);
     expect(ids().some((d) => d.id === 'hoverPad')).toBe(false);
+    run(game, 90);
+    expect(ids().some((d) => d.id === 'hoverPad')).toBe(false);
+    game.world.time = PAD_AFTER_DOCK;
     run(game, 90);
     const pad = ids().find((d) => d.id === 'hoverPad');
     expect(pad?.field).toBe(true);
