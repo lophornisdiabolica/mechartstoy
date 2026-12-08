@@ -192,7 +192,7 @@ reads the battle, so its decisions take effect next tick.
   watch's interceptions of boats included, and artillery may: shorter guns
   would be shelled from out past where they can shoot back.
 - **Not sitting under fire** (`game/commander/bleed.ts`, *Under fire*
-  under Armies, off by default, URL `bleed=1`). While a side masses, its
+  under Armies, on by default, URL `bleed=0` turns it off). While a side masses, its
   Commander counts the health its units at the rally point lose to fire
   they can't answer: an attacker outranging the longest gun there by more
   than 2 (boats, long artillery), or aircraft while its anti-air is under
