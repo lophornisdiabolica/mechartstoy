@@ -40,7 +40,7 @@ import { groundFollowSystem, movementSystem, navObstacleSystem, separationSystem
 import { productionSystem } from './systems/production';
 import { territorySystem } from './territory';
 import { carrierSystem } from './systems/carriers';
-import { doctrineOf } from './doctrines';
+import { doctrineOf, navyReach } from './doctrines';
 import { projectileSystem } from './systems/projectiles';
 import { reinforcementSystem, spawnWave } from './systems/reinforcements';
 import { snapshotSystem } from './systems/snapshot';
@@ -185,6 +185,8 @@ export class Game {
     };
 
     this.ctx.mods = sideMods(this.ctx.units, settings.factions);
+    // Rally points keep out of reach of the enemy's boats (see Lanes.rally), with the Shore guard setting.
+    if (settings.armies.shoreGuard) this.ctx.lanes.navyReach = (side) => navyReach(this.ctx, side);
     // What a unit cost is forgotten once it's gone, so a long Eternal war doesn't keep a list of every unit ever built.
     this.world.onDestroy((e) => this.ctx.pools?.forfeit(e));
     // Order matters: snapshot first, then index, decide, move, fight, and clean up.

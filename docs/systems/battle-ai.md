@@ -179,6 +179,18 @@ reads the battle, so its decisions take effect next tick.
   battery on the first dry ground toward home, facing the water: a squat,
   twin-barrelled gun (range 24, 42 a shot) waiting for the next time the
   boats come. It crumbles in 15 minutes like the walls. Up to three a side.
+- **Shore guard** (*Shore guard* under Armies, on by default, URL
+  `shore=0` turns it off). Facing an enemy whose doctrine builds boats, a
+  side's rally points keep their reach of boat-deep water plus 3 away
+  where they can (`Lanes.offShore`: back along the way out, or round the
+  base), its engineers put shore batteries up beforehand on the water
+  nearest the rally point and the base (`exposedShores` in
+  `engineers.ts`), and while the army masses the home watch posts a guard
+  on the shore nearest the rally point, sized to 60% of the enemy's fleet
+  (`guardRally` in `watch.ts`). Only squads whose shortest gun is at most
+  4 short of the boats' reach go down to the water for any shore job, the
+  watch's interceptions of boats included, and artillery may: shorter guns
+  would be shelled from out past where they can shoot back.
 - **Not pinned by boats** (`game/offensive.ts`). A base under attack
   only from the water (at least 60% of the enemy strength near it
   afloat) doesn't keep its army home: the side goes on massing and hits

@@ -269,6 +269,14 @@ export interface BattleSettings {
      * bridge makes the way to the enemy or an outpost much shorter (see commander/shortcuts.ts).
      */
     shortcuts: boolean;
+    /** Whether Commanders facing boats keep their rally point out of the boats' reach, put shore batteries up early on the water nearest it and the base, and post a guard of long guns on that shore (see commander/watch.ts). */
+    shoreGuard: boolean;
+    /** Whether a massing army that's losing strength to fire it can't answer (boats, guns beyond reach, aircraft with no flak) moves its rally point out of reach, and if that doesn't stop it, attacks early (see commander/bleed.ts). */
+    bleed: boolean;
+    /** Whether squads massing at the rally point or holding an outpost form up on the best crest nearby facing the enemy's way in, and home guards hold a bridge or pass on the way to the base (see commander/ground.ts). */
+    highGround: boolean;
+    /** Whether a lost outpost near home goes to the top of the task forces' list while the enemy's hold on it is new, and a reserve or task force aims at the enemy base's most thinly guarded approach (see commander/taskForces.ts, commander/flanks.ts). */
+    pounce: boolean;
     /**
      * Siege time limit, minutes (0 or missing is none): at it, every camp still besieging a home base
      * withdraws, and the defenders have held (see pools.ts).
@@ -406,6 +414,10 @@ export function defaultSettings(): BattleSettings {
       watch: true,
       reserve: true,
       shortcuts: true,
+      shoreGuard: true,
+      bleed: false,
+      highGround: false,
+      pounce: false,
     },
     units: defaultUnitTuning(),
     factions: [defaultFaction(0), defaultFaction(1)],

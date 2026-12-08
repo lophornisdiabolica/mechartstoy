@@ -92,6 +92,16 @@ const SHORE_ENOUGH = 0.6;
 const SHORE_EXTRA = 0.15;
 /** A gun needs this much reach to answer boats from the shore. */
 const SHORE_REACH = 12;
+/**
+ * With the Shore guard setting, a gun goes down to the water only if it's at
+ * most this much shorter than the enemy boats' reach: shorter ones would be
+ * shelled from out past where they can shoot back.
+ */
+const SHORE_SHORT = 4;
+/** With the Shore guard setting: a guard on the shore by the rally point is this share of the enemy's fleet, within the guard's usual cap. */
+const RALLY_GUARD = 0.6;
+/** Boat-deep water within the boats' reach of the rally point plus this much is close enough to want a guard (see engineers' GUARD_SLACK). */
+const RALLY_SLACK = 4;
 
 export type WatchKind = 'guard' | 'picket' | 'intercept';
 
@@ -109,6 +119,8 @@ export interface WatchJob {
   /** For a guard or a picket: the approach, and whether it's over water. */
   sector: number;
   water: boolean;
+  /** A guard on the shore by the rally point, there while the army masses (Shore guard setting), not for a raided approach. */
+  rally?: boolean;
   squads: number[];
   launch: number;
   strength: number;
@@ -131,6 +143,10 @@ interface SquadInfo {
   free: boolean;
   /** Can every unit in it shoot at boats from the shore? */
   shore: boolean;
+  /** Its shortest gun's reach (0 if any unit has none that hits ground), and whether it may stand guard on a shore (land, not the super unit: artillery may). */
+  reach: number;
+  shoreFree: boolean;
+  naval: boolean;
 }
 
 /** A remembered raid on one approach: how strong, and when last seen. */
@@ -151,15 +167,18 @@ function squadsOf(world: World): Map<number, SquadInfo> {
     const t = world.req(e, Transform);
     const mover = world.req(e, Mover);
     let s = out.get(squad);
-    if (!s) out.set(squad, (s = { side, strength: 0, x: 0, z: 0, units: 0, speed: Infinity, free: true, shore: true }));
+    if (!s) out.set(squad, (s = { side, strength: 0, x: 0, z: 0, units: 0, speed: Infinity, free: true, shore: true, reach: Infinity, shoreFree: true, naval: false }));
     s.strength += fightingStrength(world, e);
     s.x += t.x;
     s.z += t.z;
     s.units++;
     s.speed = Math.min(s.speed, mover.speed);
     if (mover.move === 'naval' || MOVE_RULES[mover.move].flies || def.category === 'super' || def.role === 'artillery') s.free = false;
+    if (mover.move === 'naval' || MOVE_RULES[mover.move].flies || def.category === 'super') s.shoreFree = false;
+    if (mover.move === 'naval') s.naval = true;
     const w = world.get(e, Armed)?.weapon;
     if (!w || w.melee || w.range < SHORE_REACH || w.targets === 'air') s.shore = false;
+    s.reach = Math.min(s.reach, !w || w.melee || w.targets === 'air' ? 0 : w.range);
   }
   for (const s of out.values()) {
     s.x /= s.units;
@@ -178,6 +197,8 @@ export class Watch {
   private meets: ({ x: number; z: number; face: { x: number; z: number } } | null)[] = [];
   /** Per side, when it may next send an interception (see INTERCEPT_COOLDOWN). */
   private interceptAt: number[] = [];
+  /** Per side, the strength of its boats, as of the last update. */
+  private fleets: number[] = [];
 
   /** The watch job a squad is on, if any. */
   forSquad(squad: number): WatchJob | undefined {
@@ -209,6 +230,10 @@ export class Watch {
     const time = world.time;
     const scale = Math.max(1, ctx.field.config.cols / MAP_SIZES.medium.cols);
     const squads = squadsOf(world);
+    const shoreGuard = ctx.settings.armies.shoreGuard;
+    // Each side's fleet, for sizing guards on the shore by the rally point.
+    this.fleets = [];
+    for (const s of squads.values()) if (s.naval) this.fleets[s.side] = (this.fleets[s.side] ?? 0) + s.strength;
     const kept: WatchJob[] = [];
     for (let side = 0; side < ctx.sides.count; side++) {
       if (ctx.sides.eliminated[side]) continue;
@@ -240,15 +265,17 @@ export class Watch {
           job.z = spot.z;
           job.faceX = rt.x;
           job.faceZ = rt.z;
-        } else if (!this.top(side, time).includes(job.sector + (job.water ? SECTORS : 0))) continue;
+        } else if (job.rally ? ctx.offensive.attacking(side, time) : !this.top(side, time).includes(job.sector + (job.water ? SECTORS : 0))) continue;
         kept.push(job);
       }
       const taken = new Set(kept.flatMap((j) => j.squads));
       const free: [number, SquadInfo][] = [];
-      for (const [q, s] of squads) if (s.side === side && s.free && !busy(q) && !taken.has(q)) free.push([q, s]);
+      // Artillery is free only for shore duty (see shoreSquads).
+      for (const [q, s] of squads) if (s.side === side && (s.free || (shoreGuard && s.shoreFree)) && !busy(q) && !taken.has(q)) free.push([q, s]);
       let budget = army * WATCH_SHARE - kept.filter((j) => j.side === side).reduce((sum, j) => sum + j.strength, 0);
       budget -= this.intercept(world, ctx, side, army, budget, free, kept, time);
-      this.post(ctx, side, budget, free, kept, time);
+      budget = this.post(ctx, side, budget, free, kept, time);
+      if (shoreGuard && !ctx.offensive.attacking(side, time)) this.guardRally(ctx, side, army, budget, free, kept, time);
     }
     // Where each job's squads are, for the map.
     for (const j of kept) {
@@ -412,7 +439,7 @@ export class Watch {
     // The guard on that approach comes first (it's posted there for this), then the quickest free squads.
     const spot = raid.water ? shoreToward(ctx, raid.x, raid.z, base.x, base.z) : { x: raid.x, z: raid.z };
     const guards = jobs.filter((j) => j.side === side && j.kind === 'guard' && j.water === raid.water && j.sector === sectorOf(base, raid.x, raid.z));
-    const pool: [number, SquadInfo][] = free.filter(([, s]) => !raid.water || s.shore);
+    const pool: [number, SquadInfo][] = raid.water ? this.shoreSquads(ctx, side, free) : free.filter(([, s]) => s.free);
     const eta = (s: SquadInfo) => D.hypot(s.x - spot.x, s.z - spot.z) / Math.max(0.5, s.speed);
     pool.sort((a, b) => eta(a[1]) - eta(b[1]) || a[0] - b[0]);
     const picked: number[] = [];
@@ -451,7 +478,7 @@ export class Watch {
   }
 
   /** Post guards on the approaches raided most lately, and a picket out on the worst one. */
-  private post(ctx: SimContext, side: number, budget: number, free: [number, SquadInfo][], jobs: WatchJob[], time: number): void {
+  private post(ctx: SimContext, side: number, budget: number, free: [number, SquadInfo][], jobs: WatchJob[], time: number): number {
     const raids = this.raids[side];
     const base = ctx.field.baseSites[side];
     const approaches = this.top(side, time).map((k) => ({ k, strength: decayed(raids[k], time) }));
@@ -469,7 +496,7 @@ export class Watch {
         const at = water ? shoreToward(ctx, out.x, out.z, base.x, base.z, base.radius + RAID_REACH + 10) : landAlong(ctx, base, ux, uz, base.radius + POST_OUT);
         if (at) {
           const need = Math.min(a.strength * GUARD_MARGIN, army * GUARD_MOST);
-          const pool = free.filter(([, s]) => !water || s.shore);
+          const pool = water ? this.shoreSquads(ctx, side, free) : free.filter(([, s]) => s.free);
           pool.sort((p, q) => D.hypot(p[1].x - at.x, p[1].z - at.z) - D.hypot(q[1].x - at.x, q[1].z - at.z) || p[0] - q[0]);
           const picked: number[] = [];
           let strength = 0;
@@ -490,7 +517,7 @@ export class Watch {
       // A picket further out on the approach raided most, to see raiders coming.
       if (rank === 0 && !mine.some((j) => j.kind === 'picket')) {
         const at = landAlong(ctx, base, ux, uz, base.radius + PICKET_OUT);
-        const scout = free.filter(([, s]) => s.units <= PICKET_UNITS && s.strength <= budget).sort((p, q) => q[1].speed - p[1].speed || p[0] - q[0])[0];
+        const scout = free.filter(([, s]) => s.free && s.units <= PICKET_UNITS && s.strength <= budget).sort((p, q) => q[1].speed - p[1].speed || p[0] - q[0])[0];
         if (at && scout) {
           budget -= scout[1].strength;
           free.splice(free.indexOf(scout), 1);
@@ -498,6 +525,60 @@ export class Watch {
         }
       }
     }
+    return budget;
+  }
+
+  /** The longest reach of any enemy's boats (0 with none, or without the Shore guard setting), and whose. */
+  private navy(ctx: SimContext, side: number): { reach: number; enemy: number } {
+    let best = { reach: 0, enemy: -1 };
+    for (const g of ctx.sides.enemiesOf(side)) {
+      if (ctx.sides.eliminated[g]) continue;
+      const reach = ctx.lanes.navyReach(g);
+      if (reach > best.reach) best = { reach, enemy: g };
+    }
+    return best;
+  }
+
+  /**
+   * The free squads that may stand on a shore to answer boats. With the Shore guard setting: every land squad
+   * (artillery too) whose shortest gun is at most SHORE_SHORT short of the enemy boats' reach, so it isn't shelled
+   * from out past where it can shoot back. Without: any whose guns all reach SHORE_REACH.
+   */
+  private shoreSquads(ctx: SimContext, side: number, free: [number, SquadInfo][]): [number, SquadInfo][] {
+    if (!ctx.settings.armies.shoreGuard) return free.filter(([, s]) => s.free && s.shore);
+    const reach = Math.max(SHORE_REACH, this.navy(ctx, side).reach - SHORE_SHORT);
+    return free.filter(([, s]) => s.shoreFree && s.reach >= reach);
+  }
+
+  /**
+   * Shore guard: while the army masses, a guard of long guns on the boat-deep water nearest the rally point, if
+   * that's within an enemy's boats' reach of it, sized to a share of that enemy's fleet.
+   */
+  private guardRally(ctx: SimContext, side: number, army: number, budget: number, free: [number, SquadInfo][], jobs: WatchJob[], time: number): void {
+    if (jobs.some((j) => j.side === side && j.rally)) return;
+    const { reach, enemy } = this.navy(ctx, side);
+    const fleet = this.fleets[enemy] ?? 0;
+    if (reach <= 0 || fleet <= 0) return;
+    const rally = ctx.lanes.rally(side, enemy, 0);
+    const water = ctx.lanes.boatWater(rally, reach + RALLY_SLACK);
+    if (!water) return;
+    const at = shoreToward(ctx, water.x, water.z, rally.x, rally.z);
+    const need = Math.max(RAID_LEAST, Math.min(fleet * RALLY_GUARD, army * GUARD_MOST));
+    const pool = this.shoreSquads(ctx, side, free);
+    pool.sort((p, q) => D.hypot(p[1].x - at.x, p[1].z - at.z) - D.hypot(q[1].x - at.x, q[1].z - at.z) || p[0] - q[0]);
+    const picked: number[] = [];
+    let strength = 0;
+    for (const [q, s] of pool) {
+      if (strength >= need) break;
+      if (strength + s.strength > budget * 1.25) continue;
+      picked.push(q);
+      strength += s.strength;
+    }
+    if (picked.length === 0) return;
+    const set = new Set(picked);
+    for (let k = free.length - 1; k >= 0; k--) if (set.has(free[k][0])) free.splice(k, 1);
+    const base = ctx.field.baseSites[side];
+    jobs.push({ id: this.nextId++, side, kind: 'guard', x: at.x, z: at.z, faceX: water.x, faceZ: water.z, sector: sectorOf(base, water.x, water.z), water: true, rally: true, squads: picked, launch: strength, strength, since: time, raider: null, fromX: at.x, fromZ: at.z });
   }
 
   /** What the page shows (see sim/mirror.ts). */
