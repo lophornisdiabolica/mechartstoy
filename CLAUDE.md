@@ -152,6 +152,14 @@ limit is the scarce resource. These rules save the most:
   - Say up front how many battles a run is and roughly how long it takes,
     and where it runs. If the PC is busy or offline, run what fits in the
     cloud and say in the PR which bigger run is still owed.
+- **Never wait on a PC run's reply.** Replies from the PC get lost, and a
+  thread that waits for one stalls for hours after the run has finished.
+  Start PC runs with `--name <topic>` so the report lands in
+  `sims-results/<topic>.txt`, ask the PC for only a short summary back, and
+  in the same turn schedule a check-in (`send_later`) for the expected
+  runtime plus about 15 minutes. When it fires, read the report file
+  yourself: its first line says Running, Finished or Failed.
+  [docs/tooling.md](docs/tooling.md#runs-on-the-pc) has the steps.
 - **Code beats docs, and dated beats undated.** If a doc and the code
   disagree, the code is right: fix the doc in your PR. Design docs record
   intent; their status line (with its date) says how much is built, and the
