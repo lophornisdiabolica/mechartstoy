@@ -11,12 +11,15 @@ import { SimContext } from './context';
  * stretched with it), longer in the reach and harder in the bite, up to
  * `most` times the size it hatched at. It hatches small, so the early
  * fight is the cult's, and it can only grow so fast (`perMinute`), however
- * much it eats, so it has to live a while to grow big. Beaten, it falls
+ * much it eats (one hatched late in a battle gets a head start on that, so
+ * it can feed up fast where the fighting has left wrecks). Beaten, it falls
  * back to its shrine to mend (UnitDef.retreats, see retreat.ts).
  */
 
 /** Seconds between bites. */
 const TICK = 0.5;
+/** Share of the battle before a Leviathan hatched that counts toward how big it may grow yet (see grows.perMinute). */
+const HEAD_START = 0.35;
 
 /** The Leviathan feeding and growing. */
 export function leviathanSystem(ctx: SimContext): System {
@@ -42,7 +45,10 @@ export function leviathanSystem(ctx: SimContext): System {
           size(world, e, grows.from);
         }
         // As big as it's allowed to be yet.
-        const most = Math.min(grows.most, grows.from + (grows.perMinute * (world.time - hatched.get(e)!)) / 60);
+        // How big it's allowed to grow counts HEAD_START of the battle before it hatched as well as its own life:
+        // a Leviathan hatched to replace a fallen one can feed quickly up toward the size the first was reaching.
+        const lived = world.time - hatched.get(e)! * (1 - HEAD_START);
+        const most = Math.min(grows.most, grows.from + (grows.perMinute * lived) / 60);
         if (r.scale >= most) continue;
         const t = world.req(e, Transform);
         const bite = ctx.wreckage.take(t.x, t.z, grows.radius * r.scale, grows.rate * spell);

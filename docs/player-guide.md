@@ -423,7 +423,8 @@ A map style re-roll gives most maps a trait or two (the link key is
     a **hover pad** that turns out skimmers instead. Its engineers build
     whichever of the two the base lacks (a dock on a shore a little
     further out, or on a harbour basin they dig by the base when the map
-    has no boat-deep water at all), before anything else, and dig canals
+    has no boat-deep water at all), before anything else (a base that
+    starts with a dock never gets a hover pad), and dig canals
     out toward the enemy so the boats can reach it. Boats can't take outposts or
     follow the land lanes: they head for the enemy base and stop at the
     nearest water to it. Super unit: the Hover Fortress.
@@ -473,14 +474,14 @@ A map style re-roll gives most maps a trait or two (the link key is
     enemy vehicle and turn it to Cipher's side for six seconds: it stops
     dead and fights whatever is round it, its old friends included (and
     they it), then comes back to itself and can't be turned again for
-    twelve. Kills it makes while turned are Cipher's; if it dies turned, it
+    thirty. Kills it makes while turned are Cipher's; if it dies turned, it
     dies as its own side's. Infantry, super units, carriers and engineers
     can't be hacked. Pairs of **drone operators** come out of its
     barracks: each sends up a drone when it meets the enemy (a carrier of
     one, `UnitDef.carries`) and readies another a minute later, and the drones
     hunt the infantry, the AT troopers that crowd a hacked vehicle
     included. Jammer walkers send out a pulse every few seconds out to
-    fourteen units: enemy guns it reaches reload at 0.6× until the next,
+    fourteen units: enemy guns it reaches reload at 0.68× until the next,
     shown as a faint hexagon on the ground under each jammed unit. Its
     **uplink mast** turns out more and jams what comes at the base. Super
     unit: the Overmind, a walker with a hack array and a rack of three

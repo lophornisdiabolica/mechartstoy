@@ -68,6 +68,12 @@ These come from the owner's decisions across the design docs.
   fixed by how it fights before its numbers are touched. Stark rules are
   fine (gas hurts infantry, not tanks); damage-type multiplier tables
   aren't.
+- **Every doctrine in the same band, on every ground.** In open 1v1
+  battles each doctrine aims for 45-55% overall and 30-70% on each map
+  type (medium, wet, dry, hilly, rugged), boss doctrines such as
+  Leviathan included: a boss gets its edge from extra campaign techs, not
+  from its sandbox numbers. A doctrine that owns one kind of ground would
+  be nearly unbeatable in the provinces that keep fighting on it.
 - **Emergent over scripted.** Interesting behaviour from simple rules is
   one of the best things to find in play. Synergies that emerge stay, and
   testing adapts to them.

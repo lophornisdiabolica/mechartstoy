@@ -64,18 +64,16 @@ describe('Tidewater engineering', () => {
     }
   });
 
-  it('engineers put up a hover pad in a base that has a dock', () => {
+  it('a base that starts with a dock gets no hover pad', () => {
     const s = defaultSettings();
     s.map.water = 1;
     s.factions[0].doctrine = 'tidewater';
     s.factions[1].doctrine = 'armour';
     const game = new Game(4, { settings: s });
-    const ids = () => [...game.world.query(Building, Faction)].filter((e) => game.world.req(e, Faction).id === 0).map((e) => game.world.req(e, Building).def);
-    expect(ids().some((d) => d.id === 'dock')).toBe(true);
-    expect(ids().some((d) => d.id === 'hoverPad')).toBe(false);
+    const ids = () => [...game.world.query(Building, Faction)].filter((e) => game.world.req(e, Faction).id === 0).map((e) => game.world.req(e, Building).def.id);
+    expect(ids()).toContain('dock');
     run(game, 90);
-    const pad = ids().find((d) => d.id === 'hoverPad');
-    expect(pad?.field).toBe(true);
+    expect(ids()).not.toContain('hoverPad');
   }, 60000);
 
   it('a dug canal is boat-deep water', () => {

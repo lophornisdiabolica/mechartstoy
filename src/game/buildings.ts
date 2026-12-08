@@ -405,7 +405,7 @@ export const BUILDING_DEFS = {
     radius: 2.4,
     height: 4.5,
     production: { table: [{ unit: 'hackVan', weight: 1, count: 1 }, { unit: 'jammer', weight: 1, count: 1 }], interval: 34 },
-    jam: { radius: 16, pace: 0.6, every: 3 },
+    jam: { radius: 16, pace: 0.68, every: 3 },
     rebuildDelay: 40,
     buildTime: 10,
   },
