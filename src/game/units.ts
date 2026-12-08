@@ -312,7 +312,8 @@ export interface UnitDef {
    * Leviathan (see leviathan.ts): it eats the wrecks within `radius` (times
    * its size) at `rate` a second, growing `perWreck` in size for each
    * tank-sized wreck, from `from` up to `most` times its model's size, but
-   * never more than `perMinute` a minute since it hatched.
+   * never more than `perMinute` a minute since it hatched, plus a head start
+   * for the battle before that.
    */
   grows?: { radius: number; rate: number; perWreck: number; from: number; most: number; perMinute: number };
   /**
@@ -2800,7 +2801,7 @@ export const UNIT_DEFS = {
     wreckTime: 45,
     siege: true,
   },
-  // Leviathan (silly): one giant creature that grows by eating wrecks, and its cult (see leviathan.ts).
+  // Leviathan: one giant creature that grows by eating wrecks, and its cult (see leviathan.ts).
   leviathan: {
     id: 'leviathan',
     name: 'Leviathan',
