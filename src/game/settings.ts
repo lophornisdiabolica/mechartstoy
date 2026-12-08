@@ -415,7 +415,7 @@ export function defaultSettings(): BattleSettings {
       reserve: true,
       shortcuts: true,
       shoreGuard: true,
-      bleed: false,
+      bleed: true,
       highGround: false,
       pounce: false,
     },

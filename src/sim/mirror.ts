@@ -640,7 +640,10 @@ export class SimView {
     ctx.offensive.plansState = s.plans;
     ctx.outcome = s.outcome;
     if (s.pools && ctx.pools) ctx.pools.state = s.pools;
-    if (s.commander) ctx.commander.state = s.commander;
+    if (s.commander) {
+      ctx.commander.state = s.commander;
+      ctx.lanes.shifts = [...ctx.commander.rallyShifts];
+    }
     ctx.god.blessings = s.god;
     if (s.fire) ctx.fire.apply(s.fire);
     if (s.frost) ctx.frost.apply(s.frost);

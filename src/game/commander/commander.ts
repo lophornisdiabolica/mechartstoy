@@ -11,6 +11,7 @@ import { Avoidance, ThreatMap } from './threats';
 import { JobKind, Roles } from './roles';
 import { TaskForce, TaskForces } from './taskForces';
 import { Hunt, Hunts } from './hunts';
+import { Bleeding } from './bleed';
 import { Watch } from './watch';
 import { Flanks } from './flanks';
 import { Charges } from './charges';
@@ -96,18 +97,24 @@ export interface CommanderState {
   forces: TaskForce[];
   hunts: Hunt[];
   updatedAt: number;
+  /** Each side's rally points' shift (see bleed.ts), for the page's lanes overlay. */
+  rallyShifts?: ({ x: number; z: number } | null)[];
 }
 
 /** Every side's picture, plus the map's key places. Lives in SimContext.commander. */
 export class Commander {
   readonly sides: SidePicture[];
   places: Place[] = [];
+  /** Copied from the lanes each update, for the page (see CommanderState.rallyShifts). */
+  rallyShifts: ({ x: number; z: number } | null)[] = [];
   /** Sim time of the last refresh. */
   updatedAt = -Infinity;
   /** The strength map (worker only: the page's copy isn't kept up to date). */
   readonly strength: StrengthMap;
   /** Squads sent off on jobs of their own between attacks. */
   readonly taskForces = new TaskForces();
+  /** Rally points moved out of reach of fire the army can't answer, and sides that go early instead of bleeding (see bleed.ts; worker only). */
+  readonly bleeding = new Bleeding();
   /** Squads sent to kill long-range guns shelling their side (see hunts.ts). */
   readonly hunts = new Hunts();
   /** Guards, pickets and interceptions against raiders (see watch.ts; worker only). */
@@ -193,6 +200,8 @@ export class Commander {
       }
       this.sides[f].needs = needsOf(this.sides[f]);
     }
+    this.bleeding.update(world, ctx);
+    this.rallyShifts = [...ctx.lanes.shifts];
     this.taskForces.update(world, ctx);
     const force = (q: number) => this.taskForces.forSquad(q) !== undefined;
     this.hunts.update(world, ctx, (q) => force(q) || this.watch.forSquad(q) !== undefined || this.flanks.forSquad(q) !== undefined);
@@ -269,7 +278,7 @@ export class Commander {
 
   /** What the page shows (see sim/mirror.ts): everything but the strength map. */
   get state(): CommanderState {
-    return { sides: this.sides, places: this.places, forces: this.taskForces.state, hunts: this.hunts.state, updatedAt: this.updatedAt };
+    return { sides: this.sides, places: this.places, forces: this.taskForces.state, hunts: this.hunts.state, updatedAt: this.updatedAt, rallyShifts: this.rallyShifts };
   }
 
   set state(s: CommanderState) {
@@ -277,6 +286,7 @@ export class Commander {
     this.places = s.places;
     this.taskForces.state = s.forces;
     this.hunts.state = s.hunts ?? [];
+    this.rallyShifts = s.rallyShifts ?? [];
     this.updatedAt = s.updatedAt;
   }
 }

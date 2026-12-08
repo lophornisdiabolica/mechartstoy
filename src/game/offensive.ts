@@ -284,9 +284,12 @@ export class Offensive {
       const style = members.reduce((sum, f) => sum + STYLES[ctx.settings.factions[f]?.style ?? 'balanced'].margin, 0) / members.length;
       // King of the hill: the closer the holder is to winning, the less of an edge a team waits for, and the smaller an army it goes with.
       const urgency = hillUrgency(ctx, members[0]);
-      plan.need = this.defence(world, ctx, target, members[0]) * this.margin((time - plan.since) * (1 + relays)) * style * (1 - 0.5 * urgency);
+      // Bleeding at the rally point to fire it can't answer, even after moving back: it goes with what it has, at the least margin (see commander/bleed.ts).
+      const bleeding = members.some((f) => ctx.commander.bleeding.urgent[f]);
+      const waited = bleeding ? Infinity : time - plan.since;
+      plan.need = this.defence(world, ctx, target, members[0]) * this.margin(waited * (1 + relays)) * style * (1 - 0.5 * urgency);
       const units = members.reduce((s, f) => s + count[f], 0);
-      const cap = members.reduce((s, f) => s + armyCap(ctx, f), 0) * (1 - 0.5 * urgency) * this.armyShare(time - plan.since);
+      const cap = members.reduce((s, f) => s + armyCap(ctx, f), 0) * (1 - 0.5 * urgency) * this.armyShare(waited);
       plan.ready = Math.min(1, plan.need > 0 ? plan.army / plan.need : 1, cap > 0 ? units / cap : 1);
       if (units >= cap && plan.army >= plan.need) {
         plan.state = 'attacking';
