@@ -110,6 +110,7 @@ describe('lanes', () => {
     for (let seed = 1; seed <= 8; seed++) {
       const flat = defaultSettings();
       flat.map.hills = 2;
+      flat.armies.highGround = false;
       const crest = defaultSettings();
       crest.map.hills = 2;
       crest.armies.highGround = true;

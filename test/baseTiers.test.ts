@@ -12,6 +12,8 @@ function withTier(tier: BaseTier | undefined, seed = 7, edge?: MapEdge, opening?
   if (opening !== undefined) s.armies.startingArmy = opening;
   if (tier) s.factions[0].base = tier;
   if (edge) s.factions[1].edge = edge;
+  // Opening armies spawn round the rally point: keep it where it was, so only the tier changes the count.
+  s.armies.highGround = false;
   return new Game(seed, { settings: s });
 }
 
