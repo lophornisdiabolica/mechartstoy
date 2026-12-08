@@ -233,6 +233,8 @@ describe('route upkeep', () => {
     const s = game.field.baseSites[0];
     // A wall of houses with a gap, so the way there needs planning.
     for (const dz of [-9, -6, -3, 3, 6, 9]) spawnBuilding(game.world, game.ctx, BUILDING_DEFS.house, 1, s.x, s.z + dz, 0);
+    // Rally points are worked out once, on first use (the Commander's first look at them plans a route each).
+    for (let a = 0; a < game.ctx.sides.count; a++) for (let b = 0; b < game.ctx.sides.count; b++) if (a !== b) game.ctx.lanes.rally(a, b, 0);
     const plans = vi.spyOn(game.ctx.navs.land, 'findPath');
     const squad = [0, 0.05, 0.1, 0.15].map((d) => puppet(game, 'tank', s.x - 8 + d, s.z + 2 + d));
     for (const e of squad) goTo(game, e, s.x + 8, s.z + 2);
