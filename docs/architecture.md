@@ -45,7 +45,10 @@ trees and the side, outpost and order state (`src/sim/mirror.ts`). The
 renderer and UI read the view exactly as they'd read the real game, and
 player commands (rally, stance, dropping units, live settings) go to the
 worker through `Game.command`. A page feature that reads something new
-from the battle adds it to what mirror.ts copies. `?worker=0` plays the
+from the battle adds it to what mirror.ts copies. What only one entity
+needs, the page asks for by entity instead and the worker sends it with
+each frame: the unit camera's goal, and the inspect panel's progress
+circles (`game/readiness.ts`, `Frame.readiness`). `?worker=0` plays the
 battle on the page instead, as before.
 
 A battle starts from `BattleSettings` (`game/settings.ts`: everything the
@@ -125,6 +128,7 @@ src/
     god.ts           god powers (airstrikes, quakes, land brush, drops, blessings)
     tournament.ts, variety.ts, rollables.ts, identity.ts, factions.ts   between-battle variety
     stats.ts         battle stats, from events only
+    readiness.ts     how ready each weapon, ability and build is, for the inspect panel (read only)
     systems/         one file per core system (ai, movement, targeting, weapons, projectiles, ...)
     commander/       each side's AI above the squads (see systems/battle-ai.md)
   campaign/  the strategic layer (see systems/campaign.md)
@@ -148,7 +152,7 @@ src/
   ui/        mainMenu.ts (the first screen), setupScreen.ts, campaignScreen.ts, settingsMenu.ts,
              encyclopedia.ts + encyclopediaText.ts (doctrines and units, read from the game data),
              controls.ts, godPanel.ts, ticker.ts, voices.ts, perfOverlay.ts, photoMode.ts, keybinds.ts (rebindable keys),
-             modelViewer.ts, settingsUrl.ts (settings <-> link), ...
+             modelViewer.ts, readinessDial.ts, settingsUrl.ts (settings <-> link), ...
   app.ts     session flow · main.ts  entry point
 scripts/     the npm run tools (thin wrappers over src/sim and src/campaign)
 test/        vitest, one file per feature; all headless

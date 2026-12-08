@@ -76,7 +76,7 @@ export function restartSuperBuilds(world: World, ctx: SimContext, faction: numbe
     const p = world.req(e, Producer);
     if (flagship) {
       if (p.flagship !== undefined && p.flagshipInterval !== undefined) p.flagshipTimer = Math.max(p.flagshipTimer ?? 0, p.flagshipInterval);
-    } else if (p.table.some((entry) => ctx.units[entry.unit].category === 'super')) p.timer = Math.max(p.timer, p.interval);
+    } else if (p.table.some((entry) => ctx.units[entry.unit].category === 'super') && p.timer < p.interval) p.timer = p.period = p.interval;
   }
 }
 
@@ -180,6 +180,7 @@ export function productionSystem(ctx: SimContext): System {
         // A side's techs can speed up the next batch after one of a kind (see overrides.ts).
         const mods = ctx.mods?.[faction];
         if (mods) producer.timer /= mods.build(ctx.units[entry.unit].category);
+        producer.period = producer.timer;
         // Boats need a free berth rather than vehicle cap (see BOAT_BERTHS); their stand-in needs the cap.
         const first = ctx.units[entry.unit];
         const standIn = entry.ifDry ? ctx.units[entry.ifDry] : null;

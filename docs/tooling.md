@@ -38,13 +38,6 @@ cloud sessions. In a cloud session, keep to probes: duels, single battles,
 4 cores; the PC about 12, and 504 battles took it 49 minutes on 11
 workers).
 
-On the PC, a Claude thread runs through Remote Control in its own git
-worktree (`../mechartstoy-sims`, at the pushed branch) so the owner's
-working copy is never touched, and uses about half the cores (`--workers
-5`) since two threads may share it. The PC can't push or hand files back,
-so ask it for only the tables you need (per doctrine, map, length, weapon);
-for bigger outputs it sends them gzipped and base64-encoded in its message.
-
 How big a run a question needs: about 80 battles tells 8% from 25% (±11%);
 cap tuning sweeps at 60 to 80 battles per variant with `--battles`.
 `--latin` plays every doctrine pairing, 231 battles per variant with 22
@@ -52,6 +45,46 @@ doctrines, so use it only when the per-doctrine table is the point. Say
 how many battles and how long before starting a run. See
 [design/balance-testing.md](design/balance-testing.md) for how balance
 experiments are designed and how big a run a question needs.
+
+### Runs on the PC
+
+On the PC, a Claude thread runs through Remote Control in its own git
+worktree (`../mechartstoy-sims`, at the pushed branch) so the owner's
+working copy is never touched, and uses about half the cores (`--workers
+5`) since two threads may share it. The PC can't push.
+
+Never wait on the PC's reply to learn a run's results. Replies get lost,
+and a thread waiting for one stalls long after the run has finished. Read
+the results from a file instead:
+
+1. **Name the run.** Have the PC start it with `--name <topic>` (say
+   `terrain-pass3`), so its report is `sims-results/<topic>.txt` in the
+   sims worktree, next to `<topic>.json` and `.csv`. The report is
+   everything the run prints, and its first line is the run's state:
+   `Running: 140 of 231 battles done, updated <time>`, `Finished at
+   <time>` or `Failed at <time>: <error>`. While running it's rewritten
+   at most every 10 seconds.
+2. **Ask for a short summary back,** a few lines: the report's path, the
+   first line, and the one or two numbers the question turns on. Never
+   the full tables, and no base64.
+3. **Schedule a check-in** for yourself (`send_later`) in the same turn,
+   for the expected runtime plus about 15 minutes (about 300 battles per
+   PC-hour at `--workers 5`), then end the turn. Don't keep the turn open
+   waiting.
+4. **When the check-in or the reply comes, read the file yourself.** With
+   folder access to `C:\Users\jbt74\Documents\mechartstoy-sims` (request
+   it once with `device_request_folder_access` if `list_devices` doesn't
+   show it approved), stage `sims-results/<topic>.txt` with
+   `device_stage_files` and read it. If it says `Finished`, the tables are
+   all there. If `Running` and updated recently, schedule another check-in
+   for the battles left. If `Failed`, or `Running` but not updated for
+   several minutes (the run was killed), look at the Remote Control
+   session and start the run again: battles are saved only when a run
+   ends, so a killed run has to be played over.
+
+Any other `npm run sims` command (duels, `--battle`, `--compare`,
+`--pool`) also saves its report, as `sims-results/<date-time>.txt` or
+`<name>.txt`, so the same steps work for them.
 
 ## Balance runs: `npm run sims`
 
@@ -187,7 +220,7 @@ To watch a battle at a particular point, add `&at=25m` (or `90s`, or
 that point in the worker, and plays on from there.
 
 Every battle is saved to
-`sims-results/` (JSON and CSV) with a link that replays it in the browser:
+`sims-results/` (JSON and CSV, and the printed report as .txt) with a link that replays it in the browser:
 each battle's seed is named after its scenario and number (`1v1-7`), so the
 same battle plays out the same way on any machine. The scenarios live in
 `src/sim/simulate.ts`; PRs that change the balance add to them and say which

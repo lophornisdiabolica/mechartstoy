@@ -312,7 +312,8 @@ export interface UnitDef {
    * Leviathan (see leviathan.ts): it eats the wrecks within `radius` (times
    * its size) at `rate` a second, growing `perWreck` in size for each
    * tank-sized wreck, from `from` up to `most` times its model's size, but
-   * never more than `perMinute` a minute since it hatched.
+   * never more than `perMinute` a minute since it hatched, plus a head start
+   * for the battle before that.
    */
   grows?: { radius: number; rate: number; perWreck: number; from: number; most: number; perMinute: number };
   /**
@@ -1858,7 +1859,7 @@ export const UNIT_DEFS = {
     turretTurnRate: 2.6,
     weapon: weapon({ name: 'Twin guns', range: 13, damage: 9, cooldown: 1.4, burst: 2, burstGap: 0.15, projectile: 'bullet', speed: 55, splash: 0.3, spread: 0.06, muzzleHeight: 1.7 }),
     // Its mast sends out a pulse every few seconds: enemy guns it reaches reload slowly until the next.
-    jam: { radius: 14, pace: 0.6, every: 3 },
+    jam: { radius: 14, pace: 0.68, every: 3 },
     wreckTime: 15,
     siege: false,
   },
@@ -1881,7 +1882,7 @@ export const UNIT_DEFS = {
     weapon: weapon({ name: 'Twin cannons', range: 18, damage: 40, cooldown: 3.6, burst: 2, burstGap: 0.3, projectile: 'shell', speed: 40, splash: 1.3, spread: 0.06, muzzleHeight: 3.3 }),
     // A hack array on its back turns enemy vehicles for longer than the trucks do, and often.
     mounts: [{ weapon: weapon({ name: 'Hack array', range: 16, damage: 0, cooldown: 6, projectile: 'hack', speed: 45, spread: 0, muzzleHeight: 4.8, hack: 8 }), mount: 'overmind#array', turnRate: 2 }],
-    jam: { radius: 13, pace: 0.6, every: 3 },
+    jam: { radius: 13, pace: 0.68, every: 3 },
     // And a rack of drones, sent up when it meets the enemy and readied again a while later.
     carries: { squad: [{ unit: 'drone', count: 2 }], every: 60 },
     wreckTime: 35,
@@ -2800,7 +2801,7 @@ export const UNIT_DEFS = {
     wreckTime: 45,
     siege: true,
   },
-  // Leviathan (silly): one giant creature that grows by eating wrecks, and its cult (see leviathan.ts).
+  // Leviathan: one giant creature that grows by eating wrecks, and its cult (see leviathan.ts).
   leviathan: {
     id: 'leviathan',
     name: 'Leviathan',

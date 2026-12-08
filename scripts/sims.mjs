@@ -1,12 +1,15 @@
 // Plays the balance scenarios in src/sim/simulate.ts headlessly, in parallel,
 // and prints a stats table. Run with `npm run sims`; `npm run sims -- --help`
 // lists the options. Results (every battle, with a replay link) are saved
-// under sims-results/.
+// under sims-results/, and so is the printed report (NAME.txt), kept up to date
+// while battles play, so whoever started a run on another machine can read how
+// far it got and its tables from the file instead of waiting on a message.
 import { execFileSync, execSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { format } from 'node:util';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { runnerImport } from 'vite';
 
@@ -119,11 +122,16 @@ Plays battles headlessly at full speed and prints stats per scenario.
                      and compare the two with --compare's report. It's
                      checked out into a temporary copy, played first with
                      the same options, then removed; both runs are saved
+  --name NAME        save this run as sims-results/NAME.json, .csv and .txt
+                     instead of under the date and time (an earlier run of
+                     that name is replaced), so its files are easy to find
   --list             list the scenarios and stop
   --help             this text
 
 Results for every battle, with a link to replay it in the browser, are
-saved to sims-results/<date-time>.json and .csv. Win rates come with a 95%
+saved to sims-results/<date-time>.json and .csv. What's printed is saved as
+sims-results/<date-time>.txt: its first line says whether the run is still
+going (and how many battles are done), finished or failed. Win rates come with a 95%
 margin of error (±): differences inside it are likely noise.`;
 
 function parseArgs(argv) {
@@ -195,6 +203,10 @@ function parseArgs(argv) {
     else if (a === '--every') opts.every = parseSeconds(argv[++i]);
     else if (a === '--minutes') opts.minutes = Math.max(1, Number(argv[++i]));
     else if (a === '--baseline') opts.baseline = argv[++i];
+    else if (a === '--name') {
+      opts.name = argv[++i];
+      if (!/^[\w.-]+$/.test(opts.name ?? '')) throw new Error('--name takes letters, digits, -, _ and . only');
+    }
     else if (a === '--pool') {
       opts.pool = [];
       while (i + 1 < argv.length && !argv[i + 1].startsWith('--')) opts.pool.push(argv[++i]);
@@ -207,6 +219,7 @@ function parseArgs(argv) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) return console.log(HELP);
+  if (!opts.list) report = startReport(opts);
   const sim = await load();
   if (opts.compare) {
     const [before, after] = opts.compare.map((f) => {
@@ -287,6 +300,7 @@ async function main() {
           results.push(msg.result);
           const r = msg.result;
           const outcome = r.winner !== null ? `team ${r.winner} won` : r.decided ? 'draw' : 'no winner';
+          report?.progress(results.length, jobs.length);
           console.error(`[${results.length}/${jobs.length}] ${r.seed}${r.map ? ` (${r.map})` : ''}${r.variant ? ` [${r.variant}]` : ''}: ${r.minutes.toFixed(1)} min, ${outcome}`);
           feed();
         });
@@ -349,7 +363,7 @@ async function main() {
   if (opts.set) console.log(`Settings changed for every battle: ${opts.set}`);
   console.log(`Took ${((Date.now() - started) / 60000).toFixed(1)} minutes.`);
 
-  const stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
+  const stamp = report.name;
   const dir = join(root, 'sims-results');
   mkdirSync(dir, { recursive: true });
   const run = { set: opts.set, maps: opts.maps, sweep: opts.sweep, latin: opts.latin, offset: opts.offset, commit: gitCommit(), summaries, battles: results };
@@ -363,7 +377,7 @@ async function main() {
   ].join('\n');
   writeFileSync(join(dir, `${stamp}.csv`), csv + '\n');
   writeFileSync(join(dir, `${stamp}-units.csv`), sim.unitsCsv(results));
-  console.log(`Saved sims-results/${stamp}.json, .csv and -units.csv. Compare two runs with --compare.`);
+  console.log(`Saved sims-results/${stamp}.json, .csv, -units.csv and .txt. Compare two runs with --compare.`);
   const longest = summaries.filter((s) => !eternal.has(s.scenario)).sort((a, b) => b.longest - a.longest)[0];
   const replay = longest && results.find((r) => r.seed === longest.longestSeed);
   if (replay) console.log(`To watch one, run \`npm run dev\` and open its link, e.g. the longest (${replay.seed}): http://localhost:5173/?${replay.link}`);
@@ -404,7 +418,8 @@ function baselineRun(ref) {
     const args = [];
     const argv = process.argv.slice(2);
     for (let i = 0; i < argv.length; i++) {
-      if (argv[i] === '--baseline') i++;
+      // --name stays with this run: the baseline's is copied under its own name below.
+      if (argv[i] === '--baseline' || argv[i] === '--name') i++;
       else args.push(argv[i]);
     }
     const r = spawnSync(process.execPath, [join(dir, 'scripts/sims.mjs'), ...args], { cwd: dir, stdio: ['ignore', 'pipe', 'inherit'] });
@@ -542,11 +557,52 @@ async function workerMain() {
   parentPort.postMessage({ ready: true });
 }
 
+/**
+ * The run's report: everything main() prints to stdout, also written to
+ * sims-results/NAME.txt. The first line is the run's state, "Running" (with
+ * battles done and when it was last updated), "Finished" or "Failed", so a
+ * thread that started the run on another machine can tell from the file alone
+ * whether to read the tables, wait longer or look into a crash.
+ */
+let report = null;
+
+function startReport(opts) {
+  const name = opts.name ?? new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
+  const file = join(root, 'sims-results', `${name}.txt`);
+  mkdirSync(dirname(file), { recursive: true });
+  const command = ['npm run sims --', ...process.argv.slice(2).map((a) => (/[\s&;"]/.test(a) ? JSON.stringify(a) : a))].join(' ');
+  const header = [`Command: ${command}`, `Commit: ${gitCommit() || 'unknown'}`, `Started: ${new Date().toISOString()}`];
+  const lines = [];
+  const print = console.log;
+  console.log = (...args) => {
+    lines.push(format(...args));
+    print(...args);
+  };
+  const write = (state) => writeFileSync(file, [state, ...header, '', ...lines].join('\n') + '\n');
+  let last = 0;
+  write(`Running: started, updated ${new Date().toISOString()}.`);
+  return {
+    name,
+    progress(done, total) {
+      // At most every 10 s: a big run finishes several battles a second.
+      if (Date.now() - last < 10000 && done < total) return;
+      last = Date.now();
+      write(`Running: ${done} of ${total} battles done, updated ${new Date().toISOString()}.`);
+    },
+    finish: () => write(`Finished at ${new Date().toISOString()}.`),
+    fail: (e) => write(`Failed at ${new Date().toISOString()}: ${e?.message ?? e}`),
+  };
+}
+
 if (isMainThread) {
-  main().catch((e) => {
-    console.error(e.message ?? e);
-    process.exit(1);
-  });
+  main().then(
+    () => report?.finish(),
+    (e) => {
+      console.error(e.message ?? e);
+      report?.fail(e);
+      process.exit(1);
+    },
+  );
 } else if (workerData?.worker) {
   workerMain();
 }

@@ -18,7 +18,7 @@ import type { JamDef } from './units';
  */
 
 /** Seconds after it comes back that a hacked vehicle can't be turned again. */
-export const HACK_PROOF = 12;
+export const HACK_PROOF = 30;
 /** A pulse jams for this much longer than the time to the jammer's next one, so it doesn't flicker. */
 const JAM_HOLD = 0.3;
 
@@ -118,6 +118,7 @@ export function hackSystem(ctx: SimContext): System {
           pulseAt.set(e, world.time + (e % 7) * (jam.every / 7));
           return;
         }
+        ctx.timers.set(e, 'Jamming pulse', 1 - (at - world.time) / jam.every);
         if (world.time < at) return;
         pulseAt.set(e, at + jam.every);
         jamAround(world, ctx, e, jam);
@@ -130,7 +131,11 @@ export function hackSystem(ctx: SimContext): System {
         const jam = world.req(e, Building).def.jam;
         if (jam && !world.has(e, Construction)) pulse(e, jam);
       }
-      for (const e of pulseAt.keys()) if (!world.isAlive(e) || !world.has(e, Transform)) pulseAt.delete(e);
+      for (const e of pulseAt.keys()) {
+        if (world.isAlive(e) && world.has(e, Transform)) continue;
+        pulseAt.delete(e);
+        ctx.timers.drop(e);
+      }
     },
   };
 }

@@ -64,6 +64,7 @@ self.onmessage = (ev: MessageEvent<ToSim>) => {
     else if (m.type === 'settings') host.settings(m.settings);
     else if (m.type === 'routes') host.routes = m.on;
     else if (m.type === 'watch') host.watch = m.entity;
+    else if (m.type === 'inspect') host.inspect = m.entity;
     else if (m.type === 'step') {
       if (skipping > 0) waiting = m;
       else answer(m);
