@@ -425,6 +425,8 @@ export interface Producer {
   interval: number;
   /** Seconds until the next batch. */
   timer: number;
+  /** What `timer` counted down from, for the inspect panel's progress circle (see readiness.ts); `interval` until the first batch. */
+  period?: number;
   /**
    * A super unit it builds on a slow timer of its own, beside its usual
    * batches (Tidewater's dock and its Dreadnought; see DoctrineDef.production).

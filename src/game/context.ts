@@ -1,4 +1,5 @@
 import type { SideMods } from './overrides';
+import type { AbilityTimers } from './readiness';
 import type { Pools, WithdrawReason } from './pools';
 import type { TraitState } from './traits';
 import type { BridgeWear } from './bridges';
@@ -223,6 +224,8 @@ export interface SimContext {
   squads: number;
   /** Infantry squads' line-ups by squad id, for refilling them (see territory.ts). */
   rosters: Map<number, SquadRoster>;
+  /** Abilities' clocks kept inside systems, posted for the inspect panel (see readiness.ts). Read only by the UI. */
+  timers: AbilityTimers;
   /** How far the battle has escalated, per effect (see tide.escalate); 0 at the start. */
   escalation: { tide: number; siege: number };
   /** Set once a conquest battle is decided. */

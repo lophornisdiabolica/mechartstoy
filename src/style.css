@@ -231,6 +231,23 @@ body {
   margin-top: 2px;
 }
 
+/* Progress circles after weapons, abilities and builds (see ui/readinessDial.ts). */
+#panel .inspect .dial {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-left: 5px;
+  vertical-align: -1px;
+  border-radius: 50%;
+  background: conic-gradient(#cfe0f0 calc(var(--p) * 1turn), rgba(255, 255, 255, 0.12) 0);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+#panel .inspect .dial.ready {
+  background: #e8d27a;
+  box-shadow: 0 0 4px rgba(232, 210, 122, 0.55);
+}
+
 #panel .inspect .hp {
   height: 6px;
   margin-top: 6px;

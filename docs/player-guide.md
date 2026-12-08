@@ -597,7 +597,13 @@ drawn around the part of the map in view either way. **Resolution**
 Full / ¾ / ½ draws the battle with fewer pixels and scales it up, for big
 or high-DPI screens and slower GPUs. These are remembered
 in this browser rather than in the battle link. Click any unit or building
-to inspect it.
+to inspect it. A small circle after each weapon, ability and build fills
+as it reloads, recharges or comes along, and turns solid gold when it's
+ready and waiting: one per weapon on a unit with several (a Leviathan has
+four), the next batch and any flagship on a building that makes units,
+and shields, squads aboard a carrier, ammo and rearming, clockwork,
+stealth, jamming pulses, holograms and a fabricator's salvage where a
+unit has them. Hover a circle for its percentage.
 
 ### God powers
 

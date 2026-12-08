@@ -118,6 +118,7 @@ export function hackSystem(ctx: SimContext): System {
           pulseAt.set(e, world.time + (e % 7) * (jam.every / 7));
           return;
         }
+        ctx.timers.set(e, 'Jamming pulse', 1 - (at - world.time) / jam.every);
         if (world.time < at) return;
         pulseAt.set(e, at + jam.every);
         jamAround(world, ctx, e, jam);
@@ -130,7 +131,11 @@ export function hackSystem(ctx: SimContext): System {
         const jam = world.req(e, Building).def.jam;
         if (jam && !world.has(e, Construction)) pulse(e, jam);
       }
-      for (const e of pulseAt.keys()) if (!world.isAlive(e) || !world.has(e, Transform)) pulseAt.delete(e);
+      for (const e of pulseAt.keys()) {
+        if (world.isAlive(e) && world.has(e, Transform)) continue;
+        pulseAt.delete(e);
+        ctx.timers.drop(e);
+      }
     },
   };
 }

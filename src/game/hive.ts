@@ -43,7 +43,11 @@ export function hiveSystem(ctx: SimContext): System {
       const spell = acc;
       acc = 0;
       let counts: ReturnType<typeof countByCategory> | null = null;
-      for (const e of guts.keys()) if (!world.isAlive(e) || (!world.has(e, Unit) && !world.has(e, Building))) guts.delete(e);
+      for (const e of guts.keys()) {
+        if (world.isAlive(e) && (world.has(e, Unit) || world.has(e, Building))) continue;
+        guts.delete(e);
+        ctx.timers.drop(e);
+      }
       for (const e of world.query(Transform, Faction)) {
         const eats = world.get(e, Unit)?.def.eats ?? world.get(e, Building)?.def.eats;
         if (!eats || world.has(e, Construction) || world.has(e, Guard)) continue;
@@ -61,6 +65,7 @@ export function hiveSystem(ctx: SimContext): System {
             ctx.events.emit('chewed', { x: t.x, y: t.y, z: t.z, faction });
           }
         }
+        ctx.timers.set(e, `Next ${ctx.units[batch.unit as UnitId].name} batch (salvage)`, gut.store / batch.cost);
         if (gut.store < batch.cost) continue;
         counts ??= countByCategory(world, ctx.sides.count);
         const def = ctx.units[batch.unit as UnitId];
