@@ -1,0 +1,183 @@
+import type { DoctrineId } from '../game/doctrines';
+import type { UnitId } from '../game/units';
+
+/*
+ * The encyclopedia's words (see encyclopedia.ts): how each doctrine plays,
+ * and a line or two on each unit. Which units a doctrine fields, their stats
+ * and the doctrine's overview come from the game data, so they stay true on
+ * their own; this file is only the prose the data can't give.
+ * test/encyclopedia.test.ts fails when a doctrine or a unit it fields has no
+ * entry here, so a new doctrine or unit gets one when it's added.
+ */
+
+/** How a doctrine plays: what it's good at, what it wants, and what beats it. */
+export const PLAYSTYLE: Record<DoctrineId, string> = {
+  armour:
+    'A straight fight. Thick hulls win trades with almost anything head on, and the Lancer and Titan anchor every push. It has few soldiers to hold towns and woods, and it pays for that against swarms of infantry and anything that hits armour hard from range.',
+  raiders:
+    'Speed and numbers. Cheap trucks and buggies get everywhere first, swarm what they find and are replaced quickly. They melt against heavy armour and in narrow streets, so they win by hitting early and wide rather than by holding ground.',
+  legion:
+    'Infantry everywhere. Big squads soak up fire, hold towns and woods, and dig in behind trenches and walls while mortars shell whatever comes at them. Slow to break through a line of tanks, but very hard to shift once it has ground.',
+  bastion:
+    'Guns that outrange everyone. Howitzers and railguns sit back and shell the enemy as it comes, spotted by the mast, comms arrays and scout copters. It wants a slow battle the enemy has to walk into; fast raiders that reach the guns, or a lost spotter, hurt it most.',
+  talon:
+    'Walkers that go where tanks can’t. Packs of striders and spiders take hills, cliffs and walls in their stride and come from unexpected angles, with Warhounds as the heavy line. Light hulls mean it trades badly in an open slugging match.',
+  skyline:
+    'Air power. Most of its strength flies, so walls, rivers and terrain barely matter, and bombers and gunships hit wherever the fight is. Its ground army is thin, and an enemy with plenty of anti-air can ground it.',
+  tidewater:
+    'Water. Hover tanks and amphibious transports cross rivers and lakes freely, and missile boats and the Dreadnought hit from the water. On wet maps it outflanks everyone; on dry ones it is a modest tank army, digging canals to bring its boats in.',
+  firestorm:
+    'Close-range fire. Flame splashes, burns on and reaches round cover, so it clears towns and woods like nothing else and melts packed infantry. Everything has to get close first, and its fuel-laden units go up when they die, sometimes taking friends with them.',
+  aegis:
+    'Shields. Domes soak up direct fire so its tanks arrive at the fight fresh, and lance walkers cut through armour and enemy domes. Lobbed shells and flame fall straight through, so artillery and flamers are what crack it.',
+  rime:
+    'Slow them, then shatter them. Frost leaves the enemy crawling through its kill zone, where shard guns hit hardest. It is a defensive, grinding style; fire melts its frost, and anything that can wait it out takes the edge off.',
+  sabre:
+    'Hand-to-hand. Duelists and Reavers close the distance and cut armour apart up close, charging whatever they see. They take losses crossing open ground and struggle when they can’t reach their target, across water or under long-range guns.',
+  cipher:
+    'Turning the enemy against itself. Hacked vehicles fight their own side for a few seconds, drones hunt infantry, and jammers slow the enemy’s guns. Strongest against vehicle-heavy armies; infantry and super units can’t be hacked.',
+  veil:
+    'Hiding and confusion. Shades and ghost tanks are hard to see, and its haze makes the enemy’s shots scatter while its own fly true. Spotters (towers, scout copters, comms arrays) take that away, and its light infantry is fragile once found.',
+  zenith:
+    'Reinforcements from the sky. Squads drop at the front instead of walking from the base, and uplink trucks call orbital beams down on enemy clumps. It keeps a fight fed; kill the beacon runners and its reinforcements stop coming forward.',
+  hive:
+    'A swarm that eats the battlefield. Mites flood in and climb over everything, and fabricators turn wrecks into more of them, so long bloody fights make it stronger. Kill the fabricators early and it starves.',
+  nomad:
+    'A base that follows the army. Its crawler camps unfold close behind the front, so reinforcements arrive quickly and the wounded heal near the fight. Caught packing up or on the move, the camps are big, slow targets.',
+  antiquity:
+    'An ancient army against modern war, as a silly underdog. Lots of cheap units: shielded legionaries walk through rifle fire, ballistae and trebuchets punch from range, chariots and elephants charge. Up against real armour it is outclassed, and it knows it.',
+  tin:
+    'Clockwork toys, as a silly one. Everything stops now and then to wind its key, and a hard knock tips toys over. It fights in bursts and stalls at awkward moments, which is half the fun to watch.',
+  mirage:
+    'Decoys. Holograms move and shoot like real prism tanks but do no harm, so the enemy wastes its fire on them while the real tanks do the damage. Splash damage and patient targeting see through the trick.',
+  verdant:
+    'Growing the battlefield. Vines tangle enemies in place and seed mortars raise little thickets that block shots, so it shapes the ground to suit its tough walkers. At home in forests; fire burns its tangles away.',
+  lodestar:
+    'Scrap as ammunition. Magnet cranes throw the wrecks lying round them, so the longer a fight goes on, the harder it hits, and scrap walls give it cover. Early, on a clean field, it is short of things to throw.',
+  leviathan:
+    'One growing monster and its cult. The cultists, zealots and improvised trucks are weak, and mostly buy time for the Leviathan to eat wrecks and grow. Kill it young and the doctrine has little left; let it grow and it becomes a giant.',
+  bastionSpider:
+    'Bastion as usual, with its Siege Spider in place of the Fortress Walker: a giant howitzer that spots for itself and climbs over buildings to find a firing spot.',
+};
+
+/** A line or two on each unit: what it is and what it's for. */
+export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
+  // Shared by most doctrines.
+  trooper: 'Rifle infantry, the backbone of most squads. Cheap and many; they hold towns and woods and screen the tanks.',
+  atTrooper: 'Carries a missile launcher, one to a squad: the squad’s answer to tanks, and its missiles bring down aircraft too.',
+  scout: 'A light helicopter that roams ahead of the army, sees what’s coming and picks off stragglers. Bastion’s spot for its guns.',
+  tank: 'The standard battle tank: well armoured, with a cannon good against vehicles and buildings.',
+  strider: 'A quick two-legged walker with a machine gun that also reaches aircraft. Light armour, comes in pairs or packs.',
+  flakTank: 'An anti-aircraft tank whose scattered bursts bring down aircraft and catch a soldier or two on the ground.',
+  // Armour
+  lancer: 'A heavy tank with a long gun, from the tank depot. Slow, very tough and outranges ordinary tanks.',
+  titan: 'Armour’s super unit: a towering walker with missile racks that hit ground and air alike.',
+  // Raiders
+  mgTruck: 'A fast truck with a machine gun on the back. Shreds infantry and light aircraft, and comes in pairs.',
+  rocketTruck: 'Light artillery on wheels: rocket salvoes from well back, good against groups and buildings.',
+  buggy: 'A very fast, fragile buggy with a recoilless rifle, the Raiders’ way of hurting armour in numbers.',
+  landTrain: 'Raiders’ super unit: an armoured rocket battery on tracks, long and heavy, firing salvo after salvo.',
+  // Legion
+  mortar: 'A two-man mortar team that lobs shells over cover from behind the line. Can’t hit what’s close.',
+  carrier: 'An armoured squad carrier that brings a squad to the fight, drops it off and goes back for another.',
+  lightTank: 'A lighter, quicker tank: less armour and a smaller gun than a battle tank, but cheap to field.',
+  siegeCrawler: 'Legion’s super unit: a slow armoured crawler of heavy mortars that drops off a fresh squad every so often.',
+  // Bastion
+  howitzer: 'Long-range artillery that fires further than its crew can see; with a spotter it shells the enemy long before it arrives.',
+  railgun: 'A battery that fires flat, very fast armour-piercing slugs over a long range. Deadly against tanks, needs spotting.',
+  fortress: 'Bastion’s super unit: a huge slow walker with a heavy cannon that spots for every gun round it.',
+  siegeSpider: 'Bastion’s test super unit: a giant eight-legged howitzer that spots for itself and climbs over buildings.',
+  // Talon
+  spider: 'An eight-legged walker that takes any slope as easily as flat ground and climbs straight over walls and buildings. Shoots at aircraft too.',
+  warhound: 'A heavy four-legged walker with a cannon, Talon’s line breaker. Built at the mech forge.',
+  juggernaut: 'Talon’s super unit: a giant walker with missile racks that hit ground and air.',
+  // Skyline
+  flakWalker: 'A walker with a flak gun: Skyline’s anti-air and anti-infantry on the ground.',
+  gunship: 'A heavy helicopter that hovers over the fight firing rockets, then flies home to rearm.',
+  bomber: 'A plane that makes bombing runs straight over its target, then circles back. Can’t stop or hover.',
+  jet: 'A fast strike jet that makes gun runs on ground and air targets alike.',
+  airship: 'Skyline’s super unit: a slow armoured airship that launches drones into the fight.',
+  // Tidewater
+  amphib: 'An amphibious transport that carries a squad across land or water and drops it off near the enemy.',
+  skimmer: 'A hover tank that glides over water as easily as land. Quick, lighter than a battle tank.',
+  missileBoat: 'A fast boat with a missile launcher, built at the dock. Fights from the water and reaches aircraft.',
+  hoverFortress: 'Tidewater’s super unit from the mech bay: a big armoured hovercraft with missiles, at home on land or water.',
+  dreadnought: 'Tidewater’s battleship from the dock: huge, armoured and heavily gunned, but bound to the water.',
+  // Firestorm
+  flameTrooper: 'Infantry with a flamethrower. Short range, but the flames splash, keep burning and reach round cover.',
+  cinderWalker: 'A heavy flame walker that pours fire into towns and packed infantry.',
+  scorchBuggy: 'A fast buggy with a flamethrower that rushes in to set things alight. Explodes when it dies.',
+  inferno: 'Firestorm’s super unit: a giant walker with a huge flamethrower that turns the ground round it to fire.',
+  // Aegis
+  lanceWalker: 'A walker with an energy lance whose beam bores through armour and drains enemy domes fast.',
+  domeTruck: 'A truck that trails the tanks and throws an energy dome over them, soaking up enemy shots.',
+  citadel: 'Aegis’ super unit: a heavy beam walker under a dome of its own.',
+  // Rime
+  cryoTrooper: 'Infantry with a frost sprayer that freezes the ground and slows whatever stands on it.',
+  shardTank: 'A tank firing ice shards that frost what they hit, and do far more damage to anything standing on frost.',
+  freezerTruck: 'A truck that lobs frost canisters, laying wide frozen patches that slow the enemy.',
+  glacier: 'Rime’s super unit: a walker that freezes the ground round it as it goes.',
+  // Sabre
+  duelist: 'A quick little blade walker that fights hand to hand, with an arm cannon for what it can’t reach. Two to a vehicle slot.',
+  reaver: 'A heavy tank whose turret is a great axe arm. It smashes into tanks up close, with a hull machine gun as backup.',
+  colossus: 'Sabre’s super unit: a giant whose hammer fists sweep everything round it, with a rocket rack for aircraft.',
+  // Cipher
+  droneOperator: 'Infantry who send up a drone when they meet the enemy; the drones hunt infantry.',
+  hackVan: 'Locks on to an enemy vehicle and turns it to Cipher’s side for a few seconds, fighting its old friends.',
+  jammer: 'A walker that sends out a pulse slowing the reload of every enemy gun nearby.',
+  overmind: 'Cipher’s super unit: a walker with a hack array and a rack of drones on its back.',
+  // Veil
+  shadeTrooper: 'Veil’s only infantry: AT troopers who vanish while they hold fire in woods, by buildings or in haze.',
+  ghostTank: 'A tank that fades from sight a few seconds after each shot.',
+  smokeTruck: 'Lobs smoke canisters that leave a haze: enemy shots into or out of it scatter wildly.',
+  eclipse: 'Veil’s super unit: a walker breathing out haze over the army that walks with it.',
+  // Zenith
+  uplinkTruck: 'Paints a ring on the ground and calls an orbital beam down on it a few seconds later.',
+  beaconRunner: 'A fast scout vehicle that keeps with the army; Zenith’s drop pods land by its beacon.',
+  lancePlatform: 'Zenith’s super unit: a slow walker calling heavy orbital strikes on anything its runners can see.',
+  // Hive
+  mite: 'A knee-high biting bug, bred in packs. Climbs over walls and buildings.',
+  fabricator: 'Crawls to the front and chews wrecks and scrap into new mites. Kill these and the hive starves.',
+  ravager: 'A heavy armoured beetle that tears into tanks up close, the Hive’s heavy unit.',
+  acidSpitter: 'Spits acid at ground and air targets alike, the Hive’s answer to aircraft.',
+  gunMite: 'A tiny spider mech with a gun on its back, the swarm’s ranged support, grown from wreckage by the fabricators.',
+  hiveMother: 'Hive’s super unit: a towering brood mother that spits acid, eats wrecks as she goes, and has mites crawling off her back.',
+  // Nomad
+  outrider: 'A fast bike with a pillion gunner firing rockets, Nomad’s raider.',
+  ark: 'Nomad’s super unit: a land-ship with heavy cannons that drops off a squad now and then.',
+  // Antiquity
+  legionary: 'A shield-bearing swordsman. Bullets from the front mostly glance off the locked shields.',
+  crossbowman: 'Looses quick crossbow volleys, even at aircraft.',
+  ballista: 'A bolt thrower whose bolts go through armour from long range.',
+  trebuchet: 'Lobs stones a very long way over walls and armies.',
+  chariot: 'A fast chariot with an archer, charging in and out.',
+  warElephant: 'A big, tough war elephant that charges into the enemy and tramples it.',
+  hwacha: 'A cart firing whole racks of fire arrows at once.',
+  warKite: 'A great box kite with an archer slung under it, flown off a long line. Slow and flimsy: Antiquity’s idea of air power.',
+  bronzeColossus: 'Antiquity’s super unit: a giant bronze automaton with a great sword.',
+  // Tin
+  tinSoldier: 'A wind-up soldier with a cork rifle. Stops now and then to wind its key back up.',
+  clockworkTank: 'A wind-up tank with a real enough cannon, when it isn’t winding.',
+  toyCannon: 'A toy artillery piece that lobs shells a long way.',
+  tinRobot: 'A sparking tin robot with a beam that hits ground and air.',
+  clockworkGiant: 'Tin’s super unit: a giant toy with a huge key turning in its back.',
+  // Mirage
+  prismTank: 'Mirage’s real tank, with a strong cannon. Holograms of it soak up the enemy’s fire.',
+  projectorTruck: 'Throws up hologram prism tanks out in front in a fight; they draw fire but do no harm.',
+  fataMorgana: 'Mirage’s super unit: a tall walker crowned with mirrors, bringing a column of holograms with it.',
+  // Verdant
+  strangler: 'Lashes vines that leave a patch of tangle where they land, dragging at enemies wading through.',
+  graftWalker: 'A heavy grown walker with claw arms and spine launchers.',
+  seedMortar: 'Lobs seed pods that burst into small thickets, blocking shots until tanks crush them.',
+  worldTree: 'Verdant’s super unit: a towering biotech walker that lashes vines and seeds thickets round itself as it goes.',
+  // Lodestar
+  coilTank: 'A tank with a coil gun that puts slugs through armour.',
+  magnetCrane: 'Flings nearby wrecks in long lobs and now and then drags heaps of them into a scrap wall.',
+  lodestone: 'Lodestar’s super unit: a giant walker with a great magnet that hurls whole wrecks.',
+  // Leviathan
+  cultist: 'A cult member with an old rifle. Cheap, many and weak.',
+  zealot: 'Runs at vehicles with a satchel charge.',
+  pilgrimTruck: 'A rusty pilgrim truck with a gun in the bed.',
+  harpoonTractor: 'A farm tractor with a whaling harpoon gun on its bonnet: a slow, heavy shot for vehicles.',
+  leviathan: 'The doctrine’s whole hope: a creature that hatches small, wades through water and eats wrecks to grow bigger, tougher and harder-hitting.',
+};

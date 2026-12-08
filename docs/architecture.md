@@ -21,8 +21,9 @@ sim/       headless tools (sims, bench, duel, trace, leaks) and the Web Worker t
   ▲
 render/    three.js view of a battle: reads game state, never changes it
 audio/     synthesized sound, driven by game events
-ui/        setup screen, campaign screen, panels, overlays; changes a battle only via Game.command
-app.ts     session flow: one renderer and loop, a battle at a time, setup in between
+ui/        main menu, setup screen, campaign screen, settings menu, encyclopedia, panels, overlays;
+           changes a battle only via Game.command
+app.ts     session flow: one renderer and loop, a battle at a time, menus in between
 main.ts    entry point (?models opens the model viewer instead)
 ```
 
@@ -144,8 +145,10 @@ src/
     renderProfile.ts, upload.ts, dispose.ts   frame timing, GPU uploads, freeing a battle
   audio/     synth.ts (every sound, made in code) · audioWorker.ts · mixer.ts (testable mixing
              logic) · battleAudio.ts (events to sounds) · prefs.ts
-  ui/        setupScreen.ts, campaignScreen.ts, controls.ts, godPanel.ts, ticker.ts, voices.ts,
-             perfOverlay.ts, photoMode.ts, modelViewer.ts, settingsUrl.ts (settings <-> link), ...
+  ui/        mainMenu.ts (the first screen), setupScreen.ts, campaignScreen.ts, settingsMenu.ts,
+             encyclopedia.ts + encyclopediaText.ts (doctrines and units, read from the game data),
+             controls.ts, godPanel.ts, ticker.ts, voices.ts, perfOverlay.ts, photoMode.ts,
+             modelViewer.ts, settingsUrl.ts (settings <-> link), ...
   app.ts     session flow · main.ts  entry point
 scripts/     the npm run tools (thin wrappers over src/sim and src/campaign)
 test/        vitest, one file per feature; all headless

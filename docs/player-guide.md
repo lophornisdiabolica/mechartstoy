@@ -5,8 +5,29 @@ setting, the in-battle controls and panels. This is the reference for what
 a setting does from the player's side; how the systems behind them work is
 in [architecture.md](architecture.md) and [systems/](systems/).
 
-The campaign mode has its own screen (**Campaign** beside the battle setup);
-see [systems/campaign.md](systems/campaign.md) for what it does today.
+## Main menu
+
+The page opens on the main menu, with a battle playing behind it:
+**Sandbox battle** (the battle setup below), **Campaign**, **Settings** and
+**Encyclopedia**. A link with battle settings in it skips the menu and
+opens the setup as the link has it; `?campaign` opens the campaign and
+`?menu` the menu. The setup and campaign screens have a **Menu** button
+back to it, and Esc leaves the settings menu or the encyclopedia.
+
+- **Settings** (remembered in this browser, like the in-battle panel's):
+  *Audio* is the same sound settings as the panel's Sound section (mute,
+  volume, focus, the mix); *Graphics* has shadows and resolution, with
+  more options shown greyed out until they're built; *Controls* lists
+  every key, with rebinding still to come.
+- **Encyclopedia:** each doctrine's overview (the setup screen's
+  description), how it plays, its signature building and caps, and every
+  unit it fields, grouped into infantry, vehicles, aircraft and super
+  units, each with a description, its base stats and the buildings that
+  turn it out.
+
+The campaign mode has its own screen (**Campaign** on the main menu or
+beside the battle setup); see [systems/campaign.md](systems/campaign.md)
+for what it does today.
 
 ## Setting up a battle
 
