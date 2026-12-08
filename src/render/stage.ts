@@ -102,7 +102,7 @@ export class Stage {
   frontLines!: FrontLines;
   private fireGround!: FireGround;
   private frostGround!: FrostGround;
-  tangleGround!: FrostGround;
+  private tangleGround!: FrostGround;
   private iceStrain!: IceStrain;
   /** Heaps of junk where wrecks fell apart (see WreckageGround). */
   wreckage!: WreckageGround;
