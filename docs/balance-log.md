@@ -21,6 +21,8 @@ Baseline, `--only 1v1 --latin --maps medium,wet,dry,hilly,rugged` (PC, 1,155, me
 Second baseline at `--offset 10000` (PC, by map, a092d44) confirms: Cipher medium 71 / hilly 67, Tidewater medium 81, rugged Zenith 74, Bastion 71, Lodestar 71, Firestorm 25, Raiders 32; Antiquity low on hills (33); Legion medium and Veil medium were noise.
 Tidewater, no hover pad in a base that starts with a dock, `--involving tidewater` on the baseline's seeds (PC, 105): wet 76 → 60, rugged 76 → 52, other grounds unchanged, 62 → 53 overall. Pad after 12 min instead: wet 76 → 81 (cloud, 21).
 Leviathan head start (`HEAD_START` in leviathan.ts), `--involving leviathan` (cloud, 105 each): 0 → 38%, 0.2 → 44, 0.35 → 48 (rugged 71, medium 29), 0.5 → 62, 1 → 59. Wait-for-the-Leviathan before attacking: medium+hilly 29 → 38 (42), not kept.
+Cipher, `--involving cipher` (cloud, 105, undecided counted as not won): base 57% (medium 76, hilly 76); HACK_PROOF 12 → 30 alone 57 (medium 76, hilly 57); + jam pace 0.6 → 0.75: 41; + jam 0.68 (kept): 50 (medium 67, wet 43, dry 57, hilly 57, rugged 29).
+Second baseline wet and rugged also show Zenith (wet 63/85, rugged 78/74) and Bastion (wet 68/86, rugged 67/71) high on water maps, and Firestorm low there (wet 33/21, rugged 20/25).
 
 ### 2026-12-07 · Commander tactics (#145-#147 at 8d81fc3) · PC · 672 battles
 Shore guard, `--only 1v1 --latin --involving tidewater --maps medium,wet,dry,hilly,rugged --sweep shore=0,1` (105 each): Tidewater 55% → 52% (±10), wet 89 → 90, rugged 65 → 68, medium 63 → 53, dry 43 → 33, hilly 16 → 15; lengths unchanged (median 16.1 / 15.9). Early batteries alone (cc468ef, 12-01, 315): 54%, wet 83.

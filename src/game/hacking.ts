@@ -18,7 +18,7 @@ import type { JamDef } from './units';
  */
 
 /** Seconds after it comes back that a hacked vehicle can't be turned again. */
-export const HACK_PROOF = 12;
+export const HACK_PROOF = 30;
 /** A pulse jams for this much longer than the time to the jammer's next one, so it doesn't flicker. */
 const JAM_HOLD = 0.3;
 
