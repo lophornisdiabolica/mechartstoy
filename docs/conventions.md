@@ -107,6 +107,11 @@ replays, the page's view of the worker's battle, and who fights whom.
   been knocked out. Per-side arrays are sized by `ctx.sides.count`, and
   `field.baseSites[f]` is side f's base. `NEUTRAL` (-1) is the civilian
   town: nobody targets it, but splash damage hurts it.
+- **Adding a key.** Give the action a name and default key in
+  `KEY_ACTIONS` (`ui/keybinds.ts`), and have the handler ask
+  `actionFor(key)` (or `keyOf(action)`) on each press rather than compare
+  letters, so the player can rebind it and the Controls tab lists it.
+  Tooltips that name a key use `keyLabel(action)`.
 - **Adding a model.** Call `registerModel('key', faction => object3d)` and
   give entities `Renderable { model: 'key' }`. Use `setRig` to expose a
   `turret` (aimed automatically from the `Armed` component) or an `animate`

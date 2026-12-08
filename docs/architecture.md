@@ -147,7 +147,7 @@ src/
              logic) · battleAudio.ts (events to sounds) · prefs.ts
   ui/        mainMenu.ts (the first screen), setupScreen.ts, campaignScreen.ts, settingsMenu.ts,
              encyclopedia.ts + encyclopediaText.ts (doctrines and units, read from the game data),
-             controls.ts, godPanel.ts, ticker.ts, voices.ts, perfOverlay.ts, photoMode.ts,
+             controls.ts, godPanel.ts, ticker.ts, voices.ts, perfOverlay.ts, photoMode.ts, keybinds.ts (rebindable keys),
              modelViewer.ts, settingsUrl.ts (settings <-> link), ...
   app.ts     session flow · main.ts  entry point
 scripts/     the npm run tools (thin wrappers over src/sim and src/campaign)

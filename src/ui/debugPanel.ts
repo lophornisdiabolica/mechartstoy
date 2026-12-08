@@ -2,6 +2,7 @@ import { COST_CLASSES, DEBUG_LAYERS } from '../render/debugOverlay';
 import { Stage } from '../render/stage';
 import { MoveClass } from '../world/moveClasses';
 import { el } from './dom';
+import { keyLabel } from './keybinds';
 
 /**
  * The debug overlays' switches (O toggles the panel; see DebugOverlay):
@@ -31,7 +32,7 @@ export class DebugPanel {
 
   private build(): void {
     const overlay = this.stage.debugOverlay;
-    this.root.replaceChildren(el('div', { class: 'title' }, 'Debug overlays (O)'));
+    this.root.replaceChildren(el('div', { class: 'title' }, `Debug overlays (${keyLabel('debug')})`));
     for (const { id, label } of DEBUG_LAYERS) {
       const box = el('input', { type: 'checkbox' });
       box.checked = overlay.isShown(id);

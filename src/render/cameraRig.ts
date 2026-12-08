@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { Bounds } from '../world/battlefield';
 
 /** Furthest zoom-out on a medium map; bigger maps scale it down. */
+/** The camera's own keys, named as in ui/keybinds.ts. */
+export type CameraKey = 'panForward' | 'panBack' | 'panLeft' | 'panRight' | 'turnLeft' | 'turnRight';
+const DEFAULT_CAMERA_KEYS: Record<CameraKey, string> = { panForward: 'w', panBack: 's', panLeft: 'a', panRight: 'd', turnLeft: 'q', turnRight: 'e' };
 const MIN_ZOOM = 0.6;
 /** Width of the medium map, in world units. */
 const MEDIUM_SPAN = 126;
@@ -64,6 +67,12 @@ export class CameraRig {
   private targetAzimuth = this.azimuth;
   private targetZoom = this.zoom;
   private targetElevation: number | null = null;
+  /**
+   * The keys that pan and turn the camera (lowercased KeyboardEvent.key).
+   * The page points this at the player's bindings (ui/keybinds.ts); the
+   * arrow keys always pan as well.
+   */
+  keyOf: (action: CameraKey) => string = (a) => DEFAULT_CAMERA_KEYS[a];
   private readonly keys = new Set<string>();
   private drag: { x: number; y: number } | null = null;
   /** A left-drag orbit in progress (free rotation); `moved` once it's gone past a click's wobble. */
@@ -98,18 +107,19 @@ export class CameraRig {
 
     let fx = 0;
     let fy = 0;
-    if (this.keys.has('w') || this.keys.has('arrowup')) fy += 1;
-    if (this.keys.has('s') || this.keys.has('arrowdown')) fy -= 1;
-    if (this.keys.has('d') || this.keys.has('arrowright')) fx += 1;
-    if (this.keys.has('a') || this.keys.has('arrowleft')) fx -= 1;
+    const held = (a: CameraKey) => this.keys.has(this.keyOf(a));
+    if (held('panForward') || this.keys.has('arrowup')) fy += 1;
+    if (held('panBack') || this.keys.has('arrowdown')) fy -= 1;
+    if (held('panRight') || this.keys.has('arrowright')) fx += 1;
+    if (held('panLeft') || this.keys.has('arrowleft')) fx -= 1;
     if (fx || fy) {
       this.onManualPan?.();
       this.panScreen(fx * this.panSpeed * dt / this.zoom, fy * this.panSpeed * dt / this.zoom);
     }
 
     if (this.freeRotation || this.smoothTurn) {
-      // Held Q / E turn the view smoothly, about a quarter turn a second.
-      const turn = (this.keys.has('e') ? 1 : 0) - (this.keys.has('q') ? 1 : 0);
+      // Held turn keys (Q / E) turn the view smoothly, about a quarter turn a second.
+      const turn = (held('turnRight') ? 1 : 0) - (held('turnLeft') ? 1 : 0);
       this.targetAzimuth += turn * ROTATE_SPEED * dt;
     }
 
@@ -235,8 +245,8 @@ export class CameraRig {
       const key = e.key.toLowerCase();
       this.keys.add(key);
       if (this.freeRotation || this.smoothTurn) return;
-      if (key === 'q') this.targetAzimuth -= Math.PI / 2;
-      if (key === 'e') this.targetAzimuth += Math.PI / 2;
+      if (key === this.keyOf('turnLeft')) this.targetAzimuth -= Math.PI / 2;
+      if (key === this.keyOf('turnRight')) this.targetAzimuth += Math.PI / 2;
     });
     window.addEventListener('keyup', (e) => this.keys.delete(e.key.toLowerCase()));
     window.addEventListener('blur', () => this.keys.clear());
