@@ -19,6 +19,9 @@ import { el, hex, textHex } from './ui/dom';
 import { parseAt, settingsFromParams, settingsToParams } from './ui/settingsUrl';
 import { SetupScreen } from './ui/setupScreen';
 import { CampaignScreen } from './ui/campaignScreen';
+import { MainMenu } from './ui/mainMenu';
+import { SettingsMenu } from './ui/settingsMenu';
+import { Encyclopedia } from './ui/encyclopedia';
 import { PerfOverlay } from './ui/perfOverlay';
 import { Ticker } from './ui/ticker';
 import { HillBar } from './ui/hillBar';
@@ -125,6 +128,10 @@ export class App implements MatchControls {
   readonly loop: FixedLoop;
   readonly setup: SetupScreen;
   readonly campaign: CampaignScreen;
+  /** The first screen, and the settings menu and encyclopedia it opens. */
+  readonly menu: MainMenu;
+  readonly settingsMenu: SettingsMenu;
+  readonly encyclopedia: Encyclopedia;
   /** Set while a campaign battle is being watched: when it ends, the campaign screen comes back. */
   private campaignBattle: string | null = null;
   /** What the setup screen last had; follow-up battles reuse it with a new seed. */
@@ -200,6 +207,7 @@ export class App implements MatchControls {
       const key = e.key.toLowerCase();
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (key === 'escape' && this.photo.active) return this.photo.leave();
+      if (key === 'escape' && (this.settingsMenu.visible || this.encyclopedia.visible)) return this.openMenu();
       if (key !== 'p' && key !== 'o' && key !== 'h' && key !== 'm') return;
       if ((e.target instanceof HTMLInputElement && e.target.type !== 'range') || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) return;
       if (key === 'p') this.perf.toggle();
@@ -218,13 +226,19 @@ export class App implements MatchControls {
         this.writeUrl(s);
       },
       campaign: () => this.openCampaign(),
+      menu: () => this.openMenu(),
     });
+    this.menu = new MainMenu({
+      sandbox: () => this.openSetup(),
+      campaign: () => this.openCampaign(),
+      settings: () => this.openOverMenu(this.settingsMenu),
+      encyclopedia: () => this.openOverMenu(this.encyclopedia),
+    });
+    this.settingsMenu = new SettingsMenu(this.audio, this.stage, () => this.openMenu());
+    this.encyclopedia = new Encyclopedia(() => this.openMenu());
     this.campaign = new CampaignScreen({
-      battles: () => {
-        this.campaign.hide();
-        this.setup.show(this.settings);
-        this.writeUrl(this.settings);
-      },
+      menu: () => this.openMenu(),
+      battles: () => this.openSetup(),
       watch: (settings, title) => this.watchCampaignBattle(settings, title),
     });
     // `at` opens the battle straight away, fast-forwarded (e.g. a sims link plus &at=25m).
@@ -238,15 +252,47 @@ export class App implements MatchControls {
     } else {
       // The first battle runs behind the setup screen as a backdrop.
       this.startBattle(this.settings, this.settings.seed || randomSeed());
-      // `?campaign` opens the campaign screen instead of the battle setup.
+      // `?campaign` opens the campaign screen instead of the battle setup, and a
+      // bare link (or `?menu`) the main menu; a link with battle settings in it
+      // goes straight to the setup, so shared setups open as they were.
       if (params.has('campaign')) this.openCampaign();
+      else if (params.has('menu') || [...params.keys()].length === 0) this.openMenu();
     }
     this.loop.start();
   }
 
-  /** Swap the battle setup for the campaign screen (the battle behind keeps running as a backdrop). */
-  private openCampaign(): void {
+  /** Hide every menu screen (the battle behind keeps running as a backdrop). */
+  private hideScreens(): void {
     this.setup.hide();
+    this.campaign.hide();
+    this.menu.hide();
+    this.settingsMenu.hide();
+    this.encyclopedia.hide();
+  }
+
+  /** The main menu (ui/mainMenu.ts). */
+  private openMenu(): void {
+    this.hideScreens();
+    this.menu.show();
+    history.replaceState(null, '', location.pathname);
+  }
+
+  /** The settings menu or the encyclopedia, which go back to the main menu. */
+  private openOverMenu(screen: SettingsMenu | Encyclopedia): void {
+    this.hideScreens();
+    screen.show();
+  }
+
+  /** The sandbox battle setup. */
+  private openSetup(): void {
+    this.hideScreens();
+    this.setup.show(this.settings);
+    this.writeUrl(this.settings);
+  }
+
+  /** The campaign screen. */
+  private openCampaign(): void {
+    this.hideScreens();
     this.campaign.show();
     history.replaceState(null, '', `${location.pathname}?campaign`);
   }
@@ -263,9 +309,9 @@ export class App implements MatchControls {
     return this.battle.game;
   }
 
-  /** The battle setup or the campaign screen is up, with the battle behind it only a backdrop. */
+  /** A menu screen (setup, campaign, main menu, settings, encyclopedia) is up, with the battle behind it only a backdrop. */
   private get menuUp(): boolean {
-    return this.setup.visible || !!this.campaign?.visible;
+    return this.setup.visible || !!this.campaign?.visible || !!this.menu?.visible || !!this.settingsMenu?.visible || !!this.encyclopedia?.visible;
   }
 
   /** End this battle now and open the setup screen. */

@@ -25,6 +25,8 @@ import { el, hex, textHex } from './dom';
 export interface CampaignCallbacks {
   /** Go back to the battle setup. */
   battles(): void;
+  /** Back to the main menu. */
+  menu(): void;
   /** Watch a campaign battle; the screen comes back when it ends. */
   watch(settings: BattleSettings, title: string): void;
 }
@@ -63,7 +65,9 @@ export class CampaignScreen {
     const modes = el('div', { class: 'seg modes' });
     const toBattles = el('button', { type: 'button', title: 'Set up a single battle' }, 'Battle');
     toBattles.addEventListener('click', () => this.callbacks.battles());
-    modes.append(toBattles, el('button', { type: 'button', class: 'on', 'aria-pressed': 'true' }, 'Campaign'));
+    const toMenu = el('button', { type: 'button', title: 'Back to the main menu' }, 'Menu');
+    toMenu.addEventListener('click', () => this.callbacks.menu());
+    modes.append(toMenu, toBattles, el('button', { type: 'button', class: 'on', 'aria-pressed': 'true' }, 'Campaign'));
     head.append(title, modes);
     card.append(head, this.body);
     this.root.append(card);

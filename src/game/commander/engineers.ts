@@ -1042,7 +1042,7 @@ export class Engineers {
     return [work('trench', -half, 0, 0), work('trench', 0, half, 0), work('berm', -half - 0.5, half + 0.5, BERM_AHEAD)];
   }
 
-  /** Tidewater: a hover pad in a base that has a dock, and a dock on the nearest shore for a base that has none. */
+  /** Tidewater: a hover pad in a base that has neither, and a dock on the nearest shore, or a dug basin, for a base that has none. */
   private harbourJobs(world: World, ctx: SimContext, side: number): BuildJob[] {
     const have = new Set<string>();
     for (const e of world.query(Building, Faction)) if (world.req(e, Faction).id === side) have.add(world.req(e, Building).def.id);
@@ -1055,7 +1055,9 @@ export class Engineers {
     const { field } = ctx;
     const home = field.baseSites[side];
     const nav = ctx.navs.land;
-    if (!have.has('hoverPad')) {
+    // A base with a dock gets no hover pad: a coastal base that had both from the first minute out-produced
+    // everyone and won most wet-map battles early, while an inland base has to dig its way to its dock.
+    if (!have.has('hoverPad') && !have.has('dock')) {
       const def: BuildingDef = { ...ctx.buildings.hoverPad, field: true };
       const enemy = this.nearestEnemy(ctx, side);
       const forward = enemy !== null ? D.atan2(-(field.baseSites[enemy].z - home.z), field.baseSites[enemy].x - home.x) : 0;

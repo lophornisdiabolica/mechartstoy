@@ -2237,3 +2237,325 @@ body.photo #hillbar { display: none; }
   stroke-width: 0.9;
   stroke-dasharray: 0.2 1.2;
 }
+
+/* The main menu, settings menu and encyclopedia (ui/mainMenu.ts, settingsMenu.ts, encyclopedia.ts): cards over the backdrop battle, styled like the setup screen. */
+.menu-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(18, 24, 32, 0.35);
+  color: #e6edf3;
+  font-size: 12px;
+  z-index: 10;
+}
+
+.menu-screen[hidden],
+.menu-screen [hidden] {
+  display: none;
+}
+
+.menu-screen .card {
+  display: flex;
+  flex-direction: column;
+  width: 560px;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 10px;
+  background: rgba(16, 20, 28, 0.88);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.menu-screen .card.narrow {
+  width: 380px;
+}
+
+.menu-screen .card.wide {
+  width: 980px;
+  height: 100%;
+  max-height: 760px;
+}
+
+.menu-screen header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px 8px;
+}
+
+.menu-screen h1 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+}
+
+.menu-screen header p {
+  margin: 4px 0 0;
+  color: #8b98a8;
+}
+
+.menu-screen .body {
+  padding: 0 18px 16px;
+  overflow-y: auto;
+}
+
+.menu-screen button {
+  font: inherit;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+
+.menu-screen button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.menu-screen button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.menu-screen button.on {
+  background: #e8d27a;
+  border-color: #e8d27a;
+  color: #1a1d24;
+}
+
+.menu-screen button.back {
+  flex-shrink: 0;
+}
+
+.menu-screen .hint {
+  color: #8b98a8;
+}
+
+.menu-screen h3 {
+  margin: 14px 0 6px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8b98a8;
+}
+
+/* Main menu: four big buttons. */
+#main-menu .choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+#main-menu button.choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 14px;
+  text-align: left;
+}
+
+#main-menu button.choice strong {
+  font-size: 15px;
+}
+
+#main-menu button.choice span {
+  color: #8b98a8;
+}
+
+#main-menu button.choice.primary {
+  border-color: #e8d27a;
+}
+
+/* Settings menu. */
+.menu-screen .seg {
+  display: flex;
+  gap: 4px;
+}
+
+.menu-screen .seg button {
+  flex: 1 1 auto;
+}
+
+#settings-menu .tabs {
+  padding: 4px 18px 10px;
+}
+
+#settings-menu .labelled,
+#settings-menu label.slider {
+  display: grid;
+  grid-template-columns: 130px 1fr 70px;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+#settings-menu .labelled {
+  grid-template-columns: 130px 1fr;
+}
+
+#settings-menu label.slider .value {
+  text-align: right;
+  color: #8b98a8;
+}
+
+#settings-menu input[type='range'] {
+  width: 100%;
+  accent-color: #e8d27a;
+}
+
+#settings-menu label.check {
+  display: block;
+  margin: 6px 0;
+}
+
+#settings-menu table.keys {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#settings-menu table.keys th {
+  padding: 12px 0 4px;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8b98a8;
+}
+
+#settings-menu table.keys td {
+  padding: 3px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+#settings-menu table.keys td:last-child {
+  text-align: right;
+}
+
+#settings-menu kbd {
+  font: inherit;
+  padding: 1px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* Encyclopedia: doctrine list on the left, its page on the right. */
+#encyclopedia .split {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#encyclopedia nav.doctrines {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow-y: auto;
+}
+
+#encyclopedia nav.doctrines button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+
+#encyclopedia .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3);
+}
+
+#encyclopedia .page {
+  overflow-y: auto;
+  padding-right: 6px;
+  line-height: 1.5;
+}
+
+#encyclopedia .page h2 {
+  margin: 0 0 6px;
+  padding-left: 8px;
+  border-left: 4px solid;
+  font-size: 17px;
+}
+
+#encyclopedia .page p {
+  margin: 0 0 8px;
+}
+
+#encyclopedia .page .lead {
+  color: #c9d3de;
+}
+
+#encyclopedia .page .facts {
+  color: #8b98a8;
+}
+
+#encyclopedia .units {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+}
+
+#encyclopedia .unit {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#encyclopedia .unit .name {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+#encyclopedia .unit .role {
+  color: #8b98a8;
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+#encyclopedia .unit p {
+  margin: 4px 0;
+}
+
+#encyclopedia .unit .stats,
+#encyclopedia .unit .from {
+  color: #8b98a8;
+  font-size: 11px;
+}
+
+@media (max-width: 600px) {
+  #encyclopedia .split {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  #encyclopedia nav.doctrines {
+    flex-direction: row;
+    flex-wrap: wrap;
+    max-height: 30vh;
+  }
+
+  #settings-menu .labelled,
+  #settings-menu label.slider {
+    grid-template-columns: 100px 1fr 60px;
+  }
+}

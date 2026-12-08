@@ -18,7 +18,10 @@ replays, the page's view of the worker's battle, and who fights whom.
 - **Adding a unit.** Add an entry to `UNIT_DEFS` in `game/units.ts` (with a
   movement class and a role, below), register
   a model under its `model` key (see `render/models/units.ts`), and add it to
-  the wave table in `game/systems/reinforcements.ts`.
+  the wave table in `game/systems/reinforcements.ts`. A unit a doctrine
+  fields, and a new doctrine, also need their words in the encyclopedia
+  (`ui/encyclopediaText.ts`: a unit description, a doctrine's playstyle);
+  `test/encyclopedia.test.ts` fails until they have them.
 - **An ability with a clock** (a recharge, a pulse, a batch) gets a progress
   circle in the inspect panel: if its state is on a component, add it to
   `readinessOf` in `game/readiness.ts`; if it lives inside a system, post it
