@@ -104,4 +104,36 @@ describe('lanes', () => {
     // Before lanes, almost no fighting happened out on the flanks.
     expect(outer / shots).toBeGreaterThan(0.06);
   }, 60000);
+
+  it('with the High ground setting, rally points go up onto a crest nearby, never lower', () => {
+    let higher = 0;
+    for (let seed = 1; seed <= 8; seed++) {
+      const flat = defaultSettings();
+      flat.map.hills = 2;
+      flat.armies.highGround = false;
+      const crest = defaultSettings();
+      crest.map.hills = 2;
+      crest.armies.highGround = true;
+      const a = new Game(seed, { settings: flat, populate: false, autoSpawn: false });
+      const b = new Game(seed, { settings: crest, populate: false, autoSpawn: false });
+      const p = a.ctx.lanes.rally(0, 1, 0);
+      const q = b.ctx.lanes.rally(0, 1, 0);
+      expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeLessThanOrEqual(14.01);
+      expect(b.field.heightAt(q.x, q.z)).toBeGreaterThanOrEqual(a.field.heightAt(p.x, p.z));
+      if (b.field.heightAt(q.x, q.z) > a.field.heightAt(p.x, p.z) + 0.5) higher++;
+      expect(b.field.isWater(q.x, q.z)).toBe(false);
+    }
+    expect(higher).toBeGreaterThan(0);
+  });
+
+  it("a side's rally shift moves every one of its rally points", () => {
+    const game = new Game(3, { settings: defaultSettings(), populate: false, autoSpawn: false });
+    const { lanes } = game.ctx;
+    const before = lanes.rally(0, 1, 0);
+    lanes.shifts[0] = { x: 5, z: -3 };
+    const after = lanes.rally(0, 1, 0);
+    expect(after.x - before.x).toBeCloseTo(5);
+    expect(after.z - before.z).toBeCloseTo(-3);
+    expect(lanes.rally(1, 0, 0)).toEqual(new Game(3, { settings: defaultSettings(), populate: false, autoSpawn: false }).ctx.lanes.rally(1, 0, 0));
+  });
 });

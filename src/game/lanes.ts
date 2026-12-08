@@ -54,6 +54,11 @@ const RALLY_ROOM = 5;
 const RALLY_DETOUR = 1.25;
 /** Facing an enemy with boats, a rally point keeps this far beyond their reach of boat-deep water (see Lanes.navyReach). */
 const RALLY_SHORE_SLACK = 3;
+/** With the High ground setting, a rally point moves up to the highest ground this near it, if that's at least CREST_RISE higher, no more than CREST_AHEAD further out toward the enemy; looked at every CREST_STEP. */
+const CREST_RANGE = 14;
+const CREST_RISE = 1;
+const CREST_AHEAD = 3;
+const CREST_STEP = 2;
 /** Water at least this deep counts as where boats can come (a missile boat's draught, with a little over). */
 const BOAT_WATER = 0.3;
 /** A waypoint this close to its lane's outpost or town is the site's own (see onTheWay). */
@@ -82,6 +87,9 @@ export class Lanes {
     private readonly nav: NavGrid,
     private readonly seed: number,
   ) {}
+
+  /** Whether rally points go up onto the best crest near them (the High ground setting; see crest). Set in game.ts. */
+  crests = false;
 
   /** How far a side's boats can shoot (0 for a side with none): set once the sides are known (see game.ts). */
   navyReach: (side: number) => number = () => 0;
@@ -275,6 +283,7 @@ export class Lanes {
     // Facing boats: not where they can shell the army while it masses.
     const reach = this.navyReach(to);
     if (reach > 0) spot = this.offShore(base, spot, at, reach + RALLY_SHORE_SLACK);
+    if (this.crests) spot = this.crest(base, spot, first, reach > 0 ? reach + RALLY_SHORE_SLACK : 0);
     this.rallies.set(key, spot);
     return spot;
   }
@@ -319,6 +328,30 @@ export class Lanes {
         const x = p.x + dx;
         const z = p.z + dz;
         if (f.contains(x, z) && f.heightAt(x, z) < f.seaLevel - BOAT_WATER) best = d;
+      }
+    }
+    return best;
+  }
+
+  /**
+   * With the High ground setting: the highest ground within CREST_RANGE of a rally point, if it rises at least
+   * CREST_RISE over it, isn't further out toward the enemy than CREST_AHEAD, has room round it and (facing boats)
+   * keeps `keep` from boat-deep water. Squads massing there make attackers come at them uphill.
+   */
+  private crest(base: { x: number; z: number; radius: number }, spot: Point, toward: Point, keep: number): Point {
+    const f = this.field;
+    const ahead = D.hypot(toward.x - spot.x, toward.z - spot.z) - CREST_AHEAD;
+    let best = spot;
+    let bestH = f.heightAt(spot.x, spot.z) + CREST_RISE;
+    for (let dz = -CREST_RANGE; dz <= CREST_RANGE; dz += CREST_STEP) {
+      for (let dx = -CREST_RANGE; dx <= CREST_RANGE; dx += CREST_STEP) {
+        if (dx * dx + dz * dz > CREST_RANGE * CREST_RANGE) continue;
+        const p = { x: spot.x + dx, z: spot.z + dz };
+        if (!f.contains(p.x, p.z, 3) || D.hypot(toward.x - p.x, toward.z - p.z) < ahead) continue;
+        const h = f.heightAt(p.x, p.z);
+        if (h <= bestH || !this.roomAround(base, p) || (keep > 0 && this.waterDistance(p, keep) < keep)) continue;
+        bestH = h;
+        best = p;
       }
     }
     return best;

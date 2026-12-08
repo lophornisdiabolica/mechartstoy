@@ -98,6 +98,8 @@ const SHORE_REACH = 12;
  * shelled from out past where they can shoot back.
  */
 const SHORE_SHORT = 4;
+/** With the High ground setting, a guard holding a crossing stands this far back from it on the home side. */
+const HOLD_BACK = 4;
 /** With the Shore guard setting: a guard on the shore by the rally point is this share of the enemy's fleet, within the guard's usual cap. */
 const RALLY_GUARD = 0.6;
 /** Boat-deep water within the boats' reach of the rally point plus this much is close enough to want a guard (see engineers' GUARD_SLACK). */
@@ -493,7 +495,7 @@ export class Watch {
       const mine = jobs.filter((j) => j.side === side && j.sector === sector && j.water === water);
       // The guard.
       if (!mine.some((j) => j.kind === 'guard' || j.kind === 'intercept')) {
-        const at = water ? shoreToward(ctx, out.x, out.z, base.x, base.z, base.radius + RAID_REACH + 10) : landAlong(ctx, base, ux, uz, base.radius + POST_OUT);
+        const at = water ? shoreToward(ctx, out.x, out.z, base.x, base.z, base.radius + RAID_REACH + 10) : (this.crossingOn(ctx, side, sector) ?? landAlong(ctx, base, ux, uz, base.radius + POST_OUT));
         if (at) {
           const need = Math.min(a.strength * GUARD_MARGIN, army * GUARD_MOST);
           const pool = water ? this.shoreSquads(ctx, side, free) : free.filter(([, s]) => s.free);
@@ -526,6 +528,28 @@ export class Watch {
       }
     }
     return budget;
+  }
+
+  /**
+   * With the High ground setting: where a land guard holds a bridge or a narrow crossing on its approach
+   * instead of the base's edge: the nearest one in that sector, out to the side's own approaches (see wayOut),
+   * a few steps back on the home side of it. Null if there's none.
+   */
+  private crossingOn(ctx: SimContext, side: number, sector: number): { x: number; z: number } | null {
+    if (!ctx.settings.armies.highGround) return null;
+    const base = ctx.field.baseSites[side];
+    const most = this.wayOut(ctx, side);
+    let best: { x: number; z: number; d: number } | null = null;
+    for (const p of ctx.commander.places) {
+      if (p.kind !== 'bridge' && p.kind !== 'crossing') continue;
+      const d = D.hypot(p.x - base.x, p.z - base.z);
+      if (d <= base.radius + POST_OUT || d > most || sectorOf(base, p.x, p.z) !== sector || (best && d >= best.d)) continue;
+      best = { x: p.x, z: p.z, d };
+    }
+    if (!best) return null;
+    const back = Math.min(HOLD_BACK, best.d - base.radius);
+    const at = { x: best.x + ((base.x - best.x) / best.d) * back, z: best.z + ((base.z - best.z) / best.d) * back };
+    return ctx.field.isWater(at.x, at.z) || !ctx.navs.land.terrainAllowsAt(at.x, at.z) ? null : at;
   }
 
   /** The longest reach of any enemy's boats (0 with none, or without the Shore guard setting), and whose. */

@@ -62,6 +62,11 @@ const SPENT = 0.4;
 export type FlankStage = 'reserve' | 'flank' | 'strike';
 
 /** A side's reserve on one attack, and its flank ping. */
+/** With the Opportunism setting, a raid on a base looks at this many sides of it, this far out from its edge, weighing the enemy within THIN_RADIUS of each. */
+const THIN_SIDES = 8;
+const THIN_OUT = 4;
+const THIN_RADIUS = 12;
+
 export interface Flank {
   id: number;
   side: number;
@@ -340,6 +345,21 @@ export class Flanks {
       f.raid = true;
       f.strikeX = base.x;
       f.strikeZ = base.z;
+      // With the Opportunism setting: in on whichever side of the base is guarded least, not straight at it.
+      if (ctx.settings.armies.pounce) {
+        let thin: { x: number; z: number; cost: number } | null = null;
+        for (let k = 0; k < THIN_SIDES; k++) {
+          const a = (k / THIN_SIDES) * Math.PI * 2;
+          const p = { x: base.x + D.cos(a) * (base.radius + THIN_OUT), z: base.z + D.sin(a) * (base.radius + THIN_OUT) };
+          if (!nav.terrainAllowsAt(p.x, p.z) || !nav.connected(best, p)) continue;
+          const cost = enemyNear(p.x, p.z, THIN_RADIUS) + D.hypot(p.x - best.x, p.z - best.z) * 0.5;
+          if (!thin || cost < thin.cost) thin = { ...p, cost };
+        }
+        if (thin) {
+          f.strikeX = thin.x;
+          f.strikeZ = thin.z;
+        }
+      }
     }
     f.x = f.viaX ?? f.strikeX;
     f.z = f.viaZ ?? f.strikeZ;

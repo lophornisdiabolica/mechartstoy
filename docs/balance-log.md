@@ -19,6 +19,7 @@ history, not a baseline.
 ### 2026-12-07 · Commander tactics (#145-#147 at 8d81fc3) · PC · 672 battles
 Shore guard, `--only 1v1 --latin --involving tidewater --maps medium,wet,dry,hilly,rugged --sweep shore=0,1` (105 each): Tidewater 55% → 52% (±10), wet 89 → 90, rugged 65 → 68, medium 63 → 53, dry 43 → 33, hilly 16 → 15; lengths unchanged (median 16.1 / 15.9). Early batteries alone (cc468ef, 12-01, 315): 54%, wet 83.
 Bleed + crest + pounce all on vs off, `--latin --maps hilly` (231 each): median 14.8 → 14.1 min, kills 1206 → 1126, 92 battles changed winner; Leviathan 52% → 19% (beyond noise), strength Firestorm −0.11x, Cipher +0.11x.
+Each alone (same 231): bleed median 14.3, 28 changed winner, nothing beyond noise; crest median 13.0, 90 changed winner, Leviathan 52 → 24% (beyond noise), Tin −0.10x, Cipher +0.10x; pounce no change (4 changed winner). Owner switched all on anyway (visible tactics first); a full open run is due.
 
 ### 2026-12-01 · Tidewater canals (branch `-canals` at 4c7d41d, became #142) · PC · 315 battles
 Tidewater 52% overall across 5 map types; wet maps still 80-85% (goal ~70%).
