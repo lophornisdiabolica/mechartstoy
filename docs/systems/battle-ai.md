@@ -104,9 +104,9 @@ reads the battle, so its decisions take effect next tick.
   by land; with no boat-deep water anywhere near, they dig a harbour
   basin by the base for the dock). The base's missing dock or pad, and
   digging toward it, come before any other job, whichever engineer is
-  nearest, except that a base which starts with a dock gets its pad only
-  after 12 minutes (`PAD_AFTER_DOCK`): a coastal base with both from the
-  first minute out-produced everyone and won most wet-map battles early. Legion also puts a pair of walls out in front of each trench
+  nearest. A base that starts with a dock gets no hover pad: a coastal
+  base with both from the first minute out-produced everyone and won most
+  wet-map battles early, while an inland base has to dig for its dock. Legion also puts a pair of walls out in front of each trench
   line, and Skyline puts up forward helipads behind outposts it holds,
   where its aircraft rearm. Everyone else throws timber bridges across an
   enemy Tidewater's canals where one cuts the land way to the enemy to

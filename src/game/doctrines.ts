@@ -216,7 +216,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
   tidewater: {
     id: 'tidewater',
     name: 'Tidewater',
-    blurb: 'Hovers and boats. Tanks with some Skimmer hover tanks and amphibious transports, and missile boats from a dock on the coast (a hover pad if its base has none). Its engineers add the missing hover pad or dock and dig canals that carry the boats further inland. Weaker on dry maps. Super units: the Hover Fortress from its mech bay, and the Dreadnought battleship from its dock.',
+    blurb: 'Hovers and boats. Tanks with some Skimmer hover tanks and amphibious transports, and missile boats from a dock on the coast (a hover pad if its base has none). Its engineers add a dock where the base has none, and dig canals that carry the boats further inland. Weaker on dry maps. Super units: the Hover Fortress from its mech bay, and the Dreadnought battleship from its dock.',
     caps: { infantry: 0.8, vehicle: 1.3 },
     production: {
       factory: {
@@ -230,8 +230,8 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
         // (but not so fast as the land doctrines': its canals and boats carry more of the fight).
         interval: 14,
       },
-      // Boats launch from the dock's door into the water, and only boats: skimmers come from a hover pad,
-      // which engineers put up in a base that has a dock (see commander/engineers.ts).
+      // Boats launch from the dock's door into the water, and only boats: skimmers come from the factory, and from
+      // the hover pad a base without a coast starts with (a base with a dock gets none: see commander/engineers.ts).
       // The dock also lays down a Dreadnought now and then: a second super unit, beside the Hover Fortress.
       dock: { table: [{ unit: 'missileBoat', weight: 1, count: 2 }], interval: 22, flagship: { unit: 'dreadnought', interval: 80 } },
       hoverPad: { table: [{ unit: 'skimmer', weight: 1, count: 1 }, { unit: 'amphib', weight: 0.5, count: 1 }], interval: 26 },
