@@ -202,16 +202,16 @@ reads the battle, so its decisions take effect next tick.
   bleeding 25 s after a move, it stops waiting for a full army and attacks
   as soon as it outweighs the enemy base's defence at the least margin
   (`Offensive.update`). The shift is dropped when the attack sets out.
-- **High ground** (*High ground* under Armies, off by default, URL
-  `crest=1`). Each rally point moves up to the highest ground within 14 of
+- **High ground** (*High ground* under Armies, on by default, URL
+  `crest=0` turns it off). Each rally point moves up to the highest ground within 14 of
   it if that's at least 1 higher, no more than 3 further out toward the
   enemy, with room round it (and, facing boats, still out of their reach):
   `Lanes.crest`. A home guard on a land approach (see the home watch) holds
   the nearest bridge or narrow crossing in that direction, out to the
   side's own approaches, 4 back on the home side, instead of the base's
   edge (`crossingOn` in `watch.ts`).
-- **Opportunism** (*Opportunism* under Armies, off by default, URL
-  `pounce=1`). An outpost nearer the side's base than any enemy's, lost to
+- **Opportunism** (*Opportunism* under Armies, on by default, URL
+  `pounce=0` turns it off). An outpost nearer the side's base than any enemy's, lost to
   an enemy in the last 90 s, goes to the top of its task forces' list
   (`taskForces.ts`). A reserve that slips past to raid a thin base goes in
   on whichever of eight sides of it has the least enemy strength near it,
