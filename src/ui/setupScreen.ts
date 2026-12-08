@@ -164,6 +164,8 @@ export interface SetupCallbacks {
   change(settings: BattleSettings): void;
   /** Open the campaign screen instead. */
   campaign?(): void;
+  /** Back to the main menu. */
+  menu?(): void;
 }
 
 /**
@@ -375,6 +377,11 @@ export class SetupScreen {
       const toCampaign = el('button', { type: 'button', title: 'Nations fighting over a map of provinces, a turn at a time' }, 'Campaign');
       toCampaign.addEventListener('click', () => this.callbacks.campaign?.());
       modes.append(el('button', { type: 'button', class: 'on', 'aria-pressed': 'true' }, 'Battle'), toCampaign);
+      if (this.callbacks.menu) {
+        const toMenu = el('button', { type: 'button', title: 'Back to the main menu' }, 'Menu');
+        toMenu.addEventListener('click', () => this.callbacks.menu?.());
+        modes.prepend(toMenu);
+      }
       head.append(modes);
     }
     const body = el('div', { class: 'body' });

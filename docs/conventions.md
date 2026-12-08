@@ -18,7 +18,10 @@ replays, the page's view of the worker's battle, and who fights whom.
 - **Adding a unit.** Add an entry to `UNIT_DEFS` in `game/units.ts` (with a
   movement class and a role, below), register
   a model under its `model` key (see `render/models/units.ts`), and add it to
-  the wave table in `game/systems/reinforcements.ts`.
+  the wave table in `game/systems/reinforcements.ts`. A unit a doctrine
+  fields, and a new doctrine, also need their words in the encyclopedia
+  (`ui/encyclopediaText.ts`: a unit description, a doctrine's playstyle);
+  `test/encyclopedia.test.ts` fails until they have them.
 - **Adding a building.** Add an entry to `BUILDING_DEFS` in
   `game/buildings.ts` (give it `production` to make units, or `weapon` to
   defend), register a model, and place it in `world/settlements.ts`.
