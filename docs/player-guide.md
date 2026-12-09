@@ -511,11 +511,12 @@ A map style re-roll gives most maps a trait or two (the link key is
     toward the nearest enemy base, on the route tracked vehicles would
     take, and keeps two track layers (free trucks, replaced 25 seconds after
     one is lost). Nothing is laid at the start: the layers lay the line a
-    2.5-unit length at a time (1.6 seconds each), out to 72% of the way to
+    2.5-unit length at a time (1.6 seconds each), out to 90% of the way to
     the enemy base, and hold back while enemies are within 13 units of the
     next length. The yard turns out **war trains** (a gun locomotive
     pulling a gun car, a troop car and a flak car) and **artillery trains**
-    (a locomotive and two artillery cars), 2.5 vehicle slots each. A train
+    (a locomotive and two artillery cars), 2.5 vehicle slots each, three
+    trains at most (the railway gun aside). A train
     goes on the line at the yard once there's track for it and room, then
     runs out to the railhead (the end of the track or the first break) or
     up behind the train ahead, stopping to fight whatever any of its cars

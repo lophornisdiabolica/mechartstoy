@@ -46,12 +46,14 @@ const AT = 2;
 /** Enemies this near the end of the line hold the layers back. */
 const DANGER = 13;
 /** Furthest the line goes toward the enemy base, as a share of the way. */
-const REACH = 0.72;
+const REACH = 0.9;
 /** Layers kept per line, and seconds before a lost one is replaced. */
 const LAYERS = 2;
 const REPLACE = 25;
 /** Room between trains on a line. */
 const GAP = 3;
+/** Most trains (not counting a super unit) a side keeps: the yard builds no more till one is lost. */
+const MOST_TRAINS = 3;
 /** Seconds between the slow checks (planning, layers' orders, trains joining the line). */
 const TICK = 0.5;
 
@@ -87,6 +89,13 @@ interface Train {
 /** The sides' laid track, for blasts to wear down (see projectiles.ts). */
 export class Tracks {
   readonly lines: Line[] = [];
+  /** Each side's trains (on the line or waiting at the yard), not counting super units. */
+  readonly trains = new Map<number, number>();
+
+  /** Whether a side has room for another train (see canBuild). */
+  roomFor(faction: number): boolean {
+    return (this.trains.get(faction) ?? 0) < MOST_TRAINS;
+  }
 
   /** A shot burst at a point: enemy track within its splash wears down, and a piece worn through is gone. */
   blast(world: World, ctx: SimContext, x: number, z: number, damage: number, splash: number, faction: number): void {
@@ -152,6 +161,12 @@ export function railheadSystem(ctx: SimContext): System {
         const t = trains[k];
         if (!world.isAlive(t.entity) || (world.get(t.entity, Health)?.hp ?? 0) <= 0) trains.splice(k, 1);
         else run(world, t, trains, dt);
+      }
+      tracks.trains.clear();
+      for (const e of [...waiting, ...trains.map((t) => t.entity)]) {
+        if (!world.isAlive(e) || world.get(e, Unit)?.def.category === 'super') continue;
+        const f = world.req(e, Faction).id;
+        tracks.trains.set(f, (tracks.trains.get(f) ?? 0) + 1);
       }
     },
   };
