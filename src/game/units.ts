@@ -1732,9 +1732,9 @@ export const UNIT_DEFS = {
   sunspire: {
     id: 'sunspire',
     name: 'Sunspire',
-    class: 'vehicle',
+    class: 'mech',
     category: 'super',
-    move: 'tracked',
+    move: 'walker',
     role: 'frontline',
     model: 'sunspire',
     hp: 1000,
