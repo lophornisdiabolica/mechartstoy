@@ -98,9 +98,11 @@ export function buildWoods(field: Battlefield, rng: Rng): THREE.Group {
   // Trees a wildfire brought down lie charred on the burnt ground (see game/wildfire.ts).
   const charred = new THREE.Color(0x2e2925);
   const burnt = groundCode('burnt');
-  const downColour = (k: number) => {
+  /** A fallen plant's colour: the fallen shade, varied the way that plant was when it stood (live), so a downed forest isn't all one colour. */
+  const downColour = (k: number, live: THREE.Color) => {
     const [i, j] = field.cellAt(trees[k].x, trees[k].z);
-    return field.ground[j * field.config.cols + i] === burnt ? charred : fallen;
+    if (field.ground[j * field.config.cols + i] === burnt) return charred;
+    return fallen.clone().multiply(new THREE.Color(live.r / base.r, live.g / base.g, live.b / base.b));
   };
   const jungle = woods.plant === 'jungle';
   const jungleTints = JUNGLE_TINTS.map((c) => new THREE.Color(c));
@@ -111,7 +113,7 @@ export function buildWoods(field: Battlefield, rng: Rng): THREE.Group {
     return base.clone().lerp(toward, rng.range(0.4, 1)).offsetHSL(rng.range(-0.03, 0.03), 0, rng.range(-0.14, 0.05));
   };
   /** Per tree: the mesh its plants are in, and their instances there. */
-  const drawn = new Map<number, { mesh: THREE.InstancedMesh; plants: Plant[]; instances: number[] }>();
+  const drawn = new Map<number, { mesh: THREE.InstancedMesh; plants: Plant[]; instances: number[]; live: THREE.Color[] }>();
   const { minX, minZ } = field.bounds;
   const tileOf = (k: number) => Math.floor((trees[k].z - minZ) / TILE) * 1000 + Math.floor((trees[k].x - minX) / TILE);
 
@@ -168,11 +170,13 @@ export function buildWoods(field: Battlefield, rng: Rng): THREE.Group {
     const mesh = lod.mesh;
     plants.forEach((p, i) => {
       place(mesh, p, i);
-      mesh.setColorAt(i, trees[p.tree].fell === null ? standing() : downColour(p.tree));
+      const live = standing();
+      mesh.setColorAt(i, trees[p.tree].fell === null ? live : downColour(p.tree, live));
       let entry = drawn.get(p.tree);
-      if (!entry) drawn.set(p.tree, (entry = { mesh, plants: [], instances: [] }));
+      if (!entry) drawn.set(p.tree, (entry = { mesh, plants: [], instances: [], live: [] }));
       entry.plants.push(p);
       entry.instances.push(i);
+      entry.live.push(live);
     });
     // Its bounds are worked out once; trees planted later live in meshes of their own.
     lod.computeBounds(TILE_SLACK);
@@ -188,7 +192,7 @@ export function buildWoods(field: Battlefield, rng: Rng): THREE.Group {
       place(entry.mesh, p, i);
       markRange(entry.mesh.instanceMatrix, i * 16, 16);
       if (colour && entry.mesh.instanceColor) {
-        entry.mesh.setColorAt(i, downColour(k));
+        entry.mesh.setColorAt(i, downColour(k, entry.live[n]));
         markRange(entry.mesh.instanceColor, i * 3, 3);
       }
     });
