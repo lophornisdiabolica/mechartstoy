@@ -1494,38 +1494,53 @@ registerModel('haloTruck', (faction) => {
   return setRig(root, { turret, ...mounted('haloTruck', root, turret, [dish]) });
 });
 
-// Lumen's super unit: a tall truncated pyramid of pale stone and metal on four track pods, a
-// band of the side's colour round its middle, and on its flat top a turning capstone with the
-// great lens set deep in its face.
+// Lumen's super unit: a tall truncated pyramid of pale stone and metal striding on four short,
+// thick legs, a band of the side's colour round its middle, and on its flat top a turning
+// capstone with the great lens set deep in its face.
 registerModel('sunspire', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
-  for (const x of [-0.95, 0.95]) for (const z of [-1.05, 1.05]) root.add(box(1.5, 0.62, 0.55, DARK, x, 0.31, z)); // track pods
-  root.add(box(3.1, 0.4, 2.7, METAL, 0, 0.82, 0)); // deck
-  const pyramid = cylinder(0.85, 1.7, 3.1, 4, primary, 0, 2.58, 0);
+  const body = new THREE.Group();
+  const HIP = 1.0; // everything below is placed at its height above the ground, less HIP
+  body.position.y = HIP;
+  root.add(body);
+  body.add(box(3.1, 0.4, 2.7, METAL, 0, 0.82 - HIP, 0)); // deck
+  const pyramid = cylinder(0.85, 1.7, 3.1, 4, primary, 0, 2.58 - HIP, 0);
   pyramid.rotation.y = Math.PI / 4;
-  root.add(pyramid);
-  const band = cylinder(1.33, 1.36, 0.22, 4, secondary, 0, 2.5, 0);
+  body.add(pyramid);
+  const band = cylinder(1.33, 1.36, 0.22, 4, secondary, 0, 2.5 - HIP, 0);
   band.rotation.y = Math.PI / 4;
-  root.add(band);
+  body.add(band);
   // Light leaking from slits in each face, from whatever burns inside.
   for (let k = 0; k < 4; k++) {
     const a = (k * Math.PI) / 2;
-    const frame = box(0.06, 0.8, 0.2, DARK, Math.cos(a) * 1.04, 1.85, -Math.sin(a) * 1.04);
+    const frame = box(0.06, 0.8, 0.2, DARK, Math.cos(a) * 1.04, 1.85 - HIP, -Math.sin(a) * 1.04);
     frame.rotation.y = a;
-    root.add(frame);
+    body.add(frame);
     const slit = glowBox(0.06, 0.66, 0.08, LENS);
-    slit.position.set(Math.cos(a) * 1.05, 1.85, -Math.sin(a) * 1.05);
+    slit.position.set(Math.cos(a) * 1.05, 1.85 - HIP, -Math.sin(a) * 1.05);
     slit.rotation.y = a;
-    root.add(slit);
+    body.add(slit);
   }
   const turret = new THREE.Group();
-  turret.position.set(0, 4.14, 0);
+  turret.position.set(0, 4.14 - HIP, 0);
   turret.add(box(1.25, 0.55, 1.25, METAL, 0, 0.3, 0)); // capstone
   turret.add(box(0.95, 0.12, 0.95, secondary, -0.05, 0.63, 0));
   turret.add(...emitter(0.4, 0.3, 0.9, 0.32, 0));
-  root.add(turret);
-  return setRig(root, { turret, ...mounted('sunspire', root, turret) });
+  body.add(turret);
+  // Four legs at the deck's corners, stepping in diagonal pairs.
+  const legs = [
+    [1.45, -1.25],
+    [1.45, 1.25],
+    [-1.45, 1.25],
+    [-1.45, -1.25],
+  ].map(([x, z]) => {
+    const leg = makeLeg(0.52, 0.5, 0.48, METAL, DARK);
+    leg.hip.position.set(x, 1.04 - HIP, z);
+    body.add(leg.hip);
+    return leg;
+  });
+  return setRig(root, { turret, ...walker(legs, body, 1.1, 0.25), ...mounted('sunspire', root, turret) });
 });
 
 // Rime: a tank with ice crystals along its hull.

@@ -185,7 +185,7 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   zealot: 'Runs at vehicles with a satchel charge.',
   beamWalker: 'A two-legged walker with a focus beam. Weak when it opens up, it burns through a tank it is allowed to hold.',
   haloTruck: 'Follows the army with a laser that brings down aircraft and a ring of lasers that burns lobbed shells out of the air.',
-  sunspire: 'Lumen’s super unit: a tall stepped pyramid on tracks with a great lens in its capstone, whose long beam builds up further than any other.',
+  sunspire: 'Lumen’s super unit: a tall stepped pyramid striding on four short legs with a great lens in its capstone, whose long beam builds up further than any other.',
   gunner: 'Infantry with a belt-fed heavy machine gun: it chatters while supplied and slows when the belts run low.',
   heavyTank: 'A slow tank with a heavy cannon and a magazine to match: it fires half again as fast while the trucks keep it supplied.',
   supplyTruck: 'Follows the army handing out ammunition, then drives back to a dump or the base to load up. Lightly built: catch the trucks and the guns run dry.',

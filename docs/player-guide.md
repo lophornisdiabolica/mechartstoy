@@ -548,7 +548,7 @@ A map style re-roll gives most maps a trait or two (the link key is
     Its **halo array** turns out beam walkers and halo trucks and guards
     the base the same way (20 units, one every half second). Direct fire,
     flame and orbital strikes can't be shot down. Super unit: the
-    Sunspire, a tall truncated pyramid on tracks with a great lens in its
+    Sunspire, a tall truncated pyramid on four short legs with a great lens in its
     turning capstone, whose long beam builds up for five seconds.
   - Walkers (on any side) step over walls, and don't waste shots on them.
   **Carriers** (`systems/carriers.ts`) bring a squad with them and drop it
