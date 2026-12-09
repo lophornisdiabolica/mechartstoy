@@ -1907,7 +1907,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 1,
     // A broadside of cannon from its deck, and a boarding party over the rail every so often.
-    weapon: weapon({ name: 'Deck cannons', range: 17, damage: 38, cooldown: 3.6, burst: 4, burstGap: 0.15, projectile: 'shell', speed: 32, splash: 1.2, spread: 0.08, muzzleHeight: 1.8 }),
+    weapon: weapon({ name: 'Deck cannons', range: 17, damage: 46, cooldown: 3.6, burst: 4, burstGap: 0.15, projectile: 'shell', speed: 32, splash: 1.2, spread: 0.08, muzzleHeight: 1.8 }),
     carries: { squad: [{ unit: 'boarder', count: 4 }], every: 45 },
     wreckTime: 35,
     siege: true,
