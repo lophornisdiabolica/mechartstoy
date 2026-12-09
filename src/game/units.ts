@@ -1696,7 +1696,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 2.4,
     // Thin when it opens up, a white-hot bar after a few seconds on the same tank.
-    weapon: weapon({ name: 'Focus beam', range: 15, damage: 14, cooldown: 0.8, projectile: 'ray', speed: 120, spread: 0.02, muzzleHeight: 1.9, ramps: { most: 1.85, time: 4 } }),
+    weapon: weapon({ name: 'Focus beam', range: 15, damage: 12.5, cooldown: 0.8, projectile: 'ray', speed: 120, spread: 0.02, muzzleHeight: 1.9, ramps: { most: 1.85, time: 4 } }),
     wreckTime: 20,
     siege: false,
   },
@@ -1717,7 +1717,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 4,
     // Lumen's anti-air: a quick laser that builds up on an aircraft like the other beams.
-    weapon: weapon({ name: 'Halo laser', range: 15, damage: 8, cooldown: 0.6, projectile: 'ray', speed: 140, spread: 0.02, muzzleHeight: 1.5, targets: 'both', ramps: { most: 2, time: 3 } }),
+    weapon: weapon({ name: 'Halo laser', range: 15, damage: 8, cooldown: 0.6, projectile: 'ray', speed: 140, spread: 0.02, muzzleHeight: 1.5, targets: 'both', ramps: { most: 1.8, time: 3 } }),
     // And the ring of lasers on its bed flicks shells out of the air over the army.
     pointDefence: { range: 13, reload: 0.9 },
     escorts: { alone: true, trail: 0.6 },
@@ -1732,7 +1732,7 @@ export const UNIT_DEFS = {
     move: 'walker',
     role: 'frontline',
     model: 'sunspire',
-    hp: 1000,
+    hp: 880,
     armor: 16,
     speed: 1.2,
     turnRate: 0.8,
@@ -1741,7 +1741,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 1,
     // A long beam from the lens on its mast: it builds up for longer, and further, than any other.
-    weapon: weapon({ name: 'Sun lens', range: 22, damage: 17, cooldown: 0.6, projectile: 'ray', speed: 140, spread: 0.02, muzzleHeight: 5, pierce: 0.4, ramps: { most: 2.2, time: 5 } }),
+    weapon: weapon({ name: 'Sun lens', range: 22, damage: 17, cooldown: 0.6, projectile: 'ray', speed: 140, spread: 0.02, muzzleHeight: 5, pierce: 0.4, ramps: { most: 2, time: 5 } }),
     wreckTime: 35,
     siege: true,
   },
