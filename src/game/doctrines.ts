@@ -610,8 +610,8 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
       barracksBlock: { table: [{ unit: 'gunner', weight: 1, count: 3, with: { unit: 'atTrooper', count: 1 } }] },
       factory: {
         table: [
-          { unit: 'heavyTank', weight: 3.5, count: 1 },
-          { unit: 'supplyTruck', weight: 0.8, count: 1 },
+          { unit: 'heavyTank', weight: 4, count: 1 },
+          { unit: 'supplyTruck', weight: 0.4, count: 1 },
           { unit: 'flakTank', weight: 1, count: 1 },
           { unit: 'scout', weight: 0.8, count: 1 },
         ],

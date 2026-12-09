@@ -26,10 +26,10 @@ import * as D from '../core/dmath';
 /** How much of its speed a pinned vehicle keeps. */
 export const PIN_PACE = 0.08;
 /** How far a boarding crew looks for something to board, and how often. */
-const LOOK = 14;
+const LOOK = 18;
 const LOOK_EVERY = 0.6;
 /** Crews go for vehicles under this many times their health line, or pinned ones. */
-const WOUNDED = 1.4;
+const WOUNDED = 1.2;
 /** Gap (edge to edge) at which a crew is alongside and climbing aboard. */
 const ALONGSIDE = 1.5;
 /** Seconds between the cable's drawn pulses. */
