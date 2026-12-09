@@ -23,6 +23,7 @@ import { UnitCategory, UnitId } from '../game/units';
 import { factionColors } from '../render/models';
 import { Stage } from '../render/stage';
 import { el, hex, segmented } from './dom';
+import { keyLabel } from './keybinds';
 
 /** What a press on the map does while the god powers tab has a tool picked. */
 export type GodTool =
@@ -72,7 +73,7 @@ function blessingTitle(kind: BlessingKind, strength: BlessingStrength): string {
  */
 export class GodPanel {
   readonly root = el('div', { id: 'god' });
-  readonly toggle = el('button', { type: 'button', id: 'god-toggle', title: 'Show the god powers (G)' }, '✦ God powers');
+  readonly toggle = el('button', { type: 'button', id: 'god-toggle', title: `Show the god powers (${keyLabel('god')})` }, '✦ God powers');
   private side = 0;
   private count = 1;
   private size: BrushSize = 'medium';
@@ -148,7 +149,7 @@ export class GodPanel {
   private build(): void {
     const header = el('header');
     header.append(el('span', {}, 'God powers'));
-    const hide = el('button', { type: 'button', class: 'collapse', title: 'Hide the god powers (G)', 'aria-label': 'Hide the god powers' }, '×');
+    const hide = el('button', { type: 'button', class: 'collapse', title: `Hide the god powers (${keyLabel('god')})`, 'aria-label': 'Hide the god powers' }, '×');
     hide.addEventListener('click', () => this.setOpen(false));
     header.append(hide);
     const body = el('div', { class: 'body' });

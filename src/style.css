@@ -2559,3 +2559,16 @@ body.photo #hillbar { display: none; }
     grid-template-columns: 100px 1fr 60px;
   }
 }
+
+#settings-menu kbd.changed {
+  border-color: rgba(255, 200, 120, 0.6);
+}
+
+#settings-menu button.listening {
+  border-color: rgba(255, 200, 120, 0.8);
+  color: #ffd9a0;
+}
+
+#settings-menu .reset-keys {
+  margin-top: 10px;
+}

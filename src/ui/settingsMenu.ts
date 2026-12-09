@@ -2,34 +2,17 @@ import type { BattleAudio } from '../audio/battleAudio';
 import { CATEGORIES, defaultAudioPrefs, MIX_MAX } from '../audio/prefs';
 import type { ShadowQuality, Stage } from '../render/stage';
 import { el, segmented } from './dom';
+import { bindable, currentBindings, defaultBindings, KEY_ACTIONS, KeyAction, keyName, RESERVED_KEYS, resetKeys, setKey } from './keybinds';
 import { loadViewPrefs, saveViewPrefs } from './viewPrefs';
 
 /*
  * The settings menu, from the main menu: Audio, Graphics and Controls tabs.
  * Audio and the graphics that exist (shadows, resolution) are the same
  * settings as the in-battle panel's (audio/prefs.ts, viewPrefs.ts), so a
- * change in either place shows in the other. The rest is a shell for now:
- * the Controls tab lists the keys as they are, with rebinding still to
- * come, and graphics options not built yet are shown greyed out.
+ * change in either place shows in the other. The Controls tab rebinds the
+ * battle's keys (keybinds.ts holds them and remembers the choice). Graphics
+ * options not built yet are shown greyed out.
  */
-
-/** Every key the battle listens to, for the Controls tab (see controls.ts, cameraRig.ts and app.ts). */
-export const KEY_BINDINGS: { action: string; keys: string; group: string }[] = [
-  { group: 'Camera', action: 'Pan', keys: 'W A S D / arrow keys' },
-  { group: 'Camera', action: 'Turn', keys: 'Q / E' },
-  { group: 'Camera', action: 'Follow the fighting', keys: 'F' },
-  { group: 'Camera', action: 'Director camera', keys: 'V' },
-  { group: 'Camera', action: 'Ride with a unit', keys: 'U' },
-  { group: 'Camera', action: 'Tilt-shift look', keys: 'T' },
-  { group: 'Battle', action: 'Pause / resume', keys: 'Space' },
-  { group: 'Battle', action: 'Pause, 1×, 2×, 4× speed', keys: '1 / 2 / 3 / 4' },
-  { group: 'Battle', action: 'God powers', keys: 'G' },
-  { group: 'Battle', action: 'Cancel a power, let go of a unit', keys: 'Esc' },
-  { group: 'Other', action: 'Photo mode', keys: 'H' },
-  { group: 'Other', action: 'Mute', keys: 'M' },
-  { group: 'Other', action: 'Performance overlay', keys: 'P' },
-  { group: 'Other', action: 'Debug overlay', keys: 'O' },
-];
 
 type Tab = 'audio' | 'graphics' | 'controls';
 
@@ -83,10 +66,12 @@ export class SettingsMenu {
   }
 
   hide(): void {
+    this.stopListening();
     this.root.hidden = true;
   }
 
   private showTab(tab: Tab): void {
+    this.stopListening();
     this.tabs.set(tab);
     for (const [t, pane] of this.panes) pane.hidden = t !== tab;
     this.refresh();
@@ -132,7 +117,7 @@ export class SettingsMenu {
     const pane = el('section');
     const prefs = this.audio.prefs;
     const percent = (v: number) => `${Math.round(v * 100)}%`;
-    this.check(pane, 'Mute (M)', 'Turn all sound off', () => prefs.muted, (v) => (prefs.muted = v));
+    this.check(pane, 'Mute', 'Turn all sound off', () => prefs.muted, (v) => (prefs.muted = v));
     this.slider(pane, 'Master volume', 'Master volume', 1, () => prefs.volume, (v) => (prefs.volume = v), percent);
     this.slider(
       pane,
@@ -207,12 +192,56 @@ export class SettingsMenu {
     return pane;
   }
 
+  /** The action waiting for its new key, while the Controls tab listens for one. */
+  private listening: { action: KeyAction; stop: () => void } | null = null;
+
+  private stopListening(): void {
+    const was = this.listening;
+    this.listening = null;
+    was?.stop();
+  }
+
+  /** Wait for the next key press and put `action` on it; Esc gives up. */
+  private listen(action: KeyAction, button: HTMLButtonElement, note: HTMLElement): void {
+    this.stopListening();
+    button.textContent = 'Press a key…';
+    button.classList.add('listening');
+    note.textContent = '';
+    const onKey = (e: KeyboardEvent) => {
+      // Ahead of every other key handler, so the press doesn't also do its old job.
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const key = e.key.toLowerCase();
+      if (key === 'escape') return this.stopListening();
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!bindable(key)) {
+        if (RESERVED_KEYS.includes(key)) note.textContent = `${keyName(key)} keeps its own job; pick another key.`;
+        return;
+      }
+      const before = currentBindings();
+      setKey(action, key);
+      const swapped = KEY_ACTIONS.find((a) => a.action !== action && before[a.action] === key);
+      this.stopListening();
+      if (swapped) note.textContent = `${swapped.label} moved to ${keyName(before[action])}.`;
+    };
+    window.addEventListener('keydown', onKey, true);
+    this.listening = {
+      action,
+      stop: () => {
+        window.removeEventListener('keydown', onKey, true);
+        button.classList.remove('listening');
+        this.refresh();
+      },
+    };
+  }
+
   private buildControls(): HTMLElement {
     const pane = el('section');
-    pane.append(el('p', { class: 'hint' }, 'Rebinding keys isn’t built yet; these are the keys as they are.'));
+    pane.append(el('p', { class: 'hint' }, 'Click Rebind, then press the new key (Esc to cancel). A key another action had swaps over to it. The arrow keys always pan, and Esc always cancels.'));
+    const note = el('p', { class: 'hint key-note', 'aria-live': 'polite' });
     const table = el('table', { class: 'keys' });
     let group = '';
-    for (const k of KEY_BINDINGS) {
+    for (const k of KEY_ACTIONS) {
       if (k.group !== group) {
         group = k.group;
         const head = el('tr');
@@ -220,13 +249,33 @@ export class SettingsMenu {
         table.append(head);
       }
       const tr = el('tr');
+      const key = el('kbd');
+      const keyCell = el('td');
+      keyCell.append(key);
+      const button = el('button', { type: 'button', title: `Choose a new key for ${k.label.toLowerCase()}` }, 'Rebind');
+      button.addEventListener('click', () => {
+        if (this.listening?.action === k.action) this.stopListening();
+        else this.listen(k.action, button, note);
+      });
       const rebind = el('td');
-      rebind.append(el('button', { type: 'button', disabled: '', title: 'Not built yet' }, 'Rebind'));
-      tr.append(el('td', {}, k.action), el('td', {}, ''), rebind);
-      tr.children[1].append(el('kbd', {}, k.keys));
+      rebind.append(button);
+      tr.append(el('td', {}, k.label), keyCell, rebind);
       table.append(tr);
+      this.sync.push(() => {
+        const bound = currentBindings()[k.action];
+        key.textContent = keyName(bound);
+        key.classList.toggle('changed', bound !== defaultBindings()[k.action]);
+        if (this.listening?.action !== k.action) button.textContent = 'Rebind';
+      });
     }
-    pane.append(table);
+    const reset = el('button', { type: 'button', class: 'reset-keys', title: 'Put every key back to how it started' }, 'Reset to defaults');
+    reset.addEventListener('click', () => {
+      this.stopListening();
+      resetKeys();
+      note.textContent = 'Every key is back to its default.';
+      this.refresh();
+    });
+    pane.append(table, note, reset);
     return pane;
   }
 }

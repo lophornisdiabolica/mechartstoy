@@ -21,6 +21,7 @@ import { SetupScreen } from './ui/setupScreen';
 import { CampaignScreen } from './ui/campaignScreen';
 import { MainMenu } from './ui/mainMenu';
 import { SettingsMenu } from './ui/settingsMenu';
+import { actionFor, keyOf } from './ui/keybinds';
 import { Encyclopedia } from './ui/encyclopedia';
 import { PerfOverlay } from './ui/perfOverlay';
 import { Ticker } from './ui/ticker';
@@ -185,6 +186,7 @@ export class App implements MatchControls {
     this.stage.showPlans = view.plans;
     this.stage.showFronts = view.fronts;
     this.stage.rig.smoothTurn = view.smoothTurn;
+    this.stage.rig.keyOf = keyOf;
     this.tickerFeed.on = view.ticker;
     this.tickerFeed.voices = view.voices;
     // The arena plays on the page: its rounds are laid out by hand rather than from a seed (see sim/duel.ts).
@@ -208,11 +210,12 @@ export class App implements MatchControls {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (key === 'escape' && this.photo.active) return this.photo.leave();
       if (key === 'escape' && (this.settingsMenu.visible || this.encyclopedia.visible)) return this.openMenu();
-      if (key !== 'p' && key !== 'o' && key !== 'h' && key !== 'm') return;
+      const action = actionFor(key);
+      if (action !== 'perf' && action !== 'debug' && action !== 'photo' && action !== 'mute') return;
       if ((e.target instanceof HTMLInputElement && e.target.type !== 'range') || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) return;
-      if (key === 'p') this.perf.toggle();
-      else if (key === 'o') this.debug.toggle();
-      else if (key === 'm') {
+      if (action === 'perf') this.perf.toggle();
+      else if (action === 'debug') this.debug.toggle();
+      else if (action === 'mute') {
         this.audio.prefs.muted = !this.audio.prefs.muted;
         this.audio.changed();
         this.battle.controls?.refreshSound();

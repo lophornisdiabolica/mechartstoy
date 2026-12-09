@@ -18,7 +18,11 @@ back to it, and Esc leaves the settings menu or the encyclopedia.
   *Audio* is the same sound settings as the panel's Sound section (mute,
   volume, focus, the mix); *Graphics* has shadows and resolution, with
   more options shown greyed out until they're built; *Controls* lists
-  every key, with rebinding still to come.
+  every key and rebinds it: click Rebind and press the new key (Esc
+  cancels). A key another action already had swaps over, so no key does
+  two things; changed keys are outlined, and *Reset to defaults* puts them
+  all back. Esc and the arrow keys (which always pan) can't be rebound,
+  and the panel's tooltips show the keys as bound.
 - **Encyclopedia:** each doctrine's overview (the setup screen's
   description), how it plays, its signature building and caps, and every
   unit it fields, grouped into infantry, vehicles, aircraft and super

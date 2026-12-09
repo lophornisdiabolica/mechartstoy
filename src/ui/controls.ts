@@ -18,10 +18,13 @@ import { saveViewPrefs } from './viewPrefs';
 import { dial } from './readinessDial';
 import { Readiness, readinessOf } from '../game/readiness';
 import { GodPanel } from './godPanel';
+import { actionFor, keyLabel } from './keybinds';
 import { BattleAudio } from '../audio/battleAudio';
 import { CATEGORIES, defaultAudioPrefs, MIX_MAX } from '../audio/prefs';
 
 const SPEEDS = [0, 1, 2, 4];
+/** The key for each of SPEEDS (ui/keybinds.ts). */
+const SPEED_KEYS = ['speedPause', 'speed1', 'speed2', 'speed4'] as const;
 /** A press that moves less than this (px) and is shorter than CLICK_MS counts as a click, not a pan. */
 const CLICK_SLOP = 6;
 const CLICK_MS = 400;
@@ -338,7 +341,7 @@ export class Controls {
 
     // Speed
     const speed = segmented(
-      SPEEDS.map((v) => ({ label: v === 0 ? '❚❚' : `${v}×`, value: v, title: v === 0 ? 'Pause (space)' : `${v}× speed` })),
+      SPEEDS.map((v) => ({ label: v === 0 ? '❚❚' : `${v}×`, value: v, title: v === 0 ? `Pause (${keyLabel('pause')})` : `${v}× speed (${keyLabel(SPEED_KEYS[SPEEDS.indexOf(v)])})` })),
       (v) => this.setSpeed(v),
     );
     section('Speed').append(speed.row);
@@ -411,9 +414,9 @@ export class Controls {
     const camMode = segmented<CameraMode>(
       [
         { label: 'Free', value: 'free', title: 'You move the camera' },
-        { label: 'Follow', value: 'follow', title: 'Glide to wherever the fighting is (F)' },
-        { label: 'Director', value: 'director', title: 'Pick the best fight and frame it like a broadcast: across the front, close in, gliding between shots (V)' },
-        { label: 'Unit', value: 'unit', title: 'Ride close behind one unit: the selected one, or a strong one in the best fight. Click another unit to switch (U)' },
+        { label: 'Follow', value: 'follow', title: `Glide to wherever the fighting is (${keyLabel('follow')})` },
+        { label: 'Director', value: 'director', title: `Pick the best fight and frame it like a broadcast: across the front, close in, gliding between shots (${keyLabel('director')})` },
+        { label: 'Unit', value: 'unit', title: `Ride close behind one unit: the selected one, or a strong one in the best fight. Click another unit to switch (${keyLabel('unitCam')})` },
       ],
       (m) => this.setCameraMode(m),
     );
@@ -463,7 +466,7 @@ export class Controls {
       ts.settings.enabled = toggle.checked;
       ts.apply();
     });
-    toggleLabel.append(toggle, document.createTextNode(' Tilt-shift (T)'));
+    toggleLabel.append(toggle, document.createTextNode(` Tilt-shift (${keyLabel('tiltShift')})`));
     cam.append(toggleLabel);
     const turnLabel = el('label', { class: 'check', title: 'Hold Q / E to turn the camera to any angle, instead of a quarter turn per press' });
     const turn = el('input', { type: 'checkbox' });
@@ -490,7 +493,7 @@ export class Controls {
     slider('Focus', 0.2, 0.8, 0.01, () => ts.settings.focus, (v) => (ts.settings.focus = v));
     slider('Colour', 0.6, 1.8, 0.05, () => ts.settings.saturation, (v) => (ts.settings.saturation = v));
     this.sync.push(() => (toggle.checked = ts.settings.enabled));
-    const photo = el('button', { type: 'button', class: 'wide', title: 'Hide the interface, free the camera and set the time of day, for pictures' }, 'Photo mode (H)');
+    const photo = el('button', { type: 'button', class: 'wide', title: 'Hide the interface, free the camera and set the time of day, for pictures' }, `Photo mode (${keyLabel('photo')})`);
     photo.addEventListener('click', () => this.match.photoMode());
     cam.append(photo);
 
@@ -510,13 +513,13 @@ export class Controls {
       audio.changed();
       this.refresh();
     };
-    const muteLabel = el('label', { class: 'check', title: 'Turn all sound off (M)' });
+    const muteLabel = el('label', { class: 'check', title: `Turn all sound off (${keyLabel('mute')})` });
     const mute = el('input', { type: 'checkbox' });
     mute.addEventListener('change', () => {
       prefs.muted = mute.checked;
       changed();
     });
-    muteLabel.append(mute, document.createTextNode(' Mute (M)'));
+    muteLabel.append(mute, document.createTextNode(` Mute (${keyLabel('mute')})`));
     const note = el('p', { class: 'hint' });
     s.append(muteLabel, note);
     this.sync.push(() => {
@@ -733,27 +736,41 @@ export class Controls {
     window.addEventListener('keydown', (e) => {
       if (e.target instanceof HTMLInputElement && e.target.type !== 'range' && e.target.type !== 'checkbox') return;
       const key = e.key.toLowerCase();
-      if (key === ' ') {
-        e.preventDefault();
-        this.setSpeed(this.loop.timeScale === 0 ? this.lastSpeed : 0);
-      } else if (key === 't') {
-        this.stage.tiltShift.settings.enabled = !this.stage.tiltShift.settings.enabled;
-        this.stage.tiltShift.apply();
-        this.refresh();
-      } else if (key === 'f') {
-        this.setFollow(!this.stage.followFights);
-      } else if (key === 'v') {
-        this.setCameraMode(this.stage.cameraMode === 'director' ? 'free' : 'director');
-      } else if (key === 'u') {
-        this.setCameraMode(this.stage.cameraMode === 'unit' ? 'free' : 'unit');
-      } else if (key === 'escape') {
+      if (key === 'escape') {
         if (this.god.tool) this.god.setTool(null);
         else if (this.stage.cameraMode === 'unit') this.setCameraMode('free');
         else this.select(null);
-      } else if (key === 'g') {
-        this.god.setOpen(!this.god.open);
-      } else if (['1', '2', '3', '4'].includes(key)) {
-        this.setSpeed(SPEEDS[Number(key) - 1]);
+        return;
+      }
+      const action = actionFor(key);
+      switch (action) {
+        case 'pause':
+          e.preventDefault();
+          this.setSpeed(this.loop.timeScale === 0 ? this.lastSpeed : 0);
+          break;
+        case 'tiltShift':
+          this.stage.tiltShift.settings.enabled = !this.stage.tiltShift.settings.enabled;
+          this.stage.tiltShift.apply();
+          this.refresh();
+          break;
+        case 'follow':
+          this.setFollow(!this.stage.followFights);
+          break;
+        case 'director':
+          this.setCameraMode(this.stage.cameraMode === 'director' ? 'free' : 'director');
+          break;
+        case 'unitCam':
+          this.setCameraMode(this.stage.cameraMode === 'unit' ? 'free' : 'unit');
+          break;
+        case 'god':
+          this.god.setOpen(!this.god.open);
+          break;
+        case 'speedPause':
+        case 'speed1':
+        case 'speed2':
+        case 'speed4':
+          this.setSpeed(SPEEDS[SPEED_KEYS.indexOf(action)]);
+          break;
       }
     }, { signal: this.listeners.signal });
   }
