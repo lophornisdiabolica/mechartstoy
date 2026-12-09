@@ -509,7 +509,7 @@ A map style re-roll gives most maps a trait or two (the link key is
   - *Lumen:* beams that build up (`game/beams.ts`), in Argent Synod
     colours. Beam troopers (squads of three with an AT trooper) and beam
     walkers fire quick pulses of a thin white-gold beam; held on the same
-    target, each pulse hits harder, up to twice as hard after four seconds,
+    target, each pulse hits harder, up to 1.75 times as hard after four seconds (1.85 for walkers),
     and the beam is drawn thicker and brighter as it heats. A new target
     or a break of more than a second in firing starts it over. Halo trucks
     follow the army with a laser that builds up on aircraft, and a ring of
