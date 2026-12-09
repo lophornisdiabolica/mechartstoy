@@ -70,6 +70,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'Heavy guns that only go where the track goes. Its layers lay the line out from the yard over the battle, so it starts slow and its trains arrive at the front one after another. Break the track with shells and the trains stand stuck while the layers mend it; kill the layers and the line goes no further.',
   tempest:
     'Bolts that leap through a crowd. Every arc jumps on to the enemies bunched round what it hits, and much further over water and wet ground, so it punishes massed infantry and anything crossing a river. Its arcs barely trouble armour: tanks are for its AT troopers and the hose trucks\' light coilguns.',
+  salvo:
+    'Missiles from far off. Its launcher trucks hang back and send slow missiles over the fight, and every missile is a little aircraft: an enemy with good anti-air shoots most of them down, and one without takes the full weight. Its tanks and infantry have to keep the enemy off the trucks.',
   bastionSpider:
     'Bastion as usual, with its Siege Spider in place of the Fortress Walker: a giant howitzer that spots for itself and climbs over buildings to find a firing spot.',
 };
@@ -223,6 +225,11 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   arcTank: 'A tank with an arc projector: bolts that leap through a crowd, but do little to armour.',
   hoseTruck: 'A water tanker with a hose that soaks the ground round what it aims at, so the arcs jump further, and a light coilgun for armour.',
   thunderhead: 'Tempest\'s super unit: a storm cloud with a gondola that rains on the ground below and strikes with lightning that leaps through the wet.',
+  launcherTruck: 'A truck with twin missile rails: it fires pairs of slow missiles from a long way off, which fly like little aircraft and can be shot down.',
+  salvoMissile: 'A Salvo missile in flight: a one-way aircraft that bursts on its target, or weaker where it falls if it\'s shot down.',
+  starfall: 'Salvo\'s super unit: a tracked launcher whose great missile splits into six warheads over the enemy.',
+  starfallMissile: 'The Starfall\'s great missile: tough for a missile, and it splits into six warheads near its target.',
+  starfallWarhead: 'One of the Starfall\'s six warheads, each going for an enemy of its own.',
   chimera: 'Patchwork’s super unit: a tank turret with twin guns on two legs and a rocket pod on its back, which eats the hulks it walks past to patch itself up.',
   galleon: 'Corsair’s super unit: a hover warship with a broadside of deck cannons that puts a boarding party over the rail every so often.',
   pilgrimTruck: 'A rusty pilgrim truck with a gun in the bed.',

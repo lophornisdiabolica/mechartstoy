@@ -1092,6 +1092,21 @@ registerModel('bld:junkyard', (faction) => {
   return g;
 });
 
+// Salvo: a low bunker with a ramp and a missile standing upright on its pad.
+registerModel('bld:missileWorks', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(5.0, 0.25, 5.0, CONCRETE, 0, 0.12, 0));
+  g.add(box(3.6, 1.4, 2.6, WALLS[1], -0.5, 0.95, -0.9)); // bunker
+  g.add(box(3.8, 0.2, 2.8, primary, -0.5, 1.75, -0.9));
+  g.add(box(0.06, 1.0, 1.6, DARK, 1.31, 0.75, -0.9)); // blast doors
+  g.add(box(1.4, 0.15, 1.4, METAL, 1.4, 0.32, 1.4)); // launch pad
+  g.add(box(0.3, 2.0, 0.3, 0xe8e0d0, 1.4, 1.4, 1.4)); // a missile standing on it
+  g.add(box(0.32, 0.25, 0.32, 0xc03020, 1.4, 2.5, 1.4));
+  g.add(box(0.6, 0.3, 0.06, secondary, 1.4, 0.6, 1.4)); // its fins
+  return g;
+});
+
 // Tempest: a works shed under a lattice pylon with a glowing ball on top (the turret: it turns to throw its arcs).
 registerModel('bld:pylonWorks', (faction) => {
   const { primary, secondary } = factionColors(faction);

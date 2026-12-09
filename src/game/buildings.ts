@@ -421,6 +421,19 @@ export const BUILDING_DEFS = {
     rebuildDelay: 40,
     buildTime: 10,
   },
+  // Salvo: a launch bunker with blast doors, turning out launcher trucks and battle tanks.
+  missileWorks: {
+    id: 'missileWorks',
+    name: 'Missile Works',
+    model: 'bld:missileWorks',
+    hp: 850,
+    armor: 8,
+    radius: 2.6,
+    height: 2.4,
+    production: { table: [{ unit: 'launcherTruck', weight: 2, count: 1 }, { unit: 'tank', weight: 1, count: 1 }], interval: 36 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
   // Tempest: a works under a tall arc pylon that throws bolts at what comes near; it turns out arc tanks and hose trucks.
   pylonWorks: {
     id: 'pylonWorks',

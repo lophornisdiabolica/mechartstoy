@@ -231,8 +231,9 @@ export class Offensive {
       const f = world.req(e, Faction).id;
       if (f < 0) continue;
       army[f] += fightingStrength(world, e);
-      // A segment is part of its front's unit, and a train can't go anywhere off its track (see segments.ts, railhead.ts).
-      if (!world.has(e, Segment) && !onRails(world, e)) count[f]++;
+      // A segment is part of its front's unit, a train can't go anywhere off its track, and a missile is on its way already
+      // (see segments.ts, railhead.ts, salvo.ts).
+      if (!world.has(e, Segment) && !onRails(world, e) && !world.req(e, Unit).def.warhead) count[f]++;
     }
     for (const [team, plan] of this.plans) {
       const members = sides.standing().filter((f) => sides.teams[f] === team);
@@ -299,7 +300,7 @@ export class Offensive {
         plan.target = target;
         plan.roster = [];
         for (const e of world.query(Unit, Faction, Armed, Health)) {
-          if (!world.has(e, Guard) && members.includes(world.req(e, Faction).id) && !onRails(world, e)) plan.roster.push(e);
+          if (!world.has(e, Guard) && members.includes(world.req(e, Faction).id) && !onRails(world, e) && !world.req(e, Unit).def.warhead) plan.roster.push(e);
         }
         plan.launch = plan.roster.reduce((s, e) => s + fightingStrength(world, e), 0);
       }

@@ -63,6 +63,12 @@ export interface WeaponDef {
    * ground (either end) it jumps as far as `wet`. Never to its own side.
    */
   arcs?: { jumps: number; reach: number; wet: number; falloff: number };
+  /**
+   * Launches a missile instead of firing a shot (Salvo; see salvo.ts): a unit
+   * of this kind, a one-way aircraft that flies at the target and bursts on
+   * it, and that anything shooting at aircraft can shoot down.
+   */
+  launches?: string;
   /** Water: leaves this much wet on the ground where it lands (Tempest's hose; see tempest.ts). */
   soaks?: number;
   /** Verdant's vines (see verdant.ts): lays this much tangle where it lands, ground grown over with vines that drags at enemies. */
@@ -266,6 +272,13 @@ export interface UnitDef {
    * radius they reload at `pace` of their usual rate.
    */
   jam?: JamDef;
+  /**
+   * A missile (Salvo; see salvo.ts): what it does when it bursts on its
+   * target. Shot down, it comes down where it is and bursts at `downed` of
+   * that. With `splits`, it breaks into `count` of `unit` (missiles of their
+   * own) when it's within `at` of the target, each going for an enemy round it.
+   */
+  warhead?: { weapon: WeaponDef; downed: number; life: number; splits?: { unit: string; count: number; at: number } };
   /** Rains on the ground under and round it (Tempest's Thunderhead; see tempest.ts): this much wet every second within the radius. */
   rains?: { radius: number; rate: number };
   /** Breathes out haze round itself (Veil; see smoke.ts): this much every second within the radius. */
@@ -2146,6 +2159,116 @@ export const UNIT_DEFS = {
     throes: weapon({ name: 'Death throes', range: 14, damage: 30, cooldown: 1, projectile: 'shell', speed: 18, splash: 1.6, spread: 0.12, arc: true, muzzleHeight: 0.8 }),
     capCost: 0,
     wreckTime: 10,
+    siege: false,
+  },
+  // Salvo: missiles that are one-way aircraft (see salvo.ts), launched from trucks.
+  launcherTruck: {
+    id: 'launcherTruck',
+    name: 'Launcher Truck',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'wheeled',
+    role: 'artillery',
+    model: 'launcherTruck',
+    hp: 170,
+    armor: 3,
+    speed: 2.8,
+    turnRate: 2.2,
+    radius: 1.0,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 1.5,
+    // Two slow missiles at a time, a long way: they fly like little aircraft, so flak can pick them off.
+    weapon: weapon({ name: 'Missile rails', range: 30, minRange: 6, damage: 0, cooldown: 9, burst: 2, burstGap: 0.6, projectile: 'missile', speed: 9, muzzleHeight: 1.4, launches: 'salvoMissile' }),
+    wreckTime: 15,
+    siege: true,
+  },
+  salvoMissile: {
+    id: 'salvoMissile',
+    name: 'Salvo Missile',
+    class: 'aircraft',
+    category: 'air',
+    move: 'air',
+    role: 'frontline',
+    model: 'salvoMissile',
+    hp: 28,
+    armor: 1,
+    speed: 9,
+    turnRate: 3,
+    radius: 0.4,
+    sight: 8,
+    turret: false,
+    turretTurnRate: 3,
+    weapon: weapon({ name: 'Warhead', range: 0, damage: 0, cooldown: 99, projectile: 'missile' }),
+    warhead: { weapon: weapon({ name: 'Missile warhead', range: 1, damage: 70, cooldown: 1, projectile: 'missile', splash: 2.2, pierce: 0.3 }), downed: 0.4, life: 12 },
+    capCost: 0,
+    wreckTime: 0,
+    siege: false,
+  },
+  starfall: {
+    id: 'starfall',
+    name: 'Starfall',
+    class: 'vehicle',
+    category: 'super',
+    move: 'tracked',
+    role: 'artillery',
+    model: 'starfall',
+    hp: 1300,
+    armor: 12,
+    speed: 1.6,
+    turnRate: 1,
+    radius: 1.8,
+    sight: 22,
+    turret: true,
+    turretTurnRate: 0.8,
+    // One great missile at a time, that splits into six warheads over the enemy.
+    weapon: weapon({ name: 'Starfall rail', range: 40, minRange: 10, damage: 0, cooldown: 14, projectile: 'missile', speed: 8, muzzleHeight: 2.6, launches: 'starfallMissile' }),
+    mounts: [{ weapon: weapon({ name: 'Cab machine guns', range: 13, damage: 6, cooldown: 1.1, burst: 3, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 1.6, targets: 'both' }), mount: 'starfall#mg', turnRate: 3 }],
+    wreckTime: 35,
+    siege: true,
+  },
+  starfallMissile: {
+    id: 'starfallMissile',
+    name: 'Starfall Missile',
+    class: 'aircraft',
+    category: 'air',
+    move: 'air',
+    role: 'frontline',
+    model: 'starfallMissile',
+    hp: 140,
+    armor: 4,
+    speed: 8,
+    turnRate: 2,
+    radius: 0.7,
+    sight: 8,
+    turret: false,
+    turretTurnRate: 2,
+    weapon: weapon({ name: 'Warhead', range: 0, damage: 0, cooldown: 99, projectile: 'missile' }),
+    warhead: { weapon: weapon({ name: 'Starfall warhead', range: 1, damage: 120, cooldown: 1, projectile: 'missile', splash: 3, pierce: 0.3 }), downed: 0.5, life: 16, splits: { unit: 'starfallWarhead', count: 6, at: 10 } },
+    capCost: 0,
+    wreckTime: 0,
+    siege: false,
+  },
+  starfallWarhead: {
+    id: 'starfallWarhead',
+    name: 'Starfall Warhead',
+    class: 'aircraft',
+    category: 'air',
+    move: 'air',
+    role: 'frontline',
+    model: 'salvoMissile',
+    hp: 20,
+    armor: 1,
+    speed: 11,
+    turnRate: 4,
+    radius: 0.35,
+    sight: 8,
+    turret: false,
+    turretTurnRate: 4,
+    weapon: weapon({ name: 'Warhead', range: 0, damage: 0, cooldown: 99, projectile: 'missile' }),
+    warhead: { weapon: weapon({ name: 'Starfall warhead', range: 1, damage: 60, cooldown: 1, projectile: 'missile', splash: 2, pierce: 0.3 }), downed: 0.4, life: 8 },
+    capCost: 0,
+    wreckTime: 0,
     siege: false,
   },
   // Tempest: arcs that jump between enemies, further over water and wet ground (see tempest.ts).
