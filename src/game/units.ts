@@ -1789,7 +1789,7 @@ export const UNIT_DEFS = {
     turretTurnRate: 6,
     // A heavy machine gun that eats belts: well fed it chatters, running dry it slows.
     weapon: weapon({ name: 'Heavy machine gun', range: 9, damage: 3, cooldown: 2, burst: 4, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 0.4 }),
-    magazine: { rounds: 14, fed: 1.4 },
+    magazine: { rounds: 24, fed: 1.4 },
     wreckTime: 0,
     siege: false,
   },
@@ -1810,7 +1810,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 1.6,
     weapon: weapon({ name: 'Heavy cannon', range: 15, damage: 44, cooldown: 3.8, projectile: 'shell', speed: 32, splash: 1.6, spread: 0.05, muzzleHeight: 1.1 }),
-    magazine: { rounds: 10, fed: 1.4 },
+    magazine: { rounds: 16, fed: 1.4 },
     wreckTime: 25,
     siege: false,
   },
@@ -1855,7 +1855,7 @@ export const UNIT_DEFS = {
     turretTurnRate: 1,
     // Twin heavy guns that go through shells fast: kept fed, it fires half again as often; let the trucks fall behind and it crawls.
     weapon: weapon({ name: 'Twin heavy guns', range: 18, damage: 55, cooldown: 3.2, burst: 2, burstGap: 0.3, projectile: 'shell', speed: 34, splash: 2, spread: 0.05, muzzleHeight: 1.9 }),
-    magazine: { rounds: 8, fed: 1.4 },
+    magazine: { rounds: 14, fed: 1.4 },
     wreckTime: 35,
     siege: true,
   },
@@ -1990,7 +1990,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 1,
     // A broadside of cannon from its deck, and a boarding party over the rail every so often.
-    weapon: weapon({ name: 'Deck cannons', range: 17, damage: 38, cooldown: 3.6, burst: 4, burstGap: 0.15, projectile: 'shell', speed: 32, splash: 1.2, spread: 0.08, muzzleHeight: 1.8 }),
+    weapon: weapon({ name: 'Deck cannons', range: 17, damage: 46, cooldown: 3.6, burst: 4, burstGap: 0.15, projectile: 'shell', speed: 32, splash: 1.2, spread: 0.08, muzzleHeight: 1.8 }),
     carries: { squad: [{ unit: 'boarder', count: 4 }], every: 45 },
     wreckTime: 35,
     siege: true,
