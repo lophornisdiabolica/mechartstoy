@@ -73,7 +73,10 @@ These come from the owner's decisions across the design docs.
   type (medium, wet, dry, hilly, rugged), boss doctrines such as
   Leviathan included: a boss gets its edge from extra campaign techs, not
   from its sandbox numbers. A doctrine that owns one kind of ground would
-  be nearly unbeatable in the provinces that keep fighting on it.
+  be nearly unbeatable in the provinces that keep fighting on it. The
+  underdogs, Tin Soldiers and Antiquity, stay weak on purpose (a hard mode
+  for campaign vassals): about 35-45% overall, never under 30% on a
+  ground, putting up a fight that fades rather than folding early.
 - **Emergent over scripted.** Interesting behaviour from simple rules is
   one of the best things to find in play. Synergies that emerge stay, and
   testing adapts to them.
