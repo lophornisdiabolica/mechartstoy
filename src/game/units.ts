@@ -1821,6 +1821,8 @@ export const UNIT_DEFS = {
     turretTurnRate: 4,
     weapon: weapon({ name: 'Rifle', range: 8, damage: 3, cooldown: 1.6, burst: 2, projectile: 'bullet', speed: 55, spread: 0.08, muzzleHeight: 1.2 }),
     resupplies: { radius: 7, rate: 1.5, load: 40 },
+    // Half a vehicle slot: the trucks are support, not a share of the fighting army.
+    capCost: 0.5,
     escorts: { alone: true, trail: 0.9 },
     wreckTime: 15,
     siege: false,
