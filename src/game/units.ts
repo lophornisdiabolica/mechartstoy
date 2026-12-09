@@ -1688,7 +1688,7 @@ export const UNIT_DEFS = {
     sight: 13,
     turret: false,
     turretTurnRate: 6,
-    weapon: weapon({ name: 'Beam rifle', range: 10, damage: 2.6, cooldown: 0.5, projectile: 'ray', speed: 120, spread: 0.03, muzzleHeight: 0.4, ramps: { most: 2, time: 4 } }),
+    weapon: weapon({ name: 'Beam rifle', range: 10, damage: 2.6, cooldown: 0.5, projectile: 'ray', speed: 120, spread: 0.03, muzzleHeight: 0.4, ramps: { most: 1.75, time: 4 } }),
     wreckTime: 0,
     siege: false,
   },
@@ -1709,7 +1709,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 2.4,
     // Thin when it opens up, a white-hot bar after a few seconds on the same tank.
-    weapon: weapon({ name: 'Focus beam', range: 15, damage: 14, cooldown: 0.8, projectile: 'ray', speed: 120, spread: 0.02, muzzleHeight: 1.9, ramps: { most: 2, time: 4 } }),
+    weapon: weapon({ name: 'Focus beam', range: 15, damage: 14, cooldown: 0.8, projectile: 'ray', speed: 120, spread: 0.02, muzzleHeight: 1.9, ramps: { most: 1.85, time: 4 } }),
     wreckTime: 20,
     siege: false,
   },
