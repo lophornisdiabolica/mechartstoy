@@ -1759,7 +1759,7 @@ export const UNIT_DEFS = {
     move: 'foot',
     role: 'frontline',
     model: 'gunner',
-    hp: 50,
+    hp: 58,
     armor: 1,
     speed: 1.6,
     turnRate: 6,
