@@ -1,5 +1,5 @@
 import { Entity, System, World } from '../../core/ecs';
-import { Ai, Ammo, Armed, Boarder, Cargo, Magazine, Building, Construction, FallingBack, Faction, GroundFollow, Guard, Health, Leaving, Mover, Nomad, Rearguard, Targetable, Transform, Unit } from '../components';
+import { Ai, Ammo, Armed, Boarder, Cargo, Salvager, Magazine, Building, Construction, FallingBack, Faction, GroundFollow, Guard, Health, Leaving, Mover, Nomad, Rearguard, Targetable, Transform, Unit } from '../components';
 import { SimContext } from '../context';
 import { CAPTURE_RADIUS, Outpost } from '../outposts';
 import { objectiveIn } from '../spawn';
@@ -194,6 +194,14 @@ export function aiSystem(ctx: SimContext): System {
         if (boarder?.prey != null && world.isAlive(boarder.prey)) {
           const pt = world.req(boarder.prey, Transform);
           moveTo(mover, t, pt.x, pt.z, pt.x, pt.z);
+          continue;
+        }
+        // A salvage truck after a hulk: out to it, then home to the junkyard with it on the rope (see salvage.ts).
+        const salvager = world.get(e, Salvager);
+        if (salvager?.hulk != null && world.isAlive(salvager.hulk)) {
+          const home = salvager.towing && salvager.yard !== null && world.isAlive(salvager.yard) ? salvager.yard : salvager.hulk;
+          const at = world.req(home, Transform);
+          moveTo(mover, t, at.x, at.z, at.x, at.z);
           continue;
         }
         // A supply truck that has handed out all it carried: back to a dump or home to load up (see magazines.ts).

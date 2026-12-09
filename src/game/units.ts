@@ -303,6 +303,18 @@ export interface UnitDef {
    */
   boards?: { time: number; below: number };
   /**
+   * A salvage truck (Patchwork; see salvage.ts): it hooks onto vehicle hulks
+   * lying on the field (anyone's) and tows them back to its side's junkyard,
+   * at `tow` of its speed, where they're welded back into fighting vehicles.
+   */
+  salvages?: { tow: number };
+  /**
+   * Eats hulks (Patchwork's Chimera; see salvage.ts): walking within `reach`
+   * of a vehicle hulk, it tears it apart and welds the plates onto itself,
+   * mending `heal` health.
+   */
+  scavenges?: { reach: number; heal: number };
+  /**
    * Hands out ammunition (see magazines.ts): its side's units with a
    * magazine within `radius` get `rate` rounds a second. With a `load`, it
    * carries only that many rounds, and drives back to a dump (or its base)
@@ -1868,6 +1880,77 @@ export const UNIT_DEFS = {
     boards: { time: 3, below: 0.55 },
     wreckTime: 0,
     siege: false,
+  },
+  // Patchwork: salvage (see salvage.ts).
+  salvageTruck: {
+    id: 'salvageTruck',
+    name: 'Salvage Truck',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'wheeled',
+    role: 'support',
+    model: 'salvageTruck',
+    hp: 160,
+    armor: 3,
+    speed: 3.0,
+    turnRate: 2.2,
+    radius: 0.95,
+    sight: 16,
+    turret: true,
+    turretTurnRate: 4,
+    weapon: weapon({ name: 'Pintle gun', range: 9, damage: 4, cooldown: 1.2, burst: 3, burstGap: 0.1, projectile: 'bullet', speed: 55, spread: 0.08, muzzleHeight: 1.3 }),
+    // Hooks hulks and drags them back to the junkyard, slowly.
+    salvages: { tow: 0.55 },
+    escorts: { alone: true, trail: 0.8 },
+    wreckTime: 15,
+    siege: false,
+  },
+  // Welded together at a junkyard from a hulk (see BuildingDef.welds): a tank hull, a gun
+  // off something else, and a machine gun bolted on the side.
+  scrapTank: {
+    id: 'scrapTank',
+    name: 'Scrap Tank',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'scrapTank',
+    hp: 200,
+    armor: 5,
+    speed: 2.3,
+    turnRate: 1.5,
+    radius: 1.1,
+    sight: 17,
+    turret: true,
+    turretTurnRate: 1.6,
+    weapon: weapon({ name: 'Scrap cannon', range: 14, damage: 40, cooldown: 3.2, projectile: 'shell', speed: 34, splash: 0.6, spread: 0.06, muzzleHeight: 1.2 }),
+    mounts: [{ weapon: weapon({ name: 'Bolted-on machine gun', range: 10, damage: 4, cooldown: 1.2, burst: 3, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 1.1, targets: 'both' }), mount: 'scrapTank#mg', turnRate: 3.5 }],
+    wreckTime: 20,
+    siege: false,
+  },
+  chimera: {
+    id: 'chimera',
+    name: 'Chimera',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'frontline',
+    model: 'chimera',
+    hp: 1250,
+    armor: 15,
+    speed: 1.45,
+    turnRate: 0.9,
+    radius: 2,
+    sight: 21,
+    turret: true,
+    turretTurnRate: 1.1,
+    // A tank turret on legs, and a rocket pod off something else on its back.
+    weapon: weapon({ name: 'Twin scrap cannons', range: 16, damage: 52, cooldown: 3.4, burst: 2, burstGap: 0.2, projectile: 'shell', speed: 34, splash: 1, spread: 0.06, muzzleHeight: 3.6 }),
+    mounts: [{ weapon: weapon({ name: 'Rocket pod', range: 17, damage: 24, cooldown: 4.5, burst: 3, burstGap: 0.15, projectile: 'missile', speed: 24, splash: 1, spread: 0.08, muzzleHeight: 4.6, targets: 'both' }), mount: 'chimera#rockets', turnRate: 1.4 }],
+    // Eats hulks it walks past to patch itself up.
+    scavenges: { reach: 3, heal: 110 },
+    wreckTime: 35,
+    siege: true,
   },
   harpoonTruck: {
     id: 'harpoonTruck',

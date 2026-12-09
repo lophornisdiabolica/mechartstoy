@@ -151,7 +151,8 @@ Some shots reuse a sound at a lower level rather than getting one of
 their own: Lumen's beams fire in quick pulses, so each is a soft zap (a
 third of the lance's), and a shell burned out of the air by point defence
 is a half-level zap where the shell was, not a blast. Boarders taking a
-vehicle is a thud, the hatch going.
+vehicle is a thud, the hatch going. A junkyard welding a hulk into a scrap
+tank is a softer thud and a crackle of zap.
 
 Alert chimes work differently. By default they are heard wherever they
 happen and are never muffled, because their job is to tell you something.

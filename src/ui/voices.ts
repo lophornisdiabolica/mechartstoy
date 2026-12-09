@@ -219,6 +219,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Harpoon that {unit}.', 'That {unit} would make a fine prize.'],
     lost: ['The {unit} is sunk.', 'We lost the {unit}. We will take another.'],
   },
+  patchwork: {
+    attack: ['Everyone at {enemy}. Bring the trucks.', 'On to {enemy}. Whatever falls, we keep.'],
+    regroup: ['Back to the yard. Tow what you can.', 'Pull back and weld up.'],
+    defend: ['They are at the junkyard! Hold them off!', 'Protect the yard, it is all we have.'],
+    took: ['{where} is ours. Strip it.', 'Took {where}. Plenty of scrap here.'],
+    hunt: ['That {unit} will make good parts.', 'Bring down the {unit}, we will have its plates.'],
+    lost: ['The {unit} is scrap. Someone tow it.', 'Lost the {unit}. We will weld another.'],
+  },
   lumen: {
     attack: ['Focus on {enemy}.', 'Bring the light to {enemy}.'],
     regroup: ['Dim the beams. Fall back to the array.', 'Withdraw under the halo.'],

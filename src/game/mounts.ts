@@ -118,6 +118,12 @@ export const MOUNTS: Record<string, Mount> = {
   heavyTank: { turret: [-0.15, 0.95, 0], pivot: [0.5, 0.25, 0], muzzles: [[1.7, 0, 0]], elev: GUN },
   supplyTruck: { turret: [0.55, 1.15, 0], pivot: [0, 0.25, 0], muzzles: [[0.55, 0, 0]], elev: AA },
   marshal: { turret: [-0.2, 1.4, 0], pivot: [0.7, 0.35, 0], muzzles: pair(2.2, 0, 0.3), elev: GUN },
+  // Patchwork.
+  salvageTruck: { turret: [0.55, 1.15, 0], pivot: [0, 0.25, 0], muzzles: [[0.55, 0, 0]], elev: AA },
+  scrapTank: { turret: [0, 0.95, 0], pivot: [0.45, 0.22, 0], muzzles: [[1.4, 0, 0]], elev: GUN },
+  'scrapTank#mg': { turret: [0.3, 0.95, 0.55], muzzles: [[0.45, 0.12, 0]] },
+  chimera: { turret: [0, 3.25, 0], pivot: [0.7, 0.5, 0], muzzles: pair(1.9, 0, 0.35), elev: GUN },
+  'chimera#rockets': { turret: [-0.6, 4.5, 0], muzzles: pair(0.61, 0.4, 0.22), salvo: 'alternate' },
   // Corsair.
   harpoonTruck: { turret: [-0.4, 0.85, 0], pivot: [0, 0.3, 0], muzzles: [[0.9, 0, 0]], elev: GUN },
   galleon: { turret: [0.3, 1.55, 0], pivot: [0.4, 0.25, 0], muzzles: pair(1.0, 0, 0.35), elev: GUN },

@@ -44,7 +44,7 @@ export const LONG_COAST: CampaignMap = {
     {"id":"maelstrom","name":"The Unbound","color":5925514,"doctrine":"rime","style":"aggressive","standIn":"Maelstrom (boss)"},
     {"id":"hive","name":"Chartreuse Collective","color":8030758,"doctrine":"hive","style":"aggressive"},
     {"id":"lodestar","name":"Ferrous Union","color":9067076,"doctrine":"lodestar","style":"balanced"},
-    {"id":"patchwork","name":"Rust Commune","color":10503710,"doctrine":"lodestar","style":"raider","standIn":"Patchwork"},
+    {"id":"patchwork","name":"Rust Commune","color":10503710,"doctrine":"patchwork","style":"raider"},
     {"id":"myriad","name":"Umber Hegemony","color":7031342,"doctrine":"hive","style":"aggressive","standIn":"Myriad"},
     {"id":"talon","name":"Violet Covenant","color":9067716,"doctrine":"talon","style":"balanced"},
     {"id":"bio","name":"Carnelian Menagerie","color":11546666,"doctrine":"hive","style":"aggressive","standIn":"Serum"},

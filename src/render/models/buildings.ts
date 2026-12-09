@@ -1075,6 +1075,23 @@ registerModel('bld:shieldWorks', (faction) => {
   return g;
 });
 
+// Patchwork: a yard of stacked hulks with a crane and a welding shed.
+registerModel('bld:junkyard', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(5.2, 0.25, 5.0, CONCRETE, 0, 0.12, 0));
+  g.add(box(2.2, 1.7, 2.0, WALLS[2], -1.3, 1.1, -1.3)); // welding shed
+  g.add(box(2.3, 0.2, 2.1, primary, -1.3, 2.05, -1.3));
+  g.add(box(0.06, 1.2, 1.3, DARK, -0.17, 0.85, -1.3)); // door
+  g.add(box(1.8, 0.6, 1.0, RUST, 1.1, 0.55, 1.2)); // hulks in a heap
+  g.add(box(1.4, 0.5, 0.9, 0x4a4640, 1.0, 1.1, 1.15));
+  g.add(box(1.2, 0.5, 0.9, RUST, -1.2, 0.5, 1.4));
+  g.add(box(0.2, 2.8, 0.2, METAL, 1.9, 1.65, -1.5)); // crane mast
+  g.add(box(2.4, 0.15, 0.15, secondary, 0.9, 3.0, -1.5)); // crane arm
+  g.add(box(0.04, 1.0, 0.04, DARK, 0.0, 2.45, -1.5)); // hook line
+  return g;
+});
+
 // Corsair: a fenced yard with a crane and a hulk half-painted in the side's colours.
 registerModel('bld:prizeYard', (faction) => {
   const { primary, secondary } = factionColors(faction);

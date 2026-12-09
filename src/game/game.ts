@@ -1,5 +1,6 @@
 import { magazineSystem } from './magazines';
 import { corsairSystem } from './corsair';
+import { salvageSystem } from './salvage';
 import { pointDefenceSystem } from './pointDefence';
 import { EventBus } from '../core/events';
 import { AbilityTimers } from './readiness';
@@ -244,6 +245,7 @@ export class Game {
       smokeSystem(ctx),
       hackSystem(ctx),
       corsairSystem(ctx),
+      salvageSystem(ctx),
       deathSystem(ctx),
       wreckSystem(ctx),
       scrapSystem(ctx),

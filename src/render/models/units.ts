@@ -1369,6 +1369,98 @@ registerModel('galleon', (faction) => {
   return setRig(root, { turret, ...mounted('galleon', root, turret, [gun]) });
 });
 
+// Patchwork: a tow truck with a crane boom and hook over its bed, and a pintle gun on the cab.
+registerModel('salvageTruck', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...wheels([-0.6, 0.6], 0.46, 0.44));
+  root.add(box(1.9, 0.25, 0.86, METAL, 0, 0.5, 0));
+  root.add(box(0.6, 0.55, 0.84, primary, 0.62, 0.88, 0)); // cab
+  root.add(box(0.06, 0.25, 0.6, GLASS, 0.93, 0.98, 0));
+  root.add(box(0.5, 0.3, 0.7, RUST, -0.2, 0.77, 0)); // winch housing
+  const boom = box(1.3, 0.12, 0.12, secondary, -0.75, 1.25, 0); // the boom, leaning out over the back
+  boom.rotation.z = -0.5;
+  root.add(boom);
+  root.add(box(0.04, 0.5, 0.04, DARK, -1.3, 1.25, 0)); // hook line
+  root.add(box(0.14, 0.1, 0.1, DARK, -1.3, 0.97, 0)); // hook
+  const turret = new THREE.Group();
+  turret.position.set(0.55, 1.15, 0);
+  turret.add(cylinder(0.2, 0.24, 0.1, 8, METAL, 0, 0.04, 0));
+  turret.add(box(0.1, 0.18, 0.1, DARK, 0, 0.17, 0));
+  const gun = barrelPivot('salvageTruck', turret);
+  gun.add(box(0.3, 0.12, 0.14, DARK, 0.03, 0.01, 0));
+  gun.add(box(0.58, 0.06, 0.06, DARK, 0.26, 0, 0));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('salvageTruck', root, turret, [gun]) });
+});
+
+// Patchwork: a tank welded together from bits that don't match: a rusted plate on the hull,
+// a turret off something else, and a machine gun bolted on the side.
+registerModel('scrapTank', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...tracks(2.4, 0.42, 0.48, 0.64));
+  root.add(box(2.2, 0.5, 1.2, primary, 0, 0.7, 0));
+  root.add(box(0.8, 0.44, 0.5, RUST, -0.55, 0.72, -0.36)); // a patch off another hull
+  root.add(box(0.45, 0.26, 1.26, METAL, 0.9, 0.56, 0)); // a borrowed bumper
+  const turret = new THREE.Group();
+  turret.position.set(0, 0.95, 0);
+  turret.add(box(1.0, 0.42, 0.9, METAL, 0, 0.21, 0));
+  turret.add(box(0.45, 0.14, 0.55, secondary, -0.2, 0.47, 0.05));
+  const gun = barrelPivot('scrapTank', turret);
+  gun.add(box(1.4, 0.15, 0.15, DARK, 0.7, 0, 0));
+  root.add(turret);
+  const mg = ownMount(root, 'scrapTank#mg', (t) => {
+    t.add(cylinder(0.12, 0.14, 0.08, 8, METAL, 0, 0.04, 0));
+    t.add(box(0.24, 0.12, 0.13, DARK, 0.02, 0.12, 0));
+    t.add(box(0.42, 0.06, 0.06, DARK, 0.24, 0.12, 0));
+  });
+  return setRig(root, { turret, ...mounted('scrapTank', root, turret, [gun]), mounts: [mg] });
+});
+
+// Patchwork's super unit: a tank turret with twin guns on a hull on two legs, rusted plates
+// welded over it, and a rocket pod off something else on its back.
+registerModel('chimera', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 2.9;
+  root.add(body);
+  body.add(box(2.2, 0.55, 1.6, primary, 0, 0, 0));
+  body.add(box(0.9, 0.57, 0.7, RUST, -0.6, 0, 0.5)); // welded-on plates
+  body.add(box(0.6, 0.4, 1.66, METAL, 0.9, -0.05, 0));
+  const turret = new THREE.Group();
+  turret.position.y = 0.35;
+  turret.add(box(1.6, 0.7, 1.3, METAL, 0, 0.35, 0));
+  turret.add(box(0.7, 0.2, 0.8, secondary, -0.2, 0.8, 0));
+  turret.add(box(0.5, 0.72, 0.4, RUST, 0.3, 0.36, -0.46));
+  const guns = barrelPivot('chimera', turret);
+  for (const z of [-0.35, 0.35]) {
+    guns.add(box(1.7, 0.18, 0.18, DARK, 0.85, 0, z));
+    guns.add(box(0.2, 0.24, 0.24, METAL, 1.8, 0, z));
+  }
+  body.add(turret);
+  const legs = [-1, 1].map((side) => {
+    const leg = makeLeg(1.45, 1.45, 0.55, METAL, DARK);
+    leg.hip.position.set(0, -0.1, side * 0.75);
+    body.add(leg.hip);
+    return leg;
+  });
+  const pod = ownMount(root, 'chimera#rockets', (t) => {
+    t.add(box(0.5, 0.2, 0.5, DARK, 0, 0.08, 0));
+    t.add(box(0.9, 0.45, 0.85, RUST, 0.1, 0.4, 0));
+    for (const z of [-0.22, 0.22]) t.add(box(0.05, 0.32, 0.32, DARK, 0.575, 0.4, z));
+  });
+  body.add(pod.turret);
+  pod.turret.position.y -= body.position.y;
+  return setRig(root, {
+    turret,
+    ...walker(legs, body, 1.8, 0.3),
+    ...mounted('chimera', root, turret, [guns]),
+    mounts: [pod],
+  });
+});
+
 /** Quartermaster's crates and drums. */
 const CRATE = 0x7a6a44;
 

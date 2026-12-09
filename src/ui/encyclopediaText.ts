@@ -62,6 +62,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'Firepower on a supply line. Its guns fire fast while the supply trucks keep up and falter when they don\'t, so it is strongest in a steady push close to its dumps. Get round its front and catch the trucks, and its heavy guns run dry.',
   corsair:
     'Taking the enemy\'s vehicles. Harpoons pin a vehicle in place and boarding crews climb aboard what is pinned or badly hurt, so a fight against it hands it tanks. It needs enemies to wear down first, and its crews are flimsy until they get aboard.',
+  patchwork:
+    'Turning the dead into reinforcements. Its trucks tow every vehicle hulk they can reach back to the junkyard to be welded into scrap tanks, so a long, bloody fight feeds it and a quick one doesn\'t. Kill the trucks on the way home and the hulks go nowhere.',
   bastionSpider:
     'Bastion as usual, with its Siege Spider in place of the Fortress Walker: a giant howitzer that spots for itself and climbs over buildings to find a firing spot.',
 };
@@ -193,6 +195,9 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   marshal: 'Quartermaster’s super unit: a twin-gunned heavy tank that goes through shells fastest of all, and slows to a crawl without its trucks.',
   boarder: 'Light infantry with pistols who run at pinned or badly hurt vehicles, climb aboard and take them for Corsair.',
   harpoonTruck: 'Fires a harpoon on a cable into an enemy vehicle and pins it in place while the truck lives, for the boarders to reach.',
+  salvageTruck: 'Hooks the hulk of a destroyed vehicle, anyone\'s, and tows it slowly back to the junkyard to be welded into a scrap tank.',
+  scrapTank: 'Welded together at a junkyard from a towed-in hulk: a tank hull with a gun off something else and a machine gun bolted on the side.',
+  chimera: 'Patchwork’s super unit: a tank turret with twin guns on two legs and a rocket pod on its back, which eats the hulks it walks past to patch itself up.',
   galleon: 'Corsair’s super unit: a hover warship with a broadside of deck cannons that puts a boarding party over the rail every so often.',
   pilgrimTruck: 'A rusty pilgrim truck with a gun in the bed.',
   harpoonTractor: 'A farm tractor with a whaling harpoon gun on its bonnet: a slow, heavy shot for vehicles.',
