@@ -30,6 +30,17 @@ interface Plant {
   grow?: number;
 }
 
+/**
+ * What a fallen tree's colour is multiplied by: the change that turns the
+ * temperate pines' tint (0xc8d2c0) into dead-wood brown (0xe8c49a), applied
+ * to each biome's tint. Redder, less green and blue.
+ */
+const DEAD_WOOD = (() => {
+  const dead = new THREE.Color(0xe8c49a);
+  const live = new THREE.Color(0xc8d2c0);
+  return new THREE.Color(dead.r / live.r, dead.g / live.g, dead.b / live.b);
+})();
+
 /** How much the forest's trees vary in drawn size, either way: a jungle canopy most, so it doesn't read as one flat roof. */
 const GROW_VARY = 0.12;
 const JUNGLE_GROW = [0.72, 1.32] as const;
@@ -79,8 +90,11 @@ export function buildWoods(field: Battlefield, rng: Rng): THREE.Group {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9 });
   const dummy = new THREE.Object3D();
   const base = new THREE.Color(tint);
-  // Fallen trees go darker, like dead wood; fallen cacti dry out to a pale khaki; toppled crystal dulls.
-  const fallen = woods.plant === 'monolith' ? base.clone().multiplyScalar(0.6) : new THREE.Color(desert ? 0xa89a62 : 0xe8c49a);
+  // Fallen trees turn browner, like dead wood, starting from the biome's own colour (so a dark
+  // ash forest or an olive steppe one keeps its shade); fallen cacti dry out to a pale khaki;
+  // toppled crystal dulls.
+  const fallen =
+    woods.plant === 'monolith' ? base.clone().multiplyScalar(0.6) : desert ? new THREE.Color(0xa89a62) : base.clone().multiply(DEAD_WOOD);
   // Trees a wildfire brought down lie charred on the burnt ground (see game/wildfire.ts).
   const charred = new THREE.Color(0x2e2925);
   const burnt = groundCode('burnt');
