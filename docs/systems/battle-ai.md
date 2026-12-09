@@ -23,6 +23,11 @@ reads the battle, so its decisions take effect next tick.
   they have something to shoot at, have fired or have been hit (for six
   seconds after), so a big infantry army fits on its rally ground but one
   shell still doesn't catch a whole squad in a fight. A civilian town sits in no-man's land.
+- **Units that break off on their own** (in `game/systems/ai.ts`, before
+  any order): a unit with `retreats` falls back to mend when beaten
+  (`retreat.ts`), and a unit with a ground `magazine` that is nearly dry
+  drops back to the nearest supply truck or dump of its side, or its base,
+  and returns once full (`magazines.ts`). Both fight only what they pass.
 - **When to attack** (`game/offensive.ts`). With the default *readiness*
   timing, each team masses at home until it fields at least 70% of its unit
   cap and its army outweighs the defence at the enemy base (units and

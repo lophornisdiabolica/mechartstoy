@@ -200,6 +200,7 @@ export class Effects {
     events.on('impact', (e) => this.impact(e.x, e.y, e.z, e.kind, e.splash));
     events.on('struck', (e) => this.blow(e));
     events.on('shatter', (e) => this.shatter(e.x, e.y, e.z));
+    events.on('shotDown', (e) => this.shotDown(e.fx, e.fy, e.fz, e.x, e.y, e.z));
     events.on('dropPod', (e) => {
       if (e.landed) {
         this.dust(e.x, e.y, e.z, 1.6, 10);
@@ -388,6 +389,17 @@ export class Effects {
   }
 
   /** A flash just out of the muzzle, and for big guns a puff of smoke blown on along the barrel. */
+  /** Point defence (see game/pointDefence.ts): a flick of light from the defender to the shell, and a small puff where the shell was. */
+  private shotDown(fx: number, fy: number, fz: number, x: number, y: number, z: number): void {
+    const steps = 10;
+    for (let i = 0; i <= steps; i++) {
+      const k = i / steps;
+      this.flashes.spawn({ x: fx + (x - fx) * k, y: fy + (y - fy) * k, z: fz + (z - fz) * k, life: 0.12, size: 0.22, endSize: 0.1, color: 0xfff4c8, endColor: 0x000000 });
+    }
+    this.flashes.spawn({ x, y, z, life: 0.25, size: 0.5, endSize: 1.2, color: 0xffe0a0, endColor: 0x000000 });
+    this.smoke.spawn({ x, y, z, vy: 0.2, life: 1.2, size: 0.3, endSize: 0.9, color: 0x8a8a8a, drag: 1 });
+  }
+
   private muzzleFlash(x: number, y: number, z: number, heading: number, climb: number, kind: ProjectileKind): void {
     const big = kind === 'shell' || kind === 'artillery';
     if (kind === 'hack') {

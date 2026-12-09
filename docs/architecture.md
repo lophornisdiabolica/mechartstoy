@@ -71,7 +71,9 @@ them, and the order matters:
    Nomad, Mirage, Lodestar, Leviathan).
 3. **Decide and move**: targeting, retreat, AI, wind-up, traffic, dash,
    movement, separation, lane keeping, ground following, tilt, topple.
-4. **Fight**: shields, weapons, god powers, projectiles, then the map's
+4. **Fight**: shields, weapons, magazines (ground ammo and resupply),
+   point defence (after weapons, so a shell fired this tick can be shot
+   down before projectiles move it), god powers, projectiles, then the map's
    live features (traits, rail, drawbridges, tides, floods, ice, sinking,
    wildfire) and lingering effects (fire, frost, smoke, hacking).
 5. **Clean up and score**: death, wrecks, scrap, towns, outposts,
@@ -122,6 +124,7 @@ src/
     outposts.ts, hill.ts, territory.ts, caps.ts, towns.ts, traffic.ts, lineOfFire.ts, retreat.ts
     scrap.ts, wreckage.ts, craters.ts, bridges.ts   things that change the map in battle
     fire.ts, frost.ts, smoke.ts, shields.ts, hacking.ts, windup.ts, alternate.ts   doctrine mechanics
+    pointDefence.ts, magazines.ts   shared wave 4 mechanics: shooting down shells; ground ammo and resupply
     hive.ts, nomad.ts, zenith.ts, mirage.ts, lodestar.ts, leviathan.ts, verdant.ts  one doctrine each
     tides.ts, flood.ts, ice.ts, rail.ts, wildfire.ts, traits.ts   map traits in battle
     baseTiers.ts, pools.ts, overrides.ts, techs.ts, scars.ts   campaign levers (see systems/campaign.md)

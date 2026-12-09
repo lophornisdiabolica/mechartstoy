@@ -282,6 +282,21 @@ export interface UnitDef {
   /** Trigger pulls before it flies home to rearm (see the Ammo component). */
   ammo?: number;
   /**
+   * Ground ammunition (see magazines.ts): trigger pulls of its main gun it
+   * carries. Above half it fires `fed` times as often; under a quarter it
+   * fires slower; nearly dry, it drops back to whatever resupplies its side
+   * (UnitDef/BuildingDef.resupplies, else its base) and comes back full.
+   */
+  magazine?: { rounds: number; fed: number };
+  /** Hands out ammunition (see magazines.ts): its side's units with a magazine within `radius` get `rate` rounds a second. */
+  resupplies?: { radius: number; rate: number };
+  /**
+   * Point defence (see pointDefence.ts): it shoots down enemy lobbed shells
+   * and missiles passing within `range`, one every `reload` seconds, with a
+   * flick of light. It doesn't use its weapon for it, so it fights as usual.
+   */
+  pointDefence?: { range: number; reload: number };
+  /**
    * Below this share of its health it breaks off from its squad and drives
    * straight at the nearest enemy, to take some of them with it when it goes up.
    */

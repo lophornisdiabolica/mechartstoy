@@ -530,6 +530,18 @@ export interface Ammo {
 }
 export const Ammo = defineComponent<Ammo>('Ammo');
 
+/**
+ * Rounds a ground unit carries for its main gun (see UnitDef.magazine and
+ * magazines.ts): well supplied it fires faster, running low it fires slower,
+ * and when it's nearly dry it drops back to be resupplied (`resupplying`).
+ */
+export interface Magazine {
+  left: number;
+  max: number;
+  resupplying: boolean;
+}
+export const Magazine = defineComponent<Magazine>('Magazine');
+
 /** A shot-down aircraft still flying on as it falls: it explodes where it hits the ground. */
 export interface Falling {
   vx: number;

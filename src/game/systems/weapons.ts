@@ -1,6 +1,7 @@
 import { reloadPace } from '../hacking';
 import { Entity, System, World } from '../../core/ecs';
-import { Ammo, Armed, Arsenal, Building, Collider, Construction, Faction, makeTransform, Mover, Projectile, Renderable, Targetable, Transform, Unit } from '../components';
+import { Ammo, Armed, Magazine, Arsenal, Building, Collider, Construction, Faction, makeTransform, Mover, Projectile, Renderable, Targetable, Transform, Unit } from '../components';
+import { magazineCooldown, spendRound } from '../magazines';
 import { SimContext } from '../context';
 import { turnToward, wrapAngle } from './movement';
 import { aimPoint, clearShot, elevationFor, hullPose, mountFor, traceShot, weaponMuzzle } from '../lineOfFire';
@@ -391,6 +392,12 @@ function operate(world: World, ctx: SimContext, e: Entity, armed: Armed, dt: num
         return;
       }
     }
+    // Ground ammunition: an empty magazine fires nothing (see magazines.ts).
+    const magazine = main ? world.get(e, Magazine) : undefined;
+    if (magazine && !spendRound(magazine)) {
+      armed.cooldown = 0.5;
+      return;
+    }
     // A heavy round for armour (guard towers' AP shells): one shot on its own, slower cooldown.
     const round = volleyWeapon(armed.weapon, world.get(target, Health)?.armor ?? 0);
     const w = heft === 1 ? round : { ...round, damage: round.damage * heft };
@@ -402,6 +409,7 @@ function operate(world: World, ctx: SimContext, e: Entity, armed: Armed, dt: num
     const ammo = main ? world.get(e, Ammo) : undefined;
     if (ammo && --ammo.left <= 0) ammo.rearming = true;
     armed.burstTimer = w.burstGap;
-    armed.cooldown = w.cooldown;
+    // Well supplied it fires faster, running low slower (see magazines.ts).
+    armed.cooldown = magazine ? w.cooldown * magazineCooldown(magazine, world.req(e, Unit).def) : w.cooldown;
   }
 }
