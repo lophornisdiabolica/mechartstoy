@@ -1701,7 +1701,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 2.4,
     // Thin when it opens up, a white-hot bar after a few seconds on the same tank.
-    weapon: weapon({ name: 'Focus beam', range: 15, damage: 12.5, cooldown: 0.8, projectile: 'ray', speed: 120, spread: 0.02, muzzleHeight: 1.9, ramps: { most: 1.85, time: 4 } }),
+    weapon: weapon({ name: 'Focus beam', range: 15, damage: 14, cooldown: 0.8, projectile: 'ray', speed: 120, spread: 0.02, muzzleHeight: 1.9, ramps: { most: 1.85, time: 4 } }),
     wreckTime: 20,
     siege: false,
   },
@@ -1737,7 +1737,7 @@ export const UNIT_DEFS = {
     move: 'tracked',
     role: 'frontline',
     model: 'sunspire',
-    hp: 880,
+    hp: 1000,
     armor: 16,
     speed: 1.2,
     turnRate: 0.8,
