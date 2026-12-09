@@ -119,8 +119,9 @@ export const MOUNTS: Record<string, Mount> = {
   supplyTruck: { turret: [0.55, 1.15, 0], pivot: [0, 0.25, 0], muzzles: [[0.55, 0, 0]], elev: AA },
   marshal: { turret: [-0.2, 1.4, 0], pivot: [0.7, 0.35, 0], muzzles: pair(2.2, 0, 0.3), elev: GUN },
   // Corsair.
-  harpoonTruck: { turret: [-0.4, 0.85, 0], pivot: [0, 0.3, 0], muzzles: [[0.9, 0, 0]], elev: GUN },
-  galleon: { turret: [0.3, 1.55, 0], pivot: [0.4, 0.25, 0], muzzles: pair(1.0, 0, 0.35), elev: GUN },
+  harpoonTruck: { turret: [-0.55, 1.0, 0], pivot: [0, 0.32, 0], muzzles: [[1.2, 0, 0]], elev: GUN },
+  boardingBuggy: { turret: [-0.52, 0.86, 0], pivot: [0, 0.1, 0], muzzles: [[0.45, 0, 0]], elev: GUN },
+  galleon: { turret: [0.75, 3.85, 0], pivot: [0.4, 0.25, 0], muzzles: pair(1.0, 0, 0.35), elev: GUN },
   // Lumen.
   beamWalker: { turret: [0, 1.85, 0], muzzles: [[1.26, 0, 0]] },
   haloTruck: { turret: [-0.3, 0.92, 0], pivot: [0, 0.35, 0], muzzles: [[0.565, 0, 0]], elev: AA },

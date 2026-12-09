@@ -29,8 +29,10 @@ reads the battle, so its decisions take effect next tick.
   drops back to the nearest supply truck or dump of its side, or its base,
   and returns once full (`magazines.ts`); a supply truck that has handed
   out its load drives back to the nearest dump or its base to load up,
-  and a boarding crew with a vehicle picked out runs straight at it
-  (`corsair.ts`).
+  and a boarding crew (or a boarding buggy with a crew aboard) with a
+  vehicle picked out runs straight at it (`corsair.ts`). Until then a
+  boarding buggy is support that tags along behind a harpoon truck
+  (`UnitDef.escorts.follows`).
   They fight only what they pass.
 - **When to attack** (`game/offensive.ts`). With the default *readiness*
   timing, each team masses at home until it fields at least 70% of its unit

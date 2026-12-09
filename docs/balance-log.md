@@ -16,6 +16,11 @@ history, not a baseline.
 
 ---
 
+### 2026-12-09 · Corsair boarding buggies (branch `-n2lmp1-corsair`) · cloud · 5 × 24 battles
+`--latin --involving corsair --only 1v1 --niche` (one battle against each doctrine), with the new takeovers section. Before buggies: Corsair 21%, 3.2 vehicles boarded a battle, 47 boarders lost per vehicle boarded (most of them crews from the barracks running at the line).
+Buggies (3 boarders, from the factory, behind the harpoon trucks): 50% / 2.3 boarded / 23 lost each. Buggies only for pinned or already beaten targets, crew dropped 1 unit off: 38% / 3.1 / 19 (kept). Boarding line 80% → 90%: 21% / 2.8 / 15 (dropped: no gain).
+Captures stay near 3 a battle: about one buggy in three lands a capture, and each carries one crew. ±19 points at 24 battles; a PC `--involving corsair` pass should confirm.
+
 ### 2026-12-09 · Terrain outliers, part 2 (main 84c55b0; branch `-r35dr5-terrain`) · PC + cloud · ~4,500 battles
 Third baseline, `--only 1v1 --latin --maps <one at a time> --offset 20000` at 84c55b0 (PC, 1,155, `base3-*`): Bastion 71% overall (wet 81, rugged 85), Firestorm 38 (wet 30, rugged 25), Tin 30 (wet 16, rugged 21, medium 14), Antiquity 34, Rime 36, Aegis 39, Zenith rugged 75, Tidewater wet 90. Over the three baselines Tidewater wet pools to ~67 (60 / 50 / 90): left alone.
 Wet edge, probes that ruled things out: Zenith with drops off, Lance range ×0.8 or uplink range ×0.8 stays ~58-62 on wet (cloud, 42 each); Bastion howitzer range ×0.85 (PC, 105): 64 → 55 overall but wet unchanged and medium 62 → 38. Extra prebuilt bridges where a short span cuts the walk between bases (built, not kept): only ~0.4 bridges per wet map qualified, and the walk between bases on wet maps is no longer than on hilly ones (12 maps each). The edge is firing across open water, not the walk round.

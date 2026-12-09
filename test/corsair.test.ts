@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BUILDING_DEFS } from '../src/game/buildings';
-import { Ai, Armed, Faction, Health, Pinned, Transform } from '../src/game/components';
+import { Ai, Armed, Boarder, Carrier, Faction, Health, Pinned, Transform, Unit } from '../src/game/components';
 import { Game } from '../src/game/game';
 import { defaultSettings } from '../src/game/settings';
 import { spawnBuilding, spawnUnit } from '../src/game/spawn';
@@ -75,5 +75,35 @@ describe('Corsair', () => {
     };
     expect(outcome(0.3)).toBe(0);
     expect(outcome(1)).toBe(1);
+  });
+  it('a boarding buggy runs its crew in beside a hurt vehicle, and the crew takes it', () => {
+    const game = emptyGame();
+    const p = openGround(game);
+    const tank = spawnUnit(game.world, game.ctx, UNIT_DEFS.tank, 1, p.x + 12, p.z);
+    const h = game.world.req(tank, Health);
+    h.hp = h.max * 0.3;
+    const buggy = spawnUnit(game.world, game.ctx, UNIT_DEFS.boardingBuggy, 0, p.x, p.z);
+    let dropped = false;
+    for (let i = 0; i < 20 / DT && game.world.req(tank, Faction).id === 1; i++) {
+      h.hp = Math.min(h.hp, h.max * 0.3);
+      game.world.req(tank, Armed).cooldown = 1;
+      game.step(DT);
+      if (game.world.isAlive(buggy) && !game.world.req(buggy, Carrier).loaded) dropped = true;
+    }
+    expect(dropped).toBe(true);
+    expect(game.world.req(tank, Faction).id).toBe(0);
+  });
+
+  it('a crew jumps clear of a wrecked boarding buggy', () => {
+    const game = emptyGame();
+    const p = openGround(game);
+    const buggy = spawnUnit(game.world, game.ctx, UNIT_DEFS.boardingBuggy, 0, p.x, p.z);
+    game.step(DT);
+    const crews = () => [...game.world.query(Boarder, Unit)].filter((e) => game.world.req(e, Unit).def.id === 'boarder').length;
+    expect(crews()).toBe(0);
+    game.world.req(buggy, Health).hp = 0;
+    game.step(DT);
+    game.step(DT);
+    expect(crews()).toBe(3);
   });
 });
