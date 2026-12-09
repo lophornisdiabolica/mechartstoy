@@ -1338,25 +1338,50 @@ registerModel('heavyTank', (faction) => {
   return setRig(root, { turret, ...mounted('heavyTank', root, turret, [gun]) });
 });
 
-// Quartermaster: a canvas-topped lorry full of crates, with a rifleman's gun on the cab.
+// Quartermaster: a long-haul rig, a tall cab-over tractor pulling a ribbed box trailer of
+// ammunition, and nothing to fight with.
 registerModel('supplyTruck', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
-  root.add(...wheels([-0.6, 0.6], 0.46, 0.44));
-  root.add(box(1.9, 0.25, 0.86, METAL, 0, 0.5, 0));
-  root.add(box(0.6, 0.55, 0.84, primary, 0.62, 0.88, 0)); // cab
-  root.add(box(0.06, 0.25, 0.6, GLASS, 0.93, 0.98, 0));
-  root.add(box(1.15, 0.5, 0.82, CRATE, -0.38, 0.87, 0)); // crates in the bed
-  root.add(box(1.2, 0.1, 0.9, secondary, -0.38, 1.17, 0)); // canvas over them
+  root.add(...wheels([1.12, 0.42, -0.72, -1.2], 0.4, 0.4));
+  root.add(box(2.7, 0.18, 0.7, DARK, 0, 0.46, 0)); // chassis
+  root.add(box(0.7, 0.86, 0.84, primary, 1.0, 0.98, 0)); // cab
+  root.add(box(0.06, 0.3, 0.7, GLASS, 1.37, 1.18, 0)); // windscreen
+  root.add(box(0.06, 0.3, 0.56, METAL, 1.37, 0.72, 0)); // grille
+  for (const z of [-0.36, 0.36]) root.add(cylinder(0.04, 0.04, 0.8, 6, METAL, 0.6, 1.25, z)); // exhaust stacks
+  root.add(box(1.95, 0.86, 0.9, secondary, -0.4, 1.0, 0)); // trailer
+  for (const x of [-1.05, -0.4, 0.25]) root.add(box(0.05, 0.9, 0.94, DARK, x, 1.0, 0)); // its ribs
+  root.add(box(1.5, 0.14, 0.04, CRATE, -0.4, 1.12, 0.46)); // stencilled band down each side
+  root.add(box(1.5, 0.14, 0.04, CRATE, -0.4, 1.12, -0.46));
+  return setRig(root, { ...mounted('supplyTruck', root, null) });
+});
+
+// Quartermaster: a short, stubby tank with a six-barrelled rotary cannon in a squat turret.
+registerModel('gatlingTank', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...tracks(1.9, 0.42, 0.45, 0.6));
+  root.add(box(1.7, 0.5, 1.12, primary, 0, 0.64, 0));
+  root.add(box(0.4, 0.26, 1.18, secondary, 0.72, 0.52, 0)); // glacis
+  root.add(box(0.36, 0.3, 0.5, CRATE, -0.7, 1.04, 0)); // ammunition bin
   const turret = new THREE.Group();
-  turret.position.set(0.55, 1.15, 0);
-  turret.add(cylinder(0.2, 0.24, 0.1, 8, METAL, 0, 0.04, 0));
-  turret.add(box(0.1, 0.18, 0.1, DARK, 0, 0.17, 0));
-  const gun = barrelPivot('supplyTruck', turret);
-  gun.add(box(0.3, 0.12, 0.14, DARK, 0.03, 0.01, 0));
-  gun.add(box(0.58, 0.06, 0.06, DARK, 0.26, 0, 0));
+  turret.position.set(-0.1, 0.9, 0);
+  turret.add(box(0.9, 0.46, 0.9, primary, 0, 0.23, 0));
+  turret.add(box(0.4, 0.12, 0.5, secondary, -0.15, 0.52, 0));
+  const gun = barrelPivot('gatlingTank', turret);
+  const housing = cylinder(0.17, 0.17, 0.32, 8, METAL, 0.3, 0, 0);
+  housing.rotation.z = Math.PI / 2;
+  gun.add(housing);
+  for (let k = 0; k < 6; k++) {
+    const a = (k * Math.PI) / 3;
+    gun.add(box(0.85, 0.05, 0.05, DARK, 0.85, Math.sin(a) * 0.1, Math.cos(a) * 0.1)); // the six barrels
+  }
+  gun.add(box(0.9, 0.06, 0.06, METAL, 0.83, 0, 0)); // the spindle they turn on
+  const collar = cylinder(0.15, 0.15, 0.06, 8, METAL, 1.1, 0, 0);
+  collar.rotation.z = Math.PI / 2;
+  gun.add(collar);
   root.add(turret);
-  return setRig(root, { turret, ...mounted('supplyTruck', root, turret, [gun]) });
+  return setRig(root, { turret, ...mounted('gatlingTank', root, turret, [gun]) });
 });
 
 // Quartermaster's super unit: a huge tank with twin heavy guns and racks of shells on its sides.

@@ -1782,7 +1782,7 @@ export const UNIT_DEFS = {
     move: 'wheeled',
     role: 'support',
     model: 'supplyTruck',
-    // Little to it: an enemy that gets round the line can stop the guns by catching the trucks.
+    // Little to it, and no gun: an enemy that gets round the line can stop the guns by catching the trucks.
     hp: 130,
     armor: 2,
     speed: 3.2,
@@ -1791,12 +1791,36 @@ export const UNIT_DEFS = {
     sight: 16,
     turret: false,
     turretTurnRate: 4,
-    weapon: weapon({ name: 'Rifle', range: 8, damage: 3, cooldown: 1.6, burst: 2, projectile: 'bullet', speed: 55, spread: 0.08, muzzleHeight: 1.2 }),
+    // Unarmed: a weapon with no reach never finds a target, so it never fires.
+    weapon: weapon({ name: 'Unarmed', range: 0, damage: 0, cooldown: 99, projectile: 'bullet', speed: 1, spread: 0, muzzleHeight: 1.2 }),
     resupplies: { radius: 7, rate: 1.5, load: 40 },
     // Half a vehicle slot: the trucks are support, not a share of the fighting army.
     capCost: 0.5,
     escorts: { alone: true, trail: 0.9 },
     wreckTime: 15,
+    siege: false,
+  },
+  // Quartermaster's answer to aircraft and infantry: a short, stubby tank with a six-barrelled
+  // rotary autocannon that empties its magazine fastest of anything it fields.
+  gatlingTank: {
+    id: 'gatlingTank',
+    name: 'Gatling Tank',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'gatlingTank',
+    hp: 160,
+    armor: 5,
+    speed: 2.6,
+    turnRate: 1.7,
+    radius: 0.95,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 2.8,
+    weapon: weapon({ name: 'Rotary autocannon', range: 14, damage: 4, cooldown: 1.6, burst: 8, burstGap: 0.06, projectile: 'bullet', speed: 60, splash: 0.2, spread: 0.1, muzzleHeight: 1.2, targets: 'both' }),
+    magazine: { rounds: 80, fed: 1.4 },
+    wreckTime: 20,
     siege: false,
   },
   marshal: {

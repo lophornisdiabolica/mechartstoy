@@ -395,7 +395,7 @@ export const BUILDING_DEFS = {
     armor: 7,
     radius: 2.6,
     height: 2.8,
-    production: { table: [{ unit: 'heavyTank', weight: 1, count: 1 }, { unit: 'supplyTruck', weight: 0.7, count: 1 }], interval: 32 },
+    production: { table: [{ unit: 'supplyTruck', weight: 1, count: 1 }], interval: 32 },
     resupplies: { radius: 10, rate: 3 },
     rebuildDelay: 40,
     buildTime: 10,
