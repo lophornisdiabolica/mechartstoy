@@ -16,6 +16,13 @@ history, not a baseline.
 
 ---
 
+### 2026-12-09 · Wave 4a doctrines (branch `-n2lmp1-patchwork` 257772e, PRs #155-#159) · PC + cloud · ~1,600 battles
+`--latin --involving <doctrines> --only 1v1 --maps medium,wet,dry,hilly,rugged` (PC, `wave4a-*`); overall, then medium / wet / dry / hilly / rugged.
+First pass (384512a): Lumen 68, Quartermaster 9, Corsair 4. Support trucks and boarders were taking cap slots and dying without effect.
+Lumen (e22592d, `wave4a-2a`): 44 (40 / 32 / 48 / 52 / 48). Patchwork (e22592d, `wave4a-2b`): 46 (48 / 46 / 42 / 42 / 55).
+Quartermaster (257772e, `wave4a-5`): 43 (56 / 42 / 56 / 38 / 13). Corsair: 33 (36 / 52 / 24 / 21 / 35). Half-slot harpoon and supply trucks moved neither (wave4a-4 at 05400fc: 40 and 34).
+Owner's call: fair enough to watch; finer balancing after the doctrines' features settle. Still weak: Quartermaster rugged, Corsair overall (boarders trade 0.09, ~3 prizes a battle).
+
 ### 2026-12-09 · Terrain outliers, part 2 (main 84c55b0; branch `-r35dr5-terrain`) · PC + cloud · ~4,500 battles
 Third baseline, `--only 1v1 --latin --maps <one at a time> --offset 20000` at 84c55b0 (PC, 1,155, `base3-*`): Bastion 71% overall (wet 81, rugged 85), Firestorm 38 (wet 30, rugged 25), Tin 30 (wet 16, rugged 21, medium 14), Antiquity 34, Rime 36, Aegis 39, Zenith rugged 75, Tidewater wet 90. Over the three baselines Tidewater wet pools to ~67 (60 / 50 / 90): left alone.
 Wet edge, probes that ruled things out: Zenith with drops off, Lance range ×0.8 or uplink range ×0.8 stays ~58-62 on wet (cloud, 42 each); Bastion howitzer range ×0.85 (PC, 105): 64 → 55 overall but wet unchanged and medium 62 → 38. Extra prebuilt bridges where a short span cuts the walk between bases (built, not kept): only ~0.4 bridges per wet map qualified, and the walk between bases on wet maps is no longer than on hilly ones (12 maps each). The edge is firing across open water, not the walk round.
