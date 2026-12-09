@@ -57,7 +57,7 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
   leviathan:
     'One growing monster and its cult. The cultists, zealots and improvised trucks are weak, and mostly buy time for the Leviathan to eat wrecks and grow. Kill it young and the doctrine has little left; let it grow and it becomes a giant.',
   lumen:
-    'Light that builds up. Its beams start thin and grow brighter and deadlier the longer they stay on one target, so it melts what holds still and wastes its heat on what scatters. Its halo trucks shoot down shells and aircraft, so artillery struggles against it; energy domes soak its beams.',
+    'Light that builds up. Its walkers and trucks fire beams that start thin and grow brighter and deadlier the longer they stay on one target, so it melts what holds still and wastes its heat on what scatters. Its halo trucks shoot down shells and aircraft, so artillery struggles against it; energy domes soak its beams.',
   quartermaster:
     'Firepower on a supply line. Its guns fire fast while the supply trucks keep up and falter when they don\'t, so it is strongest in a steady push close to its dumps. Get round its front and catch the trucks, and its heavy guns run dry.',
   corsair:
@@ -183,10 +183,9 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   // Leviathan
   cultist: 'A cult member with an old rifle. Cheap, many and weak.',
   zealot: 'Runs at vehicles with a satchel charge.',
-  beamTrooper: 'Infantry with a beam rifle: a thin beam that brightens and bites harder the longer it stays on one target.',
   beamWalker: 'A two-legged walker with a focus beam. Weak when it opens up, it burns through a tank it is allowed to hold.',
   haloTruck: 'Follows the army with a laser that brings down aircraft and a ring of lasers that burns lobbed shells out of the air.',
-  sunspire: 'Lumen’s super unit: a tall walker with a great lens on its mast, whose long beam builds up further than any other.',
+  sunspire: 'Lumen’s super unit: a tall stepped pyramid on tracks with a great lens in its capstone, whose long beam builds up further than any other.',
   gunner: 'Infantry with a belt-fed heavy machine gun: it chatters while supplied and slows when the belts run low.',
   heavyTank: 'A slow tank with a heavy cannon and a magazine to match: it fires half again as fast while the trucks keep it supplied.',
   supplyTruck: 'Follows the army handing out ammunition, then drives back to a dump or the base to load up. Lightly built: catch the trucks and the guns run dry.',
