@@ -45,6 +45,7 @@ export const FACTIONS: readonly FactionDef[] = [
   { id: 24, name: 'Indigo Brethren', primary: 0x3f3f9e, secondary: 0xd8c8a0 },
   { id: 25, name: 'Rust Commune', primary: 0xa0461e, secondary: 0x5a5a52 },
   { id: 26, name: 'Umber Hegemony', primary: 0x6b4a2e, secondary: 0xc8a060 },
+  { id: 27, name: 'Copper Combine', primary: 0xb87333, secondary: 0x3a3430 },
 ];
 
 /** Most sides a battle can have. */

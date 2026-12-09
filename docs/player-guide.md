@@ -506,6 +506,27 @@ A map style re-roll gives most maps a trait or two (the link key is
     see-through. Its factory turns out ghost tanks in place of plain ones,
     and strike jets in place of scout copters. Super unit: the Eclipse, a
     walker breathing out haze over the army that walks with it.
+  - *Railhead:* trains on track laid in the battle (`game/railhead.ts`), in
+    Copper Combine colours. Its **rail yard** plans one line from its door
+    toward the nearest enemy base, on the route tracked vehicles would
+    take, and keeps two track layers (free trucks, replaced 25 seconds after
+    one is lost). Nothing is laid at the start: the layers lay the line a
+    2.5-unit length at a time (1.6 seconds each), out to 72% of the way to
+    the enemy base, and hold back while enemies are within 13 units of the
+    next length. The yard turns out **war trains** (a gun locomotive
+    pulling a gun car, a troop car and a flak car) and **artillery trains**
+    (a locomotive and two artillery cars), 2.5 vehicle slots each. A train
+    goes on the line at the yard once there's track for it and room, then
+    runs out to the railhead (the end of the track or the first break) or
+    up behind the train ahead, stopping to fight whatever any of its cars
+    has in its sights; it never backs up. A troop car lets off a squad of
+    four riflemen every 45 seconds while its train stands at the railhead.
+    Shells and blasts bursting on enemy track wear it down, and a length
+    that's worn through is gone: trains stop at the break and the layers
+    go back to lay it again. When a locomotive is destroyed its cars stay
+    where they are and fight on. Tanks, flak tanks and scouts come from the
+    factory. Super unit: the railway gun, a great gun (44 range) on the
+    track, pushed by its own locomotive.
   - *Myriad:* segmented centipedes (`game/segments.ts`, `game/myriad.ts`),
     in Umber Hegemony colours. A myriad is a head and a line of segments
     that follow its path, each with its own health and guns (a pair of

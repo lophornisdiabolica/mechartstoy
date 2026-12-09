@@ -66,6 +66,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'Turning the dead into reinforcements. Its trucks tow every vehicle hulk they can reach back to the junkyard to be welded into scrap tanks, so a long, bloody fight feeds it and a quick one doesn\'t. Kill the trucks on the way home and the hulks go nowhere.',
   myriad:
     'Centipedes that get shorter instead of dying. Every segment shoots, and a hit on the head only takes off the tail, so a myriad wears down slowly and spits a shell at its killers with each segment it loses. Long ones lie across rivers as bridges. Their little guns shred infantry but barely scratch tanks, so it leans on the head cannons and its AT troopers against armour.',
+  railhead:
+    'Heavy guns that only go where the track goes. Its layers lay the line out from the yard over the battle, so it starts slow and its trains arrive at the front one after another. Break the track with shells and the trains stand stuck while the layers mend it; kill the layers and the line goes no further.',
   bastionSpider:
     'Bastion as usual, with its Siege Spider in place of the Fortress Walker: a giant howitzer that spots for itself and climbs over buildings to find a firing spot.',
 };
@@ -206,6 +208,15 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   myriadSpitter: 'A Great Myriad’s spitter segment: it lobs globs that eat through armour.',
   wormKing: 'Myriad’s super unit: a huge armoured centipede twelve segments long, with a maw cannon in its head and guns down its flanks that also reach aircraft.',
   wormSegment: 'One of the Worm King’s armoured segments: flank guns that reach aircraft, and a heavy last shell when it dies.',
+  trackLayer: 'A truck that lays Railhead\'s track, one length at a time, out from the rail yard toward the enemy, and mends breaks.',
+  warTrain: 'A gun locomotive pulling a gun car, a troop car and a flak car. It runs out to the end of the track and fights from there.',
+  artilleryTrain: 'A locomotive pulling two artillery cars that shell from the railhead.',
+  gunCar: 'A war train\'s armoured car with twin cannons in a turret.',
+  flakCar: 'A war train\'s car of flak autocannons, for aircraft and anything else close.',
+  troopCar: 'A war train\'s troop car: it lets off a squad of riflemen every so often while the train stands at the railhead.',
+  artilleryCar: 'A railway howitzer on a flat car: long range, slow, and it can\'t shoot what\'s close.',
+  railwayGun: 'Railhead\'s super unit: a great gun on the track, pushed by its own locomotive, that stops and fires a very long way.',
+  tender: 'The railway gun\'s locomotive, with machine guns on its cab.',
   chimera: 'Patchwork’s super unit: a tank turret with twin guns on two legs and a rocket pod on its back, which eats the hulks it walks past to patch itself up.',
   galleon: 'Corsair’s super unit: a hover warship with a broadside of deck cannons that puts a boarding party over the rail every so often.',
   pilgrimTruck: 'A rusty pilgrim truck with a gun in the bed.',

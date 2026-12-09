@@ -75,6 +75,7 @@ export const DOCTRINE_WORDS: Record<Exclude<DoctrineId, 'bastionSpider'>, readon
   corsair: ['Brethren', 'Fleet', 'Crew', 'Free Company'],
   patchwork: ['Commune', 'Scrapyard', 'Salvage', 'Wreckers'],
   myriad: ['Hegemony', 'Brood', 'Coil', 'Dominion'],
+  railhead: ['Combine', 'Line', 'Railway', 'Company'],
 };
 
 /** Generic political and military organisation words, for when a doctrine's own pool runs out (or for variety). */
