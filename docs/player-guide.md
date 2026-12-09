@@ -521,7 +521,7 @@ A map style re-roll gives most maps a trait or two (the link key is
     out arc tanks and hose trucks and throws arcs from its pylon at
     anything within 15. Super unit: the Thunderhead, a storm cloud with a
     gondola (an aircraft, so only anti-air reaches it) that strikes with
-    lightning jumping up to 4 times.
+    lightning jumping up to 3 times.
   - *Railhead:* trains on track laid in the battle (`game/railhead.ts`), in
     Copper Combine colours. Its **rail yard** plans one line from its door
     toward the nearest enemy base, on the route tracked vehicles would
