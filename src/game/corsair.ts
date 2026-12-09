@@ -2,7 +2,6 @@ import { Entity, System, World } from '../core/ecs';
 import { Ai, Armed, Arsenal, Boarder, FallingBack, Faction, Health, Mover, Pinned, Transform, Unit } from './components';
 import { SimContext } from './context';
 import { hackable } from './hacking';
-import { newSquad } from './spawn';
 import * as D from '../core/dmath';
 
 /*
@@ -58,7 +57,8 @@ function capture(world: World, ctx: SimContext, e: Entity, faction: number): voi
   const t = world.req(e, Transform);
   const ai = world.get(e, Ai);
   if (ai) {
-    ai.squad = newSquad(ctx);
+    // A squad of its own (see newSquad in spawn.ts, not imported here to keep spawn.ts out of an import cycle).
+    ai.squad = ctx.squads++;
     ai.objectiveX = t.x;
     ai.objectiveZ = t.z;
     ai.target = -1;
