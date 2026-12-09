@@ -181,7 +181,7 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   zealot: 'Runs at vehicles with a satchel charge.',
   beamWalker: 'A two-legged walker with a focus beam. Weak when it opens up, it burns through a tank it is allowed to hold.',
   haloTruck: 'Follows the army with a laser that brings down aircraft and a ring of lasers that burns lobbed shells out of the air.',
-  sunspire: 'Lumen’s super unit: a tall stepped pyramid on tracks with a great lens in its capstone, whose long beam builds up further than any other.',
+  sunspire: 'Lumen’s super unit: a tall stepped pyramid striding on four short legs with a great lens in its capstone, whose long beam builds up further than any other.',
   pilgrimTruck: 'A rusty pilgrim truck with a gun in the bed.',
   harpoonTractor: 'A farm tractor with a whaling harpoon gun on its bonnet: a slow, heavy shot for vehicles.',
   leviathan: 'The doctrine’s whole hope: a creature that hatches small, wades through water and eats wrecks to grow bigger, tougher and harder-hitting.',
