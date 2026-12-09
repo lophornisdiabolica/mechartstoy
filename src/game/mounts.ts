@@ -119,9 +119,9 @@ export const MOUNTS: Record<string, Mount> = {
   supplyTruck: { turret: [0.55, 1.15, 0], pivot: [0, 0.25, 0], muzzles: [[0.55, 0, 0]], elev: AA },
   marshal: { turret: [-0.2, 1.4, 0], pivot: [0.7, 0.35, 0], muzzles: pair(2.2, 0, 0.3), elev: GUN },
   // Lumen.
-  beamWalker: { turret: [0, 1.85, 0], muzzles: [[1.25, 0, 0]] },
-  haloTruck: { turret: [0.55, 1.15, 0], pivot: [0, 0.25, 0], muzzles: [[0.5, 0, 0]], elev: AA },
-  sunspire: { turret: [0, 3.0, 0], muzzles: [[0.75, 2.0, 0]] },
+  beamWalker: { turret: [0, 1.85, 0], muzzles: [[1.26, 0, 0]] },
+  haloTruck: { turret: [-0.3, 0.92, 0], pivot: [0, 0.35, 0], muzzles: [[0.565, 0, 0]], elev: AA },
+  sunspire: { turret: [0, 4.14, 0], muzzles: [[0.91, 0.32, 0]] },
   // Sabre. Its melee weapons' "muzzles" are the tips of the blades; each gun on a mount of its own is
   // keyed by its model and '#' (see UnitDef.mounts), and sits on top of the body, where the torso turns.
   duelist: { turret: [0, 1.2, 0], muzzles: [[1.13, 0, -0.36]] },

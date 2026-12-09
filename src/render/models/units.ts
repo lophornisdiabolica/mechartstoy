@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Rng } from '../../core/rng';
 import { mountOf } from '../../game/mounts';
-import { AnimState, barrelPivot, box, cylinder, glowBox, factionColors, flatMaterial, markShared, mounted, registerModel, setRig } from '../models';
+import { AnimState, barrelPivot, box, cylinder, glowBox, glowMaterial, factionColors, flatMaterial, markShared, mounted, registerModel, setRig } from '../models';
 
 /**
  * Low-poly unit models. Each is a handful of boxes built facing +x, with
@@ -452,7 +452,7 @@ const TROOPER_H = 12;
 
 /** Pixel-art soldier, two walk frames side by side. Coloured per faction. */
 /** What an infantry sprite carries: a rifle, an AT launcher on the shoulder, a mortar tube, a flamethrower and its fuel tank, or an engineer's wrench (with a hard hat). */
-type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'beam' | 'hmg';
+type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg';
 
 /** Townsfolk's clothes (see game/towns.ts): shirt, hair or hat, and trousers. */
 const TOWN_CLOTHES: Record<string, [string, string, string]> = {
@@ -542,10 +542,6 @@ function trooperSheet(faction: number, kit: Kit): THREE.CanvasTexture {
       px(0, 3, 1, 4, '#6a6040'); // ammo box on the back
       px(4, 5, 4, 1, '#2a2a2a'); // heavy machine gun
       px(5, 6, 1, 1, '#b08a3a'); // its belt
-    } else if (kit === 'beam') {
-      px(0, 3, 1, 3, '#d8dde2'); // power cell on the back
-      px(4, 5, 3, 1, '#e8ecef'); // long white beam rifle
-      px(7, 5, 1, 1, '#ffe08a'); // its lens
     } else if (kit === 'cryo') {
       px(0, 3, 1, 4, '#bfe9ff'); // coolant tank on the back
       px(5, 5, 2, 1, '#333'); // sprayer
@@ -1221,7 +1217,6 @@ registerModel('atTrooper', (faction) => infantry(faction, 'launcher'));
 registerModel('mortar', (faction) => infantry(faction, 'mortar'));
 registerModel('flameTrooper', (faction) => infantry(faction, 'flamer'));
 registerModel('cryoTrooper', (faction) => infantry(faction, 'cryo'));
-registerModel('beamTrooper', (faction) => infantry(faction, 'beam'));
 registerModel('gunner', (faction) => infantry(faction, 'hmg'));
 registerModel('droneOperator', (faction) => infantry(faction, 'operator'));
 registerModel('engineer', (faction) => infantry(faction, 'wrench'));
@@ -1385,7 +1380,21 @@ registerModel('marshal', (faction) => {
 /** Lumen's lenses and emitters: warm white light. */
 const LENS = 0xfff0c0;
 
-// Lumen: a walker with a pale hull and a lens barrel down the middle of its torso.
+/**
+ * A round emitter facing +x (Lumen): a dark housing with the light seen
+ * through its mouth, set just inside the rim, so it reads as a glow from
+ * inside the machine rather than a lamp stuck on. Its front face is at `x`.
+ */
+function emitter(radius: number, depth: number, x: number, y = 0, z = 0): THREE.Object3D[] {
+  const housing = cylinder(radius, radius * 1.15, depth, 12, DARK, x - depth / 2, y, z).rotateZ(-Math.PI / 2);
+  const light = cylinder(radius * 0.72, radius * 0.72, 0.02, 12, LENS, x + 0.005, y, z).rotateZ(-Math.PI / 2);
+  (light as THREE.Mesh).material = glowMaterial(LENS);
+  light.userData.noShadow = true;
+  return [housing, light];
+}
+
+// Lumen: a walker with a pale hull and a reverse-tapered focus barrel down the middle of its torso,
+// its light glowing in the barrel's mouth.
 registerModel('beamWalker', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
@@ -1396,11 +1405,13 @@ registerModel('beamWalker', (faction) => {
   turret.add(box(1.0, 0.55, 0.85, primary, -0.05, 0.12, 0));
   turret.add(box(0.7, 0.14, 0.9, secondary, -0.15, 0.45, 0));
   turret.add(box(0.25, 0.18, 0.5, GLASS, 0.42, 0.3, 0));
-  turret.add(cylinder(0.14, 0.2, 0.9, 8, METAL, 0.8, 0, 0).rotateZ(Math.PI / 2)); // the focus barrel
+  turret.add(cylinder(0.14, 0.2, 0.9, 8, METAL, 0.8, 0, 0).rotateZ(Math.PI / 2)); // the focus barrel, widening to its mouth
   turret.add(cylinder(0.24, 0.24, 0.12, 10, secondary, 0.4, 0, 0).rotateZ(Math.PI / 2)); // coil ring
-  const lens = glowBox(0.08, 0.2, 0.2, LENS);
-  lens.position.set(1.24, 0, 0);
-  turret.add(lens);
+  // Its light, round, glowing in the barrel's mouth.
+  const mouth = cylinder(0.13, 0.13, 0.02, 8, LENS, 1.255, 0, 0).rotateZ(-Math.PI / 2) as THREE.Mesh;
+  mouth.material = glowMaterial(LENS);
+  mouth.userData.noShadow = true;
+  turret.add(mouth);
   body.add(turret);
   const legs = [-1, 1].map((side) => {
     const leg = makeLeg(0.9, 0.95, 0.2, METAL, DARK);
@@ -1411,62 +1422,62 @@ registerModel('beamWalker', (faction) => {
   return setRig(root, { turret, ...walker(legs, body, 0.95, 0.5), ...mounted('beamWalker', root, turret) });
 });
 
-// Lumen: a truck with a ring of point-defence lasers on its bed and a laser on the cab.
+// Lumen: a squat armoured six-wheeler carrying a big radar-style halo dish on a yoke. The dish
+// turns and tips up to follow what it's shooting, shells and aircraft included, with its laser
+// glowing in the feed at the dish's focus.
 registerModel('haloTruck', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
-  root.add(...wheels([-0.6, 0.6], 0.46, 0.44));
-  root.add(box(1.9, 0.25, 0.86, METAL, 0, 0.5, 0));
-  root.add(box(0.6, 0.55, 0.84, primary, 0.62, 0.88, 0)); // cab
-  root.add(box(0.06, 0.25, 0.6, GLASS, 0.93, 0.98, 0));
-  root.add(cylinder(0.12, 0.16, 0.5, 6, METAL, -0.4, 0.85, 0)); // mast
-  root.add(cylinder(0.5, 0.5, 0.08, 12, secondary, -0.4, 1.12, 0)); // the halo
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * Math.PI * 2;
-    const em = glowBox(0.1, 0.1, 0.1, LENS);
-    em.position.set(-0.4 + Math.cos(a) * 0.5, 1.2, Math.sin(a) * 0.5);
-    root.add(em);
-  }
+  root.add(...wheels([-0.7, 0, 0.7], 0.58, 0.4));
+  root.add(box(2.1, 0.5, 1.3, primary, 0, 0.55, 0)); // hull, low and wide
+  root.add(box(0.5, 0.36, 1.24, secondary, 0.82, 0.98, 0)); // armoured cab
+  root.add(box(0.06, 0.16, 0.8, GLASS, 1.07, 1.0, 0));
+  root.add(box(1.2, 0.12, 1.1, METAL, -0.3, 0.86, 0)); // the dish's deck
   const turret = new THREE.Group();
-  turret.position.set(0.55, 1.15, 0);
-  turret.add(cylinder(0.2, 0.24, 0.1, 8, METAL, 0, 0.04, 0));
-  turret.add(box(0.1, 0.18, 0.1, DARK, 0, 0.17, 0));
-  const gun = barrelPivot('haloTruck', turret);
-  gun.add(box(0.28, 0.16, 0.18, secondary, 0.03, 0.01, 0));
-  gun.add(box(0.46, 0.06, 0.06, METAL, 0.25, 0, 0));
-  const tip = glowBox(0.06, 0.08, 0.08, LENS);
-  tip.position.set(0.5, 0, 0);
-  gun.add(tip);
+  turret.position.set(-0.3, 0.92, 0);
+  turret.add(cylinder(0.42, 0.48, 0.12, 12, METAL, 0, 0.06, 0)); // turntable
+  for (const z of [-0.36, 0.36]) turret.add(box(0.16, 0.42, 0.08, DARK, 0, 0.3, z)); // yoke
+  const dish = barrelPivot('haloTruck', turret);
+  dish.add(cylinder(0.6, 0.16, 0.22, 16, secondary, 0, 0, 0).rotateZ(-Math.PI / 2)); // the dish, opening forward
+  dish.add(cylinder(0.5, 0.5, 0.02, 16, 0xd8dade, 0.105, 0, 0).rotateZ(-Math.PI / 2)); // its face
+  dish.add(cylinder(0.03, 0.03, 0.3, 6, DARK, 0.27, 0, 0).rotateZ(-Math.PI / 2)); // boom out to the feed
+  dish.add(...emitter(0.07, 0.16, 0.55));
   root.add(turret);
-  return setRig(root, { turret, ...mounted('haloTruck', root, turret, [gun]) });
+  return setRig(root, { turret, ...mounted('haloTruck', root, turret, [dish]) });
 });
 
-// Lumen's super unit: a tall walker carrying a mast with a great lens on top.
+// Lumen's super unit: a tall truncated pyramid of pale stone and metal on four track pods, a
+// band of the side's colour round its middle, and on its flat top a turning capstone with the
+// great lens set deep in its face.
 registerModel('sunspire', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
-  const body = new THREE.Group();
-  body.position.y = 2.7;
-  root.add(body);
-  body.add(box(1.3, 0.5, 1.6, METAL, 0, 0, 0));
+  for (const x of [-0.95, 0.95]) for (const z of [-1.05, 1.05]) root.add(box(1.5, 0.62, 0.55, DARK, x, 0.31, z)); // track pods
+  root.add(box(3.1, 0.4, 2.7, METAL, 0, 0.82, 0)); // deck
+  const pyramid = cylinder(0.85, 1.7, 3.1, 4, primary, 0, 2.58, 0);
+  pyramid.rotation.y = Math.PI / 4;
+  root.add(pyramid);
+  const band = cylinder(1.33, 1.36, 0.22, 4, secondary, 0, 2.5, 0);
+  band.rotation.y = Math.PI / 4;
+  root.add(band);
+  // Light leaking from slits in each face, from whatever burns inside.
+  for (let k = 0; k < 4; k++) {
+    const a = (k * Math.PI) / 2;
+    const frame = box(0.06, 0.8, 0.2, DARK, Math.cos(a) * 1.04, 1.85, -Math.sin(a) * 1.04);
+    frame.rotation.y = a;
+    root.add(frame);
+    const slit = glowBox(0.06, 0.66, 0.08, LENS);
+    slit.position.set(Math.cos(a) * 1.05, 1.85, -Math.sin(a) * 1.05);
+    slit.rotation.y = a;
+    root.add(slit);
+  }
   const turret = new THREE.Group();
-  turret.position.y = 0.3;
-  turret.add(box(1.9, 1.0, 1.9, primary, -0.1, 0.5, 0));
-  turret.add(box(1.7, 0.2, 2.0, secondary, -0.15, 1.05, 0));
-  turret.add(box(0.3, 0.3, 1.0, GLASS, 0.85, 0.6, 0));
-  turret.add(cylinder(0.18, 0.28, 1.4, 8, METAL, 0.1, 1.8, 0)); // mast
-  turret.add(cylinder(0.55, 0.55, 0.16, 14, secondary, 0.6, 2.0, 0).rotateZ(Math.PI / 2)); // lens rim
-  const lens = glowBox(0.1, 0.8, 0.8, LENS);
-  lens.position.set(0.7, 2.0, 0);
-  turret.add(lens);
-  body.add(turret);
-  const legs = [-1, 1].map((side) => {
-    const leg = makeLeg(1.35, 1.35, 0.42, METAL, DARK);
-    leg.hip.position.set(0, -0.1, side * 0.65);
-    body.add(leg.hip);
-    return leg;
-  });
-  return setRig(root, { turret, ...walker(legs, body, 1.6, 0.3), ...mounted('sunspire', root, turret) });
+  turret.position.set(0, 4.14, 0);
+  turret.add(box(1.25, 0.55, 1.25, METAL, 0, 0.3, 0)); // capstone
+  turret.add(box(0.95, 0.12, 0.95, secondary, -0.05, 0.63, 0));
+  turret.add(...emitter(0.4, 0.3, 0.9, 0.32, 0));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('sunspire', root, turret) });
 });
 
 // Rime: a tank with ice crystals along its hull.

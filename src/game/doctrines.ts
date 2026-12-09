@@ -583,9 +583,9 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     blurb: 'Light. Beam troopers and beam walkers fire thin beams that brighten and bite harder the longer they hold one target, so they melt what stands still and waste their heat on what scatters. Halo trucks follow the army with a laser that brings down aircraft and a ring of lasers that burns lobbed shells out of the air, and its halo array does the same over the base. Artillery and mortars struggle against it; energy domes soak its beams. Super unit: the Sunspire, a walker whose long beam builds up the furthest.',
     caps: { infantry: 1, vehicle: 1.2 },
     production: {
-      barracks: { table: [{ unit: 'beamTrooper', weight: 3, count: 3, with: { unit: 'atTrooper', count: 1 } }, rifleSquad(4, 1)] },
-      hq: { table: [{ unit: 'beamTrooper', weight: 1, count: 3, with: { unit: 'atTrooper', count: 1 } }] },
-      barracksBlock: { table: [{ unit: 'beamTrooper', weight: 1, count: 3, with: { unit: 'atTrooper', count: 1 } }] },
+      barracks: { table: [rifleSquad(4, 3)] },
+      hq: { table: [rifleSquad(4, 1)] },
+      barracksBlock: { table: [rifleSquad(4, 1)] },
       factory: {
         table: [
           { unit: 'beamWalker', weight: 3, count: 1 },
@@ -597,7 +597,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
       mechbay: { table: [{ unit: 'sunspire', weight: 1, count: 1 }] },
     },
     signature: 'haloArray',
-    waves: [{ unit: 'beamTrooper', weight: 4, count: 3, with: { unit: 'atTrooper', count: 1 } }, { unit: 'beamWalker', weight: 2, count: 1 }, { unit: 'haloTruck', weight: 1, count: 1 }],
+    waves: [rifleSquad(4, 4), { unit: 'beamWalker', weight: 2, count: 1 }, { unit: 'haloTruck', weight: 1, count: 1 }],
   },
   quartermaster: {
     id: 'quartermaster',
