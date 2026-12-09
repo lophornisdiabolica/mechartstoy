@@ -17,7 +17,7 @@ function setup() {
   return { game, x };
 }
 
-function still(game: Game, id: string, faction: number, x: number, z: number) {
+function still(game: Game, id: keyof typeof UNIT_DEFS, faction: number, x: number, z: number) {
   const e = spawnUnit(game.world, game.ctx, UNIT_DEFS[id], faction, x, z);
   game.world.remove(e, Ai);
   return e;
@@ -28,7 +28,7 @@ const hurt = (game: Game, e: number) => {
   return h ? h.max - h.hp : Infinity;
 };
 
-function fireAt(game: Game, shooter: number, target: number, weaponOf: string) {
+function fireAt(game: Game, shooter: number, target: number, weaponOf: keyof typeof UNIT_DEFS) {
   const t = game.world.req(target, Transform);
   const s = game.world.req(shooter, Transform);
   launchMissile(game.world, game.ctx, shooter, UNIT_DEFS[weaponOf].weapon, 0, { x: s.x, y: s.y + 1.4, z: s.z }, target, t.x, t.z);
