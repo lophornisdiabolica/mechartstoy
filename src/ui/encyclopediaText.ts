@@ -64,6 +64,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'Taking the enemy\'s vehicles. Harpoons pin a vehicle in place and boarding crews climb aboard what is pinned or badly hurt, so a fight against it hands it tanks. It needs enemies to wear down first, and its crews are flimsy until they get aboard.',
   patchwork:
     'Turning the dead into reinforcements. Its trucks tow every vehicle hulk they can reach back to the junkyard to be welded into scrap tanks, so a long, bloody fight feeds it and a quick one doesn\'t. Kill the trucks on the way home and the hulks go nowhere.',
+  myriad:
+    'Centipedes that get shorter instead of dying. Every segment shoots, and a hit on the head only takes off the tail, so a myriad wears down slowly and spits a shell at its killers with each segment it loses. Long ones lie across rivers as bridges. Their little guns shred infantry but barely scratch tanks, so it leans on the head cannons and its AT troopers against armour.',
   bastionSpider:
     'Bastion as usual, with its Siege Spider in place of the Fortress Walker: a giant howitzer that spots for itself and climbs over buildings to find a firing spot.',
 };
@@ -197,6 +199,13 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   harpoonTruck: 'Fires a harpoon on a cable into an enemy vehicle and pins it in place while the truck lives, for the boarders to reach.',
   salvageTruck: 'Hooks the hulk of a destroyed vehicle, anyone\'s, and tows it slowly back to the junkyard to be welded into a scrap tank.',
   scrapTank: 'Welded together at a junkyard from a towed-in hulk: a tank hull with a gun off something else and a machine gun bolted on the side.',
+  myriadling: 'A short myriad, three segments long: quick and cheap, a head cannon and a few little guns.',
+  myriad: 'A centipede war machine six segments long. A hit on its head takes off its last segment instead, and each segment fires one last shell as it dies. Long enough to lie across a river as a bridge.',
+  greatMyriad: 'A myriad ten segments long with a heavy head cannon, every third segment a spitter lobbing armour-eating globs.',
+  myriadSegment: 'One segment of a myriad: a pair of little guns on its back, and one last shell when it dies.',
+  myriadSpitter: 'A Great Myriad’s spitter segment: it lobs globs that eat through armour.',
+  wormKing: 'Myriad’s super unit: a huge armoured centipede twelve segments long, with a maw cannon in its head and guns down its flanks that also reach aircraft.',
+  wormSegment: 'One of the Worm King’s armoured segments: flank guns that reach aircraft, and a heavy last shell when it dies.',
   chimera: 'Patchwork’s super unit: a tank turret with twin guns on two legs and a rocket pod on its back, which eats the hulks it walks past to patch itself up.',
   galleon: 'Corsair’s super unit: a hover warship with a broadside of deck cannons that puts a boarding party over the rail every so often.',
   pilgrimTruck: 'A rusty pilgrim truck with a gun in the bed.',

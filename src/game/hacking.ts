@@ -1,5 +1,5 @@
 import { Entity, System, World } from '../core/ecs';
-import { Ai, Armed, Arsenal, Building, Carrier, Construction, Faction, Guard, Hacked, Health, Mover, Transform, Unit } from './components';
+import { Ai, Armed, Arsenal, Building, Carrier, Chain, Construction, Faction, Guard, Hacked, Health, Mover, Transform, Unit } from './components';
 import { SimContext } from './context';
 import * as D from '../core/dmath';
 import type { JamDef } from './units';
@@ -26,7 +26,8 @@ const JAM_HOLD = 0.3;
 export function hackable(world: World, e: Entity): boolean {
   const unit = world.get(e, Unit);
   if (!unit || unit.def.category !== 'vehicle' || unit.def.builds) return false;
-  if (!world.has(e, Ai) || world.has(e, Guard) || world.has(e, Carrier) || world.has(e, Hacked)) return false;
+  // A segmented unit's front can't be turned: its segments would stay behind (see segments.ts).
+  if (!world.has(e, Ai) || world.has(e, Guard) || world.has(e, Carrier) || world.has(e, Hacked) || world.has(e, Chain)) return false;
   return (world.get(e, Health)?.hp ?? 0) > 0;
 }
 

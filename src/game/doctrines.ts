@@ -13,7 +13,7 @@ import type { BuildingDef } from './buildings';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'bastionSpider';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'bastionSpider';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -664,7 +664,30 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     },
     signature: 'junkyard',
     waves: [rifleSquad(4, 3), { unit: 'tank', weight: 2, count: 1 }, { unit: 'salvageTruck', weight: 1, count: 1 }],
+  },  myriad: {
+    id: 'myriad',
+    name: 'Myriad',
+    blurb: 'Segmented centipedes. Its factory and brood pit turn out myriads of three lengths: low, many-jointed war machines whose every segment carries guns of its own. A myriad loses segments, not its life: a hit on its head takes off its last segment instead, so it only dies once it has none left, and every segment that dies fires one last shell at the nearest enemy. A long myriad that comes to lie across a river stops there for a while as a bridge, and anyone can drive over its back. Super unit: the Worm King, twelve armoured segments long, with a maw cannon in its head.',
+    caps: { infantry: 1, vehicle: 1.1 },
+    production: {
+      barracks: { table: [rifleSquad(4, 2), { unit: 'atTrooper', weight: 1, count: 3 }] },
+      hq: { table: [rifleSquad(4, 1)] },
+      barracksBlock: { table: [rifleSquad(4, 1)] },
+      factory: {
+        table: [
+          { unit: 'myriad', weight: 3, count: 1 },
+          { unit: 'greatMyriad', weight: 1.2, count: 1 },
+          { unit: 'myriadling', weight: 1.5, count: 1 },
+          { unit: 'flakTank', weight: 1, count: 1 },
+          { unit: 'scout', weight: 0.6, count: 1 },
+        ],
+      },
+      mechbay: { table: [{ unit: 'wormKing', weight: 1, count: 1 }] },
+    },
+    signature: 'broodPit',
+    waves: [rifleSquad(4, 2), { unit: 'myriadling', weight: 2, count: 1 }, { unit: 'myriad', weight: 2, count: 1 }],
   },
+
 
 
 
@@ -689,7 +712,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

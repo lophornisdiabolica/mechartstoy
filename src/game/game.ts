@@ -1,4 +1,5 @@
 import { segmentSystem } from './segments';
+import { myriadSystem } from './myriad';
 import { magazineSystem } from './magazines';
 import { corsairSystem } from './corsair';
 import { salvageSystem } from './salvage';
@@ -249,6 +250,7 @@ export class Game {
       hackSystem(ctx),
       corsairSystem(ctx),
       salvageSystem(ctx),
+      myriadSystem(ctx),
       deathSystem(ctx),
       wreckSystem(ctx),
       scrapSystem(ctx),

@@ -227,6 +227,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['That {unit} will make good parts.', 'Bring down the {unit}, we will have its plates.'],
     lost: ['The {unit} is scrap. Someone tow it.', 'Lost the {unit}. We will weld another.'],
   },
+  myriad: {
+    attack: ['The brood goes forth to {enemy}.', 'Uncoil and take {enemy}.'],
+    regroup: ['Coil back to the pit.', 'Draw in. Grow longer.'],
+    defend: ['They are at the brood pit! Coil round it!', 'Guard the pit with every segment.'],
+    took: ['{where} lies under the Hegemony.', 'Took {where}. The brood spreads.'],
+    hunt: ['Wrap round that {unit}.', 'Crush the {unit} in the coils.'],
+    lost: ['The {unit} has lost its last segment.', 'The {unit} is gone. The pit breeds more.'],
+  },
   lumen: {
     attack: ['Focus on {enemy}.', 'Bring the light to {enemy}.'],
     regroup: ['Dim the beams. Fall back to the array.', 'Withdraw under the halo.'],

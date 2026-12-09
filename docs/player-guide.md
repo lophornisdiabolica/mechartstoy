@@ -506,6 +506,27 @@ A map style re-roll gives most maps a trait or two (the link key is
     see-through. Its factory turns out ghost tanks in place of plain ones,
     and strike jets in place of scout copters. Super unit: the Eclipse, a
     walker breathing out haze over the army that walks with it.
+  - *Myriad:* segmented centipedes (`game/segments.ts`, `game/myriad.ts`),
+    in Umber Hegemony colours. A myriad is a head and a line of segments
+    that follow its path, each with its own health and guns (a pair of
+    little guns that shred infantry and barely scratch armour; a Great
+    Myriad's every third segment spits armour-eating acid instead). A hit
+    on the head takes off the last segment instead while there are any, so
+    a myriad gets shorter rather than dying; the segments behind a dead one
+    close up. Each segment that dies fires one weak lobbed shell at the
+    nearest enemy within 12 units. Three lengths: the myriadling (3
+    segments, 0.8 of a vehicle slot), the myriad (6, 1.5 slots) and the
+    Great Myriad (10, 2.5 slots); they wade any water slowly. A myriad or
+    Great Myriad whose line comes to lie straight across water, head and
+    tail on dry land, stops there for 20 seconds as a **body bridge**:
+    anyone can drive over its back (and anything still on it when it gets
+    up, or when it dies, goes in the water). It gets up early if it loses
+    two segments, waits up to 10 seconds more for its back to clear, and
+    won't lie down again for 40 seconds. Myriads can't be hacked or
+    boarded. Its factory builds all three lengths, flak tanks and scouts,
+    and its **brood pit** turns out myriadlings and myriads. Super unit:
+    the Worm King, twelve armoured segments long, with a maw cannon in its
+    head and flank guns that also reach aircraft.
   - *Patchwork:* salvage (`game/salvage.ts`), in Rust Commune colours.
     Salvage trucks look for vehicle hulks within 26 units, anyone's (not
     super units' or aircraft's), drive out, hook one on a tow rope (drawn
