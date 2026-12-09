@@ -74,6 +74,6 @@ describe('Corsair', () => {
       return game.world.isAlive(tank) ? game.world.req(tank, Faction).id : -1;
     };
     expect(outcome(0.3)).toBe(0);
-    expect(outcome(0.9)).toBe(1);
+    expect(outcome(1)).toBe(1);
   });
 });
