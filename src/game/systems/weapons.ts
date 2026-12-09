@@ -124,6 +124,7 @@ function fire(world: World, ctx: SimContext, e: Entity, armed: Armed, target: En
     weapon: w,
     faction,
     source: world.get(e, Unit)?.def.id ?? world.get(e, Building)?.def.id ?? 'unknown',
+    ...(w.harpoon ? { from: e } : {}),
     target: struck,
     sx,
     sy,

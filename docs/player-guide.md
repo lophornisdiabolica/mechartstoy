@@ -506,6 +506,20 @@ A map style re-roll gives most maps a trait or two (the link key is
     see-through. Its factory turns out ghost tanks in place of plain ones,
     and strike jets in place of scout copters. Super unit: the Eclipse, a
     walker breathing out haze over the army that walks with it.
+  - *Corsair:* harpoons and boarding (`game/corsair.ts`), in Indigo
+    Brethren colours. Harpoon trucks fire a harpoon on a cable (drawn as a
+    sagging line) that pins an enemy vehicle to 8% of its speed for six
+    seconds, while the truck lives; they only aim at vehicles that can be
+    boarded. Boarding crews (squads of four with an AT trooper) look for
+    pinned or badly hurt enemy vehicles within 14 units, run at them, and
+    after three seconds alongside take one whose health is at or below 55%:
+    it turns Corsair colours, fights for Corsair from then on, and the crew
+    stays aboard. Above the line they keep trying. Super units, carriers,
+    engineers and outpost guards can't be pinned or boarded. Prizes count
+    in the unit cap, so captures can push it over and stop it building
+    more of that kind until it's back under. Its **prize yard** turns out
+    harpoon trucks and tanks. Super unit: the Galleon, a hover warship with
+    four deck cannons that puts four boarders over the rail every 45 seconds.
   - *Quartermaster:* ground ammunition (`game/magazines.ts`), in Khaki
     Commissariat colours. Gunners (heavy machine guns, squads of three
     with an AT trooper), heavy gun tanks and the Marshal carry so many

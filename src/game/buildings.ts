@@ -400,6 +400,19 @@ export const BUILDING_DEFS = {
     rebuildDelay: 40,
     buildTime: 10,
   },
+  // Corsair: a fenced yard of hulks being repainted, turning out harpoon trucks and tanks.
+  prizeYard: {
+    id: 'prizeYard',
+    name: 'Prize Yard',
+    model: 'bld:prizeYard',
+    hp: 800,
+    armor: 7,
+    radius: 2.6,
+    height: 2.6,
+    production: { table: [{ unit: 'harpoonTruck', weight: 1, count: 1 }, { unit: 'tank', weight: 0.8, count: 1 }], interval: 32 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
   // Rime: turns out freezer trucks and shard tanks, and keeps the ground round it frozen.
   cryoPlant: {
     id: 'cryoPlant',

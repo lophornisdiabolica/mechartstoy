@@ -481,6 +481,8 @@ export interface Projectile {
   ez: number;
   /** Peak height of a lobbed arc above the straight line. */
   arcHeight: number;
+  /** The shooter, for a harpoon (see corsair.ts), whose cable holds what it hits while the shooter lives. */
+  from?: Entity;
   /** The emitter of an enemy energy dome the shot bursts on (see shields.ts), if one's in the way. */
   dome?: Entity;
   elapsed: number;
@@ -544,6 +546,23 @@ export interface Magazine {
   resupplying: boolean;
 }
 export const Magazine = defineComponent<Magazine>('Magazine');
+
+/** Held by a harpoon (Corsair; see corsair.ts): it barely moves until `until`, or until the truck holding it (`by`) is gone. */
+export interface Pinned {
+  until: number;
+  by: Entity | null;
+  /** When the cable is next drawn. */
+  cableAt: number;
+}
+export const Pinned = defineComponent<Pinned>('Pinned');
+
+/** A boarding crew (UnitDef.boards; see corsair.ts): the vehicle it's after, how long it has been alongside, and when it next looks. */
+export interface Boarder {
+  prey: Entity | null;
+  aboard: number;
+  lookAt: number;
+}
+export const Boarder = defineComponent<Boarder>('Boarder');
 
 /** Rounds a supply truck has left to hand out (see UnitDef.resupplies.load and magazines.ts); `reloading` while it drives back for more. */
 export interface Cargo {

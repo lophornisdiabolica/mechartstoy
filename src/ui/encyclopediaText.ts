@@ -60,6 +60,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'Light that builds up. Its beams start thin and grow brighter and deadlier the longer they stay on one target, so it melts what holds still and wastes its heat on what scatters. Its halo trucks shoot down shells and aircraft, so artillery struggles against it; energy domes soak its beams.',
   quartermaster:
     'Firepower on a supply line. Its guns fire fast while the supply trucks keep up and falter when they don\'t, so it is strongest in a steady push close to its dumps. Get round its front and catch the trucks, and its heavy guns run dry.',
+  corsair:
+    'Taking the enemy\'s vehicles. Harpoons pin a vehicle in place and boarding crews climb aboard what is pinned or badly hurt, so a fight against it hands it tanks. It needs enemies to wear down first, and its crews are flimsy until they get aboard.',
   bastionSpider:
     'Bastion as usual, with its Siege Spider in place of the Fortress Walker: a giant howitzer that spots for itself and climbs over buildings to find a firing spot.',
 };
@@ -189,6 +191,9 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   heavyTank: 'A slow tank with a heavy cannon and a magazine to match: it fires half again as fast while the trucks keep it supplied.',
   supplyTruck: 'Follows the army handing out ammunition, then drives back to a dump or the base to load up. Lightly built: catch the trucks and the guns run dry.',
   marshal: 'Quartermaster’s super unit: a twin-gunned heavy tank that goes through shells fastest of all, and slows to a crawl without its trucks.',
+  boarder: 'Light infantry with pistols who run at pinned or badly hurt vehicles, climb aboard and take them for Corsair.',
+  harpoonTruck: 'Fires a harpoon on a cable into an enemy vehicle and pins it in place while the truck lives, for the boarders to reach.',
+  galleon: 'Corsair’s super unit: a hover warship with a broadside of deck cannons that puts a boarding party over the rail every so often.',
   pilgrimTruck: 'A rusty pilgrim truck with a gun in the bed.',
   harpoonTractor: 'A farm tractor with a whaling harpoon gun on its bonnet: a slow, heavy shot for vehicles.',
   leviathan: 'The doctrine’s whole hope: a creature that hatches small, wades through water and eats wrecks to grow bigger, tougher and harder-hitting.',

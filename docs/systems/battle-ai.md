@@ -28,7 +28,9 @@ reads the battle, so its decisions take effect next tick.
   (`retreat.ts`), and a unit with a ground `magazine` that is nearly dry
   drops back to the nearest supply truck or dump of its side, or its base,
   and returns once full (`magazines.ts`); a supply truck that has handed
-  out its load drives back to the nearest dump or its base to load up.
+  out its load drives back to the nearest dump or its base to load up,
+  and a boarding crew with a vehicle picked out runs straight at it
+  (`corsair.ts`).
   They fight only what they pass.
 - **When to attack** (`game/offensive.ts`). With the default *readiness*
   timing, each team masses at home until it fields at least 70% of its unit

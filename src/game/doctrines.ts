@@ -13,7 +13,7 @@ import type { BuildingDef } from './buildings';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'bastionSpider';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'bastionSpider';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -621,6 +621,28 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     signature: 'depot',
     waves: [{ unit: 'gunner', weight: 4, count: 3, with: { unit: 'atTrooper', count: 1 } }, { unit: 'heavyTank', weight: 2, count: 1 }, { unit: 'supplyTruck', weight: 1, count: 1 }],
   },
+  corsair: {
+    id: 'corsair',
+    name: 'Corsair',
+    blurb: 'Boarding. Harpoon trucks fire a harpoon on a cable into an enemy vehicle and pin it in place, and boarding crews run at pinned or badly hurt vehicles, climb aboard and take them: the vehicle turns Corsair colours and fights for it. Prizes count in its unit cap, so a run of captures can leave it building nothing more until it loses some. Super units can\'t be boarded. Super unit: the Galleon, a hover warship with a broadside of deck cannons that puts a boarding party over the rail every so often.',
+    caps: { infantry: 1.1, vehicle: 1.1 },
+    production: {
+      barracks: { table: [{ unit: 'boarder', weight: 3, count: 4, with: { unit: 'atTrooper', count: 1 } }, rifleSquad(4, 1.5)] },
+      hq: { table: [{ unit: 'boarder', weight: 1, count: 4 }, rifleSquad(4, 1)] },
+      barracksBlock: { table: [{ unit: 'boarder', weight: 1, count: 4, with: { unit: 'atTrooper', count: 1 } }] },
+      factory: {
+        table: [
+          { unit: 'tank', weight: 3, count: 1 },
+          { unit: 'harpoonTruck', weight: 2, count: 1 },
+          { unit: 'flakTank', weight: 1, count: 1 },
+          { unit: 'scout', weight: 0.8, count: 1 },
+        ],
+      },
+      mechbay: { table: [{ unit: 'galleon', weight: 1, count: 1 }] },
+    },
+    signature: 'prizeYard',
+    waves: [{ unit: 'boarder', weight: 4, count: 4, with: { unit: 'atTrooper', count: 1 } }, { unit: 'tank', weight: 2, count: 1 }, { unit: 'harpoonTruck', weight: 2, count: 1 }],
+  },
 
 
 
@@ -645,7 +667,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

@@ -452,7 +452,7 @@ const TROOPER_H = 12;
 
 /** Pixel-art soldier, two walk frames side by side. Coloured per faction. */
 /** What an infantry sprite carries: a rifle, an AT launcher on the shoulder, a mortar tube, a flamethrower and its fuel tank, or an engineer's wrench (with a hard hat). */
-type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'beam' | 'hmg';
+type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'beam' | 'hmg' | 'cutlass';
 
 /** Townsfolk's clothes (see game/towns.ts): shirt, hair or hat, and trousers. */
 const TOWN_CLOTHES: Record<string, [string, string, string]> = {
@@ -538,6 +538,10 @@ function trooperSheet(faction: number, kit: Kit): THREE.CanvasTexture {
       px(0, 3, 1, 4, '#b0451c'); // fuel tank on the back
       px(5, 5, 2, 1, '#333'); // flame gun
       px(7, 5, 1, 1, '#ff8a2a');
+    } else if (kit === 'cutlass') {
+      px(0, 1, 8, 1, '#c03030'); // red headscarf
+      px(6, 3, 1, 4, '#c8ccd0'); // cutlass held up
+      px(5, 6, 2, 1, '#6a5030'); // its hilt
     } else if (kit === 'hmg') {
       px(0, 3, 1, 4, '#6a6040'); // ammo box on the back
       px(4, 5, 4, 1, '#2a2a2a'); // heavy machine gun
@@ -1223,6 +1227,7 @@ registerModel('flameTrooper', (faction) => infantry(faction, 'flamer'));
 registerModel('cryoTrooper', (faction) => infantry(faction, 'cryo'));
 registerModel('beamTrooper', (faction) => infantry(faction, 'beam'));
 registerModel('gunner', (faction) => infantry(faction, 'hmg'));
+registerModel('boarder', (faction) => infantry(faction, 'cutlass'));
 registerModel('droneOperator', (faction) => infantry(faction, 'operator'));
 registerModel('engineer', (faction) => infantry(faction, 'wrench'));
 // Townsfolk (see game/towns.ts): three sets of everyday clothes, and the militia.
@@ -1319,6 +1324,49 @@ registerModel('citadel', (faction) => {
     return leg;
   });
   return setRig(root, { turret, ...walker(legs, body, 1.6, 0.3), ...mounted('citadel', root, turret) });
+});
+
+// Corsair: a flatbed with a big harpoon gun on a swivel and a cable drum behind it.
+registerModel('harpoonTruck', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...wheels([-0.6, 0.6], 0.46, 0.44));
+  root.add(box(1.9, 0.25, 0.86, METAL, 0, 0.5, 0));
+  root.add(box(0.6, 0.55, 0.84, primary, 0.62, 0.88, 0)); // cab
+  root.add(box(0.06, 0.25, 0.6, GLASS, 0.93, 0.98, 0));
+  const drum = cylinder(0.25, 0.25, 0.6, 10, secondary, -0.8, 0.88, 0);
+  drum.rotation.x = Math.PI / 2;
+  root.add(drum); // cable drum
+  const turret = new THREE.Group();
+  turret.position.set(-0.4, 0.85, 0);
+  turret.add(cylinder(0.26, 0.3, 0.12, 8, METAL, 0, 0.06, 0));
+  turret.add(box(0.14, 0.24, 0.14, DARK, 0, 0.2, 0));
+  const gun = barrelPivot('harpoonTruck', turret);
+  gun.add(box(0.5, 0.18, 0.2, DARK, 0.05, 0, 0));
+  gun.add(box(0.7, 0.08, 0.08, METAL, 0.5, 0, 0)); // the barrel
+  gun.add(box(0.2, 0.16, 0.16, 0xb0b4b8, 0.8, 0, 0)); // the harpoon's head
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('harpoonTruck', root, turret, [gun]) });
+});
+
+// Corsair's super unit: a hover warship with masts, a sail and twin deck cannons.
+registerModel('galleon', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(box(4.2, 0.5, 2.0, DARK, 0, 0.35, 0)); // air skirt
+  root.add(box(4.0, 0.7, 1.8, primary, 0, 0.95, 0)); // hull
+  root.add(box(0.9, 0.5, 1.4, secondary, -1.4, 1.55, 0)); // stern castle
+  for (const x of [-0.4, 1.1]) {
+    root.add(cylinder(0.07, 0.09, 2.6, 6, 0x5a4630, x, 2.6, 0)); // masts
+    root.add(box(0.08, 1.1, 1.6, 0xe8e0c8, x + 0.1, 2.9, 0)); // sails
+  }
+  const turret = new THREE.Group();
+  turret.position.set(0.3, 1.55, 0);
+  turret.add(box(1.0, 0.3, 1.1, secondary, 0, 0.12, 0));
+  const gun = barrelPivot('galleon', turret);
+  for (const z of [-0.35, 0.35]) gun.add(box(1.0, 0.16, 0.16, DARK, 0.5, 0, z));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('galleon', root, turret, [gun]) });
 });
 
 /** Quartermaster's crates and drums. */

@@ -66,6 +66,8 @@ export interface WeaponDef {
    * it's drawn brighter as it does. A new target or a break starts it over.
    */
   ramps?: { most: number; time: number };
+  /** A harpoon (Corsair; see corsair.ts): an enemy vehicle it hits is pinned in place for this many seconds, while the shooter lives. */
+  harpoon?: number;
   /** Lodestar's magnet cranes (see lodestar.ts): each throw takes this much of the wreckage in reach, and with none there it can't throw. */
   flings?: number;
   /**
@@ -294,6 +296,12 @@ export interface UnitDef {
    * (UnitDef/BuildingDef.resupplies, else its base) and comes back full.
    */
   magazine?: { rounds: number; fed: number };
+  /**
+   * A boarding crew (Corsair; see corsair.ts): it runs at enemy vehicles that
+   * are pinned or badly hurt, and after `time` seconds alongside one whose
+   * health is at or below `below` of its most, takes it for its side.
+   */
+  boards?: { time: number; below: number };
   /**
    * Hands out ammunition (see magazines.ts): its side's units with a
    * magazine within `radius` get `rate` rounds a second. With a `load`, it
@@ -1839,6 +1847,72 @@ export const UNIT_DEFS = {
     wreckTime: 35,
     siege: true,
   },
+  // Corsair: harpoons and boarding (see corsair.ts).
+  boarder: {
+    id: 'boarder',
+    name: 'Boarding Crew',
+    class: 'infantry',
+    category: 'infantry',
+    move: 'foot',
+    role: 'frontline',
+    model: 'boarder',
+    hp: 40,
+    armor: 0,
+    speed: 2.1,
+    turnRate: 6,
+    radius: 0.3,
+    sight: 13,
+    turret: false,
+    turretTurnRate: 6,
+    weapon: weapon({ name: 'Pistols', range: 6, damage: 4, cooldown: 1.2, burst: 2, burstGap: 0.15, projectile: 'bullet', speed: 50, spread: 0.1, muzzleHeight: 0.4 }),
+    boards: { time: 3, below: 0.55 },
+    wreckTime: 0,
+    siege: false,
+  },
+  harpoonTruck: {
+    id: 'harpoonTruck',
+    name: 'Harpoon Truck',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'wheeled',
+    role: 'frontline',
+    model: 'harpoonTruck',
+    hp: 170,
+    armor: 3,
+    speed: 3.1,
+    turnRate: 2.4,
+    radius: 0.9,
+    sight: 17,
+    turret: true,
+    turretTurnRate: 3,
+    // A harpoon on a cable: it pins the vehicle it lands in for the boarders.
+    weapon: weapon({ name: 'Harpoon gun', range: 13, damage: 35, cooldown: 6, projectile: 'arrow', speed: 28, spread: 0.04, muzzleHeight: 1.4, pierce: 0.3, harpoon: 6 }),
+    wreckTime: 15,
+    siege: false,
+  },
+  galleon: {
+    id: 'galleon',
+    name: 'Galleon',
+    class: 'vehicle',
+    category: 'super',
+    move: 'hover',
+    role: 'frontline',
+    model: 'galleon',
+    hp: 1100,
+    armor: 14,
+    speed: 1.5,
+    turnRate: 0.7,
+    radius: 2.1,
+    sight: 21,
+    turret: true,
+    turretTurnRate: 1,
+    // A broadside of cannon from its deck, and a boarding party over the rail every so often.
+    weapon: weapon({ name: 'Deck cannons', range: 17, damage: 38, cooldown: 3.6, burst: 4, burstGap: 0.15, projectile: 'shell', speed: 32, splash: 1.2, spread: 0.08, muzzleHeight: 1.8 }),
+    carries: { squad: [{ unit: 'boarder', count: 4 }], every: 45 },
+    wreckTime: 35,
+    siege: true,
+  },
+  // Rime: frost (see frost.ts).
   cryoTrooper: {
     id: 'cryoTrooper',
     name: 'Cryo Trooper',

@@ -211,6 +211,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Cut off that {unit}.', 'Go round and catch the {unit}.'],
     lost: ['The {unit} is written off.', 'We lost the {unit}. Indent for another.'],
   },
+  corsair: {
+    attack: ['Grapples ready. Run them down at {enemy}.', 'All hands, to {enemy}! Bring back prizes.'],
+    regroup: ['Back to the yard, lads.', 'Haul off and count the prizes.'],
+    defend: ['Boarders at the yard! Repel them!', 'They are in the yard. Cut them down.'],
+    took: ['{where} is ours. Hoist the colours.', 'Took {where}. Not a bad haul.'],
+    hunt: ['Harpoon that {unit}.', 'That {unit} would make a fine prize.'],
+    lost: ['The {unit} is sunk.', 'We lost the {unit}. We will take another.'],
+  },
   lumen: {
     attack: ['Focus on {enemy}.', 'Bring the light to {enemy}.'],
     regroup: ['Dim the beams. Fall back to the array.', 'Withdraw under the halo.'],

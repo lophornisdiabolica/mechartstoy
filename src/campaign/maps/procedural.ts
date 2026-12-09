@@ -40,6 +40,7 @@ export const HOME_BAND: Record<DoctrineId, TerrainBand> = {
   leviathan: 'scrap',
   lumen: 'highland',
   quartermaster: 'temperate',
+  corsair: 'coast',
   bastionSpider: 'highland',
 };
 

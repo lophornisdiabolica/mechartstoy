@@ -200,6 +200,8 @@ export class Effects {
     events.on('impact', (e) => this.impact(e.x, e.y, e.z, e.kind, e.splash));
     events.on('struck', (e) => this.blow(e));
     events.on('shatter', (e) => this.shatter(e.x, e.y, e.z));
+    events.on('cable', (e) => this.cable(e.fx, e.fy, e.fz, e.x, e.y, e.z));
+    events.on('boarded', (e) => this.hacked(e.x, e.y, e.z, false));
     events.on('shotDown', (e) => this.shotDown(e.fx, e.fy, e.fz, e.x, e.y, e.z));
     events.on('dropPod', (e) => {
       if (e.landed) {
@@ -389,6 +391,17 @@ export class Effects {
   }
 
   /** A flash just out of the muzzle, and for big guns a puff of smoke blown on along the barrel. */
+  /** A harpoon's cable (see game/corsair.ts): a dark line of dots from the truck to what it holds, renewed while it holds. */
+  private cable(fx: number, fy: number, fz: number, x: number, y: number, z: number): void {
+    const steps = Math.max(4, Math.min(16, Math.round(Math.hypot(x - fx, z - fz) * 1.2)));
+    for (let i = 0; i <= steps; i++) {
+      const k = i / steps;
+      // A slight sag in the middle.
+      const sag = Math.sin(k * Math.PI) * 0.4;
+      this.smoke.spawn({ x: fx + (x - fx) * k, y: fy + (y - fy) * k - sag, z: fz + (z - fz) * k, life: 0.3, size: 0.09, endSize: 0.09, color: 0x2a2620, endColor: 0x2a2620 });
+    }
+  }
+
   /** Point defence (see game/pointDefence.ts): a flick of light from the defender to the shell, and a small puff where the shell was. */
   private shotDown(fx: number, fy: number, fz: number, x: number, y: number, z: number): void {
     const steps = 10;

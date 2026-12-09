@@ -61,6 +61,8 @@ const EVENT_TYPES: Record<keyof GameEvents, true> = {
   fired: true,
   impact: true,
   shotDown: true,
+  cable: true,
+  boarded: true,
   struck: true,
   unitDestroyed: true,
   damaged: true,

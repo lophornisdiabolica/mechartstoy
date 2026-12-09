@@ -44,6 +44,10 @@ export type GameEvents = {
   fired: { entity: Entity; x: number; y: number; z: number; heading: number; climb: number; kind: ProjectileKind };
   impact: { x: number; y: number; z: number; kind: ProjectileKind; splash: number };
   /** Point defence burned a shell out of the air (see pointDefence.ts): from where, and where the shell was. */
+  /** A harpoon's cable, drawn every so often while it holds (see corsair.ts). */
+  cable: { fx: number; fy: number; fz: number; x: number; y: number; z: number };
+  /** Boarders took a vehicle for good (see corsair.ts): it's now `faction`'s, and was `from`'s. */
+  boarded: { entity: Entity; x: number; y: number; z: number; faction: number; from: number };
   shotDown: { entity: Entity; faction: number; fx: number; fy: number; fz: number; x: number; y: number; z: number; kind: ProjectileKind };
   /**
    * A melee blow landed (see systems/melee.ts): where (the target's edge),

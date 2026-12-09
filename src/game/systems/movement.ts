@@ -3,7 +3,8 @@ import { Entity, System, World } from '../../core/ecs';
 import { Battlefield } from '../../world/battlefield';
 import { MOVE_RULES, MoveClass, MoveRules, STEEP_SLOPE } from '../../world/moveClasses';
 import { BuildingDef } from '../buildings';
-import { Ai, Building, Collider, Faction, GroundFollow, Health, Mover, NavState, Transform, Unit } from '../components';
+import { Ai, Building, Collider, Faction, GroundFollow, Health, Mover, NavState, Transform, Unit , Pinned } from '../components';
+import { PIN_PACE } from '../corsair';
 import { NavGrid } from '../../world/navGrid';
 import { CellArea } from '../../world/ground';
 import { SimContext } from '../context';
@@ -386,6 +387,8 @@ export function movementSystem(ctx: SimContext): System {
         // An enemy's frost underfoot (or frozen water under a boat) slows it right down (see frost.ts).
         if (!rules.flies && ctx.frost.count > 0) speed *= ctx.frost.paceAt(ctx, t.x, t.z, world.get(e, Faction)?.id ?? -1);
         if (!rules.flies && ctx.tangle.count > 0) speed *= ctx.tangle.paceAt(ctx, t.x, t.z, world.get(e, Faction)?.id ?? -1);
+        // Held by a harpoon's cable, it can barely move (see corsair.ts).
+        if (world.has(e, Pinned)) speed *= PIN_PACE;
         const stepLen = Math.min(dist, speed * throttle * dt);
         const nx = t.x + D.cos(t.heading) * stepLen;
         const nz = t.z - D.sin(t.heading) * stepLen;

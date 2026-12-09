@@ -1075,6 +1075,21 @@ registerModel('bld:shieldWorks', (faction) => {
   return g;
 });
 
+// Corsair: a fenced yard with a crane and a hulk half-painted in the side's colours.
+registerModel('bld:prizeYard', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(5.0, 0.25, 4.8, CONCRETE, 0, 0.12, 0));
+  g.add(box(2.4, 1.6, 2.0, WALLS[3], -1.1, 1.05, -1.2)); // workshop
+  g.add(box(2.5, 0.2, 2.1, primary, -1.1, 1.95, -1.2));
+  g.add(box(2.0, 0.6, 1.1, 0x4a4640, 0.9, 0.55, 1.0)); // a hulk being repainted
+  g.add(box(0.9, 0.62, 1.12, primary, 1.4, 0.56, 1.0));
+  g.add(box(0.2, 2.4, 0.2, METAL, 1.9, 1.45, -1.4)); // crane mast
+  g.add(box(2.2, 0.15, 0.15, secondary, 1.0, 2.6, -1.4)); // crane arm
+  g.add(box(0.06, 1.2, 1.4, DARK, 0.11, 0.85, -1.2)); // door
+  return g;
+});
+
 // Quartermaster: a long store shed with crates and fuel drums stacked by its doors.
 registerModel('bld:depot', (faction) => {
   const { primary, secondary } = factionColors(faction);
