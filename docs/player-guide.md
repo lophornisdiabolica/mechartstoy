@@ -521,7 +521,7 @@ A map style re-roll gives most maps a trait or two (the link key is
     out arc tanks and hose trucks and throws arcs from its pylon at
     anything within 15. Super unit: the Thunderhead, a storm cloud with a
     gondola (an aircraft, so only anti-air reaches it) that strikes with
-    lightning jumping up to 4 times.
+    lightning jumping up to 3 times.
   - *Salvo:* missiles (`game/salvo.ts`), in Vermilion Command colours. Its
     launcher trucks fire pairs of missiles at anything 6 to 30 units off.
     A missile is a small one-way aircraft (28 hp, speed 9): it flies

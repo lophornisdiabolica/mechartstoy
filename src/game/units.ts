@@ -2344,7 +2344,7 @@ export const UNIT_DEFS = {
     move: 'air',
     role: 'frontline',
     model: 'thunderhead',
-    hp: 1200,
+    hp: 850,
     armor: 10,
     speed: 1.5,
     turnRate: 0.8,
@@ -2353,7 +2353,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 2,
     // A storm cloud with a gondola: it rains on the ground below and strikes with lightning that leaps through the wet.
-    weapon: weapon({ name: 'Lightning', range: 14, damage: 62, cooldown: 3.2, projectile: 'beam', speed: 120, spread: 0.02, muzzleHeight: -0.5, arcs: { jumps: 4, reach: 5, wet: 11, falloff: 0.75 } }),
+    weapon: weapon({ name: 'Lightning', range: 14, damage: 40, cooldown: 3.2, projectile: 'beam', speed: 120, spread: 0.02, muzzleHeight: -0.5, arcs: { jumps: 3, reach: 5, wet: 11, falloff: 0.75 } }),
     rains: { radius: 7, rate: 1.2 },
     wreckTime: 20,
     siege: true,
