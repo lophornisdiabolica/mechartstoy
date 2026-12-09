@@ -527,16 +527,18 @@ A map style re-roll gives most maps a trait or two (the link key is
     rail every 45 seconds.
   - *Quartermaster:* ground ammunition (`game/magazines.ts`), in Khaki
     Commissariat colours. Gunners (heavy machine guns, squads of three
-    with an AT trooper), heavy gun tanks and the Marshal carry so many
+    with an AT trooper), heavy gun tanks, Gatling tanks (a six-barrelled
+    rotary cannon that hits aircraft and ground, 80 rounds that go eight
+    a burst) and the Marshal carry so many
     trigger pulls: over half full they fire 1.4 times as often, under a
     quarter they fire slower, and under 15% they break off to the nearest
     supply truck or dump (or home) and come back once full. Supply trucks
     follow the army and top up every magazine within 7 units, carry 40
-    rounds (half a vehicle slot each), and drive back to a dump or home to load up when they're
-    empty. Its engineers put up **forward dumps** (two at most): one a
+    rounds (half a vehicle slot each), carry no gun, and drive back to a
+    dump or home to load up when they're empty. Its engineers put up **forward dumps** (two at most): one a
     third of the way to the enemy, then behind outposts it holds. Its
-    **supply depot** turns out heavy gun tanks and supply trucks and feeds
-    the base. Enemy Commanders hunt supply trucks that are feeding guns
+    **supply depot** turns out the supply trucks (and only them; its
+    factory builds the fighting vehicles) and feeds the base. Enemy Commanders hunt supply trucks that are feeding guns
     firing on them, like long-range artillery. Super unit: the Marshal, a
     twin-gunned heavy tank that goes through shells fastest of all.
   - *Lumen:* beams that build up (`game/beams.ts`), in Argent Synod
