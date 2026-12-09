@@ -521,31 +521,38 @@ A map style re-roll gives most maps a trait or two (the link key is
     turret with twin guns on two legs and a rocket pod on its back, which
     eats a hulk it walks within 3 units of to mend 110 health.
   - *Corsair:* harpoons and boarding (`game/corsair.ts`), in Indigo
-    Brethren colours. Harpoon trucks fire a harpoon on a cable (drawn as a
+    Brethren colours. Heavy harpoon trucks fire a harpoon on a cable (drawn as a
     sagging line) that pins an enemy vehicle to 8% of its speed for six
     seconds, while the truck lives; they only aim at vehicles that can be
-    boarded. Boarding crews (squads of four with an AT trooper) look for
-    pinned or hurt enemy vehicles within 18 units, run at them, and
+    boarded. Boarding crews of three ride in on **boarding buggies** from
+    the factory, which hang back behind the harpoon trucks until a pinned
+    or hurt enemy vehicle is within 18 units, then run in and drop the crew
+    beside it (a crew whose buggy is wrecked under it jumps clear and goes
+    on on foot). The crew climbs aboard and,
     after two and a half seconds alongside take one whose health is at or below 80%:
     it turns Corsair colours, fights for Corsair from then on, and the crew
     stays aboard. Above the line they keep trying. Super units, carriers,
     engineers and outpost guards can't be pinned or boarded. Prizes count
     in the unit cap (harpoon trucks take only half a slot), so captures can push it over and stop it building
     more of that kind until it's back under. Its **prize yard** turns out
-    harpoon trucks and tanks. Super unit: the Galleon, a hover warship with
-    four deck cannons that puts four boarders over the rail every 45 seconds.
+    harpoon trucks and tanks. Its barracks turn out plain rifle squads.
+    Super unit: the Galleon, a warship's hull on two legs set back under
+    its stern, with four deck cannons, that puts four boarders over the
+    rail every 45 seconds.
   - *Quartermaster:* ground ammunition (`game/magazines.ts`), in Khaki
     Commissariat colours. Gunners (heavy machine guns, squads of three
-    with an AT trooper), heavy gun tanks and the Marshal carry so many
+    with an AT trooper), heavy gun tanks, Gatling tanks (a six-barrelled
+    rotary cannon that hits aircraft and ground, 80 rounds that go eight
+    a burst) and the Marshal carry so many
     trigger pulls: over half full they fire 1.4 times as often, under a
     quarter they fire slower, and under 15% they break off to the nearest
     supply truck or dump (or home) and come back once full. Supply trucks
     follow the army and top up every magazine within 7 units, carry 40
-    rounds (half a vehicle slot each), and drive back to a dump or home to load up when they're
-    empty. Its engineers put up **forward dumps** (two at most): one a
+    rounds (half a vehicle slot each), carry no gun, and drive back to a
+    dump or home to load up when they're empty. Its engineers put up **forward dumps** (two at most): one a
     third of the way to the enemy, then behind outposts it holds. Its
-    **supply depot** turns out heavy gun tanks and supply trucks and feeds
-    the base. Enemy Commanders hunt supply trucks that are feeding guns
+    **supply depot** turns out the supply trucks (and only them; its
+    factory builds the fighting vehicles) and feeds the base. Enemy Commanders hunt supply trucks that are feeding guns
     firing on them, like long-range artillery. Super unit: the Marshal, a
     twin-gunned heavy tank that goes through shells fastest of all.
   - *Lumen:* beams that build up (`game/beams.ts`), in Argent Synod

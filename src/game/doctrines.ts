@@ -1,4 +1,4 @@
-import { BuildingId, ProductionEntry } from './buildings';
+import { BUILDING_DEFS, BuildingId, ProductionEntry } from './buildings';
 import { UnitCategory, UnitId } from './units';
 import type { SimContext } from './context';
 import type { BuildingDef } from './buildings';
@@ -602,7 +602,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
   quartermaster: {
     id: 'quartermaster',
     name: 'Quartermaster',
-    blurb: 'Supply. Its gunners, heavy gun tanks and the Marshal carry their own ammunition: well supplied they fire half again as fast, running low they slow, and nearly dry they drop back to resupply. Supply trucks follow the army handing out rounds and shuttle back to load up, its engineers put up forward dumps behind the line to shorten the trip, and its supply depot feeds the base. Cut off the trucks and its guns falter. Super unit: the Marshal, a twin-gunned heavy tank that goes through shells fastest of all.',
+    blurb: 'Supply. Its gunners, heavy gun tanks, Gatling tanks and the Marshal carry their own ammunition: well supplied they fire half again as fast, running low they slow, and nearly dry they drop back to resupply. Unarmed supply trucks from its depot follow the army handing out rounds and shuttle back to load up, its engineers put up forward dumps behind the line to shorten the trip, and the depot feeds the base. Gatling tanks keep the sky clear, at a great cost in rounds. Cut off the trucks and its guns falter. Super unit: the Marshal, a twin-gunned heavy tank that goes through shells fastest of all.',
     caps: { infantry: 1, vehicle: 1.25 },
     production: {
       barracks: { table: [{ unit: 'gunner', weight: 3, count: 3, with: { unit: 'atTrooper', count: 1 } }, rifleSquad(4, 1)] },
@@ -611,8 +611,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
       factory: {
         table: [
           { unit: 'heavyTank', weight: 4, count: 1 },
-          { unit: 'supplyTruck', weight: 0.4, count: 1 },
-          { unit: 'flakTank', weight: 1, count: 1 },
+          { unit: 'gatlingTank', weight: 1, count: 1 },
           { unit: 'scout', weight: 0.8, count: 1 },
         ],
       },
@@ -624,16 +623,17 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
   corsair: {
     id: 'corsair',
     name: 'Corsair',
-    blurb: 'Boarding. Harpoon trucks fire a harpoon on a cable into an enemy vehicle and pin it in place, and boarding crews run at pinned or badly hurt vehicles, climb aboard and take them: the vehicle turns Corsair colours and fights for it. Prizes count in its unit cap, so a run of captures can leave it building nothing more until it loses some. Super units can\'t be boarded. Super unit: the Galleon, a hover warship with a broadside of deck cannons that puts a boarding party over the rail every so often.',
+    blurb: 'Boarding. Harpoon trucks fire a harpoon on a cable into an enemy vehicle and pin it in place, and boarding buggies wait behind them, then run a crew in beside a pinned or badly hurt vehicle to climb aboard and take them: the vehicle turns Corsair colours and fights for it. Prizes count in its unit cap, so a run of captures can leave it building nothing more until it loses some. Super units can\'t be boarded. Super unit: the Galleon, a hover warship with a broadside of deck cannons that puts a boarding party over the rail every so often.',
     caps: { infantry: 1.1, vehicle: 1.1 },
     production: {
-      barracks: { table: [{ unit: 'boarder', weight: 1.5, count: 4, with: { unit: 'atTrooper', count: 1 } }, rifleSquad(4, 2.5)] },
+      barracks: { table: [rifleSquad(4, 1)] },
       hq: { table: [rifleSquad(4, 1)] },
       barracksBlock: { table: [rifleSquad(4, 1)] },
       factory: {
         table: [
           { unit: 'tank', weight: 4, count: 1 },
           { unit: 'harpoonTruck', weight: 0.9, count: 1 },
+          { unit: 'boardingBuggy', weight: 2, count: 1 },
           { unit: 'flakTank', weight: 1, count: 1 },
           { unit: 'scout', weight: 0.8, count: 1 },
         ],
@@ -641,7 +641,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
       mechbay: { table: [{ unit: 'galleon', weight: 1, count: 1 }] },
     },
     signature: 'prizeYard',
-    waves: [{ unit: 'boarder', weight: 2, count: 4, with: { unit: 'atTrooper', count: 1 } }, rifleSquad(4, 2), { unit: 'tank', weight: 2, count: 1 }, { unit: 'harpoonTruck', weight: 1, count: 1 }],
+    waves: [{ unit: 'boardingBuggy', weight: 2, count: 1 }, rifleSquad(4, 2), { unit: 'tank', weight: 2, count: 1 }, { unit: 'harpoonTruck', weight: 1, count: 1 }],
   },
   patchwork: {
     id: 'patchwork',
@@ -726,6 +726,9 @@ export function doctrineUnits(d: DoctrineDef): UnitId[] {
     if (e.ifDry) out.add(e.ifDry);
   }
   for (const p of Object.values(d.production)) if (p!.flagship) out.add(p!.flagship.unit);
+  // And what its own building turns out (the Quartermaster depot's supply trucks).
+  const own: BuildingDef | undefined = d.signature ? BUILDING_DEFS[d.signature] : undefined;
+  for (const e of own?.production?.table ?? []) out.add(e.unit);
   return [...out];
 }
 

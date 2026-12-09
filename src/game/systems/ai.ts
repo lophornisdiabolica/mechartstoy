@@ -384,7 +384,7 @@ export function aiSystem(ctx: SimContext): System {
         // Support units tag along a little behind the nearest frontline ally.
         if (role === 'support' && !post) {
           const escorts = def?.escorts;
-          if (lookAround) ai.escort = nearestFrontline(world, ctx, e, faction, escorts?.alone ?? false);
+          if (lookAround) ai.escort = nearestFrontline(world, ctx, e, faction, escorts?.alone ?? false, escorts?.follows);
           const lead = ai.escort !== null && world.isAlive(ai.escort) ? ai.escort : null;
           if (lead !== null) {
             const lt = world.req(lead, Transform);
@@ -716,9 +716,10 @@ function isFrontline(world: World, e: Entity): boolean {
 /**
  * The closest allied frontline unit within ESCORT_RANGE, if any. `alone`:
  * the closest one no other unit of `e`'s kind is following (UnitDef.escorts),
- * or failing that the closest one anyway.
+ * or failing that the closest one anyway. `follows`: allies of these kinds
+ * (any role) come first, and frontline ones only when none is near.
  */
-function nearestFrontline(world: World, ctx: SimContext, e: Entity, faction: number, alone = false): Entity | null {
+function nearestFrontline(world: World, ctx: SimContext, e: Entity, faction: number, alone = false, follows?: string[]): Entity | null {
   const t = world.req(e, Transform);
   let taken: Set<Entity> | null = null;
   if (alone) {
@@ -740,6 +741,18 @@ function nearestFrontline(world: World, ctx: SimContext, e: Entity, faction: num
   // its kind: one that can go where this can't is only followed while it's well clear of any such ground.
   const move = world.get(e, Mover)?.move;
   const grid = move && !MOVE_RULES[move].flies ? ctx.navs.for(move) : null;
+  let preferred: Entity | null = null;
+  let preferredD2 = ESCORT_RANGE * ESCORT_RANGE * 4;
+  if (follows) {
+    ctx.grid.forEachNear(t.x, t.z, ESCORT_RANGE * 2, (other, d2) => {
+      if (other === e || d2 >= preferredD2 || taken?.has(other)) return;
+      const kind = world.get(other, Unit)?.def.id;
+      if (!kind || !follows.includes(kind) || !ctx.sides.allied(faction, world.req(other, Faction).id)) return;
+      preferred = other;
+      preferredD2 = d2;
+    });
+    if (preferred !== null) return preferred;
+  }
   ctx.grid.forEachNear(t.x, t.z, ESCORT_RANGE, (other, d2) => {
     if (other === e || d2 >= ESCORT_RANGE * ESCORT_RANGE || !isFrontline(world, other)) return;
     if (!ctx.sides.allied(faction, world.req(other, Faction).id)) return;

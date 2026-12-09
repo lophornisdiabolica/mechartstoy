@@ -1,4 +1,5 @@
 import { Entity, System, World } from '../../core/ecs';
+import { dropSquad } from './carriers';
 import { restartSuperBuilds } from './production';
 import {
   Ai,
@@ -92,6 +93,8 @@ export function deathSystem(ctx: SimContext): System {
         const unit = world.get(e, Unit);
         if (unit) {
           ctx.events.emit('unitDestroyed', { entity: e, x: t.x, y: t.y, z: t.z, def: unit.def, faction, killer });
+          // A boarding crew still aboard a wrecked buggy jumps clear (see corsair.ts).
+          if (unit.def.carries?.boarding) dropSquad(world, ctx, e);
           // Losing a super unit is a real setback: the next one takes a full build from now.
           if (unit.def.category === 'super' && faction >= 0 && !world.has(e, Guard)) restartSuperBuilds(world, ctx, faction, unit.def);
           // Fuel tanks go up, and the spilt fuel burns (see UnitDef.explodes).

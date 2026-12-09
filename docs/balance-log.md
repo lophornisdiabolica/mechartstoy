@@ -16,6 +16,11 @@ history, not a baseline.
 
 ---
 
+### 2026-12-09 · Corsair boarding buggies (branch `-n2lmp1-corsair`) · cloud · 5 × 24 battles
+`--latin --involving corsair --only 1v1 --niche` (one battle against each doctrine), with the new takeovers section. Before buggies: Corsair 21%, 3.2 vehicles boarded a battle, 47 boarders lost per vehicle boarded (most of them crews from the barracks running at the line).
+Buggies (3 boarders, from the factory, behind the harpoon trucks): 50% / 2.3 boarded / 23 lost each. Buggies only for pinned or already beaten targets, crew dropped 1 unit off: 38% / 3.1 / 19 (kept). Boarding line 80% → 90%: 21% / 2.8 / 15 (dropped: no gain).
+Captures stay near 3 a battle: about one buggy in three lands a capture, and each carries one crew. ±19 points at 24 battles; a PC `--involving corsair` pass should confirm.
+
 ### 2026-12-09 · Wave 4a doctrines (branch `-n2lmp1-patchwork` 257772e, PRs #155-#159) · PC + cloud · ~1,600 battles
 `--latin --involving <doctrines> --only 1v1 --maps medium,wet,dry,hilly,rugged` (PC, `wave4a-*`); overall, then medium / wet / dry / hilly / rugged.
 First pass (384512a): Lumen 68, Quartermaster 9, Corsair 4. Support trucks and boarders were taking cap slots and dying without effect.

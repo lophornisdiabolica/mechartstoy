@@ -1,7 +1,8 @@
 import { Entity, System, World } from '../core/ecs';
-import { Ai, Armed, Arsenal, Boarder, FallingBack, Faction, Health, Mover, Pinned, Transform, Unit } from './components';
+import { Ai, Armed, Arsenal, Boarder, Carrier, FallingBack, Faction, Health, Mover, Pinned, Transform, Unit } from './components';
 import { SimContext } from './context';
 import { hackable } from './hacking';
+import type { UnitId } from './units';
 import * as D from '../core/dmath';
 
 /*
@@ -17,6 +18,11 @@ import * as D from '../core/dmath';
  * aboard as its crew. Above the line they keep at it. Super units, carriers,
  * engineers and outpost guards can't be boarded (the same as hacking, see
  * hacking.ts).
+ *
+ * Crews ride in on boarding buggies (UnitDef.carries with `boarding`), which
+ * keep back behind the harpoon trucks until a vehicle is worth taking, then
+ * run the crew in and drop it alongside (systems/carriers.ts); a crew whose
+ * buggy is wrecked under it jumps clear and goes on on foot.
  *
  * Prizes count in the normal unit cap, so a capture can push the side over
  * it, and then it builds nothing more of that kind until it's back under
@@ -108,11 +114,17 @@ export function corsairSystem(ctx: SimContext): System {
           ctx.events.emit('cable', { fx: a.x, fy: a.y + 1, fz: a.z, x: b.x, y: b.y + 0.6, z: b.z });
         }
       }
-      // Boarding crews.
+      // Boarding crews, and boarding buggies with a crew aboard (who look the same way, for the crew).
       for (const e of world.query(Boarder, Unit, Transform, Faction)) {
-        const rule = world.req(e, Unit).def.boards;
+        const def = world.req(e, Unit).def;
+        const carried = def.carries?.boarding ? ctx.units[def.carries.squad[0].unit as UnitId]?.boards : undefined;
+        const rule = def.boards ?? carried;
         if (!rule || !world.has(e, Ai)) continue;
         const b = world.req(e, Boarder);
+        if (carried && !world.get(e, Carrier)?.loaded) {
+          b.prey = null;
+          continue;
+        }
         const faction = world.req(e, Faction).id;
         const t = world.req(e, Transform);
         if (b.prey !== null && !boardable(world, ctx, b.prey, faction)) {
@@ -125,13 +137,15 @@ export function corsairSystem(ctx: SimContext): System {
           ctx.grid.forEachNear(t.x, t.z, LOOK, (other, d2) => {
             if (d2 >= best || !boardable(world, ctx, other, faction)) return;
             const h = world.req(other, Health);
-            if (!world.has(other, Pinned) && h.hp > h.max * rule.below * WOUNDED) return;
+            // A crew on foot goes for anything pinned or near its line; a buggy waits for one that's pinned or already beaten.
+            if (!world.has(other, Pinned) && h.hp > h.max * rule.below * (carried ? 1 : WOUNDED)) return;
             best = d2;
             b.prey = other;
           });
           b.aboard = 0;
         }
-        if (b.prey === null) continue;
+        // A buggy only runs its crew in; carriers.ts drops them alongside.
+        if (b.prey === null || carried) continue;
         const pt = world.req(b.prey, Transform);
         const gap = D.hypot(pt.x - t.x, pt.z - t.z) - (world.get(b.prey, Unit)?.def.radius ?? 1) - world.req(e, Unit).def.radius;
         if (gap > ALONGSIDE) {

@@ -227,9 +227,10 @@ export interface UnitDef {
    * systems/ai.ts). `alone`: it picks an ally no other unit of its own kind
    * is already following, so a few of them spread over the army instead of
    * bunching behind the same one. `trail`: how far behind it keeps (default
-   * SUPPORT_TRAIL).
+   * SUPPORT_TRAIL). `follows`: unit kinds it would rather tag along behind,
+   * whatever their role (a boarding buggy behind the harpoon trucks).
    */
-  escorts?: { alone?: boolean; trail?: number };
+  escorts?: { alone?: boolean; trail?: number; follows?: string[] };
   model: string;
   hp: number;
   /**
@@ -273,9 +274,12 @@ export interface UnitDef {
   /**
    * Infantry it carries and drops off near the fight (see systems/carriers.ts):
    * the squad's line-up, and seconds between fresh squads (0 = just the one it
-   * set out with).
+   * set out with). `boarding`: the squad is a boarding crew (UnitDef.boards):
+   * the carrier runs it to a vehicle the crew can take and drops it alongside,
+   * not at the fight in general, and the crew jumps clear if the carrier is
+   * wrecked with them still aboard (see corsair.ts).
    */
-  carries?: { squad: { unit: string; count: number }[]; every: number };
+  carries?: { squad: { unit: string; count: number }[]; every: number; boarding?: boolean };
   /** Spots for allies' long-range weapons, like a sensor mast (see BuildingDef.spots). */
   spots?: number;
   /** A builder (see commander/engineers.ts): it isn't part of the army, takes no cap and never joins an attack. */
@@ -1802,7 +1806,7 @@ export const UNIT_DEFS = {
     move: 'wheeled',
     role: 'support',
     model: 'supplyTruck',
-    // Little to it: an enemy that gets round the line can stop the guns by catching the trucks.
+    // Little to it, and no gun: an enemy that gets round the line can stop the guns by catching the trucks.
     hp: 130,
     armor: 2,
     speed: 3.2,
@@ -1811,12 +1815,36 @@ export const UNIT_DEFS = {
     sight: 16,
     turret: false,
     turretTurnRate: 4,
-    weapon: weapon({ name: 'Rifle', range: 8, damage: 3, cooldown: 1.6, burst: 2, projectile: 'bullet', speed: 55, spread: 0.08, muzzleHeight: 1.2 }),
+    // Unarmed: a weapon with no reach never finds a target, so it never fires.
+    weapon: weapon({ name: 'Unarmed', range: 0, damage: 0, cooldown: 99, projectile: 'bullet', speed: 1, spread: 0, muzzleHeight: 1.2 }),
     resupplies: { radius: 7, rate: 1.5, load: 40 },
     // Half a vehicle slot: the trucks are support, not a share of the fighting army.
     capCost: 0.5,
     escorts: { alone: true, trail: 0.9 },
     wreckTime: 15,
+    siege: false,
+  },
+  // Quartermaster's answer to aircraft and infantry: a short, stubby tank with a six-barrelled
+  // rotary autocannon that empties its magazine fastest of anything it fields.
+  gatlingTank: {
+    id: 'gatlingTank',
+    name: 'Gatling Tank',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'gatlingTank',
+    hp: 160,
+    armor: 5,
+    speed: 2.6,
+    turnRate: 1.7,
+    radius: 0.95,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 2.8,
+    weapon: weapon({ name: 'Rotary autocannon', range: 14, damage: 4, cooldown: 1.6, burst: 8, burstGap: 0.06, projectile: 'bullet', speed: 60, splash: 0.2, spread: 0.1, muzzleHeight: 1.2, targets: 'both' }),
+    magazine: { rounds: 80, fed: 1.4 },
+    wreckTime: 20,
     siege: false,
   },
   marshal: {
@@ -1957,12 +1985,37 @@ export const UNIT_DEFS = {
     wreckTime: 15,
     siege: false,
   },
+  // Corsair: a fast open buggy that runs a boarding crew in beside a vehicle they can take.
+  boardingBuggy: {
+    id: 'boardingBuggy',
+    name: 'Boarding Buggy',
+    class: 'vehicle',
+    category: 'vehicle',
+    capCost: 0.5,
+    move: 'wheeled',
+    role: 'support',
+    // Behind the harpoon trucks, out of the worst of it, until something is pinned or hurt enough to take.
+    escorts: { alone: true, trail: 4, follows: ['harpoonTruck'] },
+    model: 'boardingBuggy',
+    hp: 110,
+    armor: 2,
+    speed: 5,
+    turnRate: 3.5,
+    radius: 0.7,
+    sight: 20,
+    turret: true,
+    turretTurnRate: 6,
+    weapon: weapon({ name: 'Swivel gun', range: 9, damage: 5, cooldown: 1, burst: 3, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 0.9 }),
+    wreckTime: 12,
+    siege: false,
+    carries: { squad: [{ unit: 'boarder', count: 3 }], every: 0, boarding: true },
+  },
   galleon: {
     id: 'galleon',
     name: 'Galleon',
-    class: 'vehicle',
+    class: 'mech',
     category: 'super',
-    move: 'hover',
+    move: 'walker',
     role: 'frontline',
     model: 'galleon',
     hp: 1500,
@@ -1974,7 +2027,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 1,
     // A broadside of cannon from its deck, and a boarding party over the rail every so often.
-    weapon: weapon({ name: 'Deck cannons', range: 17, damage: 46, cooldown: 3.6, burst: 4, burstGap: 0.15, projectile: 'shell', speed: 32, splash: 1.2, spread: 0.08, muzzleHeight: 1.8 }),
+    weapon: weapon({ name: 'Deck cannons', range: 17, damage: 46, cooldown: 3.6, burst: 4, burstGap: 0.15, projectile: 'shell', speed: 32, splash: 1.2, spread: 0.08, muzzleHeight: 4.1 }),
     carries: { squad: [{ unit: 'boarder', count: 4 }], every: 45 },
     wreckTime: 35,
     siege: true,

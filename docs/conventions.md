@@ -213,7 +213,7 @@ a mount of its own fires when the hull happens to face its target.
 `game/arsenal.ts` goes over all of a unit's weapons for everything that
 asks "is it fighting", "how strong is it" or "can it shoot aircraft"
 (strength, the Commander's threat map and production advice, alertness,
-healing, stats).
+healing, stats). An unarmed unit (the Quartermaster supply truck) still has a main weapon, with range 0 and damage 0: it never finds a target, so it never fires, and every system that reads `UnitDef.weapon` keeps working. Its model still needs a mount (game/mounts.ts); point its one muzzle at the front of the hull.
 
 A weapon with `melee` (`MeleeDef`) is a **melee weapon**
 (`systems/melee.ts`): it fires no projectile but lands a blow on what it's
