@@ -34,6 +34,12 @@ replays, the page's view of the worker's battle, and who fights whom.
   `readinessOf` in `game/readiness.ts`; if it lives inside a system, post it
   with `ctx.timers.set(e, label, share)` as the system runs and `drop` the
   entity when the system forgets it.
+- **A segmented unit** (`UnitDef.chain`, `game/segments.ts`): the front is
+  an ordinary unit; its segments are units too (each its own def, health and
+  weapon, `capCost: 0`) with no AI, placed along the front's path every tick
+  and never shoved by separation. `spawnUnit` makes the segments, so
+  production, waves and tests need nothing extra. Code that hands out orders
+  should skip `Segment` entities (they have no `Ai` anyway).
 - **Adding a building.** Add an entry to `BUILDING_DEFS` in
   `game/buildings.ts` (give it `production` to make units, or `weapon` to
   defend), register a model, and place it in `world/settlements.ts`.

@@ -70,7 +70,8 @@ them, and the order matters:
    works, territory, carriers and the doctrine-specific systems (Hive,
    Nomad, Mirage, Lodestar, Leviathan).
 3. **Decide and move**: targeting, retreat, AI, wind-up, traffic, dash,
-   movement, separation, lane keeping, ground following, tilt, topple.
+   movement, separation, lane keeping, segments (a segmented unit's line
+   following its front), ground following, tilt, topple.
 4. **Fight**: shields, weapons, magazines (ground ammo and resupply),
    point defence (after weapons, so a shell fired this tick can be shot
    down before projectiles move it), god powers, projectiles, then the map's
@@ -126,6 +127,7 @@ src/
     scrap.ts, wreckage.ts, craters.ts, bridges.ts   things that change the map in battle
     fire.ts, frost.ts, smoke.ts, shields.ts, hacking.ts, windup.ts, alternate.ts   doctrine mechanics
     pointDefence.ts, magazines.ts   shared wave 4 mechanics: shooting down shells; ground ammo and resupply
+    segments.ts      segmented units: a front and a line of segments that follow its path (Myriad, Railhead)
     beams.ts         Lumen's beams that build up on one target
     hive.ts, nomad.ts, zenith.ts, mirage.ts, lodestar.ts, leviathan.ts, verdant.ts, corsair.ts, salvage.ts (Patchwork)  one doctrine each
     tides.ts, flood.ts, ice.ts, rail.ts, wildfire.ts, traits.ts   map traits in battle

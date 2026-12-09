@@ -303,6 +303,17 @@ export interface UnitDef {
    */
   boards?: { time: number; below: number };
   /**
+   * A segmented unit (see segments.ts): it trails a line of other units that
+   * follow its path, `spacing` apart. `cars` are their unit ids, front to
+   * back, repeated to make `count` (default: one of each). With `shed`, a hit
+   * on the front takes the last segment off instead while there is one, so
+   * the unit gets shorter rather than dying (Myriad); without it the
+   * segments stop where they are once the front is gone (a train's cars).
+   * The segments count nothing against the cap (give them capCost 0): the
+   * front's cost is the whole unit's.
+   */
+  chain?: { cars: string[]; count?: number; spacing: number; shed?: boolean };
+  /**
    * A salvage truck (Patchwork; see salvage.ts): it hooks onto vehicle hulks
    * lying on the field (anyone's) and tows them back to its side's junkyard,
    * at `tow` of its speed, where they're welded back into fighting vehicles.
