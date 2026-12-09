@@ -201,6 +201,7 @@ export class Effects {
     events.on('struck', (e) => this.blow(e));
     events.on('shatter', (e) => this.shatter(e.x, e.y, e.z));
     events.on('cable', (e) => this.cable(e.fx, e.fy, e.fz, e.x, e.y, e.z));
+    events.on('arc', (e) => this.arc(e.fx, e.fy, e.fz, e.x, e.y, e.z));
     events.on('boarded', (e) => this.hacked(e.x, e.y, e.z, false));
     events.on('hooked', (e) => this.dust(e.x, e.y, e.z, 0.8, 3));
     events.on('welded', (e) => this.welded(e.x, e.y, e.z));
@@ -402,6 +403,17 @@ export class Effects {
       const sag = Math.sin(k * Math.PI) * 0.4;
       this.smoke.spawn({ x: fx + (x - fx) * k, y: fy + (y - fy) * k - sag, z: fz + (z - fz) * k, life: 0.3, size: 0.09, endSize: 0.09, color: 0x2a2620, endColor: 0x2a2620 });
     }
+  }
+
+  /** A Tempest arc jumping between enemies (see game/tempest.ts): a jagged line of blue-white sparks. */
+  private arc(fx: number, fy: number, fz: number, x: number, y: number, z: number): void {
+    const steps = Math.max(5, Math.min(14, Math.round(Math.hypot(x - fx, z - fz) * 1.5)));
+    for (let i = 0; i <= steps; i++) {
+      const k = i / steps;
+      const kink = i === 0 || i === steps ? 0 : 0.35;
+      this.flashes.spawn({ x: fx + (x - fx) * k + rand(-kink, kink), y: fy + (y - fy) * k + rand(-kink, kink), z: fz + (z - fz) * k + rand(-kink, kink), life: 0.14, size: 0.25, endSize: 0.1, color: 0xd8f4ff, endColor: 0x000000 });
+    }
+    this.flashes.spawn({ x, y, z, life: 0.2, size: 0.5, endSize: 0.9, color: 0xb8e8ff, endColor: 0x000000 });
   }
 
   /** Point defence (see game/pointDefence.ts): a flick of light from the defender to the shell, and a small puff where the shell was. */

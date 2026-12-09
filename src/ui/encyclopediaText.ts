@@ -68,6 +68,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'Centipedes that get shorter instead of dying. Every segment shoots, and a hit on the head only takes off the tail, so a myriad wears down slowly and spits a shell at its killers with each segment it loses. Long ones lie across rivers as bridges. Their little guns shred infantry but barely scratch tanks, so it leans on the head cannons and its AT troopers against armour.',
   railhead:
     'Heavy guns that only go where the track goes. Its layers lay the line out from the yard over the battle, so it starts slow and its trains arrive at the front one after another. Break the track with shells and the trains stand stuck while the layers mend it; kill the layers and the line goes no further.',
+  tempest:
+    'Bolts that leap through a crowd. Every arc jumps on to the enemies bunched round what it hits, and much further over water and wet ground, so it punishes massed infantry and anything crossing a river. Its arcs barely trouble armour: tanks are for its AT troopers and the hose trucks\' light coilguns.',
   bastionSpider:
     'Bastion as usual, with its Siege Spider in place of the Fortress Walker: a giant howitzer that spots for itself and climbs over buildings to find a firing spot.',
 };
@@ -217,6 +219,10 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   artilleryCar: 'A railway howitzer on a flat car: long range, slow, and it can\'t shoot what\'s close.',
   railwayGun: 'Railhead\'s super unit: a great gun on the track, pushed by its own locomotive, that stops and fires a very long way.',
   tender: 'The railway gun\'s locomotive, with machine guns on its cab.',
+  arcTrooper: 'Infantry with arc rifles: each bolt jumps on to another enemy or two close by, further over wet ground.',
+  arcTank: 'A tank with an arc projector: bolts that leap through a crowd, but do little to armour.',
+  hoseTruck: 'A water tanker with a hose that soaks the ground round what it aims at, so the arcs jump further, and a light coilgun for armour.',
+  thunderhead: 'Tempest\'s super unit: a storm cloud with a gondola that rains on the ground below and strikes with lightning that leaps through the wet.',
   chimera: 'Patchwork’s super unit: a tank turret with twin guns on two legs and a rocket pod on its back, which eats the hulks it walks past to patch itself up.',
   galleon: 'Corsair’s super unit: a hover warship with a broadside of deck cannons that puts a boarding party over the rail every so often.',
   pilgrimTruck: 'A rusty pilgrim truck with a gun in the bed.',

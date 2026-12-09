@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import { Ai, Health } from '../src/game/components';
+import { Game } from '../src/game/game';
+import { defaultSettings } from '../src/game/settings';
+import { spawnUnit } from '../src/game/spawn';
+import { chainArcs } from '../src/game/tempest';
+import { UNIT_DEFS } from '../src/game/units';
+
+/* Tempest: arcs jump between enemies, further over wet ground; wet ground puts out fire (see tempest.ts). */
+
+const DT = 1 / 30;
+
+function setup() {
+  const game = new Game(4, { settings: defaultSettings(), populate: false, autoSpawn: false });
+  let x = -20;
+  while (!game.ctx.nav.fitsAt(x, 0, 8) || game.field.isWater(x, 0) || game.field.isWater(x + 12, 0)) x += 2;
+  return { game, x };
+}
+
+function trooperAt(game: Game, x: number, z: number) {
+  const e = spawnUnit(game.world, game.ctx, UNIT_DEFS.trooper, 1, x, z);
+  game.world.remove(e, Ai);
+  return e;
+}
+
+describe('Tempest', () => {
+  it('an arc jumps on to enemies close by, weaker each time, and further over wet ground', () => {
+    const { game, x } = setup();
+    const w = UNIT_DEFS.arcTank.weapon;
+    const a = trooperAt(game, x, 0);
+    const b = trooperAt(game, x + 3, 0);
+    // Too far for a dry jump (4.5), near enough for a wet one (9).
+    const c = trooperAt(game, x + 9, 0);
+    game.step(DT);
+    const by = { source: 'arcTank', faction: 0, weapon: w.name };
+    chainArcs(game.world, game.ctx, a, w, by, new Set([a]));
+    const hurt = (e: number) => game.world.req(e, Health).max - game.world.req(e, Health).hp;
+    expect(hurt(b)).toBeGreaterThan(0);
+    expect(hurt(c)).toBe(0);
+    // Soak the ground between them and try again.
+    game.ctx.wet.add(x + 6, 0, 4, 5, 0);
+    chainArcs(game.world, game.ctx, a, w, by, new Set([a]));
+    expect(hurt(c)).toBeGreaterThan(0);
+  });
+
+  it('wet ground puts out fire and dries over time', () => {
+    const { game, x } = setup();
+    game.ctx.fire.add(x, 0, 2, 3, 1, 'flameTrooper');
+    expect(game.ctx.fire.heatAt(x, 0)).toBeGreaterThan(0);
+    game.ctx.wet.add(x, 0, 3, 4, 0);
+    for (let i = 0; i < 1 / DT; i++) game.step(DT);
+    expect(game.ctx.fire.heatAt(x, 0)).toBe(0);
+    for (let i = 0; i < 60 / DT; i++) game.step(DT);
+    expect(game.ctx.wet.at(x, 0)).toBe(0);
+  });
+
+  it('the hose truck soaks the ground round what it aims at', () => {
+    const { game, x } = setup();
+    const truck = spawnUnit(game.world, game.ctx, UNIT_DEFS.hoseTruck, 0, x, 0);
+    game.world.remove(truck, Ai);
+    trooperAt(game, x + 9, 0);
+    for (let i = 0; i < 6 / DT; i++) game.step(DT);
+    expect(game.ctx.wet.count).toBeGreaterThan(0);
+  });
+});

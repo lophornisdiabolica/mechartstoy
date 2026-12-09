@@ -452,7 +452,7 @@ const TROOPER_H = 12;
 
 /** Pixel-art soldier, two walk frames side by side. Coloured per faction. */
 /** What an infantry sprite carries: a rifle, an AT launcher on the shoulder, a mortar tube, a flamethrower and its fuel tank, or an engineer's wrench (with a hard hat). */
-type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'beam' | 'hmg' | 'cutlass';
+type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'beam' | 'hmg' | 'cutlass' | 'arc';
 
 /** Townsfolk's clothes (see game/towns.ts): shirt, hair or hat, and trousers. */
 const TOWN_CLOTHES: Record<string, [string, string, string]> = {
@@ -538,6 +538,10 @@ function trooperSheet(faction: number, kit: Kit): THREE.CanvasTexture {
       px(0, 3, 1, 4, '#b0451c'); // fuel tank on the back
       px(5, 5, 2, 1, '#333'); // flame gun
       px(7, 5, 1, 1, '#ff8a2a');
+    } else if (kit === 'arc') {
+      px(0, 3, 1, 3, '#5a6878'); // capacitor pack on the back
+      px(4, 5, 3, 1, '#333'); // arc rifle
+      px(7, 4, 1, 2, '#9fe0ff'); // its glowing prongs
     } else if (kit === 'cutlass') {
       px(0, 1, 8, 1, '#c03030'); // red headscarf
       px(6, 3, 1, 4, '#c8ccd0'); // cutlass held up
@@ -1228,6 +1232,7 @@ registerModel('cryoTrooper', (faction) => infantry(faction, 'cryo'));
 registerModel('beamTrooper', (faction) => infantry(faction, 'beam'));
 registerModel('gunner', (faction) => infantry(faction, 'hmg'));
 registerModel('boarder', (faction) => infantry(faction, 'cutlass'));
+registerModel('arcTrooper', (faction) => infantry(faction, 'arc'));
 registerModel('droneOperator', (faction) => infantry(faction, 'operator'));
 registerModel('engineer', (faction) => infantry(faction, 'wrench'));
 // Townsfolk (see game/towns.ts): three sets of everyday clothes, and the militia.
@@ -1386,6 +1391,63 @@ registerModel('wormSegment', (faction) => {
     for (const side of [-1, 1]) b.add(box(0.5, 0.1, 0.1, DARK, 0.15, 0.32, side * 0.6)); // flank guns
   });
   return setRig(root, { ...spiderLegs(body, 1, 1.0, 0.95, 0.84, 0.14), ...mounted('wormSegment', root, null) });
+});
+
+// Tempest: an arc tank with coils round its projector, the hose truck, and the Thunderhead.
+registerModel('arcTank', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...tracks(2.3, 0.4, 0.45, 0.6));
+  root.add(box(2.1, 0.45, 1.1, primary, 0, 0.6, 0));
+  root.add(box(0.5, 0.25, 1.16, secondary, 0.85, 0.5, 0));
+  const turret = new THREE.Group();
+  turret.position.set(-0.1, 0.83, 0);
+  turret.add(box(0.9, 0.4, 0.85, primary, 0, 0.2, 0));
+  turret.add(box(0.3, 0.5, 0.3, 0x9fe0ff, -0.25, 0.35, 0)); // the capacitor
+  const gun = barrelPivot('arcTank', turret);
+  gun.add(box(0.7, 0.12, 0.12, DARK, 0.35, 0, 0));
+  for (const x of [0.15, 0.35, 0.55]) gun.add(box(0.06, 0.26, 0.26, 0xc8a040, x, 0, 0)); // coils
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('arcTank', root, turret, [gun]) });
+});
+registerModel('hoseTruck', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...wheels([-0.75, 0.15, 0.85], 0.48, 0.46));
+  root.add(box(2.3, 0.25, 1.0, METAL, 0, 0.52, 0));
+  root.add(box(0.6, 0.6, 0.98, primary, 0.85, 0.95, 0)); // cab
+  root.add(box(0.06, 0.25, 0.7, GLASS, 1.16, 1.05, 0));
+  const tank = cylinder(0.42, 0.42, 1.3, 10, 0x6a8aa8, -0.35, 1.06, 0); // the water tank
+  tank.rotation.z = Math.PI / 2;
+  root.add(tank);
+  const turret = new THREE.Group();
+  turret.position.set(-0.35, 0.9, 0);
+  turret.add(box(0.6, 0.3, 0.6, secondary, 0, 0.62, 0));
+  const gun = barrelPivot('hoseTruck', turret);
+  gun.add(box(0.9, 0.1, 0.1, DARK, 0.65, 0, 0));
+  gun.add(box(0.08, 0.2, 0.2, 0xc8a040, 0.5, 0, 0)); // a coil
+  root.add(turret);
+  const hose = ownMount(root, 'hoseTruck#hose', (t) => {
+    t.add(box(0.2, 0.2, 0.2, METAL, 0, 0.1, 0));
+    t.add(box(0.5, 0.08, 0.08, 0x3a5a7a, 0.25, 0.1, 0)); // the nozzle
+  });
+  return setRig(root, { turret, ...mounted('hoseTruck', root, turret, [gun]), mounts: [hose] });
+});
+registerModel('thunderhead', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  for (const [x, y, z, w, h, d] of [[0, 1.2, 0, 4.2, 1.2, 3.2], [1.2, 1.7, 0.6, 2.0, 1.0, 1.8], [-1.3, 1.6, -0.5, 2.2, 1.1, 2.0], [0.2, 2.1, -0.2, 1.8, 0.9, 1.6]] as const) {
+    root.add(box(w, h, d, 0x4a5058, x, y, z)); // the storm cloud
+  }
+  root.add(box(1.6, 0.4, 1.0, primary, 0, 0.4, 0)); // the gondola
+  root.add(box(0.5, 0.12, 0.9, secondary, 0.2, 0.66, 0));
+  for (const side of [-1, 1]) root.add(box(0.08, 0.5, 0.08, METAL, side * 0.6, 0.65, 0)); // its hangers
+  const turret = new THREE.Group();
+  turret.position.set(0, -0.3, 0);
+  turret.add(box(0.6, 0.3, 0.6, DARK, 0, 0, 0));
+  turret.add(box(0.3, 0.08, 0.08, 0x9fe0ff, 0.25, -0.1, 0)); // the lightning rod
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('thunderhead', root, turret), flies: true });
 });
 
 // Railhead: a length of track (see game/railhead.ts), the layer truck, and the trains' locomotives and cars.

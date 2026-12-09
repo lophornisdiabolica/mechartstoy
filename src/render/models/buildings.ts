@@ -1092,6 +1092,24 @@ registerModel('bld:junkyard', (faction) => {
   return g;
 });
 
+// Tempest: a works shed under a lattice pylon with a glowing ball on top (the turret: it turns to throw its arcs).
+registerModel('bld:pylonWorks', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(5.0, 0.25, 5.0, CONCRETE, 0, 0.12, 0));
+  g.add(box(3.4, 1.8, 2.4, WALLS[2], -0.6, 1.15, -0.9)); // works shed
+  g.add(box(3.6, 0.22, 2.6, primary, -0.6, 2.16, -0.9));
+  g.add(box(0.06, 1.2, 1.3, DARK, 1.11, 0.85, -0.9)); // door
+  for (const [x, z] of [[1.15, 1.15], [1.65, 1.15], [1.15, 1.65], [1.65, 1.65]] as const) g.add(box(0.1, 3.8, 0.1, METAL, x, 2.1, z)); // pylon legs
+  for (const y of [1.2, 2.4, 3.5]) g.add(box(0.7, 0.06, 0.7, METAL, 1.4, y, 1.4)); // its braces
+  const turret = new THREE.Group();
+  turret.position.set(1.4, 4.0, 1.4);
+  turret.add(box(0.4, 0.4, 0.4, 0x9fe0ff, 0, 0.2, 0)); // the arc ball
+  turret.add(box(0.2, 0.06, 0.06, secondary, 0.25, 0.2, 0)); // its prong
+  g.add(turret);
+  return setRig(g, { turret, ...mounted('bld:pylonWorks', g, turret) });
+});
+
 // Railhead: sidings, a loco shed and a water tower; its line starts at the front.
 registerModel('bld:railYard', (faction) => {
   const { primary, secondary } = factionColors(faction);

@@ -1,6 +1,7 @@
 import { segmentSystem } from './segments';
 import { myriadSystem } from './myriad';
 import { railheadSystem, Tracks } from './railhead';
+import { tempestSystem, WET_RULES } from './tempest';
 import { magazineSystem } from './magazines';
 import { corsairSystem } from './corsair';
 import { salvageSystem } from './salvage';
@@ -179,6 +180,7 @@ export class Game {
       domes: new Domes(),
       frost: new FrostField(this.field),
       tangle: new FrostField(this.field, TANGLE_RULES),
+      wet: new FrostField(this.field, WET_RULES),
       wreckage: new WreckageField(this.field, settings.map.wreckageLife ?? 1),
       smoke: new SmokeField(this.field),
       traits: new TraitState({ field: this.field }, seed),
@@ -254,6 +256,7 @@ export class Game {
       salvageSystem(ctx),
       myriadSystem(ctx),
       railheadSystem(ctx),
+      tempestSystem(ctx),
       deathSystem(ctx),
       wreckSystem(ctx),
       scrapSystem(ctx),

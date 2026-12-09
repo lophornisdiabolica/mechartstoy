@@ -17,7 +17,7 @@ import { Markers } from './markers';
 import { CommanderOverlay } from './commanderOverlay';
 import { FrontLines } from './frontLines';
 import { FireGround } from './fireGround';
-import { FrostGround, TANGLE_LOOK } from './frostGround';
+import { FrostGround, TANGLE_LOOK, WET_LOOK } from './frostGround';
 import { IceStrain } from './iceStrain';
 import { WreckageGround } from './wreckageGround';
 import { SmokeClouds } from './smokeClouds';
@@ -103,6 +103,7 @@ export class Stage {
   private fireGround!: FireGround;
   private frostGround!: FrostGround;
   private tangleGround!: FrostGround;
+  private wetGround!: FrostGround;
   private iceStrain!: IceStrain;
   /** Heaps of junk where wrecks fell apart (see WreckageGround). */
   wreckage!: WreckageGround;
@@ -278,6 +279,7 @@ export class Stage {
       this.fireGround.dispose();
       this.frostGround.dispose();
       this.tangleGround.dispose();
+      this.wetGround.dispose();
       this.iceStrain.dispose();
       this.wreckage.dispose();
       this.smokeClouds.dispose();
@@ -330,6 +332,8 @@ export class Stage {
     battle.add(this.frostGround.root);
     this.tangleGround = new FrostGround(game, TANGLE_LOOK);
     battle.add(this.tangleGround.root);
+    this.wetGround = new FrostGround(game, WET_LOOK);
+    battle.add(this.wetGround.root);
     this.iceStrain = new IceStrain(game);
     battle.add(this.iceStrain.root);
     this.wreckage = new WreckageGround(game);
@@ -550,6 +554,7 @@ export class Stage {
     this.fireGround.update(simSeconds);
     this.frostGround.update(simSeconds);
     this.tangleGround.update(simSeconds);
+    this.wetGround.update(simSeconds);
     this.iceStrain.update(simSeconds);
     this.smokeClouds.update(simSeconds);
     this.strikeMarks.update(simSeconds);

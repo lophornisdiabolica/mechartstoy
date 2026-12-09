@@ -421,6 +421,21 @@ export const BUILDING_DEFS = {
     rebuildDelay: 40,
     buildTime: 10,
   },
+  // Tempest: a works under a tall arc pylon that throws bolts at what comes near; it turns out arc tanks and hose trucks.
+  pylonWorks: {
+    id: 'pylonWorks',
+    name: 'Pylon Works',
+    model: 'bld:pylonWorks',
+    hp: 850,
+    armor: 7,
+    radius: 2.6,
+    height: 4.5,
+    production: { table: [{ unit: 'arcTank', weight: 2, count: 1 }, { unit: 'hoseTruck', weight: 1, count: 1 }], interval: 36 },
+    weapon: { name: 'Pylon arc', range: 15, minRange: 0, damage: 26, cooldown: 2.6, burst: 1, burstGap: 0.1, projectile: 'beam', speed: 120, splash: 0, spread: 0.02, arc: false, muzzleHeight: 4.2, targets: 'ground', arcs: { jumps: 3, reach: 4.5, wet: 9, falloff: 0.7 } },
+    sight: 16,
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
   // Railhead: a yard of sidings and a loco shed, where its line starts; it turns out the trains.
   railYard: {
     id: 'railYard',
