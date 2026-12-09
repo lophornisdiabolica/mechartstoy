@@ -2,6 +2,7 @@ import { reloadPace } from '../hacking';
 import { Entity, System, World } from '../../core/ecs';
 import { Ammo, Armed, Magazine, Arsenal, Building, Collider, Construction, Faction, makeTransform, Mover, Projectile, Renderable, Targetable, Transform, Unit } from '../components';
 import { magazineCooldown, spendRound } from '../magazines';
+import { beamHeat, holdBeam, rampFactor, RAMP_GLOW } from '../beams';
 import { SimContext } from '../context';
 import { turnToward, wrapAngle } from './movement';
 import { aimPoint, clearShot, elevationFor, hullPose, mountFor, traceShot, weaponMuzzle } from '../lineOfFire';
@@ -116,7 +117,8 @@ function fire(world: World, ctx: SimContext, e: Entity, armed: Armed, target: En
 
   const p = world.create();
   world.add(p, Transform, makeTransform(sx, sy, sz, armed.aim));
-  world.add(p, Renderable, { model: `projectile:${w.projectile}`, scale: 1 });
+  // A building-up beam is drawn thicker as it heats (see beams.ts).
+  world.add(p, Renderable, { model: `projectile:${w.projectile}`, scale: w.ramps ? 1 + RAMP_GLOW * beamHeat(armed, w, world.time) : 1 });
   world.add(p, Projectile, {
     kind: w.projectile,
     weapon: w,
@@ -397,6 +399,11 @@ function operate(world: World, ctx: SimContext, e: Entity, armed: Armed, dt: num
     if (magazine && !spendRound(magazine)) {
       armed.cooldown = 0.5;
       return;
+    }
+    // A beam held on one target builds up (see beams.ts).
+    if (armed.weapon.ramps) {
+      holdBeam(armed, target, world.time);
+      heft *= rampFactor(armed.weapon, beamHeat(armed, armed.weapon, world.time));
     }
     // A heavy round for armour (guard towers' AP shells): one shot on its own, slower cooldown.
     const round = volleyWeapon(armed.weapon, world.get(target, Health)?.armor ?? 0);

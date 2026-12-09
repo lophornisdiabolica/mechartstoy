@@ -13,8 +13,12 @@ const { generateMap } = (await runnerImport(join(root, 'src/campaign/maps/genera
 const { proceduralSpec } = (await runnerImport(join(root, 'src/campaign/maps/procedural.ts'))).module;
 const { LONG_COAST_SPEC } = (await runnerImport(join(root, 'src/campaign/maps/longCoastSpec.ts'))).module;
 
-/** The Marches: the medium map, ten nations of built doctrines. */
-const MARCHES = { seed: 'marches-1', nations: 10, provinces: 50 };
+/**
+ * The Marches: the medium map, ten nations of built doctrines. It draws from
+ * the 22 doctrines built when it was made, so adding a doctrine doesn't redraw it.
+ */
+const { DOCTRINE_IDS } = (await runnerImport(join(root, 'src/game/doctrines.ts'))).module;
+const MARCHES = { seed: 'marches-1', nations: 10, provinces: 50, pool: DOCTRINE_IDS.slice(0, 22) };
 
 const args = process.argv.slice(2);
 const at = args.indexOf('--try');
@@ -25,7 +29,7 @@ if (at >= 0) {
 }
 
 write('longCoast', 'LONG_COAST', generateMap(LONG_COAST_SPEC), 'maps/longCoastSpec.ts');
-write('marches', 'MARCHES', generateMap(proceduralSpec(MARCHES.seed, { id: 'marches', name: 'The Marches', nations: MARCHES.nations, provinces: MARCHES.provinces })), `procedural seed "${MARCHES.seed}"`);
+write('marches', 'MARCHES', generateMap(proceduralSpec(MARCHES.seed, { id: 'marches', name: 'The Marches', nations: MARCHES.nations, provinces: MARCHES.provinces, pool: MARCHES.pool })), `procedural seed "${MARCHES.seed}"`);
 
 function write(file, name, map, from) {
   const { provinces, links, nations, ...rest } = map;

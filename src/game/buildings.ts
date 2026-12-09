@@ -372,6 +372,20 @@ export const BUILDING_DEFS = {
     rebuildDelay: 40,
     buildTime: 10,
   },
+  // Lumen: turns out beam walkers and halo trucks, and a ring of point-defence lasers on its roof guards the base from shells.
+  haloArray: {
+    id: 'haloArray',
+    name: 'Halo Array',
+    model: 'bld:haloArray',
+    hp: 800,
+    armor: 7,
+    radius: 2.6,
+    height: 3.4,
+    production: { table: [{ unit: 'beamWalker', weight: 1, count: 1 }, { unit: 'haloTruck', weight: 0.6, count: 1 }], interval: 34 },
+    pointDefence: { range: 20, reload: 0.5 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
   // Rime: turns out freezer trucks and shard tanks, and keeps the ground round it frozen.
   cryoPlant: {
     id: 'cryoPlant',

@@ -70,6 +70,7 @@ export const DOCTRINE_WORDS: Record<Exclude<DoctrineId, 'bastionSpider'>, readon
   verdant: ['Wardens', 'Grove', 'Thicket', 'Bough'],
   lodestar: ['Union', 'Foundry', 'Magnetics', 'Salvage'],
   leviathan: ['Cult', 'Deep', 'Abyss', 'Brethren'],
+  lumen: ['Synod', 'Radiance', 'Lens', 'Choir'],
 };
 
 /** Generic political and military organisation words, for when a doctrine's own pool runs out (or for variety). */

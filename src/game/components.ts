@@ -325,6 +325,9 @@ export interface Armed {
    * mount of its own (see Arsenal); without one, the model's own mount.
    */
   mount?: string;
+  /** A beam that builds up (WeaponDef.ramps, see beams.ts): what it's been held on, and since when. */
+  heldOn?: Entity | null;
+  heldSince?: number;
   /** Jammed (Cipher; see hacking.ts) until this sim time: it reloads at `jamPace` of its usual rate. */
   jammed?: number;
   jamPace?: number;

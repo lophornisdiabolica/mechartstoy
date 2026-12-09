@@ -38,6 +38,7 @@ export const HOME_BAND: Record<DoctrineId, TerrainBand> = {
   verdant: 'forest',
   lodestar: 'scrap',
   leviathan: 'scrap',
+  lumen: 'highland',
   bastionSpider: 'highland',
 };
 
@@ -46,6 +47,8 @@ export interface ProceduralOptions {
   name?: string;
   nations: number;
   provinces: number;
+  /** The doctrines to draw nations from (every built one by default); a committed map pins its own, so new doctrines don't redraw it. */
+  pool?: readonly DoctrineId[];
 }
 
 export function proceduralSpec(seed: string, opts: ProceduralOptions): MapSpec {
@@ -76,7 +79,7 @@ export function proceduralSpec(seed: string, opts: ProceduralOptions): MapSpec {
     if (best) seats.push(best);
   }
   // Doctrines: a shuffled pick of the built ones; cold ones to the west and coastal ones nearest the sea, roughly.
-  const doctrines = shuffle(rng, [...DOCTRINE_IDS]).slice(0, opts.nations);
+  const doctrines = shuffle(rng, [...(opts.pool ?? DOCTRINE_IDS)]).slice(0, opts.nations);
   const coastDist = (s: [number, number]) => {
     for (let r = 1; r < 40; r++) for (let a = 0; a < 12; a++) if (!onLand(s[0] + r * D.cos((a * Math.PI) / 6), s[1] + r * D.sin((a * Math.PI) / 6))) return r;
     return 40;

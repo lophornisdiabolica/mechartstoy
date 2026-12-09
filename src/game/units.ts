@@ -27,7 +27,7 @@ export type Role = 'frontline' | 'artillery' | 'support';
 export type WeaponTargets = 'ground' | 'air' | 'both';
 
 /** How a projectile travels and looks. */
-export type ProjectileKind = 'bullet' | 'shell' | 'missile' | 'artillery' | 'flame' | 'beam' | 'frost' | 'hack' | 'orbital' | 'acid' | 'arrow' | 'stone' | 'seed' | 'vine' | 'scrap' | 'spine';
+export type ProjectileKind = 'bullet' | 'shell' | 'missile' | 'artillery' | 'flame' | 'beam' | 'ray' | 'frost' | 'hack' | 'orbital' | 'acid' | 'arrow' | 'stone' | 'seed' | 'vine' | 'scrap' | 'spine';
 
 export interface WeaponDef {
   name: string;
@@ -60,6 +60,12 @@ export interface WeaponDef {
   tangle?: number;
   /** Verdant's seed pods (see verdant.ts): a thicket this wide springs up where it lands (a side plants one every so often). */
   plants?: number;
+  /**
+   * A beam that builds up (Lumen; see beams.ts): held on one target, its
+   * damage climbs to `most` times its plain damage over `time` seconds, and
+   * it's drawn brighter as it does. A new target or a break starts it over.
+   */
+  ramps?: { most: number; time: number };
   /** Lodestar's magnet cranes (see lodestar.ts): each throw takes this much of the wreckage in reach, and with none there it can't throw. */
   flings?: number;
   /**
@@ -1649,6 +1655,93 @@ export const UNIT_DEFS = {
     weapon: weapon({ name: 'Twin lances', range: 18, damage: 50, cooldown: 3.6, burst: 2, burstGap: 0.3, projectile: 'beam', speed: 90, spread: 0.03, muzzleHeight: 3.4, pierce: 0.5, breaker: 2.5 }),
     // A dome over itself and the army round it.
     shield: { radius: 10, hp: 900, regen: 35, rest: 4, downTime: 14 },
+    wreckTime: 35,
+    siege: true,
+  },
+  // Lumen: beams that build up the longer they hold one target (see beams.ts), and point defence (see pointDefence.ts).
+  beamTrooper: {
+    id: 'beamTrooper',
+    name: 'Beam Trooper',
+    class: 'infantry',
+    category: 'infantry',
+    move: 'foot',
+    role: 'frontline',
+    model: 'beamTrooper',
+    hp: 46,
+    armor: 1,
+    speed: 1.7,
+    turnRate: 6,
+    radius: 0.3,
+    sight: 13,
+    turret: false,
+    turretTurnRate: 6,
+    weapon: weapon({ name: 'Beam rifle', range: 10, damage: 2.6, cooldown: 0.5, projectile: 'ray', speed: 120, spread: 0.03, muzzleHeight: 0.4, ramps: { most: 2, time: 4 } }),
+    wreckTime: 0,
+    siege: false,
+  },
+  beamWalker: {
+    id: 'beamWalker',
+    name: 'Beam Walker',
+    class: 'mech',
+    category: 'vehicle',
+    move: 'walker',
+    role: 'frontline',
+    model: 'beamWalker',
+    hp: 195,
+    armor: 5,
+    speed: 2.7,
+    turnRate: 2.2,
+    radius: 0.95,
+    sight: 19,
+    turret: true,
+    turretTurnRate: 2.4,
+    // Thin when it opens up, a white-hot bar after a few seconds on the same tank.
+    weapon: weapon({ name: 'Focus beam', range: 15, damage: 14, cooldown: 0.8, projectile: 'ray', speed: 120, spread: 0.02, muzzleHeight: 1.9, ramps: { most: 2, time: 4 } }),
+    wreckTime: 20,
+    siege: false,
+  },
+  haloTruck: {
+    id: 'haloTruck',
+    name: 'Halo Truck',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'wheeled',
+    role: 'support',
+    model: 'haloTruck',
+    hp: 150,
+    armor: 3,
+    speed: 3,
+    turnRate: 2.4,
+    radius: 0.9,
+    sight: 19,
+    turret: true,
+    turretTurnRate: 4,
+    // Lumen's anti-air: a quick laser that builds up on an aircraft like the other beams.
+    weapon: weapon({ name: 'Halo laser', range: 15, damage: 8, cooldown: 0.6, projectile: 'ray', speed: 140, spread: 0.02, muzzleHeight: 1.5, targets: 'both', ramps: { most: 2, time: 3 } }),
+    // And the ring of lasers on its bed flicks shells out of the air over the army.
+    pointDefence: { range: 13, reload: 0.9 },
+    escorts: { alone: true, trail: 0.6 },
+    wreckTime: 15,
+    siege: false,
+  },
+  sunspire: {
+    id: 'sunspire',
+    name: 'Sunspire',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'frontline',
+    model: 'sunspire',
+    hp: 1000,
+    armor: 16,
+    speed: 1.2,
+    turnRate: 0.8,
+    radius: 2,
+    sight: 25,
+    turret: true,
+    turretTurnRate: 1,
+    // A long beam from the lens on its mast: it builds up for longer, and further, than any other.
+    weapon: weapon({ name: 'Sun lens', range: 22, damage: 17, cooldown: 0.6, projectile: 'ray', speed: 140, spread: 0.02, muzzleHeight: 5, pierce: 0.4, ramps: { most: 2.2, time: 5 } }),
     wreckTime: 35,
     siege: true,
   },

@@ -43,7 +43,7 @@ const ROWS: Row[] = [
   // Energy, signals and the orders.
   ['aegis', 'Mint Protectorate', 'aegis', null, 'highland', 640, 195, 'cautious'],
   ['cipher', 'Magenta Directive', 'cipher', null, 'city', 715, 245, 'balanced'],
-  ['lumen', 'Argent Synod', 'aegis', 'Lumen', 'highland', 730, 140, 'balanced', 0xc0c6cc],
+  ['lumen', 'Argent Synod', 'lumen', null, 'highland', 730, 140, 'balanced', 0xc0c6cc],
   ['mirage', 'Opaline Court', 'mirage', null, 'desert', 880, 310, 'raider'],
   ['zenith', 'Olive Ascendancy', 'zenith', null, 'highland', 860, 190, 'aggressive'],
   ['howl', 'Pewter Assembly', 'legion', 'Howl', 'city', 495, 575, 'balanced', 0x7c8288],

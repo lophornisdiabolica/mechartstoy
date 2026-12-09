@@ -90,7 +90,7 @@ meaningful for the campaign.
 | `campaign/sims.ts` | All-AI campaigns as a test harness (`npm run campaign`) |
 | `campaign/session.ts` | A watched campaign: every turn's state and battle requests, save and load |
 | `campaign/roll.ts` | "Roll a province": a made-up province for single battles and tests |
-| `campaign/maps/` | Map types; the Strait (12-province test map), the Marches (procedural, committed), the Long Coast (generated from `longCoastSpec.ts`, committed); `generate.ts` and `procedural.ts` make maps from descriptions or seeds |
+| `campaign/maps/` | Map types; the Strait (12-province test map), the Marches (procedural, committed; it draws only from the 22 doctrines built when it was made, so new doctrines don't redraw it), the Long Coast (generated from `longCoastSpec.ts`, committed); `generate.ts` and `procedural.ts` make maps from descriptions or seeds |
 | `ui/campaignScreen.ts` | The campaign screen: start, play turns, step back, read reports, open any battle to watch |
 | `game/baseTiers.ts` | Uneven bases: defender tiers (frontier to capital) and attacker camps |
 | `game/pools.ts` | Strength pools: units charged when built, refunded at the end; withdrawal when spent |
@@ -108,7 +108,7 @@ says what's missing.
 
 | Feature | Status |
 | --- | --- |
-| C1 Continent and provinces | Built: Strait, Marches, Long Coast (stand-in doctrines for unbuilt nations) |
+| C1 Continent and provinces | Built: Strait, Marches, Long Coast (stand-in doctrines for unbuilt nations; a nation switches to its own doctrine when that is built, so far Lumen's Argent Synod) |
 | C2 Simultaneous turns | Built |
 | C3 Armies on the map | Partly: strength pools; no tracked units (aces, attachments) |
 | C4 Winning and losing | Built: province share by a turn limit, capitulation |

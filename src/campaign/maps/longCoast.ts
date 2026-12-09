@@ -24,7 +24,7 @@ export const LONG_COAST: CampaignMap = {
     {"id":"ironclad","name":"The Last Foundry","color":4866104,"doctrine":"armour","style":"aggressive","standIn":"Ironclad Sovereign (boss)"},
     {"id":"aegis","name":"Mint Protectorate","color":5027946,"doctrine":"aegis","style":"cautious"},
     {"id":"cipher","name":"Magenta Directive","color":11025538,"doctrine":"cipher","style":"balanced"},
-    {"id":"lumen","name":"Argent Synod","color":12633804,"doctrine":"aegis","style":"balanced","standIn":"Lumen"},
+    {"id":"lumen","name":"Argent Synod","color":12633804,"doctrine":"lumen","style":"balanced"},
     {"id":"mirage","name":"Opaline Court","color":13227747,"doctrine":"mirage","style":"raider"},
     {"id":"zenith","name":"Olive Ascendancy","color":6056492,"doctrine":"zenith","style":"aggressive"},
     {"id":"howl","name":"Pewter Assembly","color":8159880,"doctrine":"legion","style":"balanced","standIn":"Howl"},

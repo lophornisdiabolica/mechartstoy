@@ -1075,6 +1075,25 @@ registerModel('bld:shieldWorks', (faction) => {
   return g;
 });
 
+// Lumen: a pale hall with a ring of lasers held up over its roof.
+registerModel('bld:haloArray', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(5.0, 0.25, 4.8, CONCRETE, 0, 0.12, 0));
+  g.add(box(3.6, 2.0, 3.4, WALLS[2], 0.2, 1.25, 0));
+  g.add(box(3.7, 0.25, 3.5, primary, 0.2, 2.35, 0));
+  g.add(box(0.06, 1.2, 1.4, DARK, 2.01, 0.85, 0)); // door
+  g.add(cylinder(0.2, 0.3, 1.2, 6, METAL, 0, 3.0, 0));
+  g.add(cylinder(1.3, 1.3, 0.12, 16, secondary, 0, 3.6, 0)); // the halo
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    const em = glowBox(0.18, 0.18, 0.18, 0xfff0c0);
+    em.position.set(Math.cos(a) * 1.3, 3.72, Math.sin(a) * 1.3);
+    g.add(em);
+  }
+  return g;
+});
+
 // Rime: cooling towers and a coolant tank, frosted over.
 registerModel('bld:cryoPlant', (faction) => {
   const { primary, secondary } = factionColors(faction);

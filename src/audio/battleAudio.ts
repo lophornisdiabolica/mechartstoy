@@ -163,6 +163,8 @@ export class BattleAudio {
       if (e.faction >= 0 && e.faction !== NEUTRAL && (e.def.production || e.def.id === 'hq')) this.alert('chimeRazed', e.x, e.z);
     });
     on('shatter', (e) => this.cue('shatter', 'cannons', e.x, e.z, 1));
+    // Point defence burning a shell out of the air (see game/pointDefence.ts): a zap, not a blast.
+    on('shotDown', (e) => this.cue('zap', 'cannons', e.x, e.z, 0.5));
     on('hacked', (e) => this.cue('glitch', 'cannons', e.x, e.z, e.back ? 0.6 : 1));
     on('shieldHit', (e) => this.cue('shieldHit', 'cannons', e.x, e.z, 1));
     on('shieldDown', (e) => this.cue('collapse', 'explosions', e.x, e.z, 0.7));
@@ -270,6 +272,10 @@ export class BattleAudio {
       case 'beam':
         this.activity.add(STIR.shell);
         return this.cue('zap', 'cannons', e.x, e.z, 1);
+      // Lumen's building-up beams fire in quick pulses: a softer zap each.
+      case 'ray':
+        this.activity.add(STIR.flame);
+        return this.cue('zap', 'cannons', e.x, e.z, 0.35);
       case 'hack':
         this.activity.add(STIR.flame);
         return this.cue('zap', 'cannons', e.x, e.z, 0.6);
@@ -304,7 +310,7 @@ export class BattleAudio {
   }
 
   private impact(e: GameEvents['impact']): void {
-    if (e.kind === 'bullet' || e.kind === 'flame' || e.kind === 'beam' || e.kind === 'frost' || e.kind === 'hack' || e.kind === 'acid' || e.kind === 'arrow' || e.kind === 'spine' || e.kind === 'vine' || e.kind === 'seed') return;
+    if (e.kind === 'bullet' || e.kind === 'flame' || e.kind === 'beam' || e.kind === 'ray' || e.kind === 'frost' || e.kind === 'hack' || e.kind === 'acid' || e.kind === 'arrow' || e.kind === 'spine' || e.kind === 'vine' || e.kind === 'seed') return;
     if (e.splash >= 1.8) {
       this.activity.add(STIR.blast);
       this.cue('blast', 'explosions', e.x, e.z, Math.min(1.2, 0.6 + e.splash * 0.12));
