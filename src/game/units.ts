@@ -1781,7 +1781,7 @@ export const UNIT_DEFS = {
     move: 'tracked',
     role: 'frontline',
     model: 'heavyTank',
-    hp: 235,
+    hp: 250,
     armor: 7,
     speed: 2.3,
     turnRate: 1.4,
