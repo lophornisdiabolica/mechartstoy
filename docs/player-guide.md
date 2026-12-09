@@ -526,7 +526,7 @@ A map style re-roll gives most maps a trait or two (the link key is
     seconds, while the truck lives; they only aim at vehicles that can be
     boarded. Boarding crews (squads of four with an AT trooper) look for
     pinned or badly hurt enemy vehicles within 14 units, run at them, and
-    after three seconds alongside take one whose health is at or below 55%:
+    after two and a half seconds alongside take one whose health is at or below 65%:
     it turns Corsair colours, fights for Corsair from then on, and the crew
     stays aboard. Above the line they keep trying. Super units, carriers,
     engineers and outpost guards can't be pinned or boarded. Prizes count
