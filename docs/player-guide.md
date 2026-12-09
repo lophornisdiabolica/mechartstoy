@@ -516,7 +516,7 @@ A map style re-roll gives most maps a trait or two (the link key is
     it turns Corsair colours, fights for Corsair from then on, and the crew
     stays aboard. Above the line they keep trying. Super units, carriers,
     engineers and outpost guards can't be pinned or boarded. Prizes count
-    in the unit cap, so captures can push it over and stop it building
+    in the unit cap (harpoon trucks take only half a slot), so captures can push it over and stop it building
     more of that kind until it's back under. Its **prize yard** turns out
     harpoon trucks and tanks. Super unit: the Galleon, a hover warship with
     four deck cannons that puts four boarders over the rail every 45 seconds.
@@ -527,7 +527,7 @@ A map style re-roll gives most maps a trait or two (the link key is
     quarter they fire slower, and under 15% they break off to the nearest
     supply truck or dump (or home) and come back once full. Supply trucks
     follow the army and top up every magazine within 7 units, carry 40
-    rounds, and drive back to a dump or home to load up when they're
+    rounds (half a vehicle slot each), and drive back to a dump or home to load up when they're
     empty. Its engineers put up **forward dumps** (two at most): one a
     third of the way to the enemy, then behind outposts it holds. Its
     **supply depot** turns out heavy gun tanks and supply trucks and feeds

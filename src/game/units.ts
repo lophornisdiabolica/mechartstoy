@@ -1889,6 +1889,8 @@ export const UNIT_DEFS = {
     turretTurnRate: 3,
     // A harpoon on a cable: it pins the vehicle it lands in for the boarders.
     weapon: weapon({ name: 'Harpoon gun', range: 13, damage: 35, cooldown: 6, projectile: 'arrow', speed: 28, spread: 0.04, muzzleHeight: 1.4, pierce: 0.3, harpoon: 6 }),
+    // Half a vehicle slot (the vehicles it helps take count in full).
+    capCost: 0.5,
     wreckTime: 15,
     siege: false,
   },
