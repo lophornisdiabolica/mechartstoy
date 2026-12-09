@@ -294,8 +294,13 @@ export interface UnitDef {
    * (UnitDef/BuildingDef.resupplies, else its base) and comes back full.
    */
   magazine?: { rounds: number; fed: number };
-  /** Hands out ammunition (see magazines.ts): its side's units with a magazine within `radius` get `rate` rounds a second. */
-  resupplies?: { radius: number; rate: number };
+  /**
+   * Hands out ammunition (see magazines.ts): its side's units with a
+   * magazine within `radius` get `rate` rounds a second. With a `load`, it
+   * carries only that many rounds, and drives back to a dump (or its base)
+   * to load up again once they're handed out (Quartermaster's supply trucks).
+   */
+  resupplies?: { radius: number; rate: number; load?: number };
   /**
    * Point defence (see pointDefence.ts): it shoots down enemy lobbed shells
    * and missiles passing within `range`, one every `reload` seconds, with a
@@ -1745,7 +1750,95 @@ export const UNIT_DEFS = {
     wreckTime: 35,
     siege: true,
   },
-  // Rime: frost (see frost.ts).
+  // Quartermaster: ground ammunition and the trucks that bring it (see magazines.ts).
+  gunner: {
+    id: 'gunner',
+    name: 'Gunner',
+    class: 'infantry',
+    category: 'infantry',
+    move: 'foot',
+    role: 'frontline',
+    model: 'gunner',
+    hp: 50,
+    armor: 1,
+    speed: 1.6,
+    turnRate: 6,
+    radius: 0.3,
+    sight: 13,
+    turret: false,
+    turretTurnRate: 6,
+    // A heavy machine gun that eats belts: well fed it chatters, running dry it slows.
+    weapon: weapon({ name: 'Heavy machine gun', range: 9, damage: 3, cooldown: 2, burst: 4, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 0.4 }),
+    magazine: { rounds: 14, fed: 1.4 },
+    wreckTime: 0,
+    siege: false,
+  },
+  heavyTank: {
+    id: 'heavyTank',
+    name: 'Heavy Gun Tank',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'heavyTank',
+    hp: 235,
+    armor: 7,
+    speed: 2.3,
+    turnRate: 1.4,
+    radius: 1.15,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 1.6,
+    weapon: weapon({ name: 'Heavy cannon', range: 15, damage: 44, cooldown: 3.8, projectile: 'shell', speed: 32, splash: 1.6, spread: 0.05, muzzleHeight: 1.1 }),
+    magazine: { rounds: 10, fed: 1.4 },
+    wreckTime: 25,
+    siege: false,
+  },
+  supplyTruck: {
+    id: 'supplyTruck',
+    name: 'Supply Truck',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'wheeled',
+    role: 'support',
+    model: 'supplyTruck',
+    // Little to it: an enemy that gets round the line can stop the guns by catching the trucks.
+    hp: 130,
+    armor: 2,
+    speed: 3.2,
+    turnRate: 2.4,
+    radius: 0.9,
+    sight: 16,
+    turret: false,
+    turretTurnRate: 4,
+    weapon: weapon({ name: 'Rifle', range: 8, damage: 3, cooldown: 1.6, burst: 2, projectile: 'bullet', speed: 55, spread: 0.08, muzzleHeight: 1.2 }),
+    resupplies: { radius: 7, rate: 1.5, load: 40 },
+    escorts: { alone: true, trail: 0.9 },
+    wreckTime: 15,
+    siege: false,
+  },
+  marshal: {
+    id: 'marshal',
+    name: 'Marshal',
+    class: 'vehicle',
+    category: 'super',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'marshal',
+    hp: 1150,
+    armor: 16,
+    speed: 1.3,
+    turnRate: 0.8,
+    radius: 2,
+    sight: 22,
+    turret: true,
+    turretTurnRate: 1,
+    // Twin heavy guns that go through shells fast: kept fed, it fires half again as often; let the trucks fall behind and it crawls.
+    weapon: weapon({ name: 'Twin heavy guns', range: 18, damage: 55, cooldown: 3.2, burst: 2, burstGap: 0.3, projectile: 'shell', speed: 34, splash: 2, spread: 0.05, muzzleHeight: 1.9 }),
+    magazine: { rounds: 8, fed: 1.4 },
+    wreckTime: 35,
+    siege: true,
+  },
   cryoTrooper: {
     id: 'cryoTrooper',
     name: 'Cryo Trooper',

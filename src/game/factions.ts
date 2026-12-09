@@ -41,6 +41,7 @@ export const FACTIONS: readonly FactionDef[] = [
   { id: 20, name: 'Ferrous Union', primary: 0x8a5a44, secondary: 0xc8ccd2 },
   { id: 21, name: 'Abyssal Cult', primary: 0x2a5a6a, secondary: 0xc8b070 },
   { id: 22, name: 'Argent Synod', primary: 0xc0c6cc, secondary: 0xc8a040 },
+  { id: 23, name: 'Khaki Commissariat', primary: 0xa39463, secondary: 0x3a3a2e },
 ];
 
 /** Most sides a battle can have. */

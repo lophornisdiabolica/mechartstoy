@@ -452,7 +452,7 @@ const TROOPER_H = 12;
 
 /** Pixel-art soldier, two walk frames side by side. Coloured per faction. */
 /** What an infantry sprite carries: a rifle, an AT launcher on the shoulder, a mortar tube, a flamethrower and its fuel tank, or an engineer's wrench (with a hard hat). */
-type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'beam';
+type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'beam' | 'hmg';
 
 /** Townsfolk's clothes (see game/towns.ts): shirt, hair or hat, and trousers. */
 const TOWN_CLOTHES: Record<string, [string, string, string]> = {
@@ -538,6 +538,10 @@ function trooperSheet(faction: number, kit: Kit): THREE.CanvasTexture {
       px(0, 3, 1, 4, '#b0451c'); // fuel tank on the back
       px(5, 5, 2, 1, '#333'); // flame gun
       px(7, 5, 1, 1, '#ff8a2a');
+    } else if (kit === 'hmg') {
+      px(0, 3, 1, 4, '#6a6040'); // ammo box on the back
+      px(4, 5, 4, 1, '#2a2a2a'); // heavy machine gun
+      px(5, 6, 1, 1, '#b08a3a'); // its belt
     } else if (kit === 'beam') {
       px(0, 3, 1, 3, '#d8dde2'); // power cell on the back
       px(4, 5, 3, 1, '#e8ecef'); // long white beam rifle
@@ -1218,6 +1222,7 @@ registerModel('mortar', (faction) => infantry(faction, 'mortar'));
 registerModel('flameTrooper', (faction) => infantry(faction, 'flamer'));
 registerModel('cryoTrooper', (faction) => infantry(faction, 'cryo'));
 registerModel('beamTrooper', (faction) => infantry(faction, 'beam'));
+registerModel('gunner', (faction) => infantry(faction, 'hmg'));
 registerModel('droneOperator', (faction) => infantry(faction, 'operator'));
 registerModel('engineer', (faction) => infantry(faction, 'wrench'));
 // Townsfolk (see game/towns.ts): three sets of everyday clothes, and the militia.
@@ -1314,6 +1319,67 @@ registerModel('citadel', (faction) => {
     return leg;
   });
   return setRig(root, { turret, ...walker(legs, body, 1.6, 0.3), ...mounted('citadel', root, turret) });
+});
+
+/** Quartermaster's crates and drums. */
+const CRATE = 0x7a6a44;
+
+// Quartermaster: a long tank with a heavy gun and ammunition boxes strapped to its rear deck.
+registerModel('heavyTank', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...tracks(2.6, 0.45, 0.5, 0.68));
+  root.add(box(2.4, 0.5, 1.25, primary, 0, 0.7, 0));
+  root.add(box(0.5, 0.28, 1.31, secondary, 1.0, 0.58, 0)); // glacis
+  for (const z of [-0.35, 0.35]) root.add(box(0.4, 0.28, 0.45, CRATE, -0.95, 1.09, z)); // ammo boxes
+  const turret = new THREE.Group();
+  turret.position.set(-0.15, 0.95, 0);
+  turret.add(box(1.15, 0.48, 1.0, primary, 0, 0.24, 0));
+  turret.add(box(0.5, 0.14, 0.64, secondary, -0.22, 0.55, 0));
+  const gun = barrelPivot('heavyTank', turret);
+  gun.add(box(1.6, 0.17, 0.17, DARK, 0.8, 0, 0));
+  gun.add(box(0.2, 0.24, 0.24, METAL, 1.6, 0, 0)); // muzzle brake
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('heavyTank', root, turret, [gun]) });
+});
+
+// Quartermaster: a canvas-topped lorry full of crates, with a rifleman's gun on the cab.
+registerModel('supplyTruck', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...wheels([-0.6, 0.6], 0.46, 0.44));
+  root.add(box(1.9, 0.25, 0.86, METAL, 0, 0.5, 0));
+  root.add(box(0.6, 0.55, 0.84, primary, 0.62, 0.88, 0)); // cab
+  root.add(box(0.06, 0.25, 0.6, GLASS, 0.93, 0.98, 0));
+  root.add(box(1.15, 0.5, 0.82, CRATE, -0.38, 0.87, 0)); // crates in the bed
+  root.add(box(1.2, 0.1, 0.9, secondary, -0.38, 1.17, 0)); // canvas over them
+  const turret = new THREE.Group();
+  turret.position.set(0.55, 1.15, 0);
+  turret.add(cylinder(0.2, 0.24, 0.1, 8, METAL, 0, 0.04, 0));
+  turret.add(box(0.1, 0.18, 0.1, DARK, 0, 0.17, 0));
+  const gun = barrelPivot('supplyTruck', turret);
+  gun.add(box(0.3, 0.12, 0.14, DARK, 0.03, 0.01, 0));
+  gun.add(box(0.58, 0.06, 0.06, DARK, 0.26, 0, 0));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('supplyTruck', root, turret, [gun]) });
+});
+
+// Quartermaster's super unit: a huge tank with twin heavy guns and racks of shells on its sides.
+registerModel('marshal', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...tracks(3.8, 0.6, 0.7, 1.05));
+  root.add(box(3.6, 0.75, 1.9, primary, 0, 1.0, 0));
+  root.add(box(0.6, 0.35, 1.96, secondary, 1.55, 0.82, 0)); // glacis
+  for (const z of [-1.08, 1.08]) root.add(box(1.6, 0.4, 0.16, CRATE, -0.6, 1.1, z)); // shell racks
+  const turret = new THREE.Group();
+  turret.position.set(-0.2, 1.4, 0);
+  turret.add(box(1.9, 0.75, 1.6, primary, 0, 0.37, 0));
+  turret.add(box(0.8, 0.18, 1.1, secondary, -0.4, 0.83, 0));
+  const gun = barrelPivot('marshal', turret);
+  for (const z of [-0.3, 0.3]) gun.add(box(2.2, 0.2, 0.2, DARK, 1.1, 0, z));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('marshal', root, turret, [gun]) });
 });
 
 /** Lumen's lenses and emitters: warm white light. */

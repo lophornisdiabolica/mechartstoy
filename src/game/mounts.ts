@@ -114,6 +114,10 @@ export const MOUNTS: Record<string, Mount> = {
   shardTank: { turret: [-0.1, 0.83, 0], pivot: [0.4, 0.22, 0], muzzles: [[1.3, 0, 0]], elev: GUN },
   freezerTruck: { turret: [-0.7, 0.62, 0], pivot: [0.05, 0.36, 0], muzzles: [[0.66, 0, 0]], elev: [0, 1.1], rest: 0.6 },
   glacier: { turret: [0, 3.25, 0], muzzles: pair(1.55, 0.55, 1.22) },
+  // Quartermaster.
+  heavyTank: { turret: [-0.15, 0.95, 0], pivot: [0.5, 0.25, 0], muzzles: [[1.7, 0, 0]], elev: GUN },
+  supplyTruck: { turret: [0.55, 1.15, 0], pivot: [0, 0.25, 0], muzzles: [[0.55, 0, 0]], elev: AA },
+  marshal: { turret: [-0.2, 1.4, 0], pivot: [0.7, 0.35, 0], muzzles: pair(2.2, 0, 0.3), elev: GUN },
   // Lumen.
   beamWalker: { turret: [0, 1.85, 0], muzzles: [[1.25, 0, 0]] },
   haloTruck: { turret: [0.55, 1.15, 0], pivot: [0, 0.25, 0], muzzles: [[0.5, 0, 0]], elev: AA },

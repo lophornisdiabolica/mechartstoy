@@ -1,6 +1,6 @@
 import type { Pools } from '../game/pools';
 import { ComponentType, Entity } from '../core/ecs';
-import { Armed, Arsenal, Magazine, Shield, Veiled, Building, Tilt, Collider, Construction, Faction, Guard, Health, Mover, OutpostPart, Producer, Renderable, Rubble, Transform, Unit, Wreck } from '../game/components';
+import { Armed, Arsenal, Cargo, Magazine, Shield, Veiled, Building, Tilt, Collider, Construction, Faction, Guard, Health, Mover, OutpostPart, Producer, Renderable, Rubble, Transform, Unit, Wreck } from '../game/components';
 import { GameEvents } from '../game/context';
 import { Command, Game, SIM_HZ } from '../game/game';
 import { BattleSettings } from '../game/settings';
@@ -36,7 +36,7 @@ import { Readiness, readinessOf } from '../game/readiness';
  * change to show (Health.lastHit is replaced on every hit). Transform is
  * packed separately.
  */
-const COPIED: ComponentType<unknown>[] = [Faction, Renderable, Unit, Building, Collider, Guard, OutpostPart, Armed, Health, Construction, Wreck, Rubble, Producer, Arsenal, Shield, Veiled, Magazine];
+const COPIED: ComponentType<unknown>[] = [Faction, Renderable, Unit, Building, Collider, Guard, OutpostPart, Armed, Health, Construction, Wreck, Rubble, Producer, Arsenal, Shield, Veiled, Magazine, Cargo];
 /**
  * Numbers per entity in a Pose: id, x, y, z, heading, Armed.aim and
  * Armed.elev (NaN if unarmed), and Tilt.pitch and Tilt.roll (NaN for what

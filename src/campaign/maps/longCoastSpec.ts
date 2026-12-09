@@ -32,7 +32,7 @@ const ROWS: Row[] = [
   ['bastion', 'Gilded Directorate', 'bastion', null, 'highland', 525, 180, 'cautious'],
   ['skyline', 'Ivory Compact', 'skyline', null, 'temperate', 600, 300, 'balanced'],
   ['tidewater', 'Teal Concord', 'tidewater', null, 'coast', 430, 572, 'cautious'],
-  ['quartermaster', 'Khaki Commissariat', 'armour', 'Quartermaster', 'temperate', 520, 375, 'cautious', 0xa39463],
+  ['quartermaster', 'Khaki Commissariat', 'quartermaster', null, 'temperate', 520, 375, 'cautious', 0xa39463],
   ['railhead', 'Copper Combine', 'armour', 'Railhead', 'temperate', 535, 490, 'balanced', 0xb87333],
   ['sapper', 'Ochre Corps', 'legion', 'Sapper', 'temperate', 615, 520, 'cautious', 0xc49a3a],
   ['salvo', 'Vermilion Command', 'skyline', 'Salvo', 'desert', 950, 370, 'aggressive', 0xe0442e],

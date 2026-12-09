@@ -1,5 +1,5 @@
 import { Entity, System, World } from '../../core/ecs';
-import { Ai, Ammo, Armed, Magazine, Building, Construction, FallingBack, Faction, GroundFollow, Guard, Health, Leaving, Mover, Nomad, Rearguard, Targetable, Transform, Unit } from '../components';
+import { Ai, Ammo, Armed, Cargo, Magazine, Building, Construction, FallingBack, Faction, GroundFollow, Guard, Health, Leaving, Mover, Nomad, Rearguard, Targetable, Transform, Unit } from '../components';
 import { SimContext } from '../context';
 import { CAPTURE_RADIUS, Outpost } from '../outposts';
 import { objectiveIn } from '../spawn';
@@ -187,6 +187,12 @@ export function aiSystem(ctx: SimContext): System {
           const enemy = ctx.sides.target(faction, ctx.offensive.attack(faction, world.time));
           const face = enemy !== null ? ctx.field.baseSites[enemy] : { x: t.x, z: t.z };
           moveTo(mover, t, home.x + ai.rallyOffsetX * 0.3, home.z + ai.rallyOffsetZ * 0.3, face.x, face.z);
+          continue;
+        }
+        // A supply truck that has handed out all it carried: back to a dump or home to load up (see magazines.ts).
+        if (world.get(e, Cargo)?.reloading) {
+          const at = supplyPoint(world, ctx, faction, t.x, t.z, true);
+          moveTo(mover, t, at.x + ai.rallyOffsetX * 0.2, at.z + ai.rallyOffsetZ * 0.2, at.x, at.z);
           continue;
         }
         // Nearly out of ground ammunition: back to the nearest supply, fighting only what it passes (see magazines.ts).

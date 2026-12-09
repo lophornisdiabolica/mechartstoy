@@ -506,6 +506,20 @@ A map style re-roll gives most maps a trait or two (the link key is
     see-through. Its factory turns out ghost tanks in place of plain ones,
     and strike jets in place of scout copters. Super unit: the Eclipse, a
     walker breathing out haze over the army that walks with it.
+  - *Quartermaster:* ground ammunition (`game/magazines.ts`), in Khaki
+    Commissariat colours. Gunners (heavy machine guns, squads of three
+    with an AT trooper), heavy gun tanks and the Marshal carry so many
+    trigger pulls: over half full they fire 1.4 times as often, under a
+    quarter they fire slower, and under 15% they break off to the nearest
+    supply truck or dump (or home) and come back once full. Supply trucks
+    follow the army and top up every magazine within 7 units, carry 40
+    rounds, and drive back to a dump or home to load up when they're
+    empty. Its engineers put up **forward dumps** (two at most): one a
+    third of the way to the enemy, then behind outposts it holds. Its
+    **supply depot** turns out heavy gun tanks and supply trucks and feeds
+    the base. Enemy Commanders hunt supply trucks that are feeding guns
+    firing on them, like long-range artillery. Super unit: the Marshal, a
+    twin-gunned heavy tank that goes through shells fastest of all.
   - *Lumen:* beams that build up (`game/beams.ts`), in Argent Synod
     colours. Beam troopers (squads of three with an AT trooper) and beam
     walkers fire quick pulses of a thin white-gold beam; held on the same

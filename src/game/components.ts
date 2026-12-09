@@ -545,6 +545,14 @@ export interface Magazine {
 }
 export const Magazine = defineComponent<Magazine>('Magazine');
 
+/** Rounds a supply truck has left to hand out (see UnitDef.resupplies.load and magazines.ts); `reloading` while it drives back for more. */
+export interface Cargo {
+  left: number;
+  max: number;
+  reloading: boolean;
+}
+export const Cargo = defineComponent<Cargo>('Cargo');
+
 /** A shot-down aircraft still flying on as it falls: it explodes where it hits the ground. */
 export interface Falling {
   vx: number;

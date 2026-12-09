@@ -1,6 +1,6 @@
 import { Entity, World } from '../../core/ecs';
 import { MOVE_RULES } from '../../world/moveClasses';
-import { Ai, Armed, Faction, Guard, Health, Mover, Targetable, Transform, Unit } from '../components';
+import { Ai, Armed, Faction, Guard, Health, Magazine, Mover, Targetable, Transform, Unit } from '../components';
 import { SimContext } from '../context';
 import { fightingStrength } from '../offensive';
 import { MAP_SIZES } from '../settings';
@@ -10,7 +10,10 @@ import * as D from '../../core/dmath';
  * Hunting the guns. A howitzer or rocket truck shelling a side from far
  * behind its own lines (spotted for by a scout copter or a comms array, out
  * of reach of anything at the front) is something a Commander can do
- * something about: it sends a few of its fastest squads off to kill it. If
+ * something about: it sends a few of its fastest squads off to kill it.
+ * A supply truck keeping enemy guns fed (UnitDef.resupplies with a load,
+ * Quartermaster's; see magazines.ts) is hunted the same way: hunters slip
+ * round the front to catch it, and the guns it fed run dry. If
  * the enemy's army stands between them and the gun, they swing wide round
  * one side first and come at it from the flank; once there, they charge the
  * gun, and shoot it before anything else in reach (see targeting.ts).
@@ -19,6 +22,9 @@ import * as D from '../../core/dmath';
  * long. A side runs one hunt at a time, and an attack on its base, the
  * rally flag or a stance other than auto call it off, like every other job.
  */
+
+/** How far past a supply truck's ring the guns it's feeding may be. */
+const FEED_SLACK = 6;
 
 /** Artillery with at least this much range counts as a long-range gun worth hunting. */
 const LONG_RANGE = 18;
@@ -125,6 +131,19 @@ function oursNear(world: World, ctx: SimContext, side: number, x: number, z: num
   return found;
 }
 
+/** Whether a supply truck is feeding guns that have been firing on `side` (see FIRING_WITHIN). */
+function feeding(world: World, ctx: SimContext, truck: Entity, side: number, radius: number, time: number): boolean {
+  const t = world.req(truck, Transform);
+  const own = world.req(truck, Faction).id;
+  let found = false;
+  ctx.grid.forEachNear(t.x, t.z, radius, (other) => {
+    if (found || other === truck || world.get(other, Faction)?.id !== own || !world.has(other, Magazine)) return;
+    const a = world.get(other, Armed);
+    if (a && a.firedOn !== null && time - a.firedAt <= FIRING_WITHIN && ctx.sides.allied(a.firedOn, side)) found = true;
+  });
+  return found;
+}
+
 export class Hunts {
   hunts: Hunt[] = [];
   private bySquad = new Map<number, Hunt>();
@@ -214,10 +233,14 @@ export class Hunts {
       if (!ctx.sides.hostile(side, f) || world.has(e, Guard)) continue;
       const def = world.req(e, Unit).def;
       const armed = world.req(e, Armed);
-      if (def.role !== 'artillery' || armed.weapon.range < LONG_RANGE) continue;
       const move = world.req(e, Mover).move;
       if (move === 'naval' || MOVE_RULES[move].flies) continue;
-      if (time - armed.firedAt > FIRING_WITHIN || armed.firedOn === null || !ctx.sides.allied(armed.firedOn, side)) continue;
+      if (def.resupplies?.load) {
+        if (!feeding(world, ctx, e, side, def.resupplies.radius + FEED_SLACK, time)) continue;
+      } else {
+        if (def.role !== 'artillery' || armed.weapon.range < LONG_RANGE) continue;
+        if (time - armed.firedAt > FIRING_WITHIN || armed.firedOn === null || !ctx.sides.allied(armed.firedOn, side)) continue;
+      }
       const t = world.req(e, Transform);
       if (oursNear(world, ctx, side, t.x, t.z, ALREADY_ON)) continue;
       // Not into its base: that's what attacks are for.

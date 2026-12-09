@@ -386,6 +386,20 @@ export const BUILDING_DEFS = {
     rebuildDelay: 40,
     buildTime: 10,
   },
+  // Quartermaster: turns out supply trucks and heavy gun tanks, and hands out ammunition round itself.
+  depot: {
+    id: 'depot',
+    name: 'Supply Depot',
+    model: 'bld:depot',
+    hp: 800,
+    armor: 7,
+    radius: 2.6,
+    height: 2.8,
+    production: { table: [{ unit: 'heavyTank', weight: 1, count: 1 }, { unit: 'supplyTruck', weight: 0.7, count: 1 }], interval: 32 },
+    resupplies: { radius: 10, rate: 3 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
   // Rime: turns out freezer trucks and shard tanks, and keeps the ground round it frozen.
   cryoPlant: {
     id: 'cryoPlant',
@@ -725,6 +739,20 @@ export const BUILDING_DEFS = {
     field: true,
     rebuildDelay: 0,
     buildTime: 12,
+  },
+  // Quartermaster's engineers: stacked crates and drums behind the line, where trucks load up and units resupply.
+  ammoDump: {
+    id: 'ammoDump',
+    name: 'Forward Dump',
+    model: 'bld:ammoDump',
+    hp: 380,
+    armor: 4,
+    radius: 1.5,
+    height: 1.2,
+    resupplies: { radius: 9, rate: 2 },
+    field: true,
+    rebuildDelay: 0,
+    buildTime: 8,
   },
   // Skyline's engineers: a pad at an outpost its side holds, where aircraft rearm without flying all the way home.
   helipad: {

@@ -58,6 +58,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'One growing monster and its cult. The cultists, zealots and improvised trucks are weak, and mostly buy time for the Leviathan to eat wrecks and grow. Kill it young and the doctrine has little left; let it grow and it becomes a giant.',
   lumen:
     'Light that builds up. Its beams start thin and grow brighter and deadlier the longer they stay on one target, so it melts what holds still and wastes its heat on what scatters. Its halo trucks shoot down shells and aircraft, so artillery struggles against it; energy domes soak its beams.',
+  quartermaster:
+    'Firepower on a supply line. Its guns fire fast while the supply trucks keep up and falter when they don\'t, so it is strongest in a steady push close to its dumps. Get round its front and catch the trucks, and its heavy guns run dry.',
   bastionSpider:
     'Bastion as usual, with its Siege Spider in place of the Fortress Walker: a giant howitzer that spots for itself and climbs over buildings to find a firing spot.',
 };
@@ -183,6 +185,10 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   beamWalker: 'A two-legged walker with a focus beam. Weak when it opens up, it burns through a tank it is allowed to hold.',
   haloTruck: 'Follows the army with a laser that brings down aircraft and a ring of lasers that burns lobbed shells out of the air.',
   sunspire: 'Lumen’s super unit: a tall walker with a great lens on its mast, whose long beam builds up further than any other.',
+  gunner: 'Infantry with a belt-fed heavy machine gun: it chatters while supplied and slows when the belts run low.',
+  heavyTank: 'A slow tank with a heavy cannon and a magazine to match: it fires half again as fast while the trucks keep it supplied.',
+  supplyTruck: 'Follows the army handing out ammunition, then drives back to a dump or the base to load up. Lightly built: catch the trucks and the guns run dry.',
+  marshal: 'Quartermaster’s super unit: a twin-gunned heavy tank that goes through shells fastest of all, and slows to a crawl without its trucks.',
   pilgrimTruck: 'A rusty pilgrim truck with a gun in the bed.',
   harpoonTractor: 'A farm tractor with a whaling harpoon gun on its bonnet: a slow, heavy shot for vehicles.',
   leviathan: 'The doctrine’s whole hope: a creature that hatches small, wades through water and eats wrecks to grow bigger, tougher and harder-hitting.',

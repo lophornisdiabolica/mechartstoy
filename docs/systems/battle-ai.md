@@ -27,7 +27,9 @@ reads the battle, so its decisions take effect next tick.
   any order): a unit with `retreats` falls back to mend when beaten
   (`retreat.ts`), and a unit with a ground `magazine` that is nearly dry
   drops back to the nearest supply truck or dump of its side, or its base,
-  and returns once full (`magazines.ts`). Both fight only what they pass.
+  and returns once full (`magazines.ts`); a supply truck that has handed
+  out its load drives back to the nearest dump or its base to load up.
+  They fight only what they pass.
 - **When to attack** (`game/offensive.ts`). With the default *readiness*
   timing, each team masses at home until it fields at least 70% of its unit
   cap and its army outweighs the defence at the enemy base (units and
@@ -113,7 +115,10 @@ reads the battle, so its decisions take effect next tick.
   base with both from the first minute out-produced everyone and won most
   wet-map battles early, while an inland base has to dig for its dock. Legion also puts a pair of walls out in front of each trench
   line, and Skyline puts up forward helipads behind outposts it holds,
-  where its aircraft rearm. Everyone else throws timber bridges across an
+  where its aircraft rearm. Quartermaster puts up forward dumps in the
+  same way (two at most, sharing the count): the first a third of the way
+  toward the nearest enemy, then behind outposts it holds, where its supply
+  trucks load up and its units resupply. Everyone else throws timber bridges across an
   enemy Tidewater's canals where one cuts the land way to the enemy to
   80% or less (two at most per side): a bridge comes down after ten
   minutes, or when enemy shells landing on it have done 600 damage, and
@@ -149,7 +154,10 @@ reads the battle, so its decisions take effect next tick.
   beat what's guarding the gun) to kill it. If the enemy's army stands
   between them and the gun, they swing out round the quieter side first
   and come at it from the flank, not stopping to fight on the way; then
-  they charge the gun and shoot it before anything else in reach. One hunt
+  they charge the gun and shoot it before anything else in reach. A supply
+  truck (Quartermaster's) is hunted the same way while it's feeding guns
+  that have fired on the side in the last ten seconds, so hunters slip
+  round the front to catch the trucks and the guns they fed run dry. One hunt
   per side at a time; it ends when the gun dies, the hunters are spent, or
   after two and a half minutes. The plans overlay draws it as an arrow
   round the flank to the gun.

@@ -13,7 +13,7 @@ import type { BuildingDef } from './buildings';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'bastionSpider';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'bastionSpider';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -599,6 +599,28 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     signature: 'haloArray',
     waves: [{ unit: 'beamTrooper', weight: 4, count: 3, with: { unit: 'atTrooper', count: 1 } }, { unit: 'beamWalker', weight: 2, count: 1 }, { unit: 'haloTruck', weight: 1, count: 1 }],
   },
+  quartermaster: {
+    id: 'quartermaster',
+    name: 'Quartermaster',
+    blurb: 'Supply. Its gunners, heavy gun tanks and the Marshal carry their own ammunition: well supplied they fire half again as fast, running low they slow, and nearly dry they drop back to resupply. Supply trucks follow the army handing out rounds and shuttle back to load up, its engineers put up forward dumps behind the line to shorten the trip, and its supply depot feeds the base. Cut off the trucks and its guns falter. Super unit: the Marshal, a twin-gunned heavy tank that goes through shells fastest of all.',
+    caps: { infantry: 1, vehicle: 1.25 },
+    production: {
+      barracks: { table: [{ unit: 'gunner', weight: 3, count: 3, with: { unit: 'atTrooper', count: 1 } }, rifleSquad(4, 1)] },
+      hq: { table: [{ unit: 'gunner', weight: 1, count: 3, with: { unit: 'atTrooper', count: 1 } }] },
+      barracksBlock: { table: [{ unit: 'gunner', weight: 1, count: 3, with: { unit: 'atTrooper', count: 1 } }] },
+      factory: {
+        table: [
+          { unit: 'heavyTank', weight: 3, count: 1 },
+          { unit: 'supplyTruck', weight: 1.6, count: 1 },
+          { unit: 'flakTank', weight: 1, count: 1 },
+          { unit: 'scout', weight: 0.8, count: 1 },
+        ],
+      },
+      mechbay: { table: [{ unit: 'marshal', weight: 1, count: 1 }] },
+    },
+    signature: 'depot',
+    waves: [{ unit: 'gunner', weight: 4, count: 3, with: { unit: 'atTrooper', count: 1 } }, { unit: 'heavyTank', weight: 2, count: 1 }, { unit: 'supplyTruck', weight: 1, count: 1 }],
+  },
 
 
 
@@ -623,7 +645,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];
