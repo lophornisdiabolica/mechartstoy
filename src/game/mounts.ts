@@ -52,9 +52,9 @@ export const MOUNTS: Record<string, Mount> = {
   // Walkers: the torso turns, and the guns are fixed in it (legs take the slopes, the body stays level).
   strider: { turret: [0, 1.55, 0], muzzles: pair(0.85, -0.08, 0.45) },
   titan: { turret: [0, 2.8, 0], muzzles: pair(0.43, 1.35, 1.0) },
-  fortress: { turret: [0, 2.9, 0], muzzles: pair(2.2, 0.45, 0.6), salvo: 'together' },
-  warhound: { turret: [0, 2.25, 0], muzzles: pair(1.5, 0.3, 0.85) },
-  juggernaut: { turret: [0, 3.25, 0], muzzles: pair(0.55, 1.75, 1.25) },
+  fortress: { turret: [0, 2.575, 0], muzzles: [[3.45, 1.67, 0]] },
+  warhound: { turret: [0, 2.73, 0], muzzles: pair(1.5, -0.1, 0.72) },
+  juggernaut: { turret: [0, 3.98, 0], muzzles: pair(0.755, 1.3, 1.42) },
   cinderWalker: { turret: [0, 1.5, 0], muzzles: pair(1.31, 0.05, 0.45), salvo: 'together' },
   inferno: { turret: [0.8, 3.2, 0], muzzles: pair(1.57, 0.12, 0.35), salvo: 'together' },
   flakWalker: {
@@ -110,29 +110,29 @@ export const MOUNTS: Record<string, Mount> = {
   // Aegis and Rime.
   domeTruck: { turret: [0.55, 1.15, 0], pivot: [0, 0.25, 0], muzzles: [[0.55, 0, 0]], elev: AA },
   lanceWalker: { turret: [0, 1.75, 0], muzzles: [[1.5, 0, -0.5]] },
-  citadel: { turret: [0, 3.1, 0], muzzles: pair(1.6, 0.5, 1.2) },
+  citadel: { turret: [0, 3.1, 0], muzzles: pair(1.59, 0.6, 1.25) },
   shardTank: { turret: [-0.1, 0.83, 0], pivot: [0.4, 0.22, 0], muzzles: [[1.3, 0, 0]], elev: GUN },
   freezerTruck: { turret: [-0.7, 0.62, 0], pivot: [0.05, 0.36, 0], muzzles: [[0.66, 0, 0]], elev: [0, 1.1], rest: 0.6 },
-  glacier: { turret: [0, 3.25, 0], muzzles: pair(1.55, 0.55, 1.22) },
+  glacier: { turret: [0, 3.25, 0], muzzles: [[2.9, 0.6, 0.15]] },
   // Sabre. Its melee weapons' "muzzles" are the tips of the blades; each gun on a mount of its own is
   // keyed by its model and '#' (see UnitDef.mounts), and sits on top of the body, where the torso turns.
   duelist: { turret: [0, 1.2, 0], muzzles: [[1.13, 0, -0.36]] },
   'duelist#gun': { turret: [0.05, 1.22, 0.38], muzzles: [[0.51, 0, 0]] },
   reaver: { turret: [-0.15, 1.03, 0], muzzles: [[2.82, 0.32, 0]] },
   'reaver#mg': { turret: [0.85, 1.1, 0.36], muzzles: [[0.5, 0.1, 0]] },
-  colossus: { turret: [0, 3.25, 0], muzzles: pair(1.6, 0.4, 1.25) },
-  'colossus#rockets': { turret: [0, 4.85, 0], muzzles: pair(0.61, 0.45, 0.25), salvo: 'alternate' },
+  colossus: { turret: [0, 2.7, 0], muzzles: pair(1.05, -0.88, 1.5) },
+  'colossus#rockets': { turret: [-0.55, 4.37, 0], muzzles: pair(0.61, 0.45, 0.25), salvo: 'alternate' },
   // Cipher.
   hackVan: { turret: [-0.4, 1.28, 0], pivot: [0, 0.3, 0], muzzles: [[0.35, 0, 0]], elev: [-0.2, 0.9], rest: 0.4 },
   'hackVan#gun': { turret: [0.5, 1.22, 0], muzzles: [[0.55, 0.26, 0]] },
   jammer: { turret: [0, 1.6, 0], muzzles: pair(0.95, -0.05, 0.42) },
-  overmind: { turret: [0, 3.1, 0], muzzles: pair(1.6, 0.5, 1.2) },
-  'overmind#array': { turret: [-0.3, 4.75, 0], muzzles: [[0.75, 0.35, 0]] },
+  overmind: { turret: [0, 3.1, 0], muzzles: pair(1.4, 0.2, 0.9) },
+  'overmind#array': { turret: [-0.8, 5.15, 0], muzzles: [[0.75, 0.35, 0]] },
   'bld:uplinkMast': { turret: [0, 4.2, 0], pivot: [0, 0.3, 0], muzzles: [[0.55, 0, 0]], elev: [-0.6, 0.6], rest: 0.2 },
   // Veil.
   smokeTruck: { turret: [-0.7, 0.62, 0], pivot: [0.05, 0.4, 0], muzzles: [[0.73, 0, 0]], elev: [0, 1.1], rest: 0.6 },
   ghostTank: { turret: [-0.1, 0.8, 0], pivot: [0.4, 0.2, 0], muzzles: [[1.3, 0, 0]], elev: GUN },
-  eclipse: { turret: [0, 3.1, 0], muzzles: pair(1.6, 0.5, 1.2) },
+  eclipse: { turret: [0, 3.1, 0], muzzles: pair(1.3, 0.45, 1.05) },
   'frostTower#mortar': { turret: [0, 2.32, 0], pivot: [0, 0.2, 0], muzzles: [[0.45, 0, 0]], elev: [0.3, 1.2], rest: 0.8 },
   // Zenith.
   beaconRunner: { turret: [0.3, 0.56, 0], muzzles: [[0.5, 0.24, 0]] },
