@@ -33,7 +33,8 @@ reads the battle, so its decisions take effect next tick.
   go where the guns went and spread over the army; a supply truck that has handed
   out its load drives back to the nearest dump or its base to load up,
   and a boarding crew (or a boarding buggy with a crew aboard) with a
-  vehicle picked out runs straight at it (`corsair.ts`). Until then a
+  vehicle picked out runs straight at it (`corsair.ts`); nobody shoots a
+  vehicle their own side's boarders are fighting aboard (`targeting.ts`). Until then a
   boarding buggy is support that tags along behind a harpoon truck
   (`UnitDef.escorts.follows`).
   They fight only what they pass.
@@ -120,7 +121,9 @@ reads the battle, so its decisions take effect next tick.
   digging toward it, come before any other job, whichever engineer is
   nearest. A base that starts with a dock gets no hover pad: a coastal
   base with both from the first minute out-produced everyone and won most
-  wet-map battles early, while an inland base has to dig for its dock. Legion also puts a pair of walls out in front of each trench
+  wet-map battles early, while an inland base has to dig for its dock.
+  Corsair builds a dock too, but only on a shore that's already there (no
+  basin, no canals, no hover pad). Legion also puts a pair of walls out in front of each trench
   line, and Skyline puts up forward helipads behind outposts it holds,
   where its aircraft rearm. Quartermaster puts up forward dumps in the
   same way (two at most, sharing the count): the first a third of the way

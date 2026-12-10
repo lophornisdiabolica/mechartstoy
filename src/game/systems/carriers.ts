@@ -1,5 +1,5 @@
 import { Entity, System, World } from '../../core/ecs';
-import { Ai, Armed, Boarder, Carrier, Faction, Transform, Unit } from '../components';
+import { Ai, Armed, Boarder, BoardFight, Carrier, Faction, Transform, Unit } from '../components';
 import { SimContext } from '../context';
 import { canBuild, countByCategory, capCost } from '../caps';
 import { newSquad, spawnUnit } from '../spawn';
@@ -111,4 +111,27 @@ export function dropSquad(world: World, ctx: SimContext, e: Entity, counts = cou
   c.loaded = false;
   c.reloadAt = world.time + carries.every;
   return true;
+}
+
+/**
+ * A vehicle wrecked with a boarding party fighting aboard (see corsair.ts):
+ * the boarders still alive jump clear round it and fight on on foot.
+ */
+export function bailOut(world: World, ctx: SimContext, e: Entity): void {
+  const fight = world.get(e, BoardFight);
+  world.remove(e, BoardFight);
+  const def = fight ? ctx.units[fight.unit as UnitId] : undefined;
+  if (!fight || !def) return;
+  const t = world.req(e, Transform);
+  const r = (world.get(e, Unit)?.def.radius ?? 1) + 0.8;
+  const squad = newSquad(ctx);
+  const out: UnitId[] = [];
+  fight.crewIds.forEach((_, i) => {
+    const a = t.heading + Math.PI * 0.5 + (i * Math.PI * 2) / fight.crewIds.length;
+    const spot = spawnSpot(ctx, t.x + D.cos(a) * r, t.z + D.sin(a) * r, def.radius);
+    if (!spot) return;
+    spawnUnit(world, ctx, def, fight.faction, spot.x, spot.z, squad);
+    out.push(def.id as UnitId);
+  });
+  if (out.length) recordSquad(ctx, squad, fight.faction, out);
 }

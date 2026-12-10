@@ -16,6 +16,10 @@ history, not a baseline.
 
 ---
 
+### 2026-12-10 · Corsair round 3: fighting aboard (branch `-n2lmp1-corsair`) · cloud · 4 × 24 battles
+
+`npm run sims -- --latin --involving corsair --only 1v1 --niche`. Boarders now climb in and fight the crew (corsair.ts), the prize yard makes buggies and harpoon trucks (no tanks), a shore dock adds gunboats. Vehicles boarded per battle ~3 -> 7.5, boarders lost per capture 19 -> 8.6, but win rate fell to 21% (17% with fewer factory buggies). Vehicle cap 1.2 and prize yard every 24 s (was 32): 46%, 7.7 boarded. Owed: PC full `--latin`.
+
 ### 2026-12-10 · Quartermaster round 2 (branch `-n2lmp1-quartermaster`) · cloud · 5 × 23 battles
 `--latin --involving quartermaster --only 1v1 --niche` (one battle against each doctrine). Before: 36% (depot every 24 s, trucks half a vehicle slot).
 Trucks as a fleet of 4 off the vehicle cap with 120 rounds, following the neediest gun; quad flak, rocket hauler, rotary Marshal, heavy-tank splash 2.4: 100% (guns 94% fed in fights).

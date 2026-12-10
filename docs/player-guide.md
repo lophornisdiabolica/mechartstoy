@@ -514,14 +514,23 @@ A map style re-roll gives most maps a trait or two (the link key is
     the factory, which hang back behind the harpoon trucks until a pinned
     or hurt enemy vehicle is within 18 units, then run in and drop the crew
     beside it (a crew whose buggy is wrecked under it jumps clear and goes
-    on on foot). The crew climbs aboard and,
-    after two and a half seconds alongside take one whose health is at or below 80%:
-    it turns Corsair colours, fights for Corsair from then on, and the crew
-    stays aboard. Above the line they keep trying. Super units, carriers,
+    on on foot). The crew climbs in, out of reach of the guns outside, and
+    fights the vehicle's own crew for it: every boarder inside pushes the
+    takeover on, and the defenders throw one out dead every few seconds,
+    faster the healthier the vehicle is. One crew of three takes a vehicle
+    at about 80% health or less; a fresh one needs a second crew in with
+    them. While the fight goes on the vehicle barely moves and its guns fire
+    slowly, and the boarders' own side holds its fire on it. A taken vehicle
+    turns Corsair colours, fights for Corsair from then on, and the survivors
+    stay aboard as its crew; if it's wrecked under them they jump clear.
+    Super units, carriers,
     engineers and outpost guards can't be pinned or boarded. Prizes count
     in the unit cap (harpoon trucks take only half a slot), so captures can push it over and stop it building
     more of that kind until it's back under. Its **prize yard** turns out
-    harpoon trucks and tanks. Its barracks turn out plain rifle squads.
+    boarding buggies and harpoon trucks. Its barracks turn out plain rifle
+    squads. Its engineers put up a dock on a shore near the base when there
+    is one, which launches light **gunboats** (a bow gun, thin hulls): they
+    patrol the water and don't board anything.
     Super unit: the Galleon, a warship's hull on two legs set back under
     its stern, with four deck cannons, that puts four boarders over the
     rail every 45 seconds.
