@@ -1702,7 +1702,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 4,
     // Lumen's anti-air: a quick laser that builds up on an aircraft like the other beams.
-    weapon: weapon({ name: 'Halo laser', range: 15, damage: 8, cooldown: 0.6, projectile: 'ray', speed: 140, spread: 0.02, muzzleHeight: 1.5, targets: 'both', ramps: { most: 1.8, time: 3 } }),
+    weapon: weapon({ name: 'Halo laser', range: 15, damage: 8, cooldown: 0.6, projectile: 'ray', speed: 140, spread: 0.02, muzzleHeight: 1.9, targets: 'both', ramps: { most: 1.8, time: 3 } }),
     // And the ring of lasers on its bed flicks shells out of the air over the army.
     pointDefence: { range: 13, reload: 0.9 },
     escorts: { alone: true, trail: 0.6 },
