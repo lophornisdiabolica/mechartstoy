@@ -1996,7 +1996,7 @@ export const UNIT_DEFS = {
     siege: true,
   },
   // Myriad: segmented centipedes (see segments.ts, myriad.ts). The front takes the whole unit's cap slot;
-  // hits on it take off the last segment while there are any, and (Death throes, a last shell from each dying segment, is a tech: see myriad.ts.)
+  // hits on it take off the last segment while there are any. (Death throes, a last shell from each dying segment, is a tech: see myriad.ts.)
   myriadling: {
     id: 'myriadling',
     name: 'Myriadling',
