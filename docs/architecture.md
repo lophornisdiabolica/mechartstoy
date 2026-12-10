@@ -77,8 +77,8 @@ them, and the order matters:
    down before projectiles move it), god powers, projectiles, then the map's
    live features (traits, rail, drawbridges, tides, floods, ice, sinking,
    wildfire) and lingering effects (fire, frost, smoke, hacking, Corsair's
-   harpoons and boarding, Patchwork's salvage and welding, Myriad's death
-   throes and body bridges, Railhead's track and trains, Tempest's wet ground
+   harpoons and boarding, Patchwork's salvage and welding, Myriad's body
+   bridges and death throes (a tech), Railhead's track and trains, Tempest's wet ground
    and rain).
 5. **Clean up and score**: death, wrecks, scrap, towns, outposts,
    construction, strength, conquest, the hill.
