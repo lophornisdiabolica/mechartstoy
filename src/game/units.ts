@@ -217,6 +217,12 @@ export interface UnitDef {
    * the cap stays one pool shared by every type in the category.
    */
   capCost?: number;
+  /**
+   * A small cap of its own instead of a share of its category's: at most
+   * this many alive per side (times its strength, see Sides.strength), and
+   * none of the category cap taken (Quartermaster's supply trucks).
+   */
+  fleet?: number;
   /** How it gets around (see moveClasses.ts). */
   move: MoveClass;
   role: Role;
@@ -1749,7 +1755,7 @@ export const UNIT_DEFS = {
     turretTurnRate: 6,
     // A heavy machine gun that eats belts: well fed it chatters, running dry it slows.
     weapon: weapon({ name: 'Heavy machine gun', range: 9, damage: 3, cooldown: 2, burst: 4, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 0.4 }),
-    magazine: { rounds: 24, fed: 1.4 },
+    magazine: { rounds: 24, fed: 1.2 },
     wreckTime: 0,
     siege: false,
   },
@@ -1769,8 +1775,8 @@ export const UNIT_DEFS = {
     sight: 18,
     turret: true,
     turretTurnRate: 1.6,
-    weapon: weapon({ name: 'Heavy cannon', range: 15, damage: 44, cooldown: 3.8, projectile: 'shell', speed: 32, splash: 1.6, spread: 0.05, muzzleHeight: 1.1 }),
-    magazine: { rounds: 16, fed: 1.4 },
+    weapon: weapon({ name: 'Heavy cannon', range: 15, damage: 40, cooldown: 3.8, projectile: 'shell', speed: 32, splash: 2.1, spread: 0.05, muzzleHeight: 1.1 }),
+    magazine: { rounds: 16, fed: 1.2 },
     wreckTime: 25,
     siege: false,
   },
@@ -1783,7 +1789,7 @@ export const UNIT_DEFS = {
     role: 'support',
     model: 'supplyTruck',
     // Little to it, and no gun: an enemy that gets round the line can stop the guns by catching the trucks.
-    hp: 130,
+    hp: 180,
     armor: 2,
     speed: 3.2,
     turnRate: 2.4,
@@ -1793,35 +1799,57 @@ export const UNIT_DEFS = {
     turretTurnRate: 4,
     // Unarmed: a weapon with no reach never finds a target, so it never fires.
     weapon: weapon({ name: 'Unarmed', range: 0, damage: 0, cooldown: 99, projectile: 'bullet', speed: 1, spread: 0, muzzleHeight: 1.2 }),
-    resupplies: { radius: 7, rate: 1.5, load: 40 },
-    // Half a vehicle slot: the trucks are support, not a share of the fighting army.
-    capCost: 0.5,
+    resupplies: { radius: 8, rate: 3, load: 120 },
+    // A few big trucks on a cap of their own, not a share of the fighting army's.
+    fleet: 4,
     escorts: { alone: true, trail: 0.9 },
     wreckTime: 15,
     siege: false,
   },
-  // Quartermaster's answer to aircraft and infantry: a short, stubby tank with a six-barrelled
-  // rotary autocannon that empties its magazine fastest of anything it fields.
-  gatlingTank: {
-    id: 'gatlingTank',
-    name: 'Gatling Tank',
+  // Quartermaster's flak: a big four-barrelled flak gun on a tank hull, fed from its own magazine.
+  quadFlak: {
+    id: 'quadFlak',
+    name: 'Quad Flak Tank',
     class: 'vehicle',
     category: 'vehicle',
     move: 'tracked',
     role: 'frontline',
-    model: 'gatlingTank',
-    hp: 160,
+    model: 'quadFlak',
+    hp: 170,
     armor: 5,
-    speed: 2.6,
-    turnRate: 1.7,
-    radius: 0.95,
+    speed: 2.5,
+    turnRate: 1.6,
+    radius: 1.05,
     sight: 18,
     turret: true,
-    turretTurnRate: 2.8,
-    weapon: weapon({ name: 'Rotary autocannon', range: 14, damage: 4, cooldown: 1.6, burst: 8, burstGap: 0.06, projectile: 'bullet', speed: 60, splash: 0.2, spread: 0.1, muzzleHeight: 1.2, targets: 'both' }),
-    magazine: { rounds: 80, fed: 1.4 },
+    turretTurnRate: 2.6,
+    weapon: weapon({ name: 'Quad flak cannon', range: 16, damage: 7, cooldown: 2.8, burst: 8, burstGap: 0.1, projectile: 'shell', speed: 40, splash: 1.3, spread: 0.12, muzzleHeight: 1.5, targets: 'both' }),
+    magazine: { rounds: 64, fed: 1.2 },
     wreckTime: 20,
     siege: false,
+  },
+  // Quartermaster: a big six-wheeled truck with an eight-tube rocket box. One salvo empties it, and
+  // then it needs the supply trucks (or a dump) before it can fire again.
+  rocketHauler: {
+    id: 'rocketHauler',
+    name: 'Rocket Hauler',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'wheeled',
+    role: 'frontline',
+    model: 'rocketHauler',
+    hp: 150,
+    armor: 3,
+    speed: 2.9,
+    turnRate: 1.8,
+    radius: 1.05,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 1.6,
+    weapon: weapon({ name: 'Rocket salvo', range: 22, minRange: 6, damage: 24, cooldown: 4, burst: 8, burstGap: 0.18, projectile: 'missile', speed: 20, splash: 1.5, spread: 0.12, arc: true, muzzleHeight: 1.6, targets: 'ground' }),
+    magazine: { rounds: 8, fed: 1 },
+    wreckTime: 18,
+    siege: true,
   },
   marshal: {
     id: 'marshal',
@@ -1839,9 +1867,10 @@ export const UNIT_DEFS = {
     sight: 22,
     turret: true,
     turretTurnRate: 1,
-    // Twin heavy guns that go through shells fast: kept fed, it fires half again as often; let the trucks fall behind and it crawls.
-    weapon: weapon({ name: 'Twin heavy guns', range: 18, damage: 55, cooldown: 3.2, burst: 2, burstGap: 0.3, projectile: 'shell', speed: 34, splash: 2, spread: 0.05, muzzleHeight: 1.9 }),
-    magazine: { rounds: 14, fed: 1.4 },
+    // A huge six-barrelled rotary cannon that goes through shells fastest of all: kept fed, it fires a fifth
+    // faster; let the trucks fall behind and it crawls.
+    weapon: weapon({ name: 'Rotary cannon', range: 18, damage: 24, cooldown: 3.2, burst: 8, burstGap: 0.08, projectile: 'shell', speed: 40, splash: 0.9, spread: 0.08, muzzleHeight: 1.9 }),
+    magazine: { rounds: 64, fed: 1.2 },
     wreckTime: 35,
     siege: true,
   },

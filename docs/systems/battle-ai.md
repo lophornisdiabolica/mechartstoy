@@ -27,7 +27,10 @@ reads the battle, so its decisions take effect next tick.
   any order): a unit with `retreats` falls back to mend when beaten
   (`retreat.ts`), and a unit with a ground `magazine` that is nearly dry
   drops back to the nearest supply truck or dump of its side, or its base,
-  and returns once full (`magazines.ts`); a supply truck that has handed
+  and returns once full (`magazines.ts`); a supply truck with rounds aboard
+  follows whichever allied gun with a magazine needs it most (emptiest,
+  then nearest, and not one another truck is already with), so the trucks
+  go where the guns went and spread over the army; a supply truck that has handed
   out its load drives back to the nearest dump or its base to load up.
   They fight only what they pass.
 - **When to attack** (`game/offensive.ts`). With the default *readiness*

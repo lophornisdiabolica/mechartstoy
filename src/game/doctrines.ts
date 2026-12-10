@@ -602,8 +602,8 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
   quartermaster: {
     id: 'quartermaster',
     name: 'Quartermaster',
-    blurb: 'Supply. Its gunners, heavy gun tanks, Gatling tanks and the Marshal carry their own ammunition: well supplied they fire half again as fast, running low they slow, and nearly dry they drop back to resupply. Unarmed supply trucks from its depot follow the army handing out rounds and shuttle back to load up, its engineers put up forward dumps behind the line to shorten the trip, and the depot feeds the base. Gatling tanks keep the sky clear, at a great cost in rounds. Cut off the trucks and its guns falter. Super unit: the Marshal, a twin-gunned heavy tank that goes through shells fastest of all.',
-    caps: { infantry: 1, vehicle: 1.25 },
+    blurb: 'Supply. Its gunners, heavy gun tanks, flak tanks, rocket haulers and the Marshal carry their own ammunition: well supplied they fire a fifth faster, running low they slow, and nearly dry they drop back to resupply. Unarmed supply trucks from its depot follow the army handing out rounds and shuttle back to load up, its engineers put up forward dumps behind the line to shorten the trip, and the depot feeds the base. Quad flak tanks keep the sky clear and rocket haulers empty their whole magazine in one salvo, both at a great cost in rounds. Cut off the trucks and its guns falter. Super unit: the Marshal, a heavy tank with a huge six-barrelled rotary cannon that goes through shells fastest of all.',
+    caps: { infantry: 1, vehicle: 1.05 },
     production: {
       barracks: { table: [{ unit: 'gunner', weight: 3, count: 3, with: { unit: 'atTrooper', count: 1 } }, rifleSquad(4, 1)] },
       hq: { table: [{ unit: 'gunner', weight: 1, count: 3, with: { unit: 'atTrooper', count: 1 } }] },
@@ -611,7 +611,8 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
       factory: {
         table: [
           { unit: 'heavyTank', weight: 4, count: 1 },
-          { unit: 'gatlingTank', weight: 1, count: 1 },
+          { unit: 'quadFlak', weight: 1, count: 1 },
+          { unit: 'rocketHauler', weight: 0.8, count: 1 },
           { unit: 'scout', weight: 0.8, count: 1 },
         ],
       },
