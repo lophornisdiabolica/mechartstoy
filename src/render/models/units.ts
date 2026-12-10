@@ -1481,7 +1481,7 @@ registerModel('chimera', (faction) => {
   body.add(box(0.9, 0.57, 0.7, RUST, -0.6, 0, 0.5)); // welded-on plates
   body.add(box(0.6, 0.4, 1.66, METAL, 0.9, -0.05, 0));
   const turret = new THREE.Group();
-  turret.position.y = 0.35;
+  turret.position.y = 0.27; // sat on the hull's top (0.275)
   turret.add(box(1.6, 0.7, 1.3, METAL, 0, 0.35, 0));
   turret.add(box(0.7, 0.2, 0.8, secondary, -0.2, 0.8, 0));
   turret.add(box(0.5, 0.72, 0.4, RUST, 0.3, 0.36, -0.46));
@@ -1497,9 +1497,11 @@ registerModel('chimera', (faction) => {
     body.add(leg.hip);
     return leg;
   });
+  // The rocket pod rides on a bracket welded to the hull's left side, clear of the turret and the leg.
+  body.add(box(0.44, 0.2, 0.5, DARK, -0.3, 0, -1.0));
   const pod = ownMount(root, 'chimera#rockets', (t) => {
     t.add(box(0.5, 0.2, 0.5, DARK, 0, 0.08, 0));
-    t.add(box(0.9, 0.45, 0.85, RUST, 0.1, 0.4, 0));
+    t.add(box(0.9, 0.45, 0.7, RUST, 0.1, 0.4, 0));
     for (const z of [-0.22, 0.22]) t.add(box(0.05, 0.32, 0.32, DARK, 0.575, 0.4, z));
   });
   body.add(pod.turret);
