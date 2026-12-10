@@ -1770,7 +1770,7 @@ export const UNIT_DEFS = {
     turretTurnRate: 6,
     // A heavy machine gun that eats belts: well fed it chatters, running dry it slows.
     weapon: weapon({ name: 'Heavy machine gun', range: 9, damage: 3, cooldown: 2, burst: 4, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 0.4 }),
-    magazine: { rounds: 24, fed: 1.2 },
+    magazine: { rounds: 8, fed: 1.35 },
     wreckTime: 0,
     siege: false,
   },
@@ -1791,7 +1791,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 1.6,
     weapon: weapon({ name: 'Heavy cannon', range: 15, damage: 40, cooldown: 3.8, projectile: 'shell', speed: 32, splash: 2.1, spread: 0.05, muzzleHeight: 1.1 }),
-    magazine: { rounds: 16, fed: 1.2 },
+    magazine: { rounds: 6, fed: 1.35 },
     wreckTime: 25,
     siege: false,
   },
@@ -1814,7 +1814,7 @@ export const UNIT_DEFS = {
     turretTurnRate: 4,
     // Unarmed: a weapon with no reach never finds a target, so it never fires.
     weapon: weapon({ name: 'Unarmed', range: 0, damage: 0, cooldown: 99, projectile: 'bullet', speed: 1, spread: 0, muzzleHeight: 1.2 }),
-    resupplies: { radius: 8, rate: 3, load: 120 },
+    resupplies: { radius: 6, rate: 1, load: 40 },
     // A few big trucks on a cap of their own, not a share of the fighting army's.
     fleet: 4,
     escorts: { alone: true, trail: 0.9 },
@@ -1838,8 +1838,8 @@ export const UNIT_DEFS = {
     sight: 18,
     turret: true,
     turretTurnRate: 2.6,
-    weapon: weapon({ name: 'Quad flak cannon', range: 16, damage: 7, cooldown: 2.8, burst: 8, burstGap: 0.1, projectile: 'shell', speed: 40, splash: 1.3, spread: 0.12, muzzleHeight: 1.5, targets: 'both' }),
-    magazine: { rounds: 64, fed: 1.2 },
+    weapon: weapon({ name: 'Quad flak cannon', range: 16, damage: 8, cooldown: 2.8, burst: 8, burstGap: 0.1, projectile: 'shell', speed: 40, splash: 1.3, spread: 0.12, muzzleHeight: 1.5, targets: 'both' }),
+    magazine: { rounds: 6, fed: 1.35 },
     wreckTime: 20,
     siege: false,
   },
@@ -1861,8 +1861,8 @@ export const UNIT_DEFS = {
     sight: 18,
     turret: true,
     turretTurnRate: 1.6,
-    weapon: weapon({ name: 'Rocket salvo', range: 22, minRange: 6, damage: 24, cooldown: 4, burst: 8, burstGap: 0.18, projectile: 'missile', speed: 20, splash: 1.5, spread: 0.12, arc: true, muzzleHeight: 1.6, targets: 'ground' }),
-    magazine: { rounds: 8, fed: 1 },
+    weapon: weapon({ name: 'Rocket salvo', range: 22, minRange: 6, damage: 30, cooldown: 4, burst: 8, burstGap: 0.18, projectile: 'missile', speed: 20, splash: 1.5, spread: 0.12, arc: true, muzzleHeight: 1.6, targets: 'ground' }),
+    magazine: { rounds: 1, fed: 1 },
     wreckTime: 18,
     siege: true,
   },
@@ -1885,7 +1885,7 @@ export const UNIT_DEFS = {
     // A huge six-barrelled rotary cannon that goes through shells fastest of all: kept fed, it fires a fifth
     // faster; let the trucks fall behind and it crawls.
     weapon: weapon({ name: 'Rotary cannon', range: 18, damage: 24, cooldown: 3.2, burst: 8, burstGap: 0.08, projectile: 'shell', speed: 40, splash: 0.9, spread: 0.08, muzzleHeight: 1.9 }),
-    magazine: { rounds: 64, fed: 1.2 },
+    magazine: { rounds: 8, fed: 1.35 },
     wreckTime: 35,
     siege: true,
   },

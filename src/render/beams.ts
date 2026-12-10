@@ -30,8 +30,8 @@ const MOST = 256;
 /** How far off the barrel's line (radians, across and up) a beam's target can be and still be drawn. */
 const OFF_LINE = 0.3;
 /** How much of the side's hull colour goes into the core and the glow (the rest is white). */
-const CORE_TINT = 0.3;
-const GLOW_TINT = 0.75;
+const CORE_TINT = 0.5;
+const GLOW_TINT = 0.9;
 
 const _a = new THREE.Vector3();
 const _b = new THREE.Vector3();
@@ -61,8 +61,8 @@ export class Beams {
     const material = (color: number, opacity: number) =>
       new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false });
     // Kept soft, so a beam doesn't draw the eye harder than other guns' fire.
-    this.core = new THREE.InstancedMesh(tube, material(0xffffff, 0.55), MOST);
-    this.glow = new THREE.InstancedMesh(tube, material(0xffffff, 0.14), MOST);
+    this.core = new THREE.InstancedMesh(tube, material(0xffffff, 0.48), MOST);
+    this.glow = new THREE.InstancedMesh(tube, material(0xffffff, 0.17), MOST);
     this.spot = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), material(0xffffff, 0.35), MOST);
     for (const m of [this.core, this.glow, this.spot]) {
       m.setColorAt(0, new THREE.Color(1, 1, 1));
