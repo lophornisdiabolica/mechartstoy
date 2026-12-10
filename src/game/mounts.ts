@@ -124,10 +124,11 @@ export const MOUNTS: Record<string, Mount> = {
   marshal: { turret: [-0.2, 1.4, 0], pivot: [0.7, 0.35, 0], muzzles: [[2.3, 0, 0]], elev: GUN },
   // Patchwork.
   salvageTruck: { turret: [0.55, 1.15, 0], pivot: [0, 0.25, 0], muzzles: [[0.55, 0, 0]], elev: AA },
-  chimera: { turret: [0, 3.25, 0], pivot: [0.7, 0.5, 0], muzzles: pair(1.9, 0, 0.35), elev: GUN },
-  'chimera#rockets': { turret: [-0.6, 4.5, 0], muzzles: pair(0.61, 0.4, 0.22), salvo: 'alternate' },
+  chimera: { turret: [0, 3.17, 0], pivot: [0.7, 0.5, 0], muzzles: pair(1.9, 0, 0.35), elev: GUN },
+  'chimera#rockets': { turret: [-0.3, 3.0, -1.45], muzzles: pair(0.61, 0.4, 0.22), salvo: 'alternate' },
   // Corsair.
-  harpoonTruck: { turret: [-0.55, 1.0, 0], pivot: [0, 0.32, 0], muzzles: [[1.2, 0, 0]], elev: GUN },
+  harpoonTruck: { turret: [-0.55, 1.2, 0], pivot: [0, 0.32, 0], muzzles: [[1.2, 0, 0]], elev: GUN },
+  gunboat: { turret: [0.55, 0.28, 0], pivot: [0, 0.28, 0], muzzles: [[0.695, 0, 0]], elev: [-0.15, 0.6], rest: 0.1 },
   boardingBuggy: { turret: [-0.52, 0.86, 0], pivot: [0, 0.1, 0], muzzles: [[0.45, 0, 0]], elev: GUN },
   galleon: { turret: [0.75, 3.85, 0], pivot: [0.4, 0.25, 0], muzzles: pair(1.0, 0, 0.35), elev: GUN },
   // Lumen.

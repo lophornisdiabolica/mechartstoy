@@ -309,8 +309,11 @@ export interface UnitDef {
   magazine?: { rounds: number; fed: number };
   /**
    * A boarding crew (Corsair; see corsair.ts): it runs at enemy vehicles that
-   * are pinned or badly hurt, and after `time` seconds alongside one whose
-   * health is at or below `below` of its most, takes it for its side.
+   * are pinned or badly hurt, climbs in and fights the crew for it. A full
+   * crew takes a wreck in `time` seconds and a fresh vehicle in three times
+   * that; the defenders throw a boarder out about every 3 s at `below` of
+   * the vehicle's most health, more often above it, so one crew wins at
+   * about `below` or under and a fresh vehicle takes two.
    */
   boards?: { time: number; below: number };
   /**
@@ -1782,7 +1785,7 @@ export const UNIT_DEFS = {
     turretTurnRate: 6,
     // A heavy machine gun that eats belts: well fed it chatters, running dry it slows.
     weapon: weapon({ name: 'Heavy machine gun', range: 9, damage: 3, cooldown: 2, burst: 4, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 0.4 }),
-    magazine: { rounds: 24, fed: 1.2 },
+    magazine: { rounds: 8, fed: 1.35 },
     wreckTime: 0,
     siege: false,
   },
@@ -1803,7 +1806,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 1.6,
     weapon: weapon({ name: 'Heavy cannon', range: 15, damage: 40, cooldown: 3.8, projectile: 'shell', speed: 32, splash: 2.1, spread: 0.05, muzzleHeight: 1.1 }),
-    magazine: { rounds: 16, fed: 1.2 },
+    magazine: { rounds: 6, fed: 1.35 },
     wreckTime: 25,
     siege: false,
   },
@@ -1826,7 +1829,7 @@ export const UNIT_DEFS = {
     turretTurnRate: 4,
     // Unarmed: a weapon with no reach never finds a target, so it never fires.
     weapon: weapon({ name: 'Unarmed', range: 0, damage: 0, cooldown: 99, projectile: 'bullet', speed: 1, spread: 0, muzzleHeight: 1.2 }),
-    resupplies: { radius: 8, rate: 3, load: 120 },
+    resupplies: { radius: 6, rate: 1, load: 40 },
     // A few big trucks on a cap of their own, not a share of the fighting army's.
     fleet: 4,
     escorts: { alone: true, trail: 0.9 },
@@ -1850,8 +1853,8 @@ export const UNIT_DEFS = {
     sight: 18,
     turret: true,
     turretTurnRate: 2.6,
-    weapon: weapon({ name: 'Quad flak cannon', range: 16, damage: 7, cooldown: 2.8, burst: 8, burstGap: 0.1, projectile: 'shell', speed: 40, splash: 1.3, spread: 0.12, muzzleHeight: 1.5, targets: 'both' }),
-    magazine: { rounds: 64, fed: 1.2 },
+    weapon: weapon({ name: 'Quad flak cannon', range: 16, damage: 8, cooldown: 2.8, burst: 8, burstGap: 0.1, projectile: 'shell', speed: 40, splash: 1.3, spread: 0.12, muzzleHeight: 1.5, targets: 'both' }),
+    magazine: { rounds: 6, fed: 1.35 },
     wreckTime: 20,
     siege: false,
   },
@@ -1873,8 +1876,8 @@ export const UNIT_DEFS = {
     sight: 18,
     turret: true,
     turretTurnRate: 1.6,
-    weapon: weapon({ name: 'Rocket salvo', range: 22, minRange: 6, damage: 24, cooldown: 4, burst: 8, burstGap: 0.18, projectile: 'missile', speed: 20, splash: 1.5, spread: 0.12, arc: true, muzzleHeight: 1.6, targets: 'ground' }),
-    magazine: { rounds: 8, fed: 1 },
+    weapon: weapon({ name: 'Rocket salvo', range: 22, minRange: 6, damage: 30, cooldown: 4, burst: 8, burstGap: 0.18, projectile: 'missile', speed: 20, splash: 1.5, spread: 0.12, arc: true, muzzleHeight: 1.6, targets: 'ground' }),
+    magazine: { rounds: 1, fed: 1 },
     wreckTime: 18,
     siege: true,
   },
@@ -1897,7 +1900,7 @@ export const UNIT_DEFS = {
     // A huge six-barrelled rotary cannon that goes through shells fastest of all: kept fed, it fires a fifth
     // faster; let the trucks fall behind and it crawls.
     weapon: weapon({ name: 'Rotary cannon', range: 18, damage: 24, cooldown: 3.2, burst: 8, burstGap: 0.08, projectile: 'shell', speed: 40, splash: 0.9, spread: 0.08, muzzleHeight: 1.9 }),
-    magazine: { rounds: 64, fed: 1.2 },
+    magazine: { rounds: 8, fed: 1.35 },
     wreckTime: 35,
     siege: true,
   },
@@ -2014,9 +2017,30 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 3,
     // A harpoon on a cable: it pins the vehicle it lands in for the boarders.
-    weapon: weapon({ name: 'Harpoon gun', range: 13, damage: 35, cooldown: 6, projectile: 'arrow', speed: 28, spread: 0.04, muzzleHeight: 1.4, pierce: 0.3, harpoon: 6 }),
+    weapon: weapon({ name: 'Harpoon gun', range: 13, damage: 35, cooldown: 6, projectile: 'arrow', speed: 28, spread: 0.04, muzzleHeight: 1.6, pierce: 0.3, harpoon: 6 }),
     // Half a vehicle slot (the vehicles it helps take count in full).
     capCost: 0.5,
+    wreckTime: 15,
+    siege: false,
+  },
+  // Corsair's one boat: a light gunboat with a bow gun, from a dock on a shore near its base. It takes nothing.
+  gunboat: {
+    id: 'gunboat',
+    name: 'Gunboat',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'naval',
+    role: 'frontline',
+    model: 'gunboat',
+    hp: 160,
+    armor: 3,
+    speed: 3.6,
+    turnRate: 1.5,
+    radius: 1,
+    sight: 22,
+    turret: true,
+    turretTurnRate: 2.2,
+    weapon: weapon({ name: 'Bow gun', range: 14, damage: 14, cooldown: 1.8, projectile: 'shell', speed: 40, splash: 0.6, spread: 0.06, muzzleHeight: 0.8 }),
     wreckTime: 15,
     siege: false,
   },

@@ -132,9 +132,14 @@ replays, the page's view of the worker's battle, and who fights whom.
   hook (walk cycles etc.).
   `test/models.test.ts` builds every model and fails if two parts have
   faces in the same plane (z-fighting); make trim a touch larger or smaller
-  than the part it sits on rather than flush. Every part must touch what
-  it's bolted to (no gun, pod or mast hanging in the air, in any aim):
-  `test/kits.test.ts` checks the kit models this way.
+  than the part it sits on rather than flush. **No floating parts:** every
+  part touches, or visibly rests on, the part under it (a turret on a hull
+  or pedestal, a gun on its turret, a pod on a mount), in every pose the
+  model takes, and the body sits on the ground on its wheels, tracks or
+  legs rather than sinking into it. When a model's height changes, move
+  what it carries with it, and check a screenshot (`npm run shot --
+  --models ...`). `test/kits.test.ts` checks the kit models this way
+  (every mesh touches the rest, in any aim); its `pieces()` works for any model.
 - **Kits** (`game/kits.ts`): a unit put together from parts, a hull, a
   main gun, side guns and a system, on a base UnitDef (`assemble`). Its
   model key (`kit:<hull>:<guns>:<system>`) says what to draw, so the

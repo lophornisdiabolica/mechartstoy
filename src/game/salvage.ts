@@ -25,8 +25,10 @@ import type { UnitId } from './units';
  * The Chimera (UnitDef.scavenges) eats hulks instead: walking past one, it
  * tears it apart and welds the plates onto itself, mending some health.
  *
- * A towed hulk doesn't fall apart while it's on the rope or waiting at the
- * yard. If the truck dies on the way, the hulk lies where it was dropped for
+ * A towed hulk doesn't fall apart while a truck is on its way to it, on the
+ * rope or waiting at the yard, and trucks only go for hulks that aren't
+ * already falling apart. On the rope it's dragged: it follows the truck at
+ * the rope's length and swings round only as the rope pulls it. If the truck dies on the way, the hulk lies where it was dropped for
  * someone else to come for; if the junkyard goes, what waited there lies
  * where it is.
  */
@@ -38,6 +40,8 @@ const LOOK_EVERY = 1;
 const HOOK = 1.2;
 /** Rope length between the truck's back and the hulk's front. */
 const ROPE = 0.7;
+/** Seconds of life a hulk must have left before it starts falling apart for a truck to go for it. */
+const WHOLE = 3;
 /** Seconds between the tow rope's drawn pulses. */
 const ROPE_EVERY = 0.25;
 /** How close to a junkyard's edge a truck drops what it's towing. */
@@ -59,9 +63,14 @@ function nearestYard(world: World, faction: number, x: number, z: number): Entit
   return best;
 }
 
-/** Whether a hulk is free to be hooked. */
+/** Whether a hulk is free to be hooked: whole (not yet falling apart, and not about to), and nobody's on it. */
 function free(world: World, e: Entity): boolean {
-  return world.isAlive(e) && !!world.get(e, Wreck)?.towable && !world.has(e, Towed) && !world.has(e, Falling);
+  const wreck = world.get(e, Wreck);
+  return world.isAlive(e) && !!wreck?.towable && world.time < wreck.removeAt - CRUMBLE_TIME - WHOLE && !world.has(e, Towed) && !world.has(e, Falling);
+}
+/** Keep a hulk a truck is after or towing from falling apart for a while yet. */
+function keepWhole(wreck: Wreck, now: number): void {
+  wreck.removeAt = Math.max(wreck.removeAt, now + CRUMBLE_TIME + WHOLE);
 }
 
 /** The free hulk nearest the truck, not one another truck of the side is already after. */
@@ -126,22 +135,27 @@ export function salvageSystem(ctx: SimContext): System {
         const ht = world.req(hulk, Transform);
         const wreck = world.req(hulk, Wreck);
         const reach = world.req(e, Unit).def.radius + (wreck.size ?? 1);
+        keepWhole(wreck, world.time);
         if (!s.towing) {
           if (D.hypot(ht.x - t.x, ht.z - t.z) - reach > HOOK) continue;
           s.towing = true;
           world.add(hulk, Towed, { by: e, yard: null, doneAt: 0 });
           ctx.events.emit('hooked', { x: ht.x, y: ht.y, z: ht.z });
         }
-        // On the rope: it trails behind, pointing at the truck, and doesn't fall apart.
+        // On the rope: dragged along behind, so it swings round only as the rope pulls it, nose to the truck.
         const back = reach + ROPE;
-        ht.x = t.x - D.cos(t.heading) * back;
-        ht.z = t.z + D.sin(t.heading) * back;
-        ht.heading = t.heading;
-        wreck.removeAt = Math.max(wreck.removeAt, world.time + CRUMBLE_TIME + 2);
+        const dx = ht.x - t.x;
+        const dz = ht.z - t.z;
+        const d = D.hypot(dx, dz);
+        if (d > back) {
+          ht.x = t.x + (dx / d) * back;
+          ht.z = t.z + (dz / d) * back;
+        }
+        if (d > 0.01) ht.heading = D.atan2(dz, -dx);
         if (world.time >= s.ropeAt) {
           s.ropeAt = world.time + ROPE_EVERY;
           const k = world.req(e, Unit).def.radius;
-          ctx.events.emit('cable', { fx: t.x - D.cos(t.heading) * k, fy: t.y + 0.6, fz: t.z + D.sin(t.heading) * k, x: ht.x + D.cos(t.heading) * (wreck.size ?? 1), y: ht.y + 0.5, z: ht.z - D.sin(t.heading) * (wreck.size ?? 1) });
+          ctx.events.emit('cable', { fx: t.x - D.cos(t.heading) * k, fy: t.y + 0.6, fz: t.z + D.sin(t.heading) * k, x: ht.x + D.cos(ht.heading) * (wreck.size ?? 1), y: ht.y + 0.5, z: ht.z - D.sin(ht.heading) * (wreck.size ?? 1) });
         }
         if (yard === null) continue;
         const yt = world.req(yard, Transform);
@@ -187,7 +201,7 @@ export function salvageSystem(ctx: SimContext): System {
           world.remove(e, Towed);
           continue;
         }
-        wreck.removeAt = Math.max(wreck.removeAt, world.time + CRUMBLE_TIME + 2);
+        keepWhole(wreck, world.time);
         if (world.time < towed.doneAt) continue;
         const faction = world.req(towed.yard, Faction).id;
         // Its kit of parts, on the side's own version of the base unit (techs and overrides carry over).
