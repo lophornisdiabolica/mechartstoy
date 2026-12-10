@@ -1370,7 +1370,9 @@ registerModel('haloTruck', (faction) => {
   const turret = new THREE.Group();
   turret.position.set(-0.3, 0.92, 0);
   turret.add(cylinder(0.42, 0.48, 0.12, 12, METAL, 0, 0.06, 0)); // turntable
-  for (const z of [-0.36, 0.36]) turret.add(box(0.16, 0.42, 0.08, DARK, 0, 0.3, z)); // yoke
+  turret.add(cylinder(0.12, 0.16, 0.5, 8, METAL, 0, 0.37, 0)); // mast, lifting the dish clear of the deck
+  turret.add(box(0.2, 0.08, 0.92, DARK, 0, 0.6, 0));
+  for (const z of [-0.39, 0.39]) turret.add(box(0.16, 0.42, 0.08, DARK, 0, 0.78, z)); // yoke
   const dish = barrelPivot('haloTruck', turret);
   dish.add(cylinder(0.6, 0.16, 0.22, 16, secondary, 0, 0, 0).rotateZ(-Math.PI / 2)); // the dish, opening forward
   dish.add(cylinder(0.5, 0.5, 0.02, 16, 0xd8dade, 0.105, 0, 0).rotateZ(-Math.PI / 2)); // its face
