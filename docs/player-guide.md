@@ -509,16 +509,17 @@ A map style re-roll gives most maps a trait or two (the link key is
   - *Quartermaster:* ground ammunition (`game/magazines.ts`), in Khaki
     Commissariat colours. Gunners (heavy machine guns, squads of three
     with an AT trooper), heavy gun tanks (a big, wide shell blast), quad
-    flak tanks (four barrels, hitting aircraft and ground, 64 rounds),
-    rocket haulers (an eight-rocket salvo that empties the magazine, so
-    each salvo needs a reload) and the Marshal carry so many
-    trigger pulls: over half full they fire 1.2 times as often (the rocket hauler doesn't speed up), under a
+    flak tanks (four barrels, hitting aircraft and ground), rocket haulers
+    (an eight-rocket salvo that empties the magazine, so each salvo needs a
+    reload) and the Marshal carry so many trigger pulls (a whole burst or
+    salvo is one: 8 for gunners and the Marshal, 6 for heavy and flak
+    tanks, 1 for rocket haulers): over half full they fire 1.35 times as often (the rocket hauler doesn't speed up), under a
     quarter they fire slower, and under 15% they break off to the nearest
     supply truck or dump (or home) and come back once full. Supply trucks
     are a small fleet on a cap of their own (four, outside the vehicle
-    cap): each carries 120 rounds and no gun, follows whichever gun needs
+    cap): each carries 40 rounds and no gun, follows whichever gun needs
     it most (so they go down the lanes the guns took), tops up every
-    magazine within 8 units, and drives back to a dump or home to load up
+    magazine within 6 units by one trigger pull a second, and drives back to a dump or home to load up
     when it's empty. Its engineers put up **forward dumps** (two at most): one a
     third of the way to the enemy, then behind outposts it holds. Its
     **supply depot** turns out the supply trucks (and only them; its
