@@ -35,8 +35,10 @@ reads the battle, so its decisions take effect next tick.
   a boarding crew (or a boarding buggy with a crew aboard) with a
   vehicle picked out runs straight at it (`corsair.ts`; until then a
   boarding buggy is support that tags along behind a harpoon truck,
-  `UnitDef.escorts.follows`), and a salvage truck with a hulk picked out
-  drives to it, then tows it to its junkyard (`salvage.ts`).
+  `UnitDef.escorts.follows`, and nobody shoots a vehicle their own side's
+  boarders are fighting aboard, `targeting.ts`), and a salvage truck with
+  a hulk picked out drives to it, then tows it to its junkyard
+  (`salvage.ts`).
   They fight only what they pass.
 - **When to attack** (`game/offensive.ts`). With the default *readiness*
   timing, each team masses at home until it fields at least 70% of its unit
@@ -121,7 +123,9 @@ reads the battle, so its decisions take effect next tick.
   digging toward it, come before any other job, whichever engineer is
   nearest. A base that starts with a dock gets no hover pad: a coastal
   base with both from the first minute out-produced everyone and won most
-  wet-map battles early, while an inland base has to dig for its dock. Legion also puts a pair of walls out in front of each trench
+  wet-map battles early, while an inland base has to dig for its dock.
+  Corsair builds a dock too, but only on a shore that's already there (no
+  basin, no canals, no hover pad). Legion also puts a pair of walls out in front of each trench
   line, and Skyline puts up forward helipads behind outposts it holds,
   where its aircraft rearm. Quartermaster puts up forward dumps in the
   same way (two at most, sharing the count): the first a third of the way

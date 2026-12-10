@@ -624,8 +624,8 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
   corsair: {
     id: 'corsair',
     name: 'Corsair',
-    blurb: 'Boarding. Harpoon trucks fire a harpoon on a cable into an enemy vehicle and pin it in place, and boarding buggies wait behind them, then run a crew in beside a pinned or badly hurt vehicle to climb aboard and take them: the vehicle turns Corsair colours and fights for it. Prizes count in its unit cap, so a run of captures can leave it building nothing more until it loses some. Super units can\'t be boarded. Super unit: the Galleon, a hover warship with a broadside of deck cannons that puts a boarding party over the rail every so often.',
-    caps: { infantry: 1.1, vehicle: 1.1 },
+    blurb: 'Boarding. Harpoon trucks fire a harpoon on a cable into an enemy vehicle and pin it in place, and boarding buggies wait behind them, then run a crew in beside a pinned or badly hurt vehicle to climb in and fight its crew for it: a vehicle they win turns Corsair colours and fights for it. Prizes count in its unit cap, so a run of captures can leave it building nothing more until it loses some. Super units can\'t be boarded. Its engineers put up a dock on a shore near the base, which launches light gunboats. Super unit: the Galleon, a warship’s hull on two legs with a broadside of deck cannons that puts a boarding party over the rail every so often.',
+    caps: { infantry: 1.1, vehicle: 1.2 },
     production: {
       barracks: { table: [rifleSquad(4, 1)] },
       hq: { table: [rifleSquad(4, 1)] },
@@ -633,13 +633,15 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
       factory: {
         table: [
           { unit: 'tank', weight: 4, count: 1 },
-          { unit: 'harpoonTruck', weight: 0.9, count: 1 },
-          { unit: 'boardingBuggy', weight: 2, count: 1 },
+          { unit: 'harpoonTruck', weight: 0.6, count: 1 },
+          { unit: 'boardingBuggy', weight: 1.2, count: 1 },
           { unit: 'flakTank', weight: 1, count: 1 },
           { unit: 'scout', weight: 0.8, count: 1 },
         ],
       },
       mechbay: { table: [{ unit: 'galleon', weight: 1, count: 1 }] },
+      // A dock on a shore near the base, if it has one (its engineers put it up), launches light gunboats.
+      dock: { table: [{ unit: 'gunboat', weight: 1, count: 1 }], interval: 30 },
     },
     signature: 'prizeYard',
     waves: [{ unit: 'boardingBuggy', weight: 2, count: 1 }, rifleSquad(4, 2), { unit: 'tank', weight: 2, count: 1 }, { unit: 'harpoonTruck', weight: 1, count: 1 }],

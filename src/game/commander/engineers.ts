@@ -731,6 +731,8 @@ export class Engineers {
       const canal = this.canalJob(world, ctx, side);
       if (canal) out.push(canal);
     }
+    // Corsair: a dock for its gunboats, but only on a shore near the base (no pad, no basin, no canal).
+    if (doctrine === 'corsair') out.push(...this.harbourJobs(world, ctx, side, true));
     const sites = this.sites(world, ctx, side);
     let towers = TOWERS_MOST - this.towers[side];
     let walls = WALLS_MOST - this.walls[side];
@@ -1053,8 +1055,11 @@ export class Engineers {
     return [work('trench', -half, 0, 0), work('trench', 0, half, 0), work('berm', -half - 0.5, half + 0.5, BERM_AHEAD)];
   }
 
-  /** Tidewater: a hover pad in a base that has neither, and a dock on the nearest shore, or a dug basin, for a base that has none. */
-  private harbourJobs(world: World, ctx: SimContext, side: number): BuildJob[] {
+  /**
+   * Tidewater: a hover pad in a base that has neither, and a dock on the nearest shore, or a dug basin, for a base
+   * that has none. `shoreOnly` (Corsair): just the dock, and only where there's a shore within DOCK_SEARCH.
+   */
+  private harbourJobs(world: World, ctx: SimContext, side: number, shoreOnly = false): BuildJob[] {
     const have = new Set<string>();
     for (const e of world.query(Building, Faction)) if (world.req(e, Faction).id === side) have.add(world.req(e, Building).def.id);
     // A base dock or pad that's rubble will be rebuilt where it was.
@@ -1068,7 +1073,7 @@ export class Engineers {
     const nav = ctx.navs.land;
     // A base with a dock gets no hover pad: a coastal base that had both from the first minute out-produced
     // everyone and won most wet-map battles early, while an inland base has to dig its way to its dock.
-    if (!have.has('hoverPad') && !have.has('dock')) {
+    if (!shoreOnly && !have.has('hoverPad') && !have.has('dock')) {
       const def: BuildingDef = { ...ctx.buildings.hoverPad, field: true };
       const enemy = this.nearestEnemy(ctx, side);
       const forward = enemy !== null ? D.atan2(-(field.baseSites[enemy].z - home.z), field.baseSites[enemy].x - home.x) : 0;
@@ -1095,14 +1100,14 @@ export class Engineers {
       const version = ctx.navs.for('naval').passableVersion;
       let known = this.shores[side];
       if (!known || known.version !== version || world.time >= known.at + SHORE_RECHECK) {
-        const plan = this.harbourPlan(ctx, side, def, fits);
+        const plan = shoreOnly ? { kind: 'shore' as const } : this.harbourPlan(ctx, side, def, fits);
         // With a basin chosen, the dock goes on it (once it's dug), not on any other shore.
-        const basin = plan.basin?.[0];
+        const basin = 'basin' in plan ? plan.basin?.[0] : undefined;
         const by = basin ? (x: number, z: number, r: number) => distanceToSegment(x, z, { x: basin.ax, z: basin.az }, { x: basin.bx, z: basin.bz }) <= BASIN_HALF + r + 4 && fits(x, z, r) : fits;
         known = { version, at: world.time, shore: findShore(field, home, def.radius, by, DOCK_SEARCH, HARBOUR_WATER) };
         this.shores[side] = known;
       }
-      const shore = known.shore ?? this.berths[side] ?? null;
+      const shore = known.shore ?? (shoreOnly ? null : this.berths[side]) ?? null;
       if (shore) {
         const job = this.buildAt(world, ctx, side, def, shore.x, shore.z, shore.heading, D.cos(shore.heading), -D.sin(shore.heading));
         if (job) out.push({ ...job, urgent: true });

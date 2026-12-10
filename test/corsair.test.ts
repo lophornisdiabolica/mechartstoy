@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { BUILDING_DEFS } from '../src/game/buildings';
-import { Ai, Armed, Boarder, Carrier, Faction, Health, Pinned, Transform, Unit } from '../src/game/components';
+import { Ai, Armed, Boarder, BoardFight, Carrier, Faction, Health, Pinned, Transform, Unit } from '../src/game/components';
 import { Game } from '../src/game/game';
 import { defaultSettings } from '../src/game/settings';
 import { spawnBuilding, spawnUnit } from '../src/game/spawn';
 import { UNIT_DEFS } from '../src/game/units';
+import { pin } from '../src/game/corsair';
 
 /* Corsair: harpoons pin, boarders take hurt vehicles (see corsair.ts). */
 
@@ -75,6 +76,49 @@ describe('Corsair', () => {
     };
     expect(outcome(0.3)).toBe(0);
     expect(outcome(1)).toBe(1);
+  });
+  it('boarders fight a fresh pinned vehicle from inside: one crew is beaten off, two take it', () => {
+    const fight = (crew: number): { side: number; lost: number } => {
+      const game = emptyGame();
+      const p = openGround(game);
+      const tank = spawnUnit(game.world, game.ctx, UNIT_DEFS.tank, 1, p.x + 4, p.z);
+      let lost = 0;
+      game.events.on('unitDestroyed', (e) => {
+        if (e.def.id === 'boarder') lost++;
+      });
+      for (let k = 0; k < crew; k++) spawnUnit(game.world, game.ctx, UNIT_DEFS.boarder, 0, p.x - (k % 2), p.z + (k % 3) * 0.8 - 0.8);
+      let inside = false;
+      for (let i = 0; i < 20 / DT && game.world.req(tank, Faction).id === 1; i++) {
+        pin(game.world, game.ctx, tank, undefined, 0, 1);
+        game.world.req(tank, Armed).cooldown = 1;
+        game.world.req(tank, Health).hp = game.world.req(tank, Health).max;
+        game.step(DT);
+        if (game.world.has(tank, BoardFight)) inside = true;
+      }
+      expect(inside).toBe(true);
+      return { side: game.world.req(tank, Faction).id, lost };
+    };
+    const one = fight(3);
+    expect(one.side).toBe(1);
+    expect(one.lost).toBe(3);
+    expect(fight(6).side).toBe(0);
+  });
+  it('boarders fighting aboard jump clear when the vehicle is wrecked under them', () => {
+    const game = emptyGame();
+    const p = openGround(game);
+    const tank = spawnUnit(game.world, game.ctx, UNIT_DEFS.tank, 1, p.x + 4, p.z);
+    for (let k = 0; k < 3; k++) spawnUnit(game.world, game.ctx, UNIT_DEFS.boarder, 0, p.x, p.z + k * 0.8 - 0.8);
+    for (let i = 0; i < 10 / DT && !game.world.has(tank, BoardFight); i++) {
+      pin(game.world, game.ctx, tank, undefined, 0, 1);
+      game.world.req(tank, Armed).cooldown = 1;
+      game.step(DT);
+    }
+    expect(game.world.has(tank, BoardFight)).toBe(true);
+    const outside = () => [...game.world.query(Unit)].filter((e) => game.world.req(e, Unit).def.id === 'boarder').length;
+    const before = outside();
+    game.world.req(tank, Health).hp = 0;
+    game.step(DT);
+    expect(outside()).toBeGreaterThan(before);
   });
   it('a boarding buggy runs its crew in beside a hurt vehicle, and the crew takes it', () => {
     const game = emptyGame();

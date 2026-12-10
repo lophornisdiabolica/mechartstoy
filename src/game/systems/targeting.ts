@@ -1,6 +1,6 @@
 import { Entity, System, World } from '../../core/ecs';
 import { MOVE_RULES } from '../../world/moveClasses';
-import { Ai, Ammo, Armed, Arsenal, Building, Collider, Construction, Faction, Health, Mover, Targetable, Transform, Unit } from '../components';
+import { Ai, Ammo, Armed, Arsenal, BoardFight, Building, Collider, Construction, Faction, Health, Mover, Targetable, Transform, Unit } from '../components';
 import { damageThrough } from './projectiles';
 import { aimPoint, clearShot, elevationFor, mountFor, Point3, weaponMuzzle } from '../lineOfFire';
 import { pivotHeight } from '../mounts';
@@ -112,6 +112,9 @@ function findTarget(world: World, ctx: SimContext, e: Entity, armed: Armed, spot
     const otherFaction = world.req(other, Faction).id;
     // Only enemies; nobody aims at the civilian town (it only suffers stray fire).
     if (!ctx.sides.hostile(faction, otherFaction)) return;
+    // Nobody shoots a vehicle their own side's boarders are fighting aboard (see corsair.ts).
+    const fight = world.get(other, BoardFight);
+    if (fight && ctx.sides.allied(faction, fight.faction)) return;
     if (builder && world.get(other, Unit)?.def.builds === true && (crossing || engineers.onCrossing(other))) return;
     if (!canHit(world, armed, other)) return;
     if (armed.weapon.unitsOnly && body.building) return;
