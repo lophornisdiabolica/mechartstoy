@@ -1552,35 +1552,51 @@ registerModel('supplyTruck', (faction) => {
   return setRig(root, { ...mounted('supplyTruck', root, null) });
 });
 
-// Quartermaster: a short, stubby tank with a six-barrelled rotary cannon in a squat turret.
-registerModel('gatlingTank', (faction) => {
+// Quartermaster: a tank hull with a big four-barrelled flak gun in a boxy turret, and an
+// ammunition bin on the back deck.
+registerModel('quadFlak', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
-  root.add(...tracks(1.9, 0.42, 0.45, 0.6));
-  root.add(box(1.7, 0.5, 1.12, primary, 0, 0.64, 0));
-  root.add(box(0.4, 0.26, 1.18, secondary, 0.72, 0.52, 0)); // glacis
-  root.add(box(0.36, 0.3, 0.5, CRATE, -0.7, 1.04, 0)); // ammunition bin
+  root.add(...tracks(2.2, 0.42, 0.45, 0.62));
+  root.add(box(2.0, 0.5, 1.16, primary, 0, 0.64, 0));
+  root.add(box(0.4, 0.3, 0.64, CRATE, -0.8, 1.04, 0)); // ammunition bin
   const turret = new THREE.Group();
-  turret.position.set(-0.1, 0.9, 0);
-  turret.add(box(0.9, 0.46, 0.9, primary, 0, 0.23, 0));
-  turret.add(box(0.4, 0.12, 0.5, secondary, -0.15, 0.52, 0));
-  const gun = barrelPivot('gatlingTank', turret);
-  const housing = cylinder(0.17, 0.17, 0.32, 8, METAL, 0.3, 0, 0);
-  housing.rotation.z = Math.PI / 2;
-  gun.add(housing);
-  for (let k = 0; k < 6; k++) {
-    const a = (k * Math.PI) / 3;
-    gun.add(box(0.85, 0.05, 0.05, DARK, 0.85, Math.sin(a) * 0.1, Math.cos(a) * 0.1)); // the six barrels
+  turret.position.set(-0.1, 0.92, 0);
+  turret.add(box(1.0, 0.5, 1.0, secondary, 0, 0.25, 0));
+  const guns = barrelPivot('quadFlak', turret);
+  guns.add(box(0.5, 0.42, 0.62, primary, 0.1, 0, 0)); // the gun's cradle
+  for (const y of [-0.11, 0.11]) for (const z of [-0.2, 0.2]) {
+    guns.add(box(0.9, 0.08, 0.08, DARK, 0.75, y, z));
+    guns.add(box(0.14, 0.12, 0.12, METAL, 1.18, y, z)); // flash hiders
   }
-  gun.add(box(0.9, 0.06, 0.06, METAL, 0.83, 0, 0)); // the spindle they turn on
-  const collar = cylinder(0.15, 0.15, 0.06, 8, METAL, 1.1, 0, 0);
-  collar.rotation.z = Math.PI / 2;
-  gun.add(collar);
   root.add(turret);
-  return setRig(root, { turret, ...mounted('gatlingTank', root, turret, [gun]) });
+  return setRig(root, { turret, ...mounted('quadFlak', root, turret, [guns]) });
 });
 
-// Quartermaster's super unit: a huge tank with twin heavy guns and racks of shells on its sides.
+// Quartermaster: a big six-wheeled truck with stabiliser jacks and an eight-tube rocket box that
+// tilts up to fire.
+registerModel('rocketHauler', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...wheels([-0.85, -0.25, 0.75], 0.5, 0.46));
+  root.add(box(2.5, 0.3, 1.0, METAL, 0, 0.56, 0)); // chassis
+  root.add(box(0.66, 0.72, 0.96, primary, 0.9, 1.07, 0)); // cab
+  root.add(box(0.06, 0.26, 0.76, GLASS, 1.25, 1.22, 0));
+  for (const z of [-0.6, 0.6]) {
+    root.add(box(0.12, 0.5, 0.12, DARK, -1.1, 0.4, z)); // jacks
+    root.add(box(0.3, 0.06, 0.3, DARK, -1.1, 0.12, z));
+  }
+  const turret = new THREE.Group();
+  turret.position.set(-0.55, 0.95, 0);
+  turret.add(box(0.6, 0.22, 0.6, primary, 0, 0.11, 0));
+  const rack = barrelPivot('rocketHauler', turret);
+  rack.add(box(1.6, 0.5, 0.86, secondary)); // the rocket box
+  for (const y of [-0.12, 0.12]) for (const z of [-0.3, -0.1, 0.1, 0.3]) rack.add(box(0.06, 0.16, 0.16, DARK, 0.8, y, z)); // tube mouths
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('rocketHauler', root, turret, [rack]) });
+});
+
+// Quartermaster's super unit: a huge tank with a six-barrelled rotary cannon and racks of shells on its sides.
 registerModel('marshal', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
@@ -1592,8 +1608,19 @@ registerModel('marshal', (faction) => {
   turret.position.set(-0.2, 1.4, 0);
   turret.add(box(1.9, 0.75, 1.6, primary, 0, 0.37, 0));
   turret.add(box(0.8, 0.18, 1.1, secondary, -0.4, 0.83, 0));
+  // A huge six-barrelled rotary cannon (drawn still): a drum housing, six barrels round a spindle, a collar near the muzzle.
   const gun = barrelPivot('marshal', turret);
-  for (const z of [-0.3, 0.3]) gun.add(box(2.2, 0.2, 0.2, DARK, 1.1, 0, z));
+  const drum = cylinder(0.36, 0.36, 0.6, 10, METAL, 0.3, 0, 0);
+  drum.rotation.z = Math.PI / 2;
+  gun.add(drum);
+  for (let k = 0; k < 6; k++) {
+    const a = (k * Math.PI) / 3;
+    gun.add(box(1.7, 0.1, 0.1, DARK, 1.35, Math.sin(a) * 0.2, Math.cos(a) * 0.2));
+  }
+  gun.add(box(1.75, 0.12, 0.12, METAL, 1.425, 0, 0)); // the spindle
+  const collar = cylinder(0.3, 0.3, 0.1, 10, METAL, 1.9, 0, 0);
+  collar.rotation.z = Math.PI / 2;
+  gun.add(collar);
   root.add(turret);
   return setRig(root, { turret, ...mounted('marshal', root, turret, [gun]) });
 });
@@ -1657,7 +1684,9 @@ registerModel('haloTruck', (faction) => {
   const turret = new THREE.Group();
   turret.position.set(-0.3, 0.92, 0);
   turret.add(cylinder(0.42, 0.48, 0.12, 12, METAL, 0, 0.06, 0)); // turntable
-  for (const z of [-0.36, 0.36]) turret.add(box(0.16, 0.42, 0.08, DARK, 0, 0.3, z)); // yoke
+  turret.add(cylinder(0.12, 0.16, 0.5, 8, METAL, 0, 0.37, 0)); // mast, lifting the dish clear of the deck
+  turret.add(box(0.2, 0.08, 0.92, DARK, 0, 0.6, 0));
+  for (const z of [-0.39, 0.39]) turret.add(box(0.16, 0.42, 0.08, DARK, 0, 0.78, z)); // yoke
   const dish = barrelPivot('haloTruck', turret);
   dish.add(cylinder(0.6, 0.16, 0.22, 16, secondary, 0, 0, 0).rotateZ(-Math.PI / 2)); // the dish, opening forward
   dish.add(cylinder(0.5, 0.5, 0.02, 16, 0xd8dade, 0.105, 0, 0).rotateZ(-Math.PI / 2)); // its face

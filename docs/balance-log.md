@@ -16,6 +16,12 @@ history, not a baseline.
 
 ---
 
+### 2026-12-10 · Quartermaster round 2 (branch `-n2lmp1-quartermaster`) · cloud · 5 × 23 battles
+`--latin --involving quartermaster --only 1v1 --niche` (one battle against each doctrine). Before: 36% (depot every 24 s, trucks half a vehicle slot).
+Trucks as a fleet of 4 off the vehicle cap with 120 rounds, following the neediest gun; quad flak, rocket hauler, rotary Marshal, heavy-tank splash 2.4: 100% (guns 94% fed in fights).
+Rocket salvo damage 40 → 24, quad flak 11 → 7, heavy tank 44/2.4 → 40/2.1, haulers rarer: 70%. Vehicle cap lean 1.25 → 1.05: 65%. Well-fed rate ×1.4 → ×1.2: 65%, army strength edge 1.03× (kept).
+±20 points at 23 battles; a PC `--involving quartermaster` pass should confirm.
+
 ### 2026-12-09 · Corsair boarding buggies (branch `-n2lmp1-corsair`) · cloud · 5 × 24 battles
 `--latin --involving corsair --only 1v1 --niche` (one battle against each doctrine), with the new takeovers section. Before buggies: Corsair 21%, 3.2 vehicles boarded a battle, 47 boarders lost per vehicle boarded (most of them crews from the barracks running at the line).
 Buggies (3 boarders, from the factory, behind the harpoon trucks): 50% / 2.3 boarded / 23 lost each. Buggies only for pinned or already beaten targets, crew dropped 1 unit off: 38% / 3.1 / 19 (kept). Boarding line 80% → 90%: 21% / 2.8 / 15 (dropped: no gain).

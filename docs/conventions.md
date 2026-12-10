@@ -103,7 +103,9 @@ replays, the page's view of the worker's battle, and who fights whom.
   `recordSquad` when raised) get missing soldiers back one at a time,
   appearing beside the squad.
 - **Unit caps** (`game/caps.ts`). Every unit has a `category` (infantry,
-  vehicle, super) and counts `capCost(def)` (default 1) against that cap; ask `canBuild` before
+  vehicle, super) and counts `capCost(def)` (default 1) against that cap, unless it has a
+  small cap of its own (`UnitDef.fleet`, Quartermaster's supply trucks), which takes none of
+  the category's; ask `canBuild` before
   producing one, which also checks the super unit's outpost gate (if on). Caps are
   scaled by side strength like production. Outpost guards don't count.
 - **Settings.** Tuning the player can change lives in `BattleSettings`

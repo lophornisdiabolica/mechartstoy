@@ -9,7 +9,7 @@ import { BattleSettings, defaultFaction, defaultSettings, factionDefs } from '..
 import { ALL_DOCTRINE_IDS, DOCTRINE_IDS, DoctrineId } from '../game/doctrines';
 export { DOCTRINE_IDS };
 import { TypeStats } from '../game/stats';
-import { Building, Faction, Producer, Unit } from '../game/components';
+import { Armed, Building, Faction, Magazine, Producer, Unit } from '../game/components';
 import { outpostsHeldBy } from '../game/outposts';
 import { applyParams, settingsToParams, UNIT_STATS } from '../ui/settingsUrl';
 import { fightingStrength, strengthOf } from '../game/offensive';
@@ -128,6 +128,13 @@ export interface SideResult {
   pool?: { size: number | null; spent: number; kept: number; withdrew: string | null; at: number | null };
   /** Enemy units it took over: boarded for good (Corsair) and hacked for a while (Cipher). Missing in older results. */
   takeovers?: { boarded: number; hacked: number };
+  /**
+   * For a side whose units carry ground ammunition (UnitDef.magazine), sampled
+   * each second: how full the magazines of its units in a fight were on
+   * average (`fed`), and the share of its magazine units' time spent dropping
+   * back to resupply (`dry`). Missing for sides without magazines.
+   */
+  supply?: { fed: number; dry: number };
 }
 
 export interface BattleResult {
@@ -357,6 +364,7 @@ export function runBattle(scenario: Scenario, battle: number, now: () => number 
   game.events.on('hacked', (e) => {
     if (!e.back && e.faction >= 0 && e.faction < hacked.length) hacked[e.faction]++;
   });
+  const supplySamples = settings.factions.map(() => ({ units: 0, dry: 0, fighting: 0, fed: 0 }));
   game.events.on('withdrawal', (e) => moments.push({ minute: minute(), kind: 'out', side: e.faction, text: `${names[e.faction]} withdrew (${e.why})` }));
   game.events.on('sideEliminated', (e) => moments.push({ minute: e.time / 60, kind: 'out', side: e.faction, text: `${names[e.faction]} is out` }));
   /** Each side's team's share of the armies' strength at every sample, for the closest moment. */
@@ -385,6 +393,18 @@ export function runBattle(scenario: Scenario, battle: number, now: () => number 
     if (ticks % (SIM_HZ * MIX_EVERY) === 0) mix.push(mixPoint(game));
     if (ticks % SIM_HZ === 0) {
       game.stats.sample(game.world, 1);
+      for (const e of game.world.query(Magazine, Armed, Faction)) {
+        const f = game.world.req(e, Faction).id;
+        if (f < 0 || f >= supplySamples.length) continue;
+        const m = game.world.req(e, Magazine);
+        const s = supplySamples[f];
+        s.units++;
+        if (m.resupplying) s.dry++;
+        if (game.world.req(e, Armed).target !== null) {
+          s.fighting++;
+          s.fed += m.left / m.max;
+        }
+      }
       for (let f = 0; f < sides.count; f++) {
         const now = !sides.eliminated[f] && game.ctx.offensive.attacking(f, game.world.time);
         if (now && !attacking[f]) attacks[f]++;
@@ -432,6 +452,7 @@ export function runBattle(scenario: Scenario, battle: number, now: () => number 
       share: shareSum[i] / samples,
       units: game.stats.sides[i].types,
       takeovers: { boarded: boarded[i], hacked: hacked[i] },
+      ...(supplySamples[i].units ? { supply: { fed: supplySamples[i].fighting ? supplySamples[i].fed / supplySamples[i].fighting : 1, dry: supplySamples[i].dry / supplySamples[i].units } } : {}),
       ...(pools ? { pool: poolResult(pools[i]) } : {}),
     })),
     msPerTick: (now() - start) / Math.max(1, ticks),
@@ -859,6 +880,22 @@ function takeoverReport(results: BattleResult[]): string[] {
   }
   if (!rows.length) return [];
   return ['', 'Takeovers (enemy units taken per battle; boarders lost per vehicle boarded):', formatGrid(['Doctrine', 'Battles', 'Boarded', 'Hacked', 'Boarders lost each'], rows)];
+}
+
+/**
+ * Ground ammunition for the niche report: for each doctrine with magazines,
+ * how full its units' magazines were while they were fighting, and the share
+ * of their time spent dropping back to resupply (see SideResult.supply).
+ */
+function supplyReport(results: BattleResult[]): string[] {
+  const rows: string[][] = [];
+  for (const d of ALL_DOCTRINE_IDS) {
+    const sides = results.flatMap((r) => r.sides.filter((x) => x.doctrine === d && x.supply));
+    if (!sides.length) continue;
+    rows.push([d, String(sides.length), pct(mean(sides.map((x) => x.supply!.fed))), pct(mean(sides.map((x) => x.supply!.dry)))]);
+  }
+  if (!rows.length) return [];
+  return ['', 'Supply (ground ammunition; magazine fill while fighting, and time spent dropping back to resupply):', formatGrid(['Doctrine', 'Battles', 'Fill in a fight', 'Time resupplying'], rows)];
 }
 
 /**
@@ -1495,6 +1532,7 @@ export function formatNiche(results: BattleResult[]): string {
   const idle = idleWeapons(results);
   if (idle.length > 0) out.push('', `Weapons doing under ${pct(IDLE_WEAPON)} of their unit's damage (may never be firing; split in the units report): ${idle.join('; ')}.`);
   out.push(...takeoverReport(results));
+  out.push(...supplyReport(results));
   out.push(...lengthSplit(results));
   const scenarios = [...new Set(results.map((r) => r.scenario))];
   if (scenarios.length > 1) {
