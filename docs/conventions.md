@@ -132,7 +132,17 @@ replays, the page's view of the worker's battle, and who fights whom.
   hook (walk cycles etc.).
   `test/models.test.ts` builds every model and fails if two parts have
   faces in the same plane (z-fighting); make trim a touch larger or smaller
-  than the part it sits on rather than flush.
+  than the part it sits on rather than flush. Every part must touch what
+  it's bolted to (no gun, pod or mast hanging in the air, in any aim):
+  `test/kits.test.ts` checks the kit models this way.
+- **Kits** (`game/kits.ts`): a unit put together from parts, a hull, a
+  main gun, side guns and a system, on a base UnitDef (`assemble`). Its
+  model key (`kit:<hull>:<guns>:<system>`) says what to draw, so the
+  page builds it from the key (`render/models/kits.ts`, a model family:
+  `registerModelFamily`) and `mountOf` works its mounts out from it. A
+  new part goes in its table in `kits.ts` (stats and where it sits) and
+  in the matching switch in `render/models/kits.ts`; `sampleKits()` puts
+  it on every hull for the tests and the model viewer.
 - **Effects** listen to game events (`fired`, `impact`, `unitDestroyed`) and
   never touch the simulation.
 - **Transforms** keep previous-tick values (`px`, `py`, ...) so rendering can

@@ -38,6 +38,12 @@ should steer the battle without replacing the AI's decisions.
 > on the campaign map looks like, and how the garage plays. Write it here
 > once the owner settles it, and until then don't build toward one answer.
 
+The owner did settle one piece (2026-12-10): garage units are put together
+from hulls, weapons and systems by the same parts system that welds
+Patchwork's scrap units (`game/kits.ts`), and keeping health and armour the
+same across a family of designs is an acceptable way to keep that balanced;
+what matters is seeing different guns bolted onto different hulls.
+
 ## Current goal
 
 **A full implementation of a replayable campaign mode.** Today the

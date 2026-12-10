@@ -1,4 +1,5 @@
 import { Entity, System, World } from '../../core/ecs';
+import { salvageOf } from '../kits';
 import { dropSquad } from './carriers';
 import { restartSuperBuilds } from './production';
 import {
@@ -122,7 +123,7 @@ export function deathSystem(ctx: SimContext): System {
           const mass = wreckageFor(ctx, unit.def, t.x, t.z);
           const falls = world.has(e, Falling);
           if (mass > 0 && !falls) ctx.wreckage.add(t.x, t.z, unit.def.radius * 1.2, mass * BLOWN_OFF);
-          world.add(e, Wreck, { removeAt: world.time + wreckLife(unit.def), mass: falls ? mass : mass * (1 - BLOWN_OFF), size: unit.def.radius, ...(towable(unit.def, mass, falls) ? { towable: true } : {}) });
+          world.add(e, Wreck, { removeAt: world.time + wreckLife(unit.def), mass: falls ? mass : mass * (1 - BLOWN_OFF), size: unit.def.radius, ...(towable(unit.def, mass, falls) ? { towable: true, salvage: salvageOf(unit.def) } : {}) });
           continue;
         }
 

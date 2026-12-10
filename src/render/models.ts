@@ -76,13 +76,35 @@ export function registerModel(key: string, factory: ModelFactory): void {
   factories.set(key, factory);
 }
 
-/** Every registered model key (for tests and tools). */
+/** Builds a model from its key: for families of models whose keys say what to build (kits; see game/kits.ts). */
+export type FamilyFactory = (faction: number, key: string) => THREE.Object3D;
+const families = new Map<string, FamilyFactory>();
+
+/** Register a family of models: every key starting `prefix` that has no model of its own is built by `factory`. */
+export function registerModelFamily(prefix: string, factory: FamilyFactory): void {
+  families.set(prefix, factory);
+}
+
+function factoryFor(key: string): ModelFactory | undefined {
+  const own = factories.get(key);
+  if (own) return own;
+  const at = key.indexOf(':');
+  const family = at > 0 ? families.get(key.slice(0, at + 1)) : undefined;
+  return family && ((faction) => family(faction, key));
+}
+
+/** Whether a model can be built for this key: one of its own, or a family's (for tests and tools). */
+export function hasModel(key: string): boolean {
+  return factoryFor(key) !== undefined;
+}
+
+/** Every registered model key (for tests and tools); families' keys aren't listed. */
 export function modelKeys(): string[] {
   return [...factories.keys()];
 }
 
 export function createModel(key: string, faction: number): THREE.Object3D {
-  const factory = factories.get(key);
+  const factory = factoryFor(key);
   if (!factory) throw new Error(`No model registered for "${key}"`);
   const obj = factory(faction);
   obj.traverse((o) => {

@@ -5,6 +5,8 @@ import { canBuild, capCost, countByCategory } from './caps';
 import { CRUMBLE_TIME } from './systems/death';
 import { spawnUnit } from './spawn';
 import * as D from '../core/dmath';
+import { assemble, weldKit } from './kits';
+import type { UnitId } from './units';
 
 /*
  * Patchwork: salvage and welding.
@@ -13,8 +15,11 @@ import * as D from '../core/dmath';
  * field, anyone's, drive out to one, hook it on a tow rope and drag it home
  * (slowly) to the nearest of their side's junkyards (BuildingDef.welds). A
  * hulk dropped at a junkyard waits its turn there and is welded back into a
- * fighting vehicle (`welds.unit`) of the junkyard's side, which drives off
- * from where the hulk lay, as long as the side has room for it in its cap.
+ * fighting vehicle of the junkyard's side, which drives off from where the
+ * hulk lay, as long as the side has room for it in its cap. Each weld is a
+ * kit of parts (see kits.ts) on `welds.unit`: the hulk's own kind of hull,
+ * often the gun it died with, and side guns and a system off the scrap
+ * heap, picked when the hulk reaches the yard.
  * Super units, aircraft and infantry leave nothing to tow (Wreck.towable).
  *
  * The Chimera (UnitDef.scavenges) eats hulks instead: walking past one, it
@@ -93,6 +98,8 @@ function queueEnd(world: World, yard: Entity): number {
 
 export function salvageSystem(ctx: SimContext): System {
   let nextGraze = 0;
+  // Welds draw their parts from a stream of their own, so battles without Patchwork don't change.
+  const rng = ctx.rng.fork(0x5a1a9e);
   return {
     name: 'salvage',
     update(world) {
@@ -141,7 +148,7 @@ export function salvageSystem(ctx: SimContext): System {
         if (D.hypot(yt.x - t.x, yt.z - t.z) > world.req(yard, Building).def.radius + DROP + back) continue;
         // Home: drop it off to wait its turn.
         const welds = world.req(yard, Building).def.welds!;
-        world.add(hulk, Towed, { by: null, yard, doneAt: queueEnd(world, yard) + welds.time });
+        world.add(hulk, Towed, { by: null, yard, doneAt: queueEnd(world, yard) + welds.time, kit: weldKit(wreck.salvage ?? { hull: 'tracks' }, rng) });
         s.hulk = null;
         s.towing = false;
       }
@@ -183,7 +190,9 @@ export function salvageSystem(ctx: SimContext): System {
         wreck.removeAt = Math.max(wreck.removeAt, world.time + CRUMBLE_TIME + 2);
         if (world.time < towed.doneAt) continue;
         const faction = world.req(towed.yard, Faction).id;
-        const def = ctx.units[world.req(towed.yard, Building).def.welds!.unit];
+        // Its kit of parts, on the side's own version of the base unit (techs and overrides carry over).
+        const id = world.req(towed.yard, Building).def.welds!.unit as UnitId;
+        const def = assemble(ctx.mods?.[faction]?.units[id] ?? ctx.units[id], towed.kit!);
         counts ??= countByCategory(world, ctx.sides.count);
         if (!canBuild(ctx, counts, faction, def)) continue;
         const t = world.req(e, Transform);
