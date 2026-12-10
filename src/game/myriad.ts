@@ -1,14 +1,17 @@
 import { Entity, System, World } from '../core/ecs';
 import { Ai, Chain, Faction, Health, makeTransform, Mover, Projectile, Renderable, Segment, Targetable, Transform, Unit } from './components';
 import { SimContext } from './context';
-import { WeaponDef } from './units';
+import type { UnitPatch } from './overrides';
+import { THROES_GREAT_SHELL, THROES_SHELL, WeaponDef } from './units';
 import { MOVE_RULES } from '../world/moveClasses';
 import * as D from '../core/dmath';
 
 /*
  * Myriad: what its centipedes do besides follow their heads (segments.ts).
  *
- * Death throes. A segment with `throes` lets go one last lobbed shell as it
+ * Death throes (a tech-tree ability, not the core doctrine: the owner's
+ * call; `DEATH_THROES` is the patch a tech gives a side). A segment with
+ * `throes` lets go one last lobbed shell as it
  * dies, at the nearest enemy in that weapon's range (nothing if there's
  * none). It's a shot of its own, tuned apart from the segment's gun, and
  * like all splash it never hurts its own side.
@@ -45,6 +48,12 @@ interface Lying {
   segs: number;
   since: number;
 }
+
+/** The death throes tech: the side's myriad segments and Worm King segments get their last shells (see overrides.ts). */
+export const DEATH_THROES: UnitPatch[] = [
+  { match: { units: ['myriadSegment', 'myriadSpitter'] }, set: { throes: THROES_SHELL } },
+  { match: { units: ['wormSegment'] }, set: { throes: THROES_GREAT_SHELL } },
+];
 
 export function myriadSystem(ctx: SimContext): System {
   const throes: { x: number; y: number; z: number; faction: number; w: WeaponDef; source: string }[] = [];
