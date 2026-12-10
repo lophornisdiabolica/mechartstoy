@@ -314,7 +314,7 @@ export interface UnitDef {
    */
   chain?: { cars: string[]; count?: number; spacing: number; shed?: boolean; bridges?: boolean };
   /**
-   * Death throes (Myriad's segments; see myriad.ts): as it dies it lets go one
+   * Death throes (a Myriad tech, `DEATH_THROES` in myriad.ts): as it dies it lets go one
    * last shot, this weapon's, at the nearest enemy in its range. A shot of its
    * own, so it can be tuned apart from the segment's gun; like any splash it
    * never hurts the shooter's side.
@@ -422,6 +422,10 @@ export interface EatsDef {
 function weapon(w: Partial<WeaponDef> & Pick<WeaponDef, 'name' | 'range' | 'damage' | 'cooldown' | 'projectile'>): WeaponDef {
   return { minRange: 0, burst: 1, burstGap: 0.1, speed: 40, splash: 0, spread: 0.06, arc: false, muzzleHeight: 1, targets: 'ground', ...w };
 }
+
+/** Myriad's death throes (a tech, not the core doctrine; see myriad.ts): a segment's last shell, and a Worm King segment's. */
+export const THROES_SHELL = weapon({ name: 'Death throes', range: 12, damage: 14, cooldown: 1, projectile: 'shell', speed: 18, splash: 1.1, spread: 0.12, arc: true, muzzleHeight: 0.5 });
+export const THROES_GREAT_SHELL = weapon({ name: 'Death throes', range: 14, damage: 30, cooldown: 1, projectile: 'shell', speed: 18, splash: 1.6, spread: 0.12, arc: true, muzzleHeight: 0.8 });
 
 /** A flamethrower: short, a burst of gouts that lick round corners, and splash. Never aircraft. */
 function flamer(name: string, range: number, damage: number, burst: number, splash: number, muzzleHeight: number, cooldown = 1.6): WeaponDef {
@@ -1973,7 +1977,7 @@ export const UNIT_DEFS = {
     siege: true,
   },
   // Myriad: segmented centipedes (see segments.ts, myriad.ts). The front takes the whole unit's cap slot;
-  // hits on it take off the last segment while there are any, and each segment's death throes fire one last shell.
+  // hits on it take off the last segment while there are any, and (Death throes, a last shell from each dying segment, is a tech: see myriad.ts.)
   myriadling: {
     id: 'myriadling',
     name: 'Myriadling',
@@ -2058,7 +2062,6 @@ export const UNIT_DEFS = {
     turretTurnRate: 3,
     // A pair of little guns on each segment's back: good against infantry, a scratch on armour.
     weapon: weapon({ name: 'Segment guns', range: 11, damage: 5, cooldown: 1.2, burst: 2, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 0.6 }),
-    throes: weapon({ name: 'Death throes', range: 12, damage: 14, cooldown: 1, projectile: 'shell', speed: 18, splash: 1.1, spread: 0.12, arc: true, muzzleHeight: 0.5 }),
     capCost: 0,
     wreckTime: 6,
     siege: false,
@@ -2081,7 +2084,6 @@ export const UNIT_DEFS = {
     turretTurnRate: 3,
     // A Great Myriad's every third segment spits an armour-eating glob.
     weapon: weapon({ name: 'Spitter', range: 12, damage: 26, cooldown: 3, projectile: 'acid', speed: 26, splash: 0.5, spread: 0.08, arc: true, muzzleHeight: 0.7, pierce: 0.4 }),
-    throes: weapon({ name: 'Death throes', range: 12, damage: 14, cooldown: 1, projectile: 'shell', speed: 18, splash: 1.1, spread: 0.12, arc: true, muzzleHeight: 0.5 }),
     capCost: 0,
     wreckTime: 6,
     siege: false,
@@ -2124,7 +2126,6 @@ export const UNIT_DEFS = {
     turret: false,
     turretTurnRate: 2,
     weapon: weapon({ name: 'Flank guns', range: 13, damage: 9, cooldown: 1.4, burst: 3, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 1, targets: 'both' }),
-    throes: weapon({ name: 'Death throes', range: 14, damage: 30, cooldown: 1, projectile: 'shell', speed: 18, splash: 1.6, spread: 0.12, arc: true, muzzleHeight: 0.8 }),
     capCost: 0,
     wreckTime: 10,
     siege: false,
