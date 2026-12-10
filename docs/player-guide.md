@@ -566,8 +566,9 @@ A map style re-roll gives most maps a trait or two (the link key is
     Myriad's every third segment spits armour-eating acid instead). A hit
     on the head takes off the last segment instead while there are any, so
     a myriad gets shorter rather than dying; the segments behind a dead one
-    close up. Each segment that dies fires one weak lobbed shell at the
-    nearest enemy within 12 units. Three lengths: the myriadling (3
+    close up. (Death throes, where each segment that dies fires one weak
+    lobbed shell at the nearest enemy within 12 units, is a campaign tech,
+    not part of the doctrine.) Three lengths: the myriadling (3
     segments, 0.8 of a vehicle slot), the myriad (6, 1.5 slots) and the
     Great Myriad (10, 2.5 slots); they wade any water slowly. A myriad or
     Great Myriad whose line comes to lie straight across water, head and
