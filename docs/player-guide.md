@@ -529,7 +529,7 @@ A map style re-roll gives most maps a trait or two (the link key is
     shells fastest of all.
   - *Lumen:* beams that build up (`game/beams.ts`), in Argent Synod
     colours. Its infantry are ordinary rifle squads. Beam walkers, halo
-    trucks and the Sunspire hold a steady white-gold beam on their target
+    trucks and the Sunspire hold a steady beam in the side's colour on their target
     that bites harder the longer it stays on it, up to 1.85 times as hard
     after four seconds for walkers, and is drawn thicker and brighter as it
     heats. A new target
