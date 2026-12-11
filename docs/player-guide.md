@@ -523,21 +523,29 @@ A map style re-roll gives most maps a trait or two (the link key is
     with a tesla coil on its back (an aircraft, so only anti-air reaches it) that strikes with
     lightning jumping up to 3 times.
   - *Railhead:* trains on track laid in the battle (`game/railhead.ts`), in
-    Copper Combine colours. Its **rail yard** plans one line from its door
-    toward the nearest enemy base, on the route tracked vehicles would
-    take, and keeps two track layers (free trucks, replaced 25 seconds after
-    one is lost). Nothing is laid at the start: the layers lay the line a
-    2.5-unit length at a time (1.6 seconds each), out to 90% of the way to
-    the enemy base, and hold back while enemies are within 13 units of the
-    next length. The yard turns out **war trains** (a gun locomotive
-    pulling a gun car, a troop car and a flak car) and **artillery trains**
-    (a locomotive and two artillery cars), 2.5 vehicle slots each, three
-    trains at most (the railway gun aside). A train
-    goes on the line at the yard once there's track for it and room, then
-    runs out to the railhead (the end of the track or the first break) or
-    up behind the train ahead, stopping to fight whatever any of its cars
-    has in its sights; it never backs up. A troop car lets off a squad of
-    four riflemen every 45 seconds while its train stands at the railhead.
+    Copper Combine colours. Its **rail yard** plans up to three lines, on
+    the route tracked vehicles would take: one toward the nearest enemy
+    base (out to 90% of the way) and branches to the nearest outposts its
+    side doesn't hold that lie a different way. It keeps three track
+    layers (free trucks, replaced 25 seconds after one is lost). Nothing is
+    laid at the start: the layers lay the lines a 2.5-unit length at a time
+    (1.6 seconds each), each on the line with least track that it can work
+    on. A line whose next length has enemies within 13 units is left alone
+    unless one of the side's trains stands within 12 of it to cover the
+    layers. The yard turns out **war trains** (a gun locomotive pulling a
+    gun car, a troop car and a flak car) and **artillery trains** (a
+    locomotive and two artillery cars), 2.5 vehicle slots each, three
+    trains at most (the railway gun aside). A train goes on the line with
+    fewest trains once there's track for it and room, then runs out to the
+    railhead (the end of the track or the first break) or up behind the
+    train ahead, stopping to fight whatever any of its cars has in its
+    sights. Below 40% health (front and cars together) it backs down the
+    line to the yard and mends there (3% a second), and goes out again at
+    90%. A train that has stood at the end of its way for 20 seconds with
+    nothing to shoot goes back to the yard and out along another line.
+    Trains behind one coming back back up to let it by (or, at the yard,
+    move over to another line). A troop car lets off a squad of four
+    riflemen every 45 seconds while its train stands at the railhead.
     Shells and blasts bursting on enemy track wear it down, and a length
     that's worn through is gone: trains stop at the break and the layers
     go back to lay it again. When a locomotive is destroyed its cars stay
