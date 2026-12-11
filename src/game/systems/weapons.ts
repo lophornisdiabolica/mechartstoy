@@ -1,3 +1,4 @@
+import { launchMissile } from '../salvo';
 import { reloadPace } from '../hacking';
 import { Entity, System, World } from '../../core/ecs';
 import { Ammo, Armed, Magazine, Arsenal, Building, Collider, Construction, Faction, makeTransform, Mover, Projectile, Renderable, Targetable, Transform, Unit } from '../components';
@@ -82,7 +83,11 @@ function fire(world: World, ctx: SimContext, e: Entity, armed: Armed, target: En
   let ey: number;
   let struck: Entity | null = at ? null : target;
   let dome: Entity | undefined;
-  if (w.orbital) {
+  if (w.launches) {
+    // A missile that flies itself there (see salvo.ts).
+    launchMissile(world, ctx, e, w, faction, muzzle, at ? null : target, ex, ez);
+    return;
+  } else if (w.orbital) {
     // From orbit (see zenith.ts): a ring marks the spot, and the beam comes down there a few seconds later.
     const ground = ctx.field.surfaceAt(ex, ez);
     orbitalStrike(world, ctx, e, w, faction, muzzle, ex, ground, ez);

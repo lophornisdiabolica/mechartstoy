@@ -1596,6 +1596,64 @@ registerModel('thunderhead', (faction) => {
   return setRig(root, { turret, ...mounted('thunderhead', root, turret), flies: true });
 });
 
+// Salvo: a truck with twin missile rails, the Starfall, and the missiles themselves (flying, nose along +x).
+registerModel('launcherTruck', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...wheels([-0.75, 0.15, 0.85], 0.48, 0.46));
+  root.add(box(2.3, 0.25, 1.0, METAL, 0, 0.52, 0));
+  root.add(box(0.6, 0.6, 0.98, primary, 0.85, 0.95, 0)); // cab
+  root.add(box(0.06, 0.25, 0.7, GLASS, 1.16, 1.05, 0));
+  const turret = new THREE.Group();
+  turret.position.set(-0.4, 0.645, 0); // on the bed
+  turret.add(box(0.7, 0.2, 0.8, secondary, 0, 0.1, 0));
+  const rails = barrelPivot('launcherTruck', turret);
+  for (const z of [-0.22, 0.22]) {
+    rails.add(box(1.36, 0.08, 0.16, DARK, 0.28, -0.08, z)); // a rail
+    rails.add(box(0.7, 0.14, 0.14, 0xe8e0d0, 0.65, 0, z)); // a missile on it
+  }
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('launcherTruck', root, turret, [rails]) });
+});
+registerModel('starfall', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...tracks(3.6, 0.55, 0.55, 0.8));
+  root.add(box(3.4, 0.6, 1.6, primary, 0, 0.85, 0));
+  const turret = new THREE.Group();
+  turret.position.set(-0.3, 1.15, 0);
+  turret.add(box(1.4, 0.4, 1.3, secondary, 0, 0.2, 0));
+  const rail = barrelPivot('starfall', turret);
+  rail.add(box(2.6, 0.12, 0.5, DARK, 0.6, -0.2, 0)); // the launch rail
+  rail.add(box(1.56, 0.34, 0.34, 0xe8e0d0, 1.38, 0, 0)); // the great missile
+  rail.add(box(0.2, 0.3, 0.3, 0xc03020, 2.2 - 0.1, 0, 0)); // its red nose
+  root.add(turret);
+  const mg = ownMount(root, 'starfall#mg', (t) => {
+    t.add(box(0.3, 0.2, 0.3, METAL, 0, 0.1, 0));
+    t.add(box(0.35, 0.05, 0.05, DARK, 0.225, 0.12, 0));
+  });
+  return setRig(root, { turret, ...mounted('starfall', root, turret, [rail]), mounts: [mg] });
+});
+registerModel('salvoMissile', (faction) => {
+  const { primary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(box(1.1, 0.16, 0.16, 0xe8e0d0, 0, 0, 0)); // body
+  root.add(box(0.12, 0.18, 0.18, 0xc03020, 0.5, 0, 0)); // nose
+  root.add(box(0.2, 0.36, 0.04, primary, -0.44, 0, 0)); // fins
+  root.add(box(0.2, 0.04, 0.36, primary, -0.43, 0, 0));
+  return setRig(root, { ...mounted('salvoMissile', root, null), flies: true });
+});
+registerModel('starfallMissile', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(box(2.0, 0.34, 0.34, 0xe8e0d0, 0, 0, 0));
+  root.add(box(0.2, 0.36, 0.36, 0xc03020, 0.91, 0, 0));
+  root.add(box(0.3, 0.38, 0.38, secondary, 0.2, 0, 0)); // the band where it splits
+  root.add(box(0.35, 0.7, 0.06, primary, -0.8, 0, 0));
+  root.add(box(0.35, 0.06, 0.7, primary, -0.78, 0, 0));
+  return setRig(root, { ...mounted('starfallMissile', root, null), flies: true });
+});
+
 // Railhead: a length of track (see game/railhead.ts), the layer truck, and the trains' locomotives and cars.
 registerModel('track', () => {
   const root = new THREE.Group();

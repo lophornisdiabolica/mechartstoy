@@ -1,4 +1,5 @@
 import type { Tracks } from './railhead';
+import type { Flight } from './salvo';
 import type { SideMods } from './overrides';
 import type { AbilityTimers } from './readiness';
 import type { Pools, WithdrawReason } from './pools';
@@ -53,6 +54,8 @@ export type GameEvents = {
   hooked: { x: number; y: number; z: number };
   /** A junkyard welded a towed-in hulk back into a fighting vehicle, `entity` (see salvage.ts). */
   welded: { entity: Entity; x: number; y: number; z: number; faction: number };
+  /** The Starfall broke into its warheads (see salvo.ts). */
+  starfallSplit: { x: number; y: number; z: number };
   /** A Tempest arc jumped from one enemy to the next (see tempest.ts). */
   arc: { fx: number; fy: number; fz: number; x: number; y: number; z: number };
   /** A piece of Railhead track was laid, or worn through (see railhead.ts). */
@@ -276,6 +279,8 @@ export interface SimContext {
   towns: Towns;
   /** The map's own bridges' wear, and those that have fallen (see bridges.ts). */
   bridges: BridgeWear;
+  /** Salvo's missiles in the air (see salvo.ts). */
+  flights: Flight[];
   /** Railhead's laid track (see railhead.ts). */
   tracks: Tracks;
   /** The tide over the Tidal flats trait's sand bars, or null without them (see tides.ts). */

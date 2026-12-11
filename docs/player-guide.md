@@ -522,6 +522,21 @@ A map style re-roll gives most maps a trait or two (the link key is
     anything within 15. Super unit: the Thunderhead, a heavy storm bomber
     with a tesla coil on its back (an aircraft, so only anti-air reaches it) that strikes with
     lightning jumping up to 3 times.
+  - *Salvo:* missiles (`game/salvo.ts`), in Vermilion Command colours. Its
+    launcher trucks fire pairs of missiles at anything 6 to 30 units off.
+    A missile is a small one-way aircraft (28 hp, speed 9): it flies
+    straight at its target, following it if it moves, and bursts on it
+    (70 damage, splash 2.2). Anything that shoots at aircraft can shoot it
+    down, and one shot down comes down where it is and bursts at 40%. One
+    that flies 12 seconds without arriving bursts where it is. The factory
+    makes battle tanks, launcher trucks and flak tanks (its only anti-air:
+    its guns don't shoot at aircraft). Missiles in flight don't count
+    toward an attack's numbers. Its **missile works** turns out launcher
+    trucks and battle tanks. Super unit: the Starfall, a slow tracked
+    launcher (range 10 to 40) whose great missile (140 hp) splits into six
+    warheads 10 units short of its target, each aimed at one of the
+    nearest enemies (120 damage, splash 3), with machine guns on its cab
+    against infantry and aircraft.
   - *Railhead:* trains on track laid in the battle (`game/railhead.ts`), in
     Copper Combine colours. Its **rail yard** plans up to three lines, on
     the route tracked vehicles would take: one toward the nearest enemy

@@ -77,6 +77,7 @@ export const DOCTRINE_WORDS: Record<Exclude<DoctrineId, 'bastionSpider'>, readon
   myriad: ['Hegemony', 'Brood', 'Coil', 'Dominion'],
   railhead: ['Combine', 'Line', 'Railway', 'Company'],
   tempest: ['League', 'Storm', 'Current', 'Grid'],
+  salvo: ['Command', 'Battery', 'Barrage', 'Directorate'],
 };
 
 /** Generic political and military organisation words, for when a doctrine's own pool runs out (or for variety). */

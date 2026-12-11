@@ -49,6 +49,12 @@ replays, the page's view of the worker's battle, and who fights whom.
   Railhead's track lengths are plain entities (a Transform, a model and a
   faction, no Building or Health), so nothing targets or routes round them;
   their wear lives in `ctx.tracks` and only blasts reach it.
+- **Missiles** (`UnitDef.warhead`, `WeaponDef.launches`, `game/salvo.ts`):
+  a weapon with `launches` spawns that unit (an `air` unit with a `warhead`,
+  no `Ai`) instead of firing a projectile, and `salvoSystem` flies it. That
+  keeps "shot down by anti-air" free: missiles are ordinary aircraft to
+  every targeting rule. Code that counts or orders an army should skip
+  units with `def.warhead`, as `offensive.ts` does.
 - **Ground patch fields** (`FrostField` with its `PatchRules`, `game/frost.ts`):
   frost, Verdant's tangle and Tempest's wet ground are the same coarse-grid
   field with different numbers. A new one goes in `SimContext`, in what
