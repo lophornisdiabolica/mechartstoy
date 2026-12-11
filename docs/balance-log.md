@@ -16,6 +16,10 @@ history, not a baseline.
 
 ---
 
+### 2026-12-11 · Lumen after the review (branch `-n2lmp1-lumen`) · cloud · 3 × 22-25 battles
+
+`npm run sims -- --latin --involving lumen --only 1v1 --niche`. After the review changes (no beam troopers, walking Sunspire, softer beams) Lumen had fallen to 36% (PC 44% on 12-09). Beam walker damage 14 -> 16, hp 195 -> 215: 36%; damage 18, hp 230: 55% (Strength 1.02x). Patchwork on the same check: 44%, left alone. Owed: PC full `--latin` for both.
+
 ### 2026-12-10 · Corsair round 3: fighting aboard (branch `-n2lmp1-corsair`) · cloud · 4 × 24 battles
 
 `npm run sims -- --latin --involving corsair --only 1v1 --niche`. Boarders now climb in and fight the crew (corsair.ts), the prize yard makes buggies and harpoon trucks (no tanks), a shore dock adds gunboats. Vehicles boarded per battle ~3 -> 7.5, boarders lost per capture 19 -> 8.6, but win rate fell to 21% (17% with fewer factory buggies). Vehicle cap 1.2 and prize yard every 24 s (was 32): 46%, 7.7 boarded. Engineers digging a basin for the dock where no shore is near (gunboats on every map): 54%, 7.5 boarded. Owed: PC full `--latin`.

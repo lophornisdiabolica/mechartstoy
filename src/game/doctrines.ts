@@ -580,7 +580,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
   lumen: {
     id: 'lumen',
     name: 'Lumen',
-    blurb: 'Light. Beam troopers and beam walkers fire thin beams that brighten and bite harder the longer they hold one target, so they melt what stands still and waste their heat on what scatters. Halo trucks follow the army with a laser that brings down aircraft and a ring of lasers that burns lobbed shells out of the air, and its halo array does the same over the base. Artillery and mortars struggle against it; energy domes soak its beams. Super unit: the Sunspire, a walker whose long beam builds up the furthest.',
+    blurb: 'Light. Beam walkers fire thin beams that brighten and bite harder the longer they hold one target, so they melt what stands still and waste their heat on what scatters. Halo trucks follow the army with a laser that brings down aircraft and a ring of lasers that burns lobbed shells out of the air, and its halo array does the same over the base. Artillery and mortars struggle against it; energy domes soak its beams. Super unit: the Sunspire, a walker whose long beam builds up the furthest.',
     caps: { infantry: 1, vehicle: 1.2 },
     production: {
       barracks: { table: [rifleSquad(4, 3)] },
