@@ -1,3 +1,4 @@
+import { spawnSegments } from './segments';
 import { Entity, World } from '../core/ecs';
 import { BuildingDef } from './buildings';
 import { productionFor } from './doctrines';
@@ -196,6 +197,8 @@ export function spawnUnit(world: World, ctx: SimContext, def: UnitDef, faction: 
   if (def.boards || def.carries?.boarding) world.add(e, Boarder, { prey: null, aboard: 0, lookAt: 0 });
   if (def.salvages) world.add(e, Salvager, { hulk: null, towing: false, yard: null, lookAt: 0, ropeAt: 0 });
   if (def.resupplies?.load) world.add(e, Cargo, { left: def.resupplies.load, max: def.resupplies.load, reloading: false });
+  // A segmented unit's line (see segments.ts).
+  if (def.chain) spawnSegments(world, ctx, e, def, faction, squad);
   if (faction >= 0 && ctx.pools) {
     if (!free) ctx.pools.charge(ctx, e, def, faction);
     leaveAtOnce(world, ctx, e, faction);

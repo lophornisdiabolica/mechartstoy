@@ -42,6 +42,7 @@ export const HOME_BAND: Record<DoctrineId, TerrainBand> = {
   quartermaster: 'temperate',
   corsair: 'coast',
   patchwork: 'scrap',
+  myriad: 'highland',
   bastionSpider: 'highland',
 };
 

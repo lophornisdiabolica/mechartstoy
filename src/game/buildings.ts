@@ -419,6 +419,19 @@ export const BUILDING_DEFS = {
     rebuildDelay: 40,
     buildTime: 10,
   },
+  // Myriad: a sunken pit the young myriads crawl out of.
+  broodPit: {
+    id: 'broodPit',
+    name: 'Brood Pit',
+    model: 'bld:broodPit',
+    hp: 850,
+    armor: 7,
+    radius: 2.6,
+    height: 1.6,
+    production: { table: [{ unit: 'myriadling', weight: 2, count: 1 }, { unit: 'myriad', weight: 1, count: 1 }], interval: 34 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
   // Corsair: a fenced yard of hulks being repainted, turning out harpoon trucks and tanks.
   prizeYard: {
     id: 'prizeYard',

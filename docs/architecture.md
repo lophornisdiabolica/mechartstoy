@@ -70,13 +70,15 @@ them, and the order matters:
    works, territory, carriers and the doctrine-specific systems (Hive,
    Nomad, Mirage, Lodestar, Leviathan).
 3. **Decide and move**: targeting, retreat, AI, wind-up, traffic, dash,
-   movement, separation, lane keeping, ground following, tilt, topple.
+   movement, separation, lane keeping, segments (a segmented unit's line
+   following its front), ground following, tilt, topple.
 4. **Fight**: shields, weapons, magazines (ground ammo and resupply),
    point defence (after weapons, so a shell fired this tick can be shot
    down before projectiles move it), god powers, projectiles, then the map's
    live features (traits, rail, drawbridges, tides, floods, ice, sinking,
    wildfire) and lingering effects (fire, frost, smoke, hacking, Corsair's
-   harpoons and boarding, Patchwork's salvage and welding).
+   harpoons and boarding, Patchwork's salvage and welding, Myriad's body
+   bridges and death throes, a tech).
 5. **Clean up and score**: death, wrecks, scrap, towns, outposts,
    construction, strength, conquest, the hill.
 6. **Commander** last: it only reads the battle, so its decisions act next
@@ -127,8 +129,9 @@ src/
     scrap.ts, wreckage.ts, craters.ts, bridges.ts   things that change the map in battle
     fire.ts, frost.ts, smoke.ts, shields.ts, hacking.ts, windup.ts, alternate.ts   doctrine mechanics
     pointDefence.ts, magazines.ts   shared wave 4 mechanics: shooting down shells; ground ammo and resupply
+    segments.ts      segmented units: a front and a line of segments that follow its path (Myriad, Railhead)
     beams.ts         Lumen's beams that build up on one target
-    hive.ts, nomad.ts, zenith.ts, mirage.ts, lodestar.ts, leviathan.ts, verdant.ts, corsair.ts, salvage.ts (Patchwork)  one doctrine each
+    hive.ts, nomad.ts, zenith.ts, mirage.ts, lodestar.ts, leviathan.ts, verdant.ts, corsair.ts, salvage.ts (Patchwork), myriad.ts  one doctrine each
     tides.ts, flood.ts, ice.ts, rail.ts, wildfire.ts, traits.ts   map traits in battle
     baseTiers.ts, pools.ts, overrides.ts, techs.ts, scars.ts   campaign levers (see systems/campaign.md)
     god.ts           god powers (airstrikes, quakes, land brush, drops, blessings)

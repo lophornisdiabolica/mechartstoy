@@ -1092,6 +1092,22 @@ registerModel('bld:junkyard', (faction) => {
   return g;
 });
 
+// Myriad: a sunken pit ringed with plates, a half-grown myriad curled in it.
+registerModel('bld:broodPit', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(5.0, 0.3, 5.0, CONCRETE, 0, 0.15, 0));
+  g.add(box(3.6, 0.1, 3.6, DARK, 0, 0.32, 0)); // the pit
+  for (const [x, z, w, d] of [[0, 2.0, 4.2, 0.5], [0, -2.0, 4.2, 0.5], [2.0, 0, 0.5, 3.4], [-2.0, 0, 0.5, 3.4]] as const) g.add(box(w, 0.9, d, primary, x, 0.6, z)); // the ring
+  for (let k = 0; k < 6; k++) {
+    const a = (k / 6) * Math.PI * 1.5;
+    g.add(box(0.6, 0.35, 0.6, k === 0 ? secondary : 0x3b2a1e, Math.cos(a) * 1.0, 0.5, Math.sin(a) * 1.0)); // a coiled young myriad
+  }
+  g.add(box(0.2, 2.0, 0.2, METAL, 2.3, 1.3, 2.3)); // a lamp mast
+  g.add(box(0.4, 0.2, 0.4, 0xffc040, 2.3, 2.38, 2.3));
+  return g;
+});
+
 // Corsair: a fenced yard with a crane and a hulk half-painted in the side's colours.
 registerModel('bld:prizeYard', (faction) => {
   const { primary, secondary } = factionColors(faction);

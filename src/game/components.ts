@@ -703,3 +703,23 @@ export interface Decoy {
 }
 export const Decoy = defineComponent<Decoy>('Decoy');
 
+
+/**
+ * The front of a segmented unit (UnitDef.chain; see segments.ts): the units
+ * that follow it in a line, front to back, and the path its front has taken,
+ * which they follow (x, z pairs, newest last).
+ */
+export interface Chain {
+  segs: Entity[];
+  trail: number[];
+  spacing: number;
+  /** Hits on the front go to the last segment instead while it has any (Myriad: it loses segments, not its life). */
+  shed: boolean;
+}
+export const Chain = defineComponent<Chain>('Chain');
+
+/** One segment of a segmented unit (see segments.ts): the front it follows. It has no AI of its own. */
+export interface Segment {
+  head: Entity;
+}
+export const Segment = defineComponent<Segment>('Segment');

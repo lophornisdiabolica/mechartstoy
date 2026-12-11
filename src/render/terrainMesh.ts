@@ -766,6 +766,8 @@ function swingLeaf(leaf: Leaf, dt: number): void {
 
 function buildBridge(field: Battlefield, bridge: Bridge): THREE.Group {
   const g = new THREE.Group();
+  // A myriad lying across the water is its own deck (see game/myriad.ts).
+  if (bridge.body) return g;
   const dx = bridge.bx - bridge.ax;
   const dz = bridge.bz - bridge.az;
   const length = Math.hypot(dx, dz);

@@ -1,3 +1,5 @@
+import { segmentSystem } from './segments';
+import { myriadSystem } from './myriad';
 import { magazineSystem } from './magazines';
 import { corsairSystem } from './corsair';
 import { salvageSystem } from './salvage';
@@ -220,6 +222,8 @@ export class Game {
       movementSystem(ctx),
       separationSystem(ctx),
       laneKeepSystem(ctx),
+      // Segments follow their front once it has moved (see segments.ts).
+      segmentSystem(ctx),
       groundFollowSystem(this.field, ctx),
       tiltSystem(ctx),
       toppleSystem(),
@@ -246,6 +250,7 @@ export class Game {
       hackSystem(ctx),
       corsairSystem(ctx),
       salvageSystem(ctx),
+      myriadSystem(ctx),
       deathSystem(ctx),
       wreckSystem(ctx),
       scrapSystem(ctx),

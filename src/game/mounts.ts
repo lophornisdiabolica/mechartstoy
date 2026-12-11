@@ -140,6 +140,13 @@ export const MOUNTS: Record<string, Mount> = {
   salvageTruck: { turret: [0.55, 1.15, 0], pivot: [0, 0.25, 0], muzzles: [[0.55, 0, 0]], elev: AA },
   chimera: { turret: [0, 3.17, 0], pivot: [0.7, 0.5, 0], muzzles: pair(1.9, 0, 0.35), elev: GUN },
   'chimera#rockets': { turret: [-0.3, 3.0, -1.45], muzzles: pair(0.61, 0.4, 0.22), salvo: 'alternate' },
+  // Myriad: guns on the plates of the head and each segment (the hull: segments don't turn on themselves).
+  myriadHead: { turret: [0, 0, 0], muzzles: [[0.8, 0.51, 0]], hull: true },
+  greatMyriadHead: { turret: [0, 0, 0], muzzles: [[1.0, 0.62, 0]], hull: true },
+  myriadSegment: { turret: [0, 0, 0], muzzles: pair(0.35, 0.62, 0.2), hull: true },
+  myriadSpitter: { turret: [0, 0, 0], muzzles: [[0.25, 1.08, 0]], hull: true },
+  wormKingHead: { turret: [0, 0, 0], muzzles: [[1.7, 1.07, 0]], hull: true },
+  wormSegment: { turret: [0, 0, 0], muzzles: pair(0.4, 1.16, 0.6), hull: true },
   // Corsair.
   harpoonTruck: { turret: [-0.55, 1.2, 0], pivot: [0, 0.32, 0], muzzles: [[1.2, 0, 0]], elev: GUN },
   gunboat: { turret: [0.55, 0.28, 0], pivot: [0, 0.28, 0], muzzles: [[0.695, 0, 0]], elev: [-0.15, 0.6], rest: 0.1 },

@@ -39,7 +39,9 @@ reads the battle, so its decisions take effect next tick.
   boarders are fighting aboard, `targeting.ts`), and a salvage truck with
   a hulk picked out drives to it, then tows it to its junkyard
   (`salvage.ts`).
-  They fight only what they pass.
+  They fight only what they pass. A myriad lying across water as a body
+  bridge has its AI put away until it gets up (`myriad.ts`), and a
+  segmented unit's segments never have any (`segments.ts`).
 - **When to attack** (`game/offensive.ts`). With the default *readiness*
   timing, each team masses at home until it fields at least 70% of its unit
   cap and its army outweighs the defence at the enemy base (units and

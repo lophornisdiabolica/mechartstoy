@@ -39,6 +39,13 @@ replays, the page's view of the worker's battle, and who fights whom.
   `readinessOf` in `game/readiness.ts`; if it lives inside a system, post it
   with `ctx.timers.set(e, label, share)` as the system runs and `drop` the
   entity when the system forgets it.
+- **A segmented unit** (`UnitDef.chain`, `game/segments.ts`): the front is
+  an ordinary unit; its segments are units too (each its own def, health and
+  weapon, `capCost: 0`) with no AI, placed along the front's path every tick
+  and never shoved by separation. `spawnUnit` makes the segments, so
+  production, waves and tests need nothing extra. Code that hands out orders
+  should skip `Segment` entities (they have no `Ai` anyway). A front can't
+  be hacked or boarded (`hackable`), since its segments would stay behind.
 - **Adding a building.** Add an entry to `BUILDING_DEFS` in
   `game/buildings.ts` (give it `production` to make units, or `weapon` to
   defend), register a model, and place it in `world/settlements.ts`.
@@ -144,7 +151,9 @@ replays, the page's view of the worker's battle, and who fights whom.
   legs rather than sinking into it. When a model's height changes, move
   what it carries with it, and check a screenshot (`npm run shot --
   --models ...`). `test/kits.test.ts` checks the kit models this way
-  (every mesh touches the rest, in any aim); its `pieces()` works for any model.
+  (every mesh touches the rest, in any aim), and `test/floating.test.ts`
+  checks every model the same way. Models that already had loose parts are
+  listed in its `KNOWN` (to fix); a new model must pass.
 - **Kits** (`game/kits.ts`): a unit put together from parts, a hull, a
   main gun, side guns and a system, on a base UnitDef (`assemble`). Its
   model key (`kit:<hull>:<guns>:<system>`) says what to draw, so the
