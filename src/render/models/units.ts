@@ -1621,7 +1621,7 @@ registerModel('starfall', (faction) => {
   root.add(...tracks(3.6, 0.55, 0.55, 0.8));
   root.add(box(3.4, 0.6, 1.6, primary, 0, 0.85, 0));
   const turret = new THREE.Group();
-  turret.position.set(-0.3, 1.3, 0);
+  turret.position.set(-0.3, 1.15, 0);
   turret.add(box(1.4, 0.4, 1.3, secondary, 0, 0.2, 0));
   const rail = barrelPivot('starfall', turret);
   rail.add(box(2.6, 0.12, 0.5, DARK, 0.6, -0.2, 0)); // the launch rail

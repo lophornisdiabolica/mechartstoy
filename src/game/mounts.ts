@@ -155,8 +155,8 @@ export const MOUNTS: Record<string, Mount> = {
   thunderhead: { turret: [0.8, 0.3, 0], muzzles: [[0.55, -0.15, 0]] },
   // Salvo: the launchers' rails pitch up; missiles carry nothing to aim (a nose for the mount).
   launcherTruck: { turret: [-0.4, 0.9, 0], pivot: [0, 0.3, 0], muzzles: pair(1.0, 0, 0.22), elev: [0, 0.9], rest: 0.4 },
-  starfall: { turret: [-0.3, 1.3, 0], pivot: [0, 0.5, 0], muzzles: [[2.2, 0, 0]], elev: [0, 1.0], rest: 0.5 },
-  'starfall#mg': { turret: [1.2, 1.35, 0], muzzles: [[0.4, 0.12, 0]] },
+  starfall: { turret: [-0.3, 1.15, 0], pivot: [0, 0.5, 0], muzzles: [[2.2, 0, 0]], elev: [0, 1.0], rest: 0.5 },
+  'starfall#mg': { turret: [1.2, 1.15, 0], muzzles: [[0.4, 0.12, 0]] },
   salvoMissile: { turret: [0, 0, 0], muzzles: [[0.55, 0, 0]], hull: true },
   starfallMissile: { turret: [0, 0, 0], muzzles: [[1.0, 0, 0]], hull: true },
   // Railhead: turrets on the train cars (guns fixed in them, see render/models/units.ts), and the layer's cab gun.
