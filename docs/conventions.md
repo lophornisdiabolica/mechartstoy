@@ -154,7 +154,9 @@ replays, the page's view of the worker's battle, and who fights whom.
   legs rather than sinking into it. When a model's height changes, move
   what it carries with it, and check a screenshot (`npm run shot --
   --models ...`). `test/kits.test.ts` checks the kit models this way
-  (every mesh touches the rest, in any aim); its `pieces()` works for any model.
+  (every mesh touches the rest, in any aim), and `test/floating.test.ts`
+  checks every model the same way. Models that already had loose parts are
+  listed in its `KNOWN` (to fix); a new model must pass.
 - **Kits** (`game/kits.ts`): a unit put together from parts, a hull, a
   main gun, side guns and a system, on a base UnitDef (`assemble`). Its
   model key (`kit:<hull>:<guns>:<system>`) says what to draw, so the
