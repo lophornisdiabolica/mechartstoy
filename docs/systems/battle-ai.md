@@ -44,9 +44,9 @@ reads the battle, so its decisions take effect next tick.
   segmented unit's segments never have any (`segments.ts`), and
   Railhead's trains and track layers have none: `railhead.ts` drives them
   along the line. When the offensive counts whether a team fields enough of
-  its army to attack, segments and trains don't count as units (they
-  can't go anywhere on their own), and trains are never on an attack's
-  roster; their strength still counts.
+  its army to attack, segments don't count as units (they go with their
+  front), and trains count for nothing, neither units nor strength (they
+  can't leave their track), and are never on an attack's roster.
 - **When to attack** (`game/offensive.ts`). With the default *readiness*
   timing, each team masses at home until it fields at least 70% of its unit
   cap and its army outweighs the defence at the enemy base (units and

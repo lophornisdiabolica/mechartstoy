@@ -51,7 +51,7 @@ const LAY = 1.6;
 const AT = 2;
 /** Enemies this near the end of a line hold the layers back, unless one of the side's trains is this near it. */
 const DANGER = 13;
-const ESCORT = 12;
+const ESCORT = 20;
 /** Furthest the main line goes toward the enemy base, as a share of the way. */
 const REACH = 0.9;
 /** Most lines per yard; a branch to an outpost must head off at least this far (radians) from the others, and be no longer than this share of the main line. */
