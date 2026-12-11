@@ -18,7 +18,7 @@ history, not a baseline.
 
 ### 2026-12-10 · Corsair round 3: fighting aboard (branch `-n2lmp1-corsair`) · cloud · 4 × 24 battles
 
-`npm run sims -- --latin --involving corsair --only 1v1 --niche`. Boarders now climb in and fight the crew (corsair.ts), the prize yard makes buggies and harpoon trucks (no tanks), a shore dock adds gunboats. Vehicles boarded per battle ~3 -> 7.5, boarders lost per capture 19 -> 8.6, but win rate fell to 21% (17% with fewer factory buggies). Vehicle cap 1.2 and prize yard every 24 s (was 32): 46%, 7.7 boarded. Owed: PC full `--latin`.
+`npm run sims -- --latin --involving corsair --only 1v1 --niche`. Boarders now climb in and fight the crew (corsair.ts), the prize yard makes buggies and harpoon trucks (no tanks), a shore dock adds gunboats. Vehicles boarded per battle ~3 -> 7.5, boarders lost per capture 19 -> 8.6, but win rate fell to 21% (17% with fewer factory buggies). Vehicle cap 1.2 and prize yard every 24 s (was 32): 46%, 7.7 boarded. Engineers digging a basin for the dock where no shore is near (gunboats on every map): 54%, 7.5 boarded. Owed: PC full `--latin`.
 
 ### 2026-12-10 · Quartermaster round 3: magazines in bursts (branch `-n2lmp1-quartermaster`) · cloud · 4 × 23 battles
 
