@@ -199,7 +199,7 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   boardingBuggy: 'A fast open buggy that waits behind the harpoon trucks with a crew of three boarders, then runs them in beside a pinned or badly hurt vehicle.',
   harpoonTruck: 'A heavy six-wheeled truck with stabiliser legs that fires a harpoon on a cable into an enemy vehicle and holds it in place while the truck lives, for the boarders to reach.',
   salvageTruck: 'Hooks the hulk of a destroyed vehicle, anyone\'s, and tows it slowly back to the junkyard to be welded into a scrap tank.',
-  scrapTank: 'Welded together at a junkyard from a towed-in hulk: a tank hull with a gun off something else and a machine gun bolted on the side.',
+  scrapTank: 'Welded together at a junkyard from a towed-in hulk, out of whatever was to hand: the hulk\'s own hull, wheels, skirt or tracks, a gun on top (often the one it died with), a machine gun, rocket pod or cutting torch on the side, and maybe side plates, smoke pots, salvage jaws or a spotter mast. No two come out alike.',
   chimera: 'Patchwork’s super unit: a tank turret with twin guns on two legs and a rocket pod on its back, which eats the hulks it walks past to patch itself up.',
   galleon: 'Corsair’s super unit: a warship’s hull walking on two legs under its stern, with a broadside of deck cannons that puts a boarding party over the rail every so often.',
   pilgrimTruck: 'A rusty pilgrim truck with a gun in the bed.',

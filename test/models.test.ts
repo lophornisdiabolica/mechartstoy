@@ -5,6 +5,7 @@ import '../src/render/models/buildings';
 import '../src/render/models/god';
 import '../src/render/models/projectiles';
 import '../src/render/models/units';
+import { kitKey, sampleKits } from '../src/game/kits';
 
 /** Sprite models need a canvas, which tests don't have. */
 const SKIP = new Set(['trooper', 'atTrooper', 'mortar', 'flameTrooper', 'cryoTrooper', 'droneOperator', 'shadeTrooper', 'engineer', 'civilian:0', 'civilian:1', 'civilian:2', 'militia', 'cultist', 'zealot', 'gunner', 'boarder']);
@@ -122,7 +123,7 @@ function coplanarFaces(model: THREE.Object3D): string[] {
 describe('models', () => {
   it('have no coplanar overlapping faces (z-fighting)', () => {
     const problems: string[] = [];
-    for (const key of modelKeys()) {
+    for (const key of [...modelKeys(), ...sampleKits().map(kitKey)]) {
       if (SKIP.has(key)) continue;
       // Some models are randomised, so build each a few times for both factions and civilians.
       for (let n = 0; n < 6; n++) {
