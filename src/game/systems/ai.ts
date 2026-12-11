@@ -1,5 +1,5 @@
 import { Entity, System, World } from '../../core/ecs';
-import { Ai, Ammo, Armed, Cargo, Magazine, Building, Construction, FallingBack, Faction, GroundFollow, Guard, Health, Leaving, Mover, Nomad, Rearguard, Targetable, Transform, Unit } from '../components';
+import { Ai, Ammo, Armed, Boarder, Cargo, Magazine, Building, Construction, FallingBack, Faction, GroundFollow, Guard, Health, Leaving, Mover, Nomad, Rearguard, Targetable, Transform, Unit } from '../components';
 import { SimContext } from '../context';
 import { CAPTURE_RADIUS, Outpost } from '../outposts';
 import { objectiveIn } from '../spawn';
@@ -189,6 +189,13 @@ export function aiSystem(ctx: SimContext): System {
           moveTo(mover, t, home.x + ai.rallyOffsetX * 0.3, home.z + ai.rallyOffsetZ * 0.3, face.x, face.z);
           continue;
         }
+        // A boarding crew with a vehicle picked out: straight for it, to climb aboard (see corsair.ts).
+        const boarder = world.get(e, Boarder);
+        if (boarder?.prey != null && world.isAlive(boarder.prey)) {
+          const pt = world.req(boarder.prey, Transform);
+          moveTo(mover, t, pt.x, pt.z, pt.x, pt.z);
+          continue;
+        }
         // A supply truck that has handed out all it carried: back to a dump or home to load up (see magazines.ts).
         if (world.get(e, Cargo)?.reloading) {
           const at = supplyPoint(world, ctx, faction, t.x, t.z, true);
@@ -370,7 +377,7 @@ export function aiSystem(ctx: SimContext): System {
         if (role === 'support' && !post) {
           const escorts = def?.escorts;
           // A supply truck goes where the guns need it most, whichever lane they're on (see neediestGun).
-          if (lookAround) ai.escort = (def?.resupplies && world.has(e, Cargo) ? neediestGun(world, e, faction) : null) ?? nearestFrontline(world, ctx, e, faction, escorts?.alone ?? false);
+          if (lookAround) ai.escort = (def?.resupplies && world.has(e, Cargo) ? neediestGun(world, e, faction) : null) ?? nearestFrontline(world, ctx, e, faction, escorts?.alone ?? false, escorts?.follows);
           const lead = ai.escort !== null && world.isAlive(ai.escort) ? ai.escort : null;
           if (lead !== null) {
             const lt = world.req(lead, Transform);
@@ -741,9 +748,10 @@ function neediestGun(world: World, e: Entity, faction: number): Entity | null {
 /**
  * The closest allied frontline unit within ESCORT_RANGE, if any. `alone`:
  * the closest one no other unit of `e`'s kind is following (UnitDef.escorts),
- * or failing that the closest one anyway.
+ * or failing that the closest one anyway. `follows`: allies of these kinds
+ * (any role) come first, and frontline ones only when none is near.
  */
-function nearestFrontline(world: World, ctx: SimContext, e: Entity, faction: number, alone = false): Entity | null {
+function nearestFrontline(world: World, ctx: SimContext, e: Entity, faction: number, alone = false, follows?: string[]): Entity | null {
   const t = world.req(e, Transform);
   let taken: Set<Entity> | null = null;
   if (alone) {
@@ -765,6 +773,18 @@ function nearestFrontline(world: World, ctx: SimContext, e: Entity, faction: num
   // its kind: one that can go where this can't is only followed while it's well clear of any such ground.
   const move = world.get(e, Mover)?.move;
   const grid = move && !MOVE_RULES[move].flies ? ctx.navs.for(move) : null;
+  let preferred: Entity | null = null;
+  let preferredD2 = ESCORT_RANGE * ESCORT_RANGE * 4;
+  if (follows) {
+    ctx.grid.forEachNear(t.x, t.z, ESCORT_RANGE * 2, (other, d2) => {
+      if (other === e || d2 >= preferredD2 || taken?.has(other)) return;
+      const kind = world.get(other, Unit)?.def.id;
+      if (!kind || !follows.includes(kind) || !ctx.sides.allied(faction, world.req(other, Faction).id)) return;
+      preferred = other;
+      preferredD2 = d2;
+    });
+    if (preferred !== null) return preferred;
+  }
   ctx.grid.forEachNear(t.x, t.z, ESCORT_RANGE, (other, d2) => {
     if (other === e || d2 >= ESCORT_RANGE * ESCORT_RANGE || !isFrontline(world, other)) return;
     if (!ctx.sides.allied(faction, world.req(other, Faction).id)) return;

@@ -7,6 +7,7 @@ import * as D from '../../core/dmath';
 import { heatPerShot } from '../fire';
 import { hitDome } from '../shields';
 import { hack } from '../hacking';
+import { pin } from '../corsair';
 import { plantGrove, TANGLE_RADIUS } from '../verdant';
 
 /** Whether an infantryman is crouched in ancient ruins (paving, see world/traits.ts), and the burst at (x, z) is outside them. */
@@ -123,6 +124,8 @@ export function projectileSystem(ctx: SimContext): System {
             const shattered = w.shatter !== undefined && ctx.frost.hostileAt(ctx, tt.x, tt.z, victim);
             if (shattered) ctx.events.emit('shatter', { x: tt.x, y: p.ey, z: tt.z });
             // A hack turns what it lands on rather than hurting it (see hacking.ts).
+            // A harpoon pins the vehicle it lands in, as well as hurting it (see corsair.ts).
+            if (w.harpoon) pin(world, ctx, p.target, p.from, p.faction, w.harpoon);
             if (w.hack) hack(world, ctx, p.target, p.faction, w.hack);
             else applyDamage(world, ctx, p.target, (shattered ? w.damage * w.shatter! : w.damage) * frontBlock(world, ctx, p.target, p, tt), by, w.pierce ?? 0);
             hit.add(p.target);

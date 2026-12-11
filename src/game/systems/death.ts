@@ -1,14 +1,18 @@
 import { Entity, System, World } from '../../core/ecs';
+import { bailOut, dropSquad } from './carriers';
 import { restartSuperBuilds } from './production';
 import {
   Ai,
   Ammo,
   Cargo,
+  Pinned,
+  Boarder,
   Magazine,
   Armed,
   Arsenal,
   Shield,
   Falling,
+  BoardFight,
   Building,
   Collider,
   Faction,
@@ -85,6 +89,10 @@ export function deathSystem(ctx: SimContext): System {
         const unit = world.get(e, Unit);
         if (unit) {
           ctx.events.emit('unitDestroyed', { entity: e, x: t.x, y: t.y, z: t.z, def: unit.def, faction, killer });
+          // A boarding crew still aboard a wrecked buggy jumps clear (see corsair.ts).
+          if (unit.def.carries?.boarding) dropSquad(world, ctx, e);
+          // So does a boarding party fighting aboard a vehicle that's wrecked under it.
+          if (world.has(e, BoardFight)) bailOut(world, ctx, e);
           // Losing a super unit is a real setback: the next one takes a full build from now.
           if (unit.def.category === 'super' && faction >= 0 && !world.has(e, Guard)) restartSuperBuilds(world, ctx, faction, unit.def);
           // Fuel tanks go up, and the spilt fuel burns (see UnitDef.explodes).
@@ -107,7 +115,7 @@ export function deathSystem(ctx: SimContext): System {
             const speed = d.fixedWing ? d.speed * 0.8 : d.speed * 0.45;
             world.add(e, Falling, { vx: D.cos(t.heading) * speed, vz: -D.sin(t.heading) * speed, spin: d.fixedWing ? 0 : ((e % 2) * 2 - 1) * (d.radius > 2 ? 0.3 : 2.5), damage: 15 + d.hp * 0.08, radius: 1.5 + d.radius, ...(crater ? { crater } : {}) });
           }
-          for (const c of [Unit, Health, Armed, Arsenal, Shield, Ai, Mover, Collider, Targetable, Ammo, Magazine, Cargo]) world.remove(e, c);
+          for (const c of [Unit, Health, Armed, Arsenal, Shield, Ai, Mover, Collider, Targetable, Ammo, Magazine, Cargo, Pinned, Boarder]) world.remove(e, c);
           // Bits fly off as it goes (an aircraft's land where it comes down); the hulk keeps the rest.
           const mass = wreckageFor(ctx, unit.def, t.x, t.z);
           const falls = world.has(e, Falling);

@@ -481,6 +481,8 @@ export interface Projectile {
   ez: number;
   /** Peak height of a lobbed arc above the straight line. */
   arcHeight: number;
+  /** The shooter, for a harpoon (see corsair.ts), whose cable holds what it hits while the shooter lives. */
+  from?: Entity;
   /** The emitter of an enemy energy dome the shot bursts on (see shields.ts), if one's in the way. */
   dome?: Entity;
   elapsed: number;
@@ -544,6 +546,40 @@ export interface Magazine {
   resupplying: boolean;
 }
 export const Magazine = defineComponent<Magazine>('Magazine');
+
+/** Held by a harpoon (Corsair; see corsair.ts): it barely moves until `until`, or until the truck holding it (`by`) is gone. */
+export interface Pinned {
+  until: number;
+  by: Entity | null;
+  /** When the cable is next drawn. */
+  cableAt: number;
+}
+export const Pinned = defineComponent<Pinned>('Pinned');
+
+/** A boarding crew (UnitDef.boards; see corsair.ts): the vehicle it's after, how long it has been alongside, and when it next looks. */
+export interface Boarder {
+  prey: Entity | null;
+  aboard: number;
+  lookAt: number;
+}
+export const Boarder = defineComponent<Boarder>('Boarder');
+
+/**
+ * A fight aboard a vehicle (Corsair; see corsair.ts): `crew` boarders of
+ * side `faction` are inside, fighting its own crew for it. `progress`
+ * builds with every boarder inside; the vehicle's crew throws one out
+ * dead each time `repel` runs past its interval. `crewIds` are the
+ * boarders' old entity ids (gone from the world while inside), for the
+ * death events of the ones that don't make it.
+ */
+export interface BoardFight {
+  faction: number;
+  crewIds: Entity[];
+  unit: string;
+  progress: number;
+  repel: number;
+}
+export const BoardFight = defineComponent<BoardFight>('BoardFight');
 
 /** Rounds a supply truck has left to hand out (see UnitDef.resupplies.load and magazines.ts); `reloading` while it drives back for more. */
 export interface Cargo {

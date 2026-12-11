@@ -129,7 +129,7 @@ battles; `--every-map` plays every battle on every map type instead, for
 tighter numbers per map at that many times the cost. The niche report
 (`--niche`) also splits each doctrine's win rate between the shorter and
 the longer half of the battles, which shows a doctrine that wins early
-and fades, or one that only comes good in long battles. For doctrines with ground ammunition it shows how full their units' magazines were while fighting, and how much of their time they spent dropping back to resupply.
+and fades, or one that only comes good in long battles. For doctrines that take enemy units over, it lists how many they took per battle (boarded by Corsair, hacked by Cipher) and how many boarders were lost per vehicle boarded. For doctrines with ground ammunition it shows how full their units' magazines were while fighting, and how much of their time they spent dropping back to resupply.
 
 `--mix` (and `--niche`) prints the **army mix over time**: for each
 doctrine, the units it had alive by type in each stretch of the battle

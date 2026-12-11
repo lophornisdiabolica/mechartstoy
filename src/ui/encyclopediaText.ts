@@ -60,6 +60,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'Light that builds up. Its walkers and trucks fire beams that start thin and grow brighter and deadlier the longer they stay on one target, so it melts what holds still and wastes its heat on what scatters. Its halo trucks shoot down shells and aircraft, so artillery struggles against it; energy domes soak its beams.',
   quartermaster:
     'Firepower on a supply line. Its guns fire fast while the supply trucks keep up and falter when they don\'t, so it is strongest in a steady push close to its dumps. Get round its front and catch the trucks, and its heavy guns run dry.',
+  corsair:
+    'Taking the enemy\'s vehicles. Harpoons pin a vehicle in place and boarding crews climb aboard what is pinned or badly hurt, so a fight against it hands it tanks. It needs enemies to wear down first, and its crews are flimsy until they get aboard.',
   bastionSpider:
     'Bastion as usual, with its Siege Spider in place of the Fortress Walker: a giant howitzer that spots for itself and climbs over buildings to find a firing spot.',
 };
@@ -190,6 +192,11 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   quadFlak: 'A tank with a big four-barrelled flak gun that fills the sky with bursts and catches infantry too, eating through its magazine as it goes.',
   rocketHauler: 'A big truck with an eight-tube rocket box: one long salvo empties it, and it has to be loaded again from a supply truck or dump before the next.',
   marshal: 'Quartermaster’s super unit: a heavy tank with a huge six-barrelled rotary cannon that goes through shells fastest of all, and slows to a crawl without its trucks.',
+  boarder: 'Light infantry with pistols who climb into pinned or badly hurt vehicles and fight the crew for them, out of reach of the guns outside. A fresh vehicle takes two crews. They ride in on boarding buggies, and jump clear if the buggy or the vehicle is wrecked under them.',
+  gunboat: 'Corsair’s one boat: a light gunboat with a bow gun, launched from a dock its engineers put up on a shore near the base.',
+  boardingBuggy: 'A fast open buggy that waits behind the harpoon trucks with a crew of three boarders, then runs them in beside a pinned or badly hurt vehicle.',
+  harpoonTruck: 'A heavy six-wheeled truck with stabiliser legs that fires a harpoon on a cable into an enemy vehicle and holds it in place while the truck lives, for the boarders to reach.',
+  galleon: 'Corsair’s super unit: a warship’s hull walking on two legs under its stern, with a broadside of deck cannons that puts a boarding party over the rail every so often.',
   pilgrimTruck: 'A rusty pilgrim truck with a gun in the bed.',
   harpoonTractor: 'A farm tractor with a whaling harpoon gun on its bonnet: a slow, heavy shot for vehicles.',
   leviathan: 'The doctrine’s whole hope: a creature that hatches small, wades through water and eats wrecks to grow bigger, tougher and harder-hitting.',

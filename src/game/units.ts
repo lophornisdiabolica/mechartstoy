@@ -66,6 +66,8 @@ export interface WeaponDef {
    * it's drawn brighter as it does. A new target or a break starts it over.
    */
   ramps?: { most: number; time: number };
+  /** A harpoon (Corsair; see corsair.ts): an enemy vehicle it hits is pinned in place for this many seconds, while the shooter lives. */
+  harpoon?: number;
   /** Lodestar's magnet cranes (see lodestar.ts): each throw takes this much of the wreckage in reach, and with none there it can't throw. */
   flings?: number;
   /**
@@ -231,9 +233,10 @@ export interface UnitDef {
    * systems/ai.ts). `alone`: it picks an ally no other unit of its own kind
    * is already following, so a few of them spread over the army instead of
    * bunching behind the same one. `trail`: how far behind it keeps (default
-   * SUPPORT_TRAIL).
+   * SUPPORT_TRAIL). `follows`: unit kinds it would rather tag along behind,
+   * whatever their role (a boarding buggy behind the harpoon trucks).
    */
-  escorts?: { alone?: boolean; trail?: number };
+  escorts?: { alone?: boolean; trail?: number; follows?: string[] };
   model: string;
   hp: number;
   /**
@@ -277,9 +280,12 @@ export interface UnitDef {
   /**
    * Infantry it carries and drops off near the fight (see systems/carriers.ts):
    * the squad's line-up, and seconds between fresh squads (0 = just the one it
-   * set out with).
+   * set out with). `boarding`: the squad is a boarding crew (UnitDef.boards):
+   * the carrier runs it to a vehicle the crew can take and drops it alongside,
+   * not at the fight in general, and the crew jumps clear if the carrier is
+   * wrecked with them still aboard (see corsair.ts).
    */
-  carries?: { squad: { unit: string; count: number }[]; every: number };
+  carries?: { squad: { unit: string; count: number }[]; every: number; boarding?: boolean };
   /** Spots for allies' long-range weapons, like a sensor mast (see BuildingDef.spots). */
   spots?: number;
   /** A builder (see commander/engineers.ts): it isn't part of the army, takes no cap and never joins an attack. */
@@ -300,6 +306,15 @@ export interface UnitDef {
    * (UnitDef/BuildingDef.resupplies, else its base) and comes back full.
    */
   magazine?: { rounds: number; fed: number };
+  /**
+   * A boarding crew (Corsair; see corsair.ts): it runs at enemy vehicles that
+   * are pinned or badly hurt, climbs in and fights the crew for it. A full
+   * crew takes a wreck in `time` seconds and a fresh vehicle in three times
+   * that; the defenders throw a boarder out about every 3 s at `below` of
+   * the vehicle's most health, more often above it, so one crew wins at
+   * about `below` or under and a fresh vehicle takes two.
+   */
+  boards?: { time: number; below: number };
   /**
    * Hands out ammunition (see magazines.ts): its side's units with a
    * magazine within `radius` get `rate` rounds a second. With a `load`, it
@@ -1874,6 +1889,120 @@ export const UNIT_DEFS = {
     wreckTime: 35,
     siege: true,
   },
+  // Corsair: harpoons and boarding (see corsair.ts).
+  boarder: {
+    id: 'boarder',
+    name: 'Boarding Crew',
+    class: 'infantry',
+    category: 'infantry',
+    move: 'foot',
+    role: 'frontline',
+    model: 'boarder',
+    hp: 75,
+    armor: 1,
+    speed: 2.1,
+    turnRate: 6,
+    radius: 0.3,
+    sight: 13,
+    turret: false,
+    turretTurnRate: 6,
+    weapon: weapon({ name: 'Pistols', range: 6, damage: 4, cooldown: 1.2, burst: 2, burstGap: 0.15, projectile: 'bullet', speed: 50, spread: 0.1, muzzleHeight: 0.4 }),
+    boards: { time: 2.5, below: 0.8 },
+    wreckTime: 0,
+    siege: false,
+  },
+  harpoonTruck: {
+    id: 'harpoonTruck',
+    name: 'Harpoon Truck',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'wheeled',
+    role: 'frontline',
+    model: 'harpoonTruck',
+    hp: 170,
+    armor: 3,
+    speed: 3.1,
+    turnRate: 2.4,
+    radius: 0.9,
+    sight: 17,
+    turret: true,
+    turretTurnRate: 3,
+    // A harpoon on a cable: it pins the vehicle it lands in for the boarders.
+    weapon: weapon({ name: 'Harpoon gun', range: 13, damage: 35, cooldown: 6, projectile: 'arrow', speed: 28, spread: 0.04, muzzleHeight: 1.6, pierce: 0.3, harpoon: 6 }),
+    // Half a vehicle slot (the vehicles it helps take count in full).
+    capCost: 0.5,
+    wreckTime: 15,
+    siege: false,
+  },
+  // Corsair's one boat: a light gunboat with a bow gun, from a dock on a shore near its base. It takes nothing.
+  gunboat: {
+    id: 'gunboat',
+    name: 'Gunboat',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'naval',
+    role: 'frontline',
+    model: 'gunboat',
+    hp: 160,
+    armor: 3,
+    speed: 3.6,
+    turnRate: 1.5,
+    radius: 1,
+    sight: 22,
+    turret: true,
+    turretTurnRate: 2.2,
+    weapon: weapon({ name: 'Bow gun', range: 14, damage: 14, cooldown: 1.8, projectile: 'shell', speed: 40, splash: 0.6, spread: 0.06, muzzleHeight: 0.8 }),
+    wreckTime: 15,
+    siege: false,
+  },
+  // Corsair: a fast open buggy that runs a boarding crew in beside a vehicle they can take.
+  boardingBuggy: {
+    id: 'boardingBuggy',
+    name: 'Boarding Buggy',
+    class: 'vehicle',
+    category: 'vehicle',
+    capCost: 0.5,
+    move: 'wheeled',
+    role: 'support',
+    // Behind the harpoon trucks, out of the worst of it, until something is pinned or hurt enough to take.
+    escorts: { alone: true, trail: 4, follows: ['harpoonTruck'] },
+    model: 'boardingBuggy',
+    hp: 110,
+    armor: 2,
+    speed: 5,
+    turnRate: 3.5,
+    radius: 0.7,
+    sight: 20,
+    turret: true,
+    turretTurnRate: 6,
+    weapon: weapon({ name: 'Swivel gun', range: 9, damage: 5, cooldown: 1, burst: 3, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 0.9 }),
+    wreckTime: 12,
+    siege: false,
+    carries: { squad: [{ unit: 'boarder', count: 3 }], every: 0, boarding: true },
+  },
+  galleon: {
+    id: 'galleon',
+    name: 'Galleon',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'frontline',
+    model: 'galleon',
+    hp: 1500,
+    armor: 14,
+    speed: 1.5,
+    turnRate: 0.7,
+    radius: 2.1,
+    sight: 21,
+    turret: true,
+    turretTurnRate: 1,
+    // A broadside of cannon from its deck, and a boarding party over the rail every so often.
+    weapon: weapon({ name: 'Deck cannons', range: 17, damage: 46, cooldown: 3.6, burst: 4, burstGap: 0.15, projectile: 'shell', speed: 32, splash: 1.2, spread: 0.08, muzzleHeight: 4.1 }),
+    carries: { squad: [{ unit: 'boarder', count: 4 }], every: 45 },
+    wreckTime: 35,
+    siege: true,
+  },
+  // Rime: frost (see frost.ts).
   cryoTrooper: {
     id: 'cryoTrooper',
     name: 'Cryo Trooper',

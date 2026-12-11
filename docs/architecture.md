@@ -75,7 +75,8 @@ them, and the order matters:
    point defence (after weapons, so a shell fired this tick can be shot
    down before projectiles move it), god powers, projectiles, then the map's
    live features (traits, rail, drawbridges, tides, floods, ice, sinking,
-   wildfire) and lingering effects (fire, frost, smoke, hacking).
+   wildfire) and lingering effects (fire, frost, smoke, hacking, Corsair's
+   harpoons and boarding).
 5. **Clean up and score**: death, wrecks, scrap, towns, outposts,
    construction, strength, conquest, the hill.
 6. **Commander** last: it only reads the battle, so its decisions act next
@@ -126,7 +127,7 @@ src/
     fire.ts, frost.ts, smoke.ts, shields.ts, hacking.ts, windup.ts, alternate.ts   doctrine mechanics
     pointDefence.ts, magazines.ts   shared wave 4 mechanics: shooting down shells; ground ammo and resupply
     beams.ts         Lumen's beams that build up on one target
-    hive.ts, nomad.ts, zenith.ts, mirage.ts, lodestar.ts, leviathan.ts, verdant.ts  one doctrine each
+    hive.ts, nomad.ts, zenith.ts, mirage.ts, lodestar.ts, leviathan.ts, verdant.ts, corsair.ts  one doctrine each
     tides.ts, flood.ts, ice.ts, rail.ts, wildfire.ts, traits.ts   map traits in battle
     baseTiers.ts, pools.ts, overrides.ts, techs.ts, scars.ts   campaign levers (see systems/campaign.md)
     god.ts           god powers (airstrikes, quakes, land brush, drops, blessings)

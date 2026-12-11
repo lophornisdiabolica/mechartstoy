@@ -574,7 +574,7 @@ const TROOPER_H = 12;
 
 /** Pixel-art soldier, two walk frames side by side. Coloured per faction. */
 /** What an infantry sprite carries: a rifle, an AT launcher on the shoulder, a mortar tube, a flamethrower and its fuel tank, or an engineer's wrench (with a hard hat). */
-type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg';
+type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass';
 
 /** Townsfolk's clothes (see game/towns.ts): shirt, hair or hat, and trousers. */
 const TOWN_CLOTHES: Record<string, [string, string, string]> = {
@@ -660,6 +660,10 @@ function trooperSheet(faction: number, kit: Kit): THREE.CanvasTexture {
       px(0, 3, 1, 4, '#b0451c'); // fuel tank on the back
       px(5, 5, 2, 1, '#333'); // flame gun
       px(7, 5, 1, 1, '#ff8a2a');
+    } else if (kit === 'cutlass') {
+      px(0, 1, 8, 1, hex(secondary)); // headscarf in the side's second colour
+      px(6, 3, 1, 4, '#c8ccd0'); // cutlass held up
+      px(5, 6, 2, 1, '#6a5030'); // its hilt
     } else if (kit === 'hmg') {
       px(0, 3, 1, 4, '#6a6040'); // ammo box on the back
       px(4, 5, 4, 1, '#2a2a2a'); // heavy machine gun
@@ -1357,6 +1361,7 @@ registerModel('mortar', (faction) => infantry(faction, 'mortar'));
 registerModel('flameTrooper', (faction) => infantry(faction, 'flamer'));
 registerModel('cryoTrooper', (faction) => infantry(faction, 'cryo'));
 registerModel('gunner', (faction) => infantry(faction, 'hmg'));
+registerModel('boarder', (faction) => infantry(faction, 'cutlass'));
 registerModel('droneOperator', (faction) => infantry(faction, 'operator'));
 registerModel('engineer', (faction) => infantry(faction, 'wrench'));
 // Townsfolk (see game/towns.ts): three sets of everyday clothes, and the militia.
@@ -1457,6 +1462,132 @@ registerModel('citadel', (faction) => {
     return leg;
   });
   return setRig(root, { turret, ...walker(legs, body, 1.6 * sized.k, 0.3), ...mountedSized('citadel', turret, sized.k) });
+});
+
+// Corsair: a flatbed with a big harpoon gun on a swivel and a cable drum behind it.
+// A heavy six-wheeled truck built to hold what it hits: an armoured cab behind a ram, a big
+// winch drum, stabiliser legs at the back, and the harpoon gun on a shielded mount.
+registerModel('harpoonTruck', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...wheels([-0.75, 0, 0.75], 0.5, 0.5));
+  root.add(box(2.4, 0.32, 1.1, METAL, 0, 0.55, 0)); // chassis
+  root.add(box(0.75, 0.66, 1.06, primary, 0.8, 1.04, 0)); // armoured cab
+  root.add(box(0.06, 0.12, 0.8, GLASS, 1.18, 1.2, 0)); // vision slit
+  root.add(box(0.14, 0.42, 1.14, DARK, 1.3, 0.62, 0)); // ram
+  for (const z of [-0.57, 0.57]) {
+    root.add(box(1.4, 0.3, 0.06, secondary, -0.35, 0.82, z)); // side plates
+    root.add(box(0.14, 0.55, 0.14, DARK, -1.08, 0.42, z * 1.12)); // stabiliser legs
+    root.add(box(0.3, 0.08, 0.3, DARK, -1.08, 0.12, z * 1.12));
+  }
+  const drum = cylinder(0.32, 0.32, 0.86, 12, secondary, 0.12, 1.02, 0);
+  drum.rotation.x = Math.PI / 2;
+  root.add(drum); // winch drum
+  const turret = new THREE.Group();
+  turret.position.set(-0.55, 1.2, 0);
+  turret.add(cylinder(0.36, 0.42, 0.16, 8, METAL, 0, 0.08, 0));
+  turret.add(box(0.5, 0.5, 0.5, DARK, 0, -0.25, 0)); // the pedestal it sits up on, over the cab
+  turret.add(box(0.2, 0.26, 0.2, DARK, 0, 0.26, 0));
+  const gun = barrelPivot('harpoonTruck', turret);
+  gun.add(box(0.12, 0.42, 0.62, primary, 0.28, 0.04, 0)); // gun shield
+  gun.add(box(0.7, 0.24, 0.28, DARK, 0.05, 0, 0));
+  gun.add(box(0.9, 0.11, 0.11, METAL, 0.6, 0, 0)); // the barrel
+  gun.add(box(0.24, 0.2, 0.2, 0xb0b4b8, 1.1, 0, 0)); // the harpoon's head
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('harpoonTruck', root, turret, [gun]) });
+});
+
+// Corsair's gunboat: a small open hull with a raised bow, a stubby mast with a pennant in the
+// side's colour, and a bow gun on a pivot.
+registerModel('gunboat', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const hull = new THREE.Group();
+  root.add(hull);
+  hull.add(box(2.0, 0.36, 0.9, primary, 0, 0.1, 0));
+  const bow = box(0.5, 0.3, 0.64, primary, 1.15, 0.16, 0);
+  bow.rotation.z = 0.25;
+  hull.add(bow);
+  hull.add(box(0.5, 0.36, 0.6, secondary, -0.55, 0.46, 0)); // cuddy
+  hull.add(cylinder(0.04, 0.05, 1.1, 6, 0x5a4630, -0.15, 0.83, 0)); // mast
+  hull.add(box(0.36, 0.2, 0.03, secondary, 0.04, 1.22, 0)); // pennant
+  const turret = new THREE.Group();
+  turret.position.set(0.55, 0.28, 0);
+  turret.add(box(0.36, 0.2, 0.36, METAL, 0, 0.1, 0));
+  const gun = barrelPivot('gunboat', turret);
+  gun.add(box(0.22, 0.16, 0.2, DARK, 0.05, 0, 0));
+  gun.add(box(0.55, 0.07, 0.07, DARK, 0.42, 0, 0));
+  hull.add(turret);
+  return setRig(root, { turret, ...mounted('gunboat', root, turret, [gun]), animate: bob(hull, 0.05, 0.05) });
+});
+
+// A fast open buggy with a boat's prow, a bench for the crew and a boarding ladder raised over
+// the bonnet with a grapnel at its tip; a swivel gun on a post at the back.
+registerModel('boardingBuggy', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...wheels([-0.5, 0.5], 0.4, 0.4));
+  root.add(box(1.36, 0.24, 0.74, primary, 0, 0.46, 0)); // hull
+  const prow = box(0.42, 0.22, 0.62, secondary, 0.8, 0.52, 0);
+  prow.rotation.z = -0.45;
+  root.add(prow);
+  root.add(box(0.55, 0.1, 0.66, DARK, -0.05, 0.64, 0)); // the crew's bench
+  root.add(box(0.06, 0.3, 0.62, DARK, 0.25, 0.75, 0)); // its back
+  // The boarding ladder, tipped up over the bonnet.
+  const ladder = new THREE.Group();
+  ladder.position.set(0.0, 0.7, 0);
+  ladder.rotation.z = 0.5;
+  for (const z of [-0.18, 0.18]) ladder.add(box(1.25, 0.05, 0.05, METAL, 0.62, 0, z));
+  for (const x of [0.2, 0.5, 0.8, 1.1]) ladder.add(box(0.04, 0.04, 0.36, METAL, x, 0, 0));
+  ladder.add(box(0.1, 0.18, 0.42, DARK, 1.27, 0.05, 0)); // grapnel
+  root.add(ladder);
+  const turret = new THREE.Group();
+  turret.position.set(-0.52, 0.86, 0);
+  turret.add(box(0.07, 0.3, 0.07, DARK, 0, -0.1, 0)); // the post
+  const gun = barrelPivot('boardingBuggy', turret);
+  gun.add(box(0.5, 0.08, 0.08, DARK, 0.2, 0, 0));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('boardingBuggy', root, turret, [gun]) });
+});
+
+// Corsair's super unit: a warship's hull carried on two great legs set well back under its
+// stern, so the prow juts far out ahead of them, with masts and sails, a stern castle and twin
+// deck cannons amidships.
+registerModel('galleon', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  const HIP = 3.4; // the hull's keel line above the ground; parts below are placed relative to it
+  body.position.y = HIP;
+  root.add(body);
+  body.add(box(3.9, 0.75, 1.7, primary, 0.45, 0, 0)); // hull
+  body.add(box(3.5, 0.3, 1.2, DARK, 0.35, -0.5, 0)); // keel
+  const prow = box(1.1, 0.6, 1.2, primary, 2.75, 0.1, 0);
+  prow.rotation.z = 0.35;
+  body.add(prow);
+  body.add(box(0.9, 0.08, 0.08, 0x5a4630, 3.6, 0.55, 0)); // bowsprit
+  body.add(box(3.7, 0.08, 1.5, 0x8a6a48, 0.45, 0.415, 0)); // deck
+  body.add(box(1.0, 0.6, 1.44, secondary, -1.0, 0.75, 0)); // stern castle
+  // The main mast stands on the deck; the foremast stands on the gun turret and turns with it,
+  // so the barrels (either side of it) never swing through it. Both tops are level.
+  body.add(cylinder(0.07, 0.09, 2.87, 6, 0x5a4630, 0.15, 1.885, 0));
+  body.add(box(0.08, 1.1, 1.6, 0xe8e0c8, 0.25, 2.32, 0));
+  const turret = new THREE.Group();
+  turret.position.set(1.5, 3.85 - HIP, 0);
+  turret.add(box(1.0, 0.3, 1.1, secondary, 0, 0.12, 0));
+  turret.add(cylinder(0.07, 0.09, 2.6, 6, 0x5a4630, 0, 1.57, 0));
+  turret.add(box(0.08, 1.1, 1.6, 0xe8e0c8, -0.12, 1.87, 0));
+  const gun = barrelPivot('galleon', turret);
+  for (const z of [-0.35, 0.35]) gun.add(box(1.0, 0.16, 0.16, DARK, 0.5, 0, z));
+  body.add(turret);
+  // Two legs under the stern, far back from the prow they hold up.
+  const legs = [-1, 1].map((side) => {
+    const leg = makeLeg(1.35, 1.3, 0.6, METAL, DARK);
+    leg.hip.position.set(-0.9, -0.62, side * 0.62);
+    body.add(leg.hip);
+    return leg;
+  });
+  return setRig(root, { turret, ...walker(legs, body, 1.3, 0.3), ...mounted('galleon', root, turret, [gun]) });
 });
 
 /** Quartermaster's crates and drums. */

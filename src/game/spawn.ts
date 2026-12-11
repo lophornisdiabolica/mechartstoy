@@ -6,6 +6,7 @@ import {
   Ammo,
   Magazine,
   Cargo,
+  Boarder,
   Armed,
   Arsenal,
   Carrier,
@@ -191,6 +192,7 @@ export function spawnUnit(world: World, ctx: SimContext, def: UnitDef, faction: 
   if (def.stealth) world.add(e, Veiled, { hidden: false });
   if (def.ammo) world.add(e, Ammo, { left: def.ammo, max: def.ammo, rearming: false, readyAt: null });
   if (def.magazine) world.add(e, Magazine, { left: def.magazine.rounds, max: def.magazine.rounds, resupplying: false });
+  if (def.boards || def.carries?.boarding) world.add(e, Boarder, { prey: null, aboard: 0, lookAt: 0 });
   if (def.resupplies?.load) world.add(e, Cargo, { left: def.resupplies.load, max: def.resupplies.load, reloading: false });
   if (faction >= 0 && ctx.pools) {
     if (!free) ctx.pools.charge(ctx, e, def, faction);

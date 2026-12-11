@@ -37,7 +37,7 @@ const ROWS: Row[] = [
   ['sapper', 'Ochre Corps', 'legion', 'Sapper', 'temperate', 615, 520, 'cautious', 0xc49a3a],
   ['salvo', 'Vermilion Command', 'skyline', 'Salvo', 'desert', 950, 370, 'aggressive', 0xe0442e],
   ['buckshot', 'Slate Constabulary', 'sabre', 'Breacher', 'city', 340, 545, 'balanced', 0x6a7a88],
-  ['corsair', 'Indigo Brethren', 'tidewater', 'Corsair', 'coast', 585, 600, 'raider', 0x3f3f9e],
+  ['corsair', 'Indigo Free Company', 'corsair', null, 'coast', 585, 600, 'raider', 0x3f3f9e],
   ['bulwark', 'Granite Charter', 'bastion', 'Bulwark', 'highland', 440, 175, 'cautious', 0x8c8c84],
   ['ironclad', 'The Last Foundry', 'armour', 'Ironclad Sovereign (boss)', 'temperate', 525, 255, 'aggressive', 0x4a4038],
   // Energy, signals and the orders.

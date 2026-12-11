@@ -130,7 +130,13 @@ replays, the page's view of the worker's battle, and who fights whom.
   hook (walk cycles etc.).
   `test/models.test.ts` builds every model and fails if two parts have
   faces in the same plane (z-fighting); make trim a touch larger or smaller
-  than the part it sits on rather than flush.
+  than the part it sits on rather than flush. **No floating parts:** every
+  part touches, or visibly rests on, the part under it (a turret on a hull
+  or pedestal, a gun on its turret, a pod on a mount), in every pose the
+  model takes, and the body sits on the ground on its wheels, tracks or
+  legs rather than sinking into it. When a model's height changes, move
+  what it carries with it, and check a screenshot (`npm run shot --
+  --models ...`).
 - **Effects** listen to game events (`fired`, `impact`, `unitDestroyed`) and
   never touch the simulation.
 - **Transforms** keep previous-tick values (`px`, `py`, ...) so rendering can

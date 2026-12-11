@@ -72,6 +72,7 @@ export const DOCTRINE_WORDS: Record<Exclude<DoctrineId, 'bastionSpider'>, readon
   leviathan: ['Cult', 'Deep', 'Abyss', 'Brethren'],
   lumen: ['Synod', 'Radiance', 'Lens', 'Choir'],
   quartermaster: ['Commissariat', 'Stores', 'Supply', 'Train'],
+  corsair: ['Brethren', 'Fleet', 'Crew', 'Free Company'],
 };
 
 /** Generic political and military organisation words, for when a doctrine's own pool runs out (or for variety). */

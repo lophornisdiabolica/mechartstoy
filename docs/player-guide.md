@@ -506,6 +506,36 @@ A map style re-roll gives most maps a trait or two (the link key is
     see-through. Its factory turns out ghost tanks in place of plain ones,
     and strike jets in place of scout copters. Super unit: the Eclipse, a
     walker breathing out haze over the army that walks with it.
+  - *Corsair:* harpoons and boarding (`game/corsair.ts`), in Indigo
+    Free Company colours. Heavy harpoon trucks fire a harpoon on a cable (drawn as a
+    sagging line) that pins an enemy vehicle to 8% of its speed for six
+    seconds, while the truck lives; they only aim at vehicles that can be
+    boarded. Boarding crews of three ride in on **boarding buggies** from
+    the factory, which hang back behind the harpoon trucks until a pinned
+    or hurt enemy vehicle is within 18 units, then run in and drop the crew
+    beside it (a crew whose buggy is wrecked under it jumps clear and goes
+    on on foot). The crew climbs in, out of reach of the guns outside, and
+    fights the vehicle's own crew for it: every boarder inside pushes the
+    takeover on, and the defenders throw one out dead every few seconds,
+    faster the healthier the vehicle is. One crew of three takes a vehicle
+    at about 80% health or less; a fresh one needs a second crew in with
+    them. While the fight goes on the vehicle barely moves and its guns fire
+    slowly, and the boarders' own side holds its fire on it. A taken vehicle
+    turns Corsair colours, fights for Corsair from then on, and the survivors
+    stay aboard as its crew; if it's wrecked under them they jump clear.
+    Super units, carriers,
+    engineers and outpost guards can't be pinned or boarded. Prizes count
+    in the unit cap (harpoon trucks take only half a slot), so captures can push it over and stop it building
+    more of that kind until it's back under. Its **prize yard** turns out
+    boarding buggies and harpoon trucks. Its barracks turn out plain rifle
+    squads. Its engineers put up a dock on the nearest shore (with none
+    near, they dig a harbour basin by the base for it, as Tidewater's do,
+    but no canals), which launches light **gunboats** (a bow gun, thin hulls): they
+    patrol the water and don't board anything.
+    Super unit: the Galleon, a warship's hull on two legs set back under
+    its stern, with a twin gun turret on the foredeck that carries the
+    foremast, that puts four boarders over the
+    rail every 45 seconds.
   - *Quartermaster:* ground ammunition (`game/magazines.ts`), in Khaki
     Commissariat colours. Gunners (heavy machine guns, squads of three
     with an AT trooper), heavy gun tanks (a big, wide shell blast), quad
