@@ -21,7 +21,8 @@ import * as D from '../core/dmath';
  * alone unless one of the side's trains stands close by to cover it
  * (ESCORT), so the layers go where the going is safe, and the trains push
  * the line on where it isn't. Each length is STEP long and takes LAY
- * seconds.
+ * seconds; a train standing at the railhead has its own crew lay the next
+ * length too, more slowly (CREW_LAY), under fire or not.
  *
  * Trains (UnitDef.rides) come out of the yard like any unit and are put on
  * the start of the line with fewest trains once it's clear; they have no
@@ -67,6 +68,8 @@ const HEAL = 0.015;
 const RETURN = 0.9;
 /** Seconds a train stands at the end of its way with nothing to shoot before it goes back to the yard to take another line. */
 const IDLE = 20;
+/** Seconds a train's own crew takes to lay the length in front of it, when it stands at the railhead (under fire or not). */
+const CREW_LAY = 4;
 /** Room between trains on a line. */
 const GAP = 3;
 /** Most trains (not counting a super unit) a side keeps: the yard builds no more till one is lost. */
@@ -109,6 +112,8 @@ interface Train {
   s: number;
   length: number;
   dropAt: Map<Entity, number>;
+  /** The crew's progress on the length in front of it. */
+  laying: number;
   /** Backing down to the yard to mend. */
   back: boolean;
   /** Backing down to the yard to take another line, and how long it has stood idle. */
@@ -455,6 +460,7 @@ function board(world: World, ctx: SimContext, e: Entity, trains: Train[]): Train
     back: false,
     shift: false,
     idle: 0,
+    laying: 0,
   };
 }
 
@@ -560,9 +566,18 @@ function run(world: World, ctx: SimContext, t: Train, trains: Train[], dt: numbe
     }
   } else {
     const gap = firstGap(t.line);
-    let limit = ((gap ?? t.line.most) - 0.5) * STEP;
+    const railhead = ((gap ?? t.line.most) - 0.5) * STEP;
+    let limit = railhead;
     if (ahead) limit = Math.min(limit, ahead.s - ahead.length - GAP);
     const busy = fighting(world, t.entity);
+    // At the railhead, the train's own crew lays the next length, slowly, even under fire: the trains push the line on where the layers can't.
+    if (gap !== null && !ahead && t.s >= railhead - STEP) {
+      t.laying += dt;
+      if (t.laying >= CREW_LAY) {
+        t.laying = 0;
+        lay(world, ctx, t.line, gap);
+      }
+    } else t.laying = 0;
     if (!busy && t.s < limit) t.s = Math.min(limit, t.s + speed * dt);
     // Standing at the end of its way with nothing to shoot: after a while, go and find another line.
     t.idle = !busy && t.s >= limit - 0.1 ? t.idle + dt : 0;
