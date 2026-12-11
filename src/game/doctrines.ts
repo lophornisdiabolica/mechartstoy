@@ -712,7 +712,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
   },  tempest: {
     id: 'tempest',
     name: 'Tempest',
-    blurb: 'Lightning. Its arc troopers, arc tanks and pylons fire bolts that jump from the enemy they hit to the next one close by, and the next, much further over water and wet ground. Hose trucks soak the ground round what they aim at to carry the arcs, and their light coilguns are, with its AT troopers, all it has against armour: the arcs do little to it. Wet ground also puts out fire. Super unit: the Thunderhead, a heavy storm bomber whose spray booms rain on the ground below and strikes with lightning.',
+    blurb: 'Lightning. Its arc troopers, arc tanks and pylons fire bolts that jump from the enemy they hit to the next one close by, and the next, much further over water and wet ground. Hose trucks soak the ground round what they aim at to carry the arcs, and their light coilguns are, with its AT troopers, all it has against armour: the arcs do little to it. Wet ground also puts out fire. Super unit: the Thunderhead, a heavy storm bomber that rains on the ground below from its spray booms and strikes with lightning.',
     caps: { infantry: 1, vehicle: 1.05 },
     production: {
       barracks: { table: [{ unit: 'arcTrooper', weight: 2, count: 4 }, { unit: 'atTrooper', weight: 1.2, count: 3 }] },
