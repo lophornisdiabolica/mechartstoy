@@ -1573,18 +1573,25 @@ registerModel('hoseTruck', (faction) => {
   return setRig(root, { turret, ...mounted('hoseTruck', root, turret, [gun]), mounts: [hose] });
 });
 registerModel('thunderhead', (faction) => {
+  // A heavy storm bomber: a broad-winged hull on four ducted fans, a tesla coil on its back and
+  // spray booms under the wings that rain on the ground below.
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
-  for (const [x, y, z, w, h, d] of [[0, 1.2, 0, 4.2, 1.2, 3.2], [1.2, 1.7, 0.6, 2.0, 1.0, 1.8], [-1.3, 1.6, -0.5, 2.2, 1.1, 2.0], [0.2, 2.1, -0.2, 1.8, 0.9, 1.6]] as const) {
-    root.add(box(w, h, d, 0x4a5058, x, y, z)); // the storm cloud
-  }
-  root.add(box(1.6, 0.4, 1.0, primary, 0, 0.4, 0)); // the gondola
-  root.add(box(0.5, 0.12, 0.9, secondary, 0.2, 0.66, 0));
-  for (const side of [-1, 1]) root.add(box(0.08, 0.5, 0.08, METAL, side * 0.6, 0.65, 0)); // its hangers
+  root.add(box(3.2, 0.6, 0.9, primary, 0, 0.6, 0)); // hull
+  root.add(box(0.6, 0.45, 0.7, secondary, 1.85, 0.6, 0)); // nose
+  root.add(box(0.5, 0.2, 0.5, GLASS, 1.3, 0.98, 0)); // canopy
+  root.add(box(1.4, 0.12, 4.6, primary, -0.1, 0.6, 0)); // wings
+  for (const z of [-1.7, -0.95, 0.95, 1.7]) root.add(box(0.7, 0.35, 0.6, DARK, -0.1, 0.8, z)); // ducted fans
+  root.add(box(0.6, 0.7, 0.08, secondary, -1.4, 1.2, 0)); // tail fin
+  root.add(box(0.5, 0.08, 1.6, secondary, -1.45, 0.75, 0)); // tailplane
+  root.add(cylinder(0.12, 0.18, 0.6, 8, METAL, 0.2, 1.15, 0)); // tesla coil
+  root.add(cylinder(0.3, 0.3, 0.08, 12, 0xc8a040, 0.2, 1.3, 0));
+  root.add(box(0.22, 0.22, 0.22, 0x9fe0ff, 0.2, 1.5, 0));
+  for (const x of [-0.5, 0.3]) root.add(box(0.1, 0.1, 3.6, METAL, x, 0.49, 0)); // spray booms
   const turret = new THREE.Group();
-  turret.position.set(0, -0.3, 0);
-  turret.add(box(0.6, 0.3, 0.6, DARK, 0, 0, 0));
-  turret.add(box(0.3, 0.08, 0.08, 0x9fe0ff, 0.25, -0.1, 0)); // the lightning rod
+  turret.position.set(0.8, 0.3, 0);
+  turret.add(box(0.5, 0.3, 0.5, DARK, 0, -0.15, 0));
+  turret.add(box(0.4, 0.08, 0.08, 0x9fe0ff, 0.35, -0.15, 0)); // the lightning rod
   root.add(turret);
   return setRig(root, { turret, ...mounted('thunderhead', root, turret), flies: true });
 });

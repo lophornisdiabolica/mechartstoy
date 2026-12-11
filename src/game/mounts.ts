@@ -151,8 +151,8 @@ export const MOUNTS: Record<string, Mount> = {
   'bld:pylonWorks': { turret: [1.4, 4.0, 1.4], muzzles: [[0.35, 0.2, 0]] },
   arcTank: { turret: [-0.1, 0.83, 0], pivot: [0.35, 0.22, 0], muzzles: [[0.7, 0, 0]], elev: GUN },
   hoseTruck: { turret: [-0.35, 0.9, 0], pivot: [0.2, 0.2, 0], muzzles: [[1.1, 0, 0]], elev: GUN },
-  'hoseTruck#hose': { turret: [0.7, 1.35, 0], muzzles: [[0.5, 0.1, 0]] },
-  thunderhead: { turret: [0, -0.3, 0], muzzles: [[0.4, -0.1, 0]] },
+  'hoseTruck#hose': { turret: [0.7, 1.25, 0], muzzles: [[0.5, 0.1, 0]] },
+  thunderhead: { turret: [0.8, 0.3, 0], muzzles: [[0.55, -0.15, 0]] },
   // Railhead: turrets on the train cars (guns fixed in them, see render/models/units.ts), and the layer's cab gun.
   trackLayer: { turret: [0, 0, 0], muzzles: [[1.15, 1.25, 0]], hull: true },
   locomotive: { turret: [0.6, 1.3, 0], muzzles: [[1.05, 0.25, 0]] },
