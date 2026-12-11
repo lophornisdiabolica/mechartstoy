@@ -138,16 +138,15 @@ function walkCycle(legs: Leg[], body: THREE.Object3D, stride: number, swing: num
 }
 
 /**
- * For a model drawn smaller than it's built (see MODEL_SIZE): a group under
- * `root` scaled down by its size, to build the model in at full size, and
- * the size itself, to scale its stride by.
+ * For a model drawn smaller than it's built (see MODEL_SIZE): scale its
+ * body (everything but the root) down by its size, standing height
+ * included, and return the size, to scale its stride by.
  */
-function sizedGroup(model: string, root: THREE.Object3D): { group: THREE.Group; k: number } {
+function sizeBody(model: string, body: THREE.Object3D): { k: number } {
   const k = MODEL_SIZE[model] ?? 1;
-  const group = new THREE.Group();
-  group.scale.setScalar(k);
-  root.add(group);
-  return { group, k };
+  body.scale.setScalar(k);
+  body.position.y *= k;
+  return { k };
 }
 
 /** mounted() for a sized model: its mount is scaled down to the model, so the muzzles go back up by the size inside the scaled turret. */
@@ -952,8 +951,8 @@ registerModel('fortress', (faction) => {
   const root = new THREE.Group();
   const body = new THREE.Group();
   body.position.y = 2.275;
-  const sized = sizedGroup('fortress', root);
-  sized.group.add(body);
+  root.add(body);
+  const sized = sizeBody('fortress', body);
   body.add(box(1.3, 0.5, 1.8, METAL, 0, 0, 0));
   const turret = new THREE.Group();
   turret.position.y = 0.3;
@@ -1127,8 +1126,8 @@ registerModel('juggernaut', (faction) => {
   const root = new THREE.Group();
   const body = new THREE.Group();
   body.position.y = 3.63;
-  const sized = sizedGroup('juggernaut', root);
-  sized.group.add(body);
+  root.add(body);
+  const sized = sizeBody('juggernaut', body);
   body.add(box(1.4, 0.55, 1.7, METAL, 0, 0, 0));
   const turret = new THREE.Group();
   turret.position.y = 0.35;
@@ -1427,8 +1426,8 @@ registerModel('citadel', (faction) => {
   const root = new THREE.Group();
   const body = new THREE.Group();
   body.position.y = 2.8;
-  const sized = sizedGroup('citadel', root);
-  sized.group.add(body);
+  root.add(body);
+  const sized = sizeBody('citadel', body);
   body.add(box(1.3, 0.5, 1.6, METAL, 0, 0, 0));
   const turret = new THREE.Group();
   turret.position.y = 0.3;
@@ -1510,8 +1509,8 @@ registerModel('glacier', (faction) => {
   const root = new THREE.Group();
   const body = new THREE.Group();
   body.position.y = 2.9;
-  const sized = sizedGroup('glacier', root);
-  sized.group.add(body);
+  root.add(body);
+  const sized = sizeBody('glacier', body);
   body.add(box(1.4, 0.55, 1.7, METAL, 0, 0, 0));
   const turret = new THREE.Group();
   turret.position.y = 0.35;
