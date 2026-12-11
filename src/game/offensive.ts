@@ -230,10 +230,11 @@ export class Offensive {
       if (world.has(e, Guard)) continue;
       const f = world.req(e, Faction).id;
       if (f < 0) continue;
+      // A train can't go anywhere off its track, so it's no part of an attack (see railhead.ts); a segment is part of its front's unit (segments.ts).
+      if (onRails(world, e)) continue;
       army[f] += fightingStrength(world, e);
-      // A segment is part of its front's unit, a train can't go anywhere off its track, and a missile is on its way already
-      // (see segments.ts, railhead.ts, salvo.ts).
-      if (!world.has(e, Segment) && !onRails(world, e) && !world.req(e, Unit).def.warhead) count[f]++;
+      // A missile is on its way already (see salvo.ts).
+      if (!world.has(e, Segment) && !world.req(e, Unit).def.warhead) count[f]++;
     }
     for (const [team, plan] of this.plans) {
       const members = sides.standing().filter((f) => sides.teams[f] === team);
