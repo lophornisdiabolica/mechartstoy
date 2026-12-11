@@ -219,6 +219,12 @@ export interface UnitDef {
    * the cap stays one pool shared by every type in the category.
    */
   capCost?: number;
+  /**
+   * A small cap of its own instead of a share of its category's: at most
+   * this many alive per side (times its strength, see Sides.strength), and
+   * none of the category cap taken (Quartermaster's supply trucks).
+   */
+  fleet?: number;
   /** How it gets around (see moveClasses.ts). */
   move: MoveClass;
   role: Role;
@@ -227,9 +233,10 @@ export interface UnitDef {
    * systems/ai.ts). `alone`: it picks an ally no other unit of its own kind
    * is already following, so a few of them spread over the army instead of
    * bunching behind the same one. `trail`: how far behind it keeps (default
-   * SUPPORT_TRAIL).
+   * SUPPORT_TRAIL). `follows`: unit kinds it would rather tag along behind,
+   * whatever their role (a boarding buggy behind the harpoon trucks).
    */
-  escorts?: { alone?: boolean; trail?: number };
+  escorts?: { alone?: boolean; trail?: number; follows?: string[] };
   model: string;
   hp: number;
   /**
@@ -273,9 +280,12 @@ export interface UnitDef {
   /**
    * Infantry it carries and drops off near the fight (see systems/carriers.ts):
    * the squad's line-up, and seconds between fresh squads (0 = just the one it
-   * set out with).
+   * set out with). `boarding`: the squad is a boarding crew (UnitDef.boards):
+   * the carrier runs it to a vehicle the crew can take and drops it alongside,
+   * not at the fight in general, and the crew jumps clear if the carrier is
+   * wrecked with them still aboard (see corsair.ts).
    */
-  carries?: { squad: { unit: string; count: number }[]; every: number };
+  carries?: { squad: { unit: string; count: number }[]; every: number; boarding?: boolean };
   /** Spots for allies' long-range weapons, like a sensor mast (see BuildingDef.spots). */
   spots?: number;
   /** A builder (see commander/engineers.ts): it isn't part of the army, takes no cap and never joins an attack. */
@@ -298,8 +308,11 @@ export interface UnitDef {
   magazine?: { rounds: number; fed: number };
   /**
    * A boarding crew (Corsair; see corsair.ts): it runs at enemy vehicles that
-   * are pinned or badly hurt, and after `time` seconds alongside one whose
-   * health is at or below `below` of its most, takes it for its side.
+   * are pinned or badly hurt, climbs in and fights the crew for it. A full
+   * crew takes a wreck in `time` seconds and a fresh vehicle in three times
+   * that; the defenders throw a boarder out about every 3 s at `below` of
+   * the vehicle's most health, more often above it, so one crew wins at
+   * about `below` or under and a fresh vehicle takes two.
    */
   boards?: { time: number; below: number };
   /**
@@ -1706,26 +1719,6 @@ export const UNIT_DEFS = {
     siege: true,
   },
   // Lumen: beams that build up the longer they hold one target (see beams.ts), and point defence (see pointDefence.ts).
-  beamTrooper: {
-    id: 'beamTrooper',
-    name: 'Beam Trooper',
-    class: 'infantry',
-    category: 'infantry',
-    move: 'foot',
-    role: 'frontline',
-    model: 'beamTrooper',
-    hp: 46,
-    armor: 1,
-    speed: 1.7,
-    turnRate: 6,
-    radius: 0.3,
-    sight: 13,
-    turret: false,
-    turretTurnRate: 6,
-    weapon: weapon({ name: 'Beam rifle', range: 10, damage: 2.6, cooldown: 0.5, projectile: 'ray', speed: 120, spread: 0.03, muzzleHeight: 0.4, ramps: { most: 1.75, time: 4 } }),
-    wreckTime: 0,
-    siege: false,
-  },
   beamWalker: {
     id: 'beamWalker',
     name: 'Beam Walker',
@@ -1734,7 +1727,7 @@ export const UNIT_DEFS = {
     move: 'walker',
     role: 'frontline',
     model: 'beamWalker',
-    hp: 195,
+    hp: 230,
     armor: 5,
     speed: 2.7,
     turnRate: 2.2,
@@ -1743,7 +1736,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 2.4,
     // Thin when it opens up, a white-hot bar after a few seconds on the same tank.
-    weapon: weapon({ name: 'Focus beam', range: 15, damage: 12.5, cooldown: 0.8, projectile: 'ray', speed: 120, spread: 0.02, muzzleHeight: 1.9, ramps: { most: 1.85, time: 4 } }),
+    weapon: weapon({ name: 'Focus beam', range: 15, damage: 18, cooldown: 0.8, projectile: 'ray', speed: 120, spread: 0.02, muzzleHeight: 1.9, ramps: { most: 1.85, time: 4 } }),
     wreckTime: 20,
     siege: false,
   },
@@ -1764,7 +1757,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 4,
     // Lumen's anti-air: a quick laser that builds up on an aircraft like the other beams.
-    weapon: weapon({ name: 'Halo laser', range: 15, damage: 8, cooldown: 0.6, projectile: 'ray', speed: 140, spread: 0.02, muzzleHeight: 1.5, targets: 'both', ramps: { most: 1.8, time: 3 } }),
+    weapon: weapon({ name: 'Halo laser', range: 15, damage: 8, cooldown: 0.6, projectile: 'ray', speed: 140, spread: 0.02, muzzleHeight: 1.9, targets: 'both', ramps: { most: 1.8, time: 3 } }),
     // And the ring of lasers on its bed flicks shells out of the air over the army.
     pointDefence: { range: 13, reload: 0.9 },
     escorts: { alone: true, trail: 0.6 },
@@ -1779,7 +1772,7 @@ export const UNIT_DEFS = {
     move: 'walker',
     role: 'frontline',
     model: 'sunspire',
-    hp: 880,
+    hp: 1000,
     armor: 16,
     speed: 1.2,
     turnRate: 0.8,
@@ -1788,7 +1781,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 1,
     // A long beam from the lens on its mast: it builds up for longer, and further, than any other.
-    weapon: weapon({ name: 'Sun lens', range: 22, damage: 17, cooldown: 0.6, projectile: 'ray', speed: 140, spread: 0.02, muzzleHeight: 5, pierce: 0.4, ramps: { most: 2, time: 5 } }),
+    weapon: weapon({ name: 'Sun lens', range: 22, damage: 17, cooldown: 0.6, projectile: 'ray', speed: 140, spread: 0.02, muzzleHeight: 4.5, pierce: 0.4, ramps: { most: 2, time: 5 } }),
     wreckTime: 35,
     siege: true,
   },
@@ -1811,7 +1804,7 @@ export const UNIT_DEFS = {
     turretTurnRate: 6,
     // A heavy machine gun that eats belts: well fed it chatters, running dry it slows.
     weapon: weapon({ name: 'Heavy machine gun', range: 9, damage: 3, cooldown: 2, burst: 4, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 0.4 }),
-    magazine: { rounds: 24, fed: 1.4 },
+    magazine: { rounds: 8, fed: 1.35 },
     wreckTime: 0,
     siege: false,
   },
@@ -1831,8 +1824,8 @@ export const UNIT_DEFS = {
     sight: 18,
     turret: true,
     turretTurnRate: 1.6,
-    weapon: weapon({ name: 'Heavy cannon', range: 15, damage: 44, cooldown: 3.8, projectile: 'shell', speed: 32, splash: 1.6, spread: 0.05, muzzleHeight: 1.1 }),
-    magazine: { rounds: 16, fed: 1.4 },
+    weapon: weapon({ name: 'Heavy cannon', range: 15, damage: 40, cooldown: 3.8, projectile: 'shell', speed: 32, splash: 2.1, spread: 0.05, muzzleHeight: 1.1 }),
+    magazine: { rounds: 6, fed: 1.35 },
     wreckTime: 25,
     siege: false,
   },
@@ -1844,8 +1837,8 @@ export const UNIT_DEFS = {
     move: 'wheeled',
     role: 'support',
     model: 'supplyTruck',
-    // Little to it: an enemy that gets round the line can stop the guns by catching the trucks.
-    hp: 130,
+    // Little to it, and no gun: an enemy that gets round the line can stop the guns by catching the trucks.
+    hp: 180,
     armor: 2,
     speed: 3.2,
     turnRate: 2.4,
@@ -1853,13 +1846,59 @@ export const UNIT_DEFS = {
     sight: 16,
     turret: false,
     turretTurnRate: 4,
-    weapon: weapon({ name: 'Rifle', range: 8, damage: 3, cooldown: 1.6, burst: 2, projectile: 'bullet', speed: 55, spread: 0.08, muzzleHeight: 1.2 }),
-    resupplies: { radius: 7, rate: 1.5, load: 40 },
-    // Half a vehicle slot: the trucks are support, not a share of the fighting army.
-    capCost: 0.5,
+    // Unarmed: a weapon with no reach never finds a target, so it never fires.
+    weapon: weapon({ name: 'Unarmed', range: 0, damage: 0, cooldown: 99, projectile: 'bullet', speed: 1, spread: 0, muzzleHeight: 1.2 }),
+    resupplies: { radius: 6, rate: 1, load: 40 },
+    // A few big trucks on a cap of their own, not a share of the fighting army's.
+    fleet: 4,
     escorts: { alone: true, trail: 0.9 },
     wreckTime: 15,
     siege: false,
+  },
+  // Quartermaster's flak: a big four-barrelled flak gun on a tank hull, fed from its own magazine.
+  quadFlak: {
+    id: 'quadFlak',
+    name: 'Quad Flak Tank',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'quadFlak',
+    hp: 170,
+    armor: 5,
+    speed: 2.5,
+    turnRate: 1.6,
+    radius: 1.05,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 2.6,
+    weapon: weapon({ name: 'Quad flak cannon', range: 16, damage: 8, cooldown: 2.8, burst: 8, burstGap: 0.1, projectile: 'shell', speed: 40, splash: 1.3, spread: 0.12, muzzleHeight: 1.5, targets: 'both' }),
+    magazine: { rounds: 6, fed: 1.35 },
+    wreckTime: 20,
+    siege: false,
+  },
+  // Quartermaster: a big six-wheeled truck with an eight-tube rocket box. One salvo empties it, and
+  // then it needs the supply trucks (or a dump) before it can fire again.
+  rocketHauler: {
+    id: 'rocketHauler',
+    name: 'Rocket Hauler',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'wheeled',
+    role: 'frontline',
+    model: 'rocketHauler',
+    hp: 150,
+    armor: 3,
+    speed: 2.9,
+    turnRate: 1.8,
+    radius: 1.05,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 1.6,
+    weapon: weapon({ name: 'Rocket salvo', range: 22, minRange: 6, damage: 30, cooldown: 4, burst: 8, burstGap: 0.18, projectile: 'missile', speed: 20, splash: 1.5, spread: 0.12, arc: true, muzzleHeight: 1.6, targets: 'ground' }),
+    magazine: { rounds: 1, fed: 1 },
+    wreckTime: 18,
+    siege: true,
   },
   marshal: {
     id: 'marshal',
@@ -1877,9 +1916,10 @@ export const UNIT_DEFS = {
     sight: 22,
     turret: true,
     turretTurnRate: 1,
-    // Twin heavy guns that go through shells fast: kept fed, it fires half again as often; let the trucks fall behind and it crawls.
-    weapon: weapon({ name: 'Twin heavy guns', range: 18, damage: 55, cooldown: 3.2, burst: 2, burstGap: 0.3, projectile: 'shell', speed: 34, splash: 2, spread: 0.05, muzzleHeight: 1.9 }),
-    magazine: { rounds: 14, fed: 1.4 },
+    // A huge six-barrelled rotary cannon that goes through shells fastest of all: kept fed, it fires a fifth
+    // faster; let the trucks fall behind and it crawls.
+    weapon: weapon({ name: 'Rotary cannon', range: 18, damage: 24, cooldown: 3.2, burst: 8, burstGap: 0.08, projectile: 'shell', speed: 40, splash: 0.9, spread: 0.08, muzzleHeight: 1.9 }),
+    magazine: { rounds: 8, fed: 1.35 },
     wreckTime: 35,
     siege: true,
   },
@@ -2147,18 +2187,64 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 3,
     // A harpoon on a cable: it pins the vehicle it lands in for the boarders.
-    weapon: weapon({ name: 'Harpoon gun', range: 13, damage: 35, cooldown: 6, projectile: 'arrow', speed: 28, spread: 0.04, muzzleHeight: 1.4, pierce: 0.3, harpoon: 6 }),
+    weapon: weapon({ name: 'Harpoon gun', range: 13, damage: 35, cooldown: 6, projectile: 'arrow', speed: 28, spread: 0.04, muzzleHeight: 1.6, pierce: 0.3, harpoon: 6 }),
     // Half a vehicle slot (the vehicles it helps take count in full).
     capCost: 0.5,
     wreckTime: 15,
     siege: false,
   },
+  // Corsair's one boat: a light gunboat with a bow gun, from a dock on a shore near its base. It takes nothing.
+  gunboat: {
+    id: 'gunboat',
+    name: 'Gunboat',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'naval',
+    role: 'frontline',
+    model: 'gunboat',
+    hp: 160,
+    armor: 3,
+    speed: 3.6,
+    turnRate: 1.5,
+    radius: 1,
+    sight: 22,
+    turret: true,
+    turretTurnRate: 2.2,
+    weapon: weapon({ name: 'Bow gun', range: 14, damage: 14, cooldown: 1.8, projectile: 'shell', speed: 40, splash: 0.6, spread: 0.06, muzzleHeight: 0.8 }),
+    wreckTime: 15,
+    siege: false,
+  },
+  // Corsair: a fast open buggy that runs a boarding crew in beside a vehicle they can take.
+  boardingBuggy: {
+    id: 'boardingBuggy',
+    name: 'Boarding Buggy',
+    class: 'vehicle',
+    category: 'vehicle',
+    capCost: 0.5,
+    move: 'wheeled',
+    role: 'support',
+    // Behind the harpoon trucks, out of the worst of it, until something is pinned or hurt enough to take.
+    escorts: { alone: true, trail: 4, follows: ['harpoonTruck'] },
+    model: 'boardingBuggy',
+    hp: 110,
+    armor: 2,
+    speed: 5,
+    turnRate: 3.5,
+    radius: 0.7,
+    sight: 20,
+    turret: true,
+    turretTurnRate: 6,
+    weapon: weapon({ name: 'Swivel gun', range: 9, damage: 5, cooldown: 1, burst: 3, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 0.9 }),
+    wreckTime: 12,
+    siege: false,
+    carries: { squad: [{ unit: 'boarder', count: 3 }], every: 0, boarding: true },
+  },
   galleon: {
     id: 'galleon',
     name: 'Galleon',
-    class: 'vehicle',
+    class: 'mech',
     category: 'super',
-    move: 'hover',
+    move: 'walker',
     role: 'frontline',
     model: 'galleon',
     hp: 1500,
@@ -2170,7 +2256,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 1,
     // A broadside of cannon from its deck, and a boarding party over the rail every so often.
-    weapon: weapon({ name: 'Deck cannons', range: 17, damage: 46, cooldown: 3.6, burst: 4, burstGap: 0.15, projectile: 'shell', speed: 32, splash: 1.2, spread: 0.08, muzzleHeight: 1.8 }),
+    weapon: weapon({ name: 'Deck cannons', range: 17, damage: 46, cooldown: 3.6, burst: 4, burstGap: 0.15, projectile: 'shell', speed: 32, splash: 1.2, spread: 0.08, muzzleHeight: 4.1 }),
     carries: { squad: [{ unit: 'boarder', count: 4 }], every: 45 },
     wreckTime: 35,
     siege: true,

@@ -1,4 +1,4 @@
-import { BuildingId, ProductionEntry } from './buildings';
+import { BUILDING_DEFS, BuildingId, ProductionEntry } from './buildings';
 import { UnitCategory, UnitId } from './units';
 import type { SimContext } from './context';
 import type { BuildingDef } from './buildings';
@@ -580,12 +580,12 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
   lumen: {
     id: 'lumen',
     name: 'Lumen',
-    blurb: 'Light. Beam troopers and beam walkers fire thin beams that brighten and bite harder the longer they hold one target, so they melt what stands still and waste their heat on what scatters. Halo trucks follow the army with a laser that brings down aircraft and a ring of lasers that burns lobbed shells out of the air, and its halo array does the same over the base. Artillery and mortars struggle against it; energy domes soak its beams. Super unit: the Sunspire, a walker whose long beam builds up the furthest.',
+    blurb: 'Light. Beam walkers fire thin beams that brighten and bite harder the longer they hold one target, so they melt what stands still and waste their heat on what scatters. Halo trucks follow the army with a laser that brings down aircraft and a ring of lasers that burns lobbed shells out of the air, and its halo array does the same over the base. Artillery and mortars struggle against it; energy domes soak its beams. Super unit: the Sunspire, a walker whose long beam builds up the furthest.',
     caps: { infantry: 1, vehicle: 1.2 },
     production: {
-      barracks: { table: [{ unit: 'beamTrooper', weight: 3, count: 3, with: { unit: 'atTrooper', count: 1 } }, rifleSquad(4, 1)] },
-      hq: { table: [{ unit: 'beamTrooper', weight: 1, count: 3, with: { unit: 'atTrooper', count: 1 } }] },
-      barracksBlock: { table: [{ unit: 'beamTrooper', weight: 1, count: 3, with: { unit: 'atTrooper', count: 1 } }] },
+      barracks: { table: [rifleSquad(4, 3)] },
+      hq: { table: [rifleSquad(4, 1)] },
+      barracksBlock: { table: [rifleSquad(4, 1)] },
       factory: {
         table: [
           { unit: 'beamWalker', weight: 3, count: 1 },
@@ -597,13 +597,13 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
       mechbay: { table: [{ unit: 'sunspire', weight: 1, count: 1 }] },
     },
     signature: 'haloArray',
-    waves: [{ unit: 'beamTrooper', weight: 4, count: 3, with: { unit: 'atTrooper', count: 1 } }, { unit: 'beamWalker', weight: 2, count: 1 }, { unit: 'haloTruck', weight: 1, count: 1 }],
+    waves: [rifleSquad(4, 4), { unit: 'beamWalker', weight: 2, count: 1 }, { unit: 'haloTruck', weight: 1, count: 1 }],
   },
   quartermaster: {
     id: 'quartermaster',
     name: 'Quartermaster',
-    blurb: 'Supply. Its gunners, heavy gun tanks and the Marshal carry their own ammunition: well supplied they fire half again as fast, running low they slow, and nearly dry they drop back to resupply. Supply trucks follow the army handing out rounds and shuttle back to load up, its engineers put up forward dumps behind the line to shorten the trip, and its supply depot feeds the base. Cut off the trucks and its guns falter. Super unit: the Marshal, a twin-gunned heavy tank that goes through shells fastest of all.',
-    caps: { infantry: 1, vehicle: 1.25 },
+    blurb: 'Supply. Its gunners, heavy gun tanks, flak tanks, rocket haulers and the Marshal carry their own ammunition: well supplied they fire a fifth faster, running low they slow, and nearly dry they drop back to resupply. Unarmed supply trucks from its depot follow the army handing out rounds and shuttle back to load up, its engineers put up forward dumps behind the line to shorten the trip, and the depot feeds the base. Quad flak tanks keep the sky clear and rocket haulers empty their whole magazine in one salvo, both at a great cost in rounds. Cut off the trucks and its guns falter. Super unit: the Marshal, a heavy tank with a huge six-barrelled rotary cannon that goes through shells fastest of all.',
+    caps: { infantry: 1, vehicle: 1.05 },
     production: {
       barracks: { table: [{ unit: 'gunner', weight: 3, count: 3, with: { unit: 'atTrooper', count: 1 } }, rifleSquad(4, 1)] },
       hq: { table: [{ unit: 'gunner', weight: 1, count: 3, with: { unit: 'atTrooper', count: 1 } }] },
@@ -611,8 +611,8 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
       factory: {
         table: [
           { unit: 'heavyTank', weight: 4, count: 1 },
-          { unit: 'supplyTruck', weight: 0.4, count: 1 },
-          { unit: 'flakTank', weight: 1, count: 1 },
+          { unit: 'quadFlak', weight: 1, count: 1 },
+          { unit: 'rocketHauler', weight: 0.8, count: 1 },
           { unit: 'scout', weight: 0.8, count: 1 },
         ],
       },
@@ -624,24 +624,27 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
   corsair: {
     id: 'corsair',
     name: 'Corsair',
-    blurb: 'Boarding. Harpoon trucks fire a harpoon on a cable into an enemy vehicle and pin it in place, and boarding crews run at pinned or badly hurt vehicles, climb aboard and take them: the vehicle turns Corsair colours and fights for it. Prizes count in its unit cap, so a run of captures can leave it building nothing more until it loses some. Super units can\'t be boarded. Super unit: the Galleon, a hover warship with a broadside of deck cannons that puts a boarding party over the rail every so often.',
-    caps: { infantry: 1.1, vehicle: 1.1 },
+    blurb: 'Boarding. Harpoon trucks fire a harpoon on a cable into an enemy vehicle and pin it in place, and boarding buggies wait behind them, then run a crew in beside a pinned or badly hurt vehicle to climb in and fight its crew for it: a vehicle they win turns Corsair colours and fights for it. Prizes count in its unit cap, so a run of captures can leave it building nothing more until it loses some. Super units can\'t be boarded. Its engineers put up a dock on a shore near the base, which launches light gunboats. Super unit: the Galleon, a warship’s hull on two legs with a broadside of deck cannons that puts a boarding party over the rail every so often.',
+    caps: { infantry: 1.1, vehicle: 1.2 },
     production: {
-      barracks: { table: [{ unit: 'boarder', weight: 1.5, count: 4, with: { unit: 'atTrooper', count: 1 } }, rifleSquad(4, 2.5)] },
+      barracks: { table: [rifleSquad(4, 1)] },
       hq: { table: [rifleSquad(4, 1)] },
       barracksBlock: { table: [rifleSquad(4, 1)] },
       factory: {
         table: [
           { unit: 'tank', weight: 4, count: 1 },
-          { unit: 'harpoonTruck', weight: 0.9, count: 1 },
+          { unit: 'harpoonTruck', weight: 0.6, count: 1 },
+          { unit: 'boardingBuggy', weight: 1.2, count: 1 },
           { unit: 'flakTank', weight: 1, count: 1 },
           { unit: 'scout', weight: 0.8, count: 1 },
         ],
       },
       mechbay: { table: [{ unit: 'galleon', weight: 1, count: 1 }] },
+      // A dock on a shore near the base, if it has one (its engineers put it up), launches light gunboats.
+      dock: { table: [{ unit: 'gunboat', weight: 1, count: 1 }], interval: 30 },
     },
     signature: 'prizeYard',
-    waves: [{ unit: 'boarder', weight: 2, count: 4, with: { unit: 'atTrooper', count: 1 } }, rifleSquad(4, 2), { unit: 'tank', weight: 2, count: 1 }, { unit: 'harpoonTruck', weight: 1, count: 1 }],
+    waves: [{ unit: 'boardingBuggy', weight: 2, count: 1 }, rifleSquad(4, 2), { unit: 'tank', weight: 2, count: 1 }, { unit: 'harpoonTruck', weight: 1, count: 1 }],
   },
   patchwork: {
     id: 'patchwork',
@@ -749,6 +752,9 @@ export function doctrineUnits(d: DoctrineDef): UnitId[] {
     if (e.ifDry) out.add(e.ifDry);
   }
   for (const p of Object.values(d.production)) if (p!.flagship) out.add(p!.flagship.unit);
+  // And what its own building turns out (the Quartermaster depot's supply trucks).
+  const own: BuildingDef | undefined = d.signature ? BUILDING_DEFS[d.signature] : undefined;
+  for (const e of own?.production?.table ?? []) out.add(e.unit);
   return [...out];
 }
 

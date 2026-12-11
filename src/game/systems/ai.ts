@@ -384,7 +384,8 @@ export function aiSystem(ctx: SimContext): System {
         // Support units tag along a little behind the nearest frontline ally.
         if (role === 'support' && !post) {
           const escorts = def?.escorts;
-          if (lookAround) ai.escort = nearestFrontline(world, ctx, e, faction, escorts?.alone ?? false);
+          // A supply truck goes where the guns need it most, whichever lane they're on (see neediestGun).
+          if (lookAround) ai.escort = (def?.resupplies && world.has(e, Cargo) ? neediestGun(world, e, faction) : null) ?? nearestFrontline(world, ctx, e, faction, escorts?.alone ?? false, escorts?.follows);
           const lead = ai.escort !== null && world.isAlive(ai.escort) ? ai.escort : null;
           if (lead !== null) {
             const lt = world.req(lead, Transform);
@@ -713,12 +714,52 @@ function isFrontline(world: World, e: Entity): boolean {
   return world.get(e, Unit)?.def.role === 'frontline' && !world.has(e, Guard);
 }
 
+/** How far a supply truck will go for a gun, and how much a gun's distance counts against its need. */
+const SUPPLY_REACH = 90;
+const SUPPLY_DISTANCE = 120;
+/** Extra cost of a gun another truck is already following, so the trucks spread over the army. */
+const SUPPLY_TAKEN = 0.35;
+
+/**
+ * For a supply truck: the allied unit with a magazine (UnitDef.magazine)
+ * that most needs it, wherever it is: emptiest first, nearer breaking ties,
+ * and one another truck isn't already looking after. So the trucks follow
+ * the guns onto whichever lane they took, and each truck works a different
+ * part of the army.
+ */
+function neediestGun(world: World, e: Entity, faction: number): Entity | null {
+  const t = world.req(e, Transform);
+  const kind = world.req(e, Unit).def.id;
+  const taken = new Set<Entity>();
+  for (const other of world.query(Cargo, Ai, Faction)) {
+    if (other === e || world.req(other, Faction).id !== faction || world.get(other, Unit)?.def.id !== kind) continue;
+    const lead = world.req(other, Ai).escort;
+    if (lead !== null) taken.add(lead);
+  }
+  let best: Entity | null = null;
+  let bestScore = Infinity;
+  for (const other of world.query(Magazine, Transform, Faction)) {
+    if (world.req(other, Faction).id !== faction || world.has(other, Guard)) continue;
+    const ot = world.req(other, Transform);
+    const d = D.hypot(ot.x - t.x, ot.z - t.z);
+    if (d > SUPPLY_REACH) continue;
+    const m = world.req(other, Magazine);
+    const score = m.left / m.max + d / SUPPLY_DISTANCE + (taken.has(other) ? SUPPLY_TAKEN : 0);
+    if (score < bestScore) {
+      best = other;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
 /**
  * The closest allied frontline unit within ESCORT_RANGE, if any. `alone`:
  * the closest one no other unit of `e`'s kind is following (UnitDef.escorts),
- * or failing that the closest one anyway.
+ * or failing that the closest one anyway. `follows`: allies of these kinds
+ * (any role) come first, and frontline ones only when none is near.
  */
-function nearestFrontline(world: World, ctx: SimContext, e: Entity, faction: number, alone = false): Entity | null {
+function nearestFrontline(world: World, ctx: SimContext, e: Entity, faction: number, alone = false, follows?: string[]): Entity | null {
   const t = world.req(e, Transform);
   let taken: Set<Entity> | null = null;
   if (alone) {
@@ -740,6 +781,18 @@ function nearestFrontline(world: World, ctx: SimContext, e: Entity, faction: num
   // its kind: one that can go where this can't is only followed while it's well clear of any such ground.
   const move = world.get(e, Mover)?.move;
   const grid = move && !MOVE_RULES[move].flies ? ctx.navs.for(move) : null;
+  let preferred: Entity | null = null;
+  let preferredD2 = ESCORT_RANGE * ESCORT_RANGE * 4;
+  if (follows) {
+    ctx.grid.forEachNear(t.x, t.z, ESCORT_RANGE * 2, (other, d2) => {
+      if (other === e || d2 >= preferredD2 || taken?.has(other)) return;
+      const kind = world.get(other, Unit)?.def.id;
+      if (!kind || !follows.includes(kind) || !ctx.sides.allied(faction, world.req(other, Faction).id)) return;
+      preferred = other;
+      preferredD2 = d2;
+    });
+    if (preferred !== null) return preferred;
+  }
   ctx.grid.forEachNear(t.x, t.z, ESCORT_RANGE, (other, d2) => {
     if (other === e || d2 >= ESCORT_RANGE * ESCORT_RANGE || !isFrontline(world, other)) return;
     if (!ctx.sides.allied(faction, world.req(other, Faction).id)) return;

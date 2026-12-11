@@ -49,6 +49,24 @@ describe('Tidewater harbour', () => {
     expect(game.ctx.commander.engineers.works.some((w) => w.side === 0 && w.kind === 'canal' && w.harbour)).toBe(true);
   }, 120000);
 
+  it('Corsair digs a basin for its dock too, but carries no canal on toward the enemy', () => {
+    const s = defaultSettings();
+    s.factions[0].doctrine = 'corsair';
+    s.factions[1].doctrine = 'armour';
+    const game = new Game(7, { settings: s });
+    let docked = false;
+    for (let t = 0; t < 240 && !docked; t += 10) {
+      run(game, 10);
+      docked = buildings(game, 0, 'dock').length > 0;
+    }
+    expect(docked).toBe(true);
+    expect(buildings(game, 0, 'hoverPad').length).toBe(0);
+    const dug = () => game.ctx.commander.engineers.works.filter((w) => w.side === 0 && w.kind === 'canal').length;
+    const before = dug();
+    run(game, 60);
+    expect(dug()).toBe(before);
+  }, 120000);
+
   it('on a dry map digs its basin out toward the enemy and carries a canal on, its diggers never cut off from home', () => {
     const s = defaultSettings();
     s.factions[0].doctrine = 'tidewater';

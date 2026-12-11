@@ -19,8 +19,9 @@ const looks: Record<ProjectileKind, () => THREE.Object3D> = {
   flame: () => projectile(0.5, 0.32, 0xff7a1a),
   // Aegis's lance: a long, thin, blue-white bolt.
   beam: () => projectile(1.6, 0.07, 0xa8e4ff),
-  // Lumen's building-up beam: a long, thin white-gold ray, drawn thicker as it heats (see game/beams.ts).
-  ray: () => projectile(2.4, 0.05, 0xfff2c0),
+  // Lumen's building-up beam: each pulse's shot is invisible, since render/beams.ts draws one steady beam
+  // from the muzzle to the target while the weapon keeps firing.
+  ray: () => setRig(new THREE.Group(), { faceVelocity: true }),
   // Rime's cryo spray: a pale puff of freezing mist.
   frost: () => projectile(0.4, 0.3, 0xdff6ff),
   hack: () => projectile(1.2, 0.09, 0x6ab8aa),
