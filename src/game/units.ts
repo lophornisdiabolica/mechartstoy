@@ -57,6 +57,15 @@ export interface WeaponDef {
   pierce?: number;
   /** Only ever aims at units, never buildings (a base's defences, there to meet attackers, not to shell the neighbours). */
   unitsOnly?: boolean;
+  /**
+   * Tempest's arcs (see tempest.ts): after a direct hit the bolt jumps on to
+   * the nearest enemy within `reach` of where it is, up to `jumps` times,
+   * each jump doing `falloff` of the last one's damage. Over water or wet
+   * ground (either end) it jumps as far as `wet`. Never to its own side.
+   */
+  arcs?: { jumps: number; reach: number; wet: number; falloff: number };
+  /** Water: leaves this much wet on the ground where it lands (Tempest's hose; see tempest.ts). */
+  soaks?: number;
   /** Verdant's vines (see verdant.ts): lays this much tangle where it lands, ground grown over with vines that drags at enemies. */
   tangle?: number;
   /** Verdant's seed pods (see verdant.ts): a thicket this wide springs up where it lands (a side plants one every so often). */
@@ -265,6 +274,8 @@ export interface UnitDef {
    * radius they reload at `pace` of their usual rate.
    */
   jam?: JamDef;
+  /** Rains on the ground under and round it (Tempest's Thunderhead; see tempest.ts): this much wet every second within the radius. */
+  rains?: { radius: number; rate: number };
   /** Breathes out haze round itself (Veil; see smoke.ts): this much every second within the radius. */
   smokes?: { radius: number; rate: number };
   /**
@@ -2183,6 +2194,93 @@ export const UNIT_DEFS = {
     capCost: 0,
     wreckTime: 10,
     siege: false,
+  },
+  // Tempest: arcs that jump between enemies, further over water and wet ground (see tempest.ts).
+  arcTrooper: {
+    id: 'arcTrooper',
+    name: 'Arc Trooper',
+    class: 'infantry',
+    category: 'infantry',
+    move: 'foot',
+    role: 'frontline',
+    model: 'arcTrooper',
+    hp: 50,
+    armor: 1,
+    speed: 1.7,
+    turnRate: 6,
+    radius: 0.3,
+    sight: 13,
+    turret: false,
+    turretTurnRate: 6,
+    weapon: weapon({ name: 'Arc rifle', range: 9, damage: 10, cooldown: 1.7, projectile: 'beam', speed: 90, spread: 0.04, muzzleHeight: 0.4, arcs: { jumps: 2, reach: 3.5, wet: 7, falloff: 0.65 } }),
+    wreckTime: 0,
+    siege: false,
+  },
+  arcTank: {
+    id: 'arcTank',
+    name: 'Arc Tank',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'arcTank',
+    hp: 210,
+    armor: 6,
+    speed: 2.6,
+    turnRate: 1.6,
+    radius: 1.1,
+    sight: 17,
+    turret: true,
+    turretTurnRate: 2,
+    // Bolts that leap from one enemy to the next: deadly to a crowd, weak against armour.
+    weapon: weapon({ name: 'Arc projector', range: 13, damage: 20, cooldown: 2.4, projectile: 'beam', speed: 90, spread: 0.03, muzzleHeight: 1.3, arcs: { jumps: 3, reach: 4.5, wet: 9, falloff: 0.7 } }),
+    wreckTime: 20,
+    siege: false,
+  },
+  hoseTruck: {
+    id: 'hoseTruck',
+    name: 'Hose Truck',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'wheeled',
+    role: 'frontline',
+    model: 'hoseTruck',
+    hp: 200,
+    armor: 4,
+    speed: 2.8,
+    turnRate: 2.2,
+    radius: 1.0,
+    sight: 16,
+    turret: true,
+    turretTurnRate: 2,
+    // A weakened Lodestar coilgun on the turret: its only answer to armour besides AT troopers.
+    weapon: weapon({ name: 'Light coilgun', range: 15, damage: 32, cooldown: 3.4, projectile: 'shell', speed: 80, spread: 0.03, muzzleHeight: 1.4, pierce: 0.45 }),
+    // And a water cannon that soaks the ground round what it's aiming at, so the arcs jump further.
+    mounts: [{ weapon: weapon({ name: 'Water cannon', range: 12, damage: 1, cooldown: 1.2, projectile: 'frost', speed: 16, splash: 1.6, spread: 0.12, arc: true, muzzleHeight: 1.6, soaks: 2.2 }), mount: 'hoseTruck#hose', turnRate: 3 }],
+    wreckTime: 15,
+    siege: false,
+  },
+  thunderhead: {
+    id: 'thunderhead',
+    name: 'Thunderhead',
+    class: 'aircraft',
+    category: 'super',
+    move: 'air',
+    role: 'frontline',
+    model: 'thunderhead',
+    hp: 850,
+    armor: 10,
+    speed: 1.5,
+    turnRate: 0.8,
+    radius: 2.4,
+    sight: 22,
+    turret: true,
+    turretTurnRate: 2,
+    // A storm cloud with a gondola: it rains on the ground below and strikes with lightning that leaps through the wet.
+    weapon: weapon({ name: 'Lightning', range: 14, damage: 40, cooldown: 3.2, projectile: 'beam', speed: 120, spread: 0.02, muzzleHeight: -0.5, arcs: { jumps: 3, reach: 5, wet: 11, falloff: 0.75 } }),
+    rains: { radius: 7, rate: 1.2 },
+    wreckTime: 20,
+    siege: true,
   },
   // Railhead: trains on track its layers put down in the battle (see railhead.ts, segments.ts).
   trackLayer: {

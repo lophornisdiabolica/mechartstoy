@@ -506,6 +506,22 @@ A map style re-roll gives most maps a trait or two (the link key is
     see-through. Its factory turns out ghost tanks in place of plain ones,
     and strike jets in place of scout copters. Super unit: the Eclipse, a
     walker breathing out haze over the army that walks with it.
+  - *Tempest:* arcs and wet ground (`game/tempest.ts`), in Electrum League
+    colours. Its arc troopers, arc tanks, pylon and the Thunderhead fire
+    bolts that, after a direct hit, jump on to the nearest enemy unit close
+    by (arc tank: up to 3 jumps within 4.5 units, each 70% of the last; arc
+    troopers 2 jumps within 3.5), never to its own side, aircraft or
+    anything already hit. Over water or wet ground at either end a jump
+    reaches about twice as far. **Wet ground** is a patch field like frost,
+    drawn as dark puddles: hose trucks' water cannons soak the ground round
+    what they aim at, and the Thunderhead rains on everything within 7
+    units below it. It slows nobody, dries in a minute or so, and puts out
+    fire on it. The arcs do little to armour: its AT troopers and the hose
+    trucks' light coilguns are its anti-tank. Its **pylon works** turns
+    out arc tanks and hose trucks and throws arcs from its pylon at
+    anything within 15. Super unit: the Thunderhead, a heavy storm bomber
+    with a tesla coil on its back (an aircraft, so only anti-air reaches it) that strikes with
+    lightning jumping up to 3 times.
   - *Railhead:* trains on track laid in the battle (`game/railhead.ts`), in
     Copper Combine colours. Its **rail yard** plans up to three lines, on
     the route tracked vehicles would take: one toward the nearest enemy

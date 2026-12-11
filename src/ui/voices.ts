@@ -243,6 +243,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Shell that {unit} off the track.', 'Bring the guns round on the {unit}.'],
     lost: ['The {unit} is off the rails.', 'We lost the {unit}. Send another down the line.'],
   },
+  tempest: {
+    attack: ['Strike {enemy}.', 'Let the storm break on {enemy}.'],
+    regroup: ['Ground the arcs. Fall back.', 'Back under the pylons.'],
+    defend: ['They are at the works! Charge the pylon!', 'Hold the works. Light them up.'],
+    took: ['{where} is on the grid.', 'Took {where}. Wire it up.'],
+    hunt: ['Arc that {unit}.', 'Soak the ground round that {unit}.'],
+    lost: ['The {unit} has shorted out.', 'Lost the {unit}. Recharge and go again.'],
+  },
   lumen: {
     attack: ['Focus on {enemy}.', 'Bring the light to {enemy}.'],
     regroup: ['Dim the beams. Fall back to the array.', 'Withdraw under the halo.'],

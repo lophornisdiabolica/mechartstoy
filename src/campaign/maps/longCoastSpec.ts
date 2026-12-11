@@ -58,7 +58,7 @@ const ROWS: Row[] = [
   // The elements and living things.
   ['firestorm', 'Ember Syndicate', 'firestorm', null, 'city', 355, 290, 'aggressive'],
   ['rime', 'Celeste Dominion', 'rime', null, 'frost', 165, 235, 'cautious'],
-  ['tempest', 'Electrum League', 'rime', 'Tempest', 'frost', 165, 455, 'balanced', 0xd8c860],
+  ['tempest', 'Electrum League', 'tempest', null, 'frost', 165, 455, 'balanced', 0xd8c860],
   ['verdant', 'Moss Wardens', 'verdant', null, 'forest', 265, 245, 'cautious'],
   ['veil', 'Obsidian Choir', 'veil', null, 'forest', 265, 355, 'raider'],
   ['maelstrom', 'The Unbound', 'rime', 'Maelstrom (boss)', 'frost', 80, 340, 'aggressive', 0x5a6a8a],

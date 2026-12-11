@@ -173,6 +173,17 @@ function brambleLink(): THREE.BufferGeometry {
 }
 
 export const FROST_LOOK: PatchLook = { name: 'frost-ground', field: (g) => g.ctx.frost, shades: FROST_SHADES, opacity: OPACITY };
+/** Tempest's wet ground (see game/tempest.ts): dark, glassy puddles, deeper blue as they fill. */
+export const WET_LOOK: PatchLook = {
+  name: 'wet-ground',
+  field: (g) => g.ctx.wet,
+  shades: [
+    [0, new THREE.Color(0x4a5a66)],
+    [2, new THREE.Color(0x3a5470)],
+    [5, new THREE.Color(0x2a4a6e)],
+  ],
+  opacity: 0.45,
+};
 export const TANGLE_LOOK: PatchLook = { name: 'tangle-ground', field: (g) => g.ctx.tangle, shades: TANGLE_SHADES, opacity: 1, piece: bramble, link: brambleLink, turns: true };
 
 const _m = new THREE.Matrix4();

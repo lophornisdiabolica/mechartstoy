@@ -53,6 +53,8 @@ export type GameEvents = {
   hooked: { x: number; y: number; z: number };
   /** A junkyard welded a towed-in hulk back into a fighting vehicle, `entity` (see salvage.ts). */
   welded: { entity: Entity; x: number; y: number; z: number; faction: number };
+  /** A Tempest arc jumped from one enemy to the next (see tempest.ts). */
+  arc: { fx: number; fy: number; fz: number; x: number; y: number; z: number };
   /** A piece of Railhead track was laid, or worn through (see railhead.ts). */
   trackLaid: { x: number; z: number; faction: number };
   trackBroken: { x: number; z: number; faction: number };
@@ -254,6 +256,8 @@ export interface SimContext {
   frost: FrostField;
   /** Verdant's tangle: ground grown over with vines that drag at enemies (see verdant.ts). */
   tangle: FrostField;
+  /** Wet ground (Tempest; see tempest.ts): arcs jump further over it, and it puts out fire. */
+  wet: FrostField;
   /** Wreckage on the ground (see wreckage.ts). */
   wreckage: WreckageField;
   /** Drifting smoke (see smoke.ts). */
