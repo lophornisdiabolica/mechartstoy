@@ -547,7 +547,9 @@ A map style re-roll gives most maps a trait or two (the link key is
     (1.6 seconds each), each on the line with least track that it can work
     on. A line whose next length has enemies within 13 units is left alone
     unless one of the side's trains stands within 20 of it to cover the
-    layers. The yard turns out **war trains** (a gun locomotive pulling a
+    layers. A train standing at the railhead has its crew lay the next
+    length itself, a length every 4 seconds, even under fire. The yard
+    turns out **war trains** (a gun locomotive pulling a
     gun car, a troop car and a flak car) and **artillery trains** (a
     locomotive and two artillery cars), 2.5 vehicle slots each, three
     trains at most (the railway gun aside). A train goes on the line with
