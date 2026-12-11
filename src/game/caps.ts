@@ -141,5 +141,7 @@ export function superPermitted(ctx: SimContext, faction: number): boolean {
 export function canBuild(ctx: SimContext, counts: CategoryCounts[], faction: number, def: UnitDef): boolean {
   if (def.fleet) return (counts[faction].fleet?.[def.id] ?? 0) < Math.max(1, Math.round(def.fleet * ctx.sides.strength[faction]));
   if (counts[faction][def.category] >= capFor(ctx, faction, def.category)) return false;
+  // Railhead keeps only so many trains (see railhead.ts).
+  if (def.rides && def.category !== 'super' && !ctx.tracks.roomFor(faction)) return false;
   return def.category !== 'super' || superPermitted(ctx, faction);
 }

@@ -16,6 +16,11 @@ history, not a baseline.
 
 ---
 
+### 2026-12-11 · Railhead rework (branch `-uztqxr-railhead`, PR #162) · cloud · ~135 battles
+`--latin --only 1v1 --involving railhead` (27 battles each): win rate of decided battles, then how many ran to 60 min.
+Old Railhead on today's main (5041a71): 24, 2 of 27 undecided. Several lines, layers that pick a safe line, trains that back off to mend and switch lines (4a8f342): 45, 7 undecided. Mending at half pace, never under fire: 35, 7. Trains out of attack strength, escort 20: 50, 7. Main line into the enemy base (41c65a0): 52, 6.
+Undecided battles are Railhead ahead but unable to finish: the main line stalls about halfway where the armies meet (layers can't lay under fire), and its mobile army attacks in small waves. Tried after: train crews laying the next length at the railhead under fire (e94cc15): 28, 9 undecided; reverted. Owed: a fix for that stall, then a PC run.
+
 ### 2026-12-11 · Lumen after the review (branch `-n2lmp1-lumen`) · cloud · 3 × 22-25 battles
 
 `npm run sims -- --latin --involving lumen --only 1v1 --niche`. After the review changes (no beam troopers, walking Sunspire, softer beams) Lumen had fallen to 36% (PC 44% on 12-09). Beam walker damage 14 -> 16, hp 195 -> 215: 36%; damage 18, hp 230: 55% (Strength 1.02x). Patchwork on the same check: 44%, left alone. Owed: PC full `--latin` for both.

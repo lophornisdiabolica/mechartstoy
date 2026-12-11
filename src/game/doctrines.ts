@@ -13,7 +13,7 @@ import type { BuildingDef } from './buildings';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'bastionSpider';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'bastionSpider';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -689,7 +689,28 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     },
     signature: 'broodPit',
     waves: [rifleSquad(4, 2), { unit: 'myriadling', weight: 2, count: 1 }, { unit: 'myriad', weight: 2, count: 1 }],
+  },  railhead: {
+    id: 'railhead',
+    name: 'Railhead',
+    blurb: 'Armoured trains on track laid in the battle. Nothing is laid at the start: its track layers drive out from the rail yard and put the line down length by length toward the enemy, holding back when enemies are near the end. The yard turns out war trains (a gun locomotive pulling a gun car, a troop car that lets off squads at the railhead, and a flak car) and artillery trains, which run out to the end of the track and fight from there. Shells that burst on the track break it; trains stop at the break and the layers go back to mend it. Tanks and infantry from the factory and barracks fight off the line. Super unit: the railway gun, a great gun on the track that stops and fires a very long way.',
+    caps: { infantry: 1, vehicle: 1.1 },
+    production: {
+      barracks: { table: [rifleSquad(4, 2), { unit: 'atTrooper', weight: 1, count: 3 }] },
+      hq: { table: [rifleSquad(4, 1)] },
+      barracksBlock: { table: [rifleSquad(4, 1)] },
+      factory: {
+        table: [
+          { unit: 'tank', weight: 4, count: 1 },
+          { unit: 'flakTank', weight: 1, count: 1 },
+          { unit: 'scout', weight: 0.8, count: 1 },
+        ],
+      },
+      mechbay: { table: [{ unit: 'railwayGun', weight: 1, count: 1 }] },
+    },
+    signature: 'railYard',
+    waves: [rifleSquad(4, 3), { unit: 'tank', weight: 2, count: 1 }],
   },
+
 
 
 
@@ -715,7 +736,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

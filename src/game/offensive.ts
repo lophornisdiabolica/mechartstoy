@@ -1,5 +1,6 @@
 import { System, World } from '../core/ecs';
-import { Armed, Arsenal, Faction, Guard, Health, Mover, Transform, Unit } from './components';
+import { Armed, Arsenal, Faction, Guard, Health, Mover, Segment, Transform, Unit } from './components';
+import { onRails } from './railhead';
 import { WeaponDef } from './units';
 import { SimContext } from './context';
 import { AttackTiming, MAP_SIZES } from './settings';
@@ -229,8 +230,10 @@ export class Offensive {
       if (world.has(e, Guard)) continue;
       const f = world.req(e, Faction).id;
       if (f < 0) continue;
+      // A train can't go anywhere off its track, so it's no part of an attack (see railhead.ts); a segment is part of its front's unit (segments.ts).
+      if (onRails(world, e)) continue;
       army[f] += fightingStrength(world, e);
-      count[f]++;
+      if (!world.has(e, Segment)) count[f]++;
     }
     for (const [team, plan] of this.plans) {
       const members = sides.standing().filter((f) => sides.teams[f] === team);
@@ -297,7 +300,7 @@ export class Offensive {
         plan.target = target;
         plan.roster = [];
         for (const e of world.query(Unit, Faction, Armed, Health)) {
-          if (!world.has(e, Guard) && members.includes(world.req(e, Faction).id)) plan.roster.push(e);
+          if (!world.has(e, Guard) && members.includes(world.req(e, Faction).id) && !onRails(world, e)) plan.roster.push(e);
         }
         plan.launch = plan.roster.reduce((s, e) => s + fightingStrength(world, e), 0);
       }

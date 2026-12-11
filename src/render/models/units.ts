@@ -1527,6 +1527,114 @@ registerModel('wormSegment', (faction) => {
   return setRig(root, { ...spiderLegs(body, 1, 1.0, 0.95, 0.84, 0.14), ...mounted('wormSegment', root, null) });
 });
 
+// Railhead: a length of track (see game/railhead.ts), the layer truck, and the trains' locomotives and cars.
+registerModel('track', () => {
+  const root = new THREE.Group();
+  for (const x of [-0.85, 0, 0.85]) root.add(box(0.3, 0.08, 1.3, 0x5a4630, x, 0.04, 0)); // sleepers
+  for (const z of [-0.45, 0.45]) root.add(box(2.5, 0.1, 0.1, METAL, 0, 0.13, z)); // rails
+  return root;
+});
+registerModel('trackLayer', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...wheels([-0.7, 0.7], 0.46, 0.44));
+  root.add(box(2.1, 0.25, 0.9, METAL, 0, 0.5, 0));
+  root.add(box(0.6, 0.6, 0.88, primary, 0.7, 0.92, 0)); // cab
+  root.add(box(0.06, 0.25, 0.6, GLASS, 1.03, 1.0, 0));
+  for (const [y, w] of [[0.675, 1.2], [0.775, 1.16], [0.875, 1.12]] as const) root.add(box(w, 0.1, 0.7, METAL, -0.45, y, 0)); // rails stacked in the bed
+  root.add(box(0.1, 0.9, 0.1, secondary, -0.2, 1.2, 0.36)); // crane post
+  root.add(box(0.4, 0.07, 0.07, DARK, 0.95, 1.25, 0)); // cab gun
+  return setRig(root, { ...mounted('trackLayer', root, null) });
+});
+/** A train car's running gear and body: bogies, a box, and a roof a little narrower. */
+function railCar(root: THREE.Group, color: number, roof: number, length: number, height: number) {
+  for (const x of [-length * 0.32, length * 0.32]) root.add(box(0.9, 0.42, 1.0, DARK, x, 0.21, 0)); // bogies, up to the floor
+  root.add(box(length, height, 1.4, color, 0, 0.4 + height / 2, 0));
+  root.add(box(length - 0.3, 0.1, 1.26, roof, 0, 0.45 + height, 0));
+}
+/** A turret with guns fixed in it (no pivot), pointing along +x. */
+function carTurret(at: [number, number, number], size: [number, number, number], color: number) {
+  const turret = new THREE.Group();
+  turret.position.set(...at);
+  turret.add(box(size[0], size[1], size[2], color, 0, size[1] / 2, 0));
+  return turret;
+}
+registerModel('locomotive', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  railCar(root, DARK, secondary, 3.0, 0.5);
+  const boiler = cylinder(0.5, 0.5, 2.0, 10, primary, 0.3, 1.4, 0);
+  boiler.rotation.z = Math.PI / 2;
+  root.add(boiler);
+  root.add(box(0.9, 1.0, 1.36, primary, -1.0, 1.5, 0)); // cab
+  root.add(cylinder(0.14, 0.18, 0.5, 8, DARK, 0.95, 2.05, 0)); // funnel
+  root.add(box(0.22, 0.3, 1.2, METAL, 1.6, 0.35, 0)); // cowcatcher
+  const turret = carTurret([0.6, 1.3, 0], [0.7, 0.4, 0.8], secondary);
+  turret.position.y = 1.3;
+  turret.position.x = 0.6;
+  turret.add(box(0.7, 0.12, 0.12, DARK, 0.7, 0.25, 0));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('locomotive', root, turret) });
+});
+registerModel('gunCar', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  railCar(root, primary, secondary, 3.0, 0.7);
+  const turret = carTurret([0, 1.2, 0], [1.0, 0.42, 0.9], secondary);
+  for (const z of [-0.17, 0.17]) turret.add(box(0.7, 0.1, 0.1, DARK, 0.6, 0.22, z));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('gunCar', root, turret) });
+});
+registerModel('flakCar', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  railCar(root, primary, DARK, 3.0, 0.65);
+  const turret = carTurret([0, 1.15, 0], [0.8, 0.36, 0.8], secondary);
+  for (const z of [-0.15, 0.15]) turret.add(box(0.6, 0.08, 0.08, DARK, 0.5, 0.3, z));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('flakCar', root, turret) });
+});
+registerModel('troopCar', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  railCar(root, primary, secondary, 3.0, 0.75);
+  for (const z of [-0.71, 0.71]) root.add(box(1.6, 0.12, 0.04, DARK, -0.2, 0.95, z)); // firing slits
+  const turret = carTurret([0.9, 1.25, 0], [0.4, 0.3, 0.4], DARK);
+  turret.add(box(0.3, 0.06, 0.06, METAL, 0.3, 0.15, 0));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('troopCar', root, turret) });
+});
+registerModel('artilleryCar', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  for (const x of [-0.96, 0.96]) root.add(box(0.9, 0.42, 1.0, DARK, x, 0.21, 0));
+  root.add(box(3.0, 0.25, 1.4, primary, 0, 0.5, 0)); // flat bed
+  const turret = carTurret([0, 0.625, 0], [1.2, 0.3, 1.1], secondary);
+  turret.add(box(1.0, 0.16, 0.16, DARK, 0.95, 0.35, 0));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('artilleryCar', root, turret) });
+});
+registerModel('railwayGun', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  for (const x of [-1.5, -0.5, 0.5, 1.5]) root.add(box(0.7, 0.34, 1.0, DARK, x, 0.2, 0)); // four bogies
+  root.add(box(4.0, 0.5, 1.5, primary, 0, 0.62, 0)); // the gun's carriage
+  const turret = carTurret([-0.2, 0.87, 0], [1.6, 0.6, 1.3], secondary);
+  turret.add(box(2.2, 0.3, 0.3, DARK, 1.6, 0.42, 0)); // the great gun
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('railwayGun', root, turret) });
+});
+registerModel('tender', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  railCar(root, primary, secondary, 3.0, 0.9);
+  root.add(cylinder(0.14, 0.18, 0.4, 8, DARK, 0.9, 1.6, 0)); // funnel
+  const turret = carTurret([-0.6, 1.4, 0], [0.5, 0.3, 0.5], DARK);
+  for (const z of [-0.12, 0.12]) turret.add(box(0.3, 0.05, 0.05, METAL, 0.25, 0.12, z));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('tender', root, turret) });
+});
+
 // Corsair: a flatbed with a big harpoon gun on a swivel and a cable drum behind it.
 // A heavy six-wheeled truck built to hold what it hits: an armoured cab behind a ram, a big
 // winch drum, stabiliser legs at the back, and the harpoon gun on a shielded mount.

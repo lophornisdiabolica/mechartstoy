@@ -46,6 +46,9 @@ replays, the page's view of the worker's battle, and who fights whom.
   production, waves and tests need nothing extra. Code that hands out orders
   should skip `Segment` entities (they have no `Ai` anyway). A front can't
   be hacked or boarded (`hackable`), since its segments would stay behind.
+  Railhead's track lengths are plain entities (a Transform, a model and a
+  faction, no Building or Health), so nothing targets or routes round them;
+  their wear lives in `ctx.tracks` and only blasts reach it.
 - **Adding a building.** Add an entry to `BUILDING_DEFS` in
   `game/buildings.ts` (give it `production` to make units, or `weapon` to
   defend), register a model, and place it in `world/settlements.ts`.

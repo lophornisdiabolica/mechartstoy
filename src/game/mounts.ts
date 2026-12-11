@@ -147,6 +147,15 @@ export const MOUNTS: Record<string, Mount> = {
   myriadSpitter: { turret: [0, 0, 0], muzzles: [[0.25, 1.08, 0]], hull: true },
   wormKingHead: { turret: [0, 0, 0], muzzles: [[1.7, 1.07, 0]], hull: true },
   wormSegment: { turret: [0, 0, 0], muzzles: pair(0.4, 1.16, 0.6), hull: true },
+  // Railhead: turrets on the train cars (guns fixed in them, see render/models/units.ts), and the layer's cab gun.
+  trackLayer: { turret: [0, 0, 0], muzzles: [[1.15, 1.25, 0]], hull: true },
+  locomotive: { turret: [0.6, 1.3, 0], muzzles: [[1.05, 0.25, 0]] },
+  gunCar: { turret: [0, 1.2, 0], muzzles: pair(0.95, 0.22, 0.17) },
+  flakCar: { turret: [0, 1.15, 0], muzzles: pair(0.8, 0.3, 0.15) },
+  troopCar: { turret: [0.9, 1.25, 0], muzzles: [[0.45, 0.15, 0]] },
+  artilleryCar: { turret: [0, 0.625, 0], muzzles: [[1.45, 0.35, 0]] },
+  railwayGun: { turret: [-0.2, 0.87, 0], muzzles: [[2.7, 0.42, 0]] },
+  tender: { turret: [-0.6, 1.4, 0], muzzles: pair(0.4, 0.12, 0.12) },
   // Corsair.
   harpoonTruck: { turret: [-0.55, 1.2, 0], pivot: [0, 0.32, 0], muzzles: [[1.2, 0, 0]], elev: GUN },
   gunboat: { turret: [0.55, 0.28, 0], pivot: [0, 0.28, 0], muzzles: [[0.695, 0, 0]], elev: [-0.15, 0.6], rest: 0.1 },

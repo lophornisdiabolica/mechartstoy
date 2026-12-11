@@ -40,8 +40,13 @@ reads the battle, so its decisions take effect next tick.
   a hulk picked out drives to it, then tows it to its junkyard
   (`salvage.ts`).
   They fight only what they pass. A myriad lying across water as a body
-  bridge has its AI put away until it gets up (`myriad.ts`), and a
-  segmented unit's segments never have any (`segments.ts`).
+  bridge has its AI put away until it gets up (`myriad.ts`), a
+  segmented unit's segments never have any (`segments.ts`), and
+  Railhead's trains and track layers have none: `railhead.ts` drives them
+  along the line. When the offensive counts whether a team fields enough of
+  its army to attack, segments don't count as units (they go with their
+  front), and trains count for nothing, neither units nor strength (they
+  can't leave their track), and are never on an attack's roster.
 - **When to attack** (`game/offensive.ts`). With the default *readiness*
   timing, each team masses at home until it fields at least 70% of its unit
   cap and its army outweighs the defence at the enemy base (units and
