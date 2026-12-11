@@ -1,4 +1,5 @@
 import { defineComponent, Entity } from '../core/ecs';
+import type { Kit, Salvage } from './kits';
 import { MoveClass } from '../world/moveClasses';
 import { BuildingDef, ProductionEntry } from './buildings';
 import { LaneId } from './lanes';
@@ -612,6 +613,8 @@ export interface Wreck {
   size?: number;
   /** A ground vehicle's hulk, small enough for a salvage truck to tow away (see salvage.ts). */
   towable?: boolean;
+  /** What a junkyard can weld from it (towable hulks only; see kits.ts). */
+  salvage?: Salvage;
 }
 export const Wreck = defineComponent<Wreck>('Wreck');
 
@@ -632,6 +635,8 @@ export interface Towed {
   by: Entity | null;
   yard: Entity | null;
   doneAt: number;
+  /** Waiting at a yard: the parts it will be welded into (see kits.ts). */
+  kit?: Kit;
 }
 export const Towed = defineComponent<Towed>('Towed');
 

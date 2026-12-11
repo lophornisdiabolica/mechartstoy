@@ -158,7 +158,16 @@ replays, the page's view of the worker's battle, and who fights whom.
   model takes, and the body sits on the ground on its wheels, tracks or
   legs rather than sinking into it. When a model's height changes, move
   what it carries with it, and check a screenshot (`npm run shot --
-  --models ...`).
+  --models ...`). `test/kits.test.ts` checks the kit models this way
+  (every mesh touches the rest, in any aim); its `pieces()` works for any model.
+- **Kits** (`game/kits.ts`): a unit put together from parts, a hull, a
+  main gun, side guns and a system, on a base UnitDef (`assemble`). Its
+  model key (`kit:<hull>:<guns>:<system>`) says what to draw, so the
+  page builds it from the key (`render/models/kits.ts`, a model family:
+  `registerModelFamily`) and `mountOf` works its mounts out from it. A
+  new part goes in its table in `kits.ts` (stats and where it sits) and
+  in the matching switch in `render/models/kits.ts`; `sampleKits()` puts
+  it on every hull for the tests and the model viewer.
 - **Effects** listen to game events (`fired`, `impact`, `unitDestroyed`) and
   never touch the simulation.
 - **Transforms** keep previous-tick values (`px`, `py`, ...) so rendering can
