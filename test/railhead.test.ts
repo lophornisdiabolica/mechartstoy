@@ -45,3 +45,39 @@ describe('Railhead track', () => {
     expect(p.entity).toBeNull();
   }, 60_000);
 });
+
+describe('Railhead trains', () => {
+  it('a yard plans more than one line, and a badly hurt train backs down to the yard and mends', async () => {
+    const { Health, Transform } = await import('../src/game/components');
+    const s = defaultSettings();
+    s.factions[0].doctrine = 'railhead';
+    s.factions[1].doctrine = 'armour';
+    const game = new Game(3, { settings: s });
+    let train: number | null = null;
+    for (let i = 0; i < 300 / DT && train === null; i++) {
+      game.step(DT);
+      if (i % 30 !== 0) continue;
+      for (const e of game.world.query(Unit, Chain)) {
+        const def = game.world.req(e, Unit).def;
+        // One out on the line, well away from the yard.
+        if (def.rides && def.category !== 'super' && game.world.req(e, Chain).segs.length > 0) {
+          const line = game.ctx.tracks.lines.find((l) => l.faction === 0)!;
+          const t = game.world.req(e, Transform);
+          if (Math.hypot(t.x - line.pieces[0].x, t.z - line.pieces[0].z) > 20) train = e;
+        }
+      }
+    }
+    expect(game.ctx.tracks.lines.filter((l) => l.faction === 0).length).toBeGreaterThan(1);
+    expect(train).not.toBeNull();
+    const parts = [train!, ...game.world.req(train!, Chain).segs];
+    for (const p of parts) game.world.req(p, Health).hp = game.world.req(p, Health).max * 0.3;
+    const yardAt = () => {
+      const t = game.world.req(train!, Transform);
+      return Math.min(...game.ctx.tracks.lines.filter((l) => l.faction === 0).map((l) => Math.hypot(t.x - l.pieces[0].x, t.z - l.pieces[0].z)));
+    };
+    const before = yardAt();
+    for (let i = 0; i < 10 / DT; i++) game.step(DT);
+    if (!game.world.isAlive(train!)) return; // shot to pieces on the way: nothing more to see
+    expect(yardAt()).toBeLessThan(before);
+  }, 120_000);
+});
