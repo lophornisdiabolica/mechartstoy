@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Rng } from '../../core/rng';
-import { mountOf } from '../../game/mounts';
-import { AnimState, barrelPivot, box, cylinder, glowBox, glowMaterial, factionColors, flatMaterial, markShared, mounted, registerModel, setRig } from '../models';
+import { MODEL_SIZE, mountOf } from '../../game/mounts';
+import { AnimState, ModelRig, barrelPivot, box, cylinder, glowBox, glowMaterial, factionColors, flatMaterial, markShared, mounted, registerModel, setRig } from '../models';
 
 /**
  * Low-poly unit models. Each is a handful of boxes built facing +x, with
@@ -11,6 +11,8 @@ import { AnimState, barrelPivot, box, cylinder, glowBox, glowMaterial, factionCo
 const DARK = 0x2b2b2e;
 const METAL = 0x5d6066;
 const GLASS = 0x9fe3ff;
+/** Bare steel, lighter than METAL: the Colossus's fists. */
+const STEEL = 0x7b7f86;
 
 /** A two-segment walker leg. Rotating `hip` swings it; `knee` bends the shin. */
 interface Leg {
@@ -133,6 +135,126 @@ function walkCycle(legs: Leg[], body: THREE.Object3D, stride: number, swing: num
     });
     body.position.y = bodyY + Math.abs(Math.sin(phase)) * 0.06 * amount;
   };
+}
+
+/**
+ * For a model drawn smaller than it's built (see MODEL_SIZE): scale its
+ * body (everything but the root) down by its size, standing height
+ * included, and return the size, to scale its stride by.
+ */
+function sizeBody(model: string, body: THREE.Object3D): { k: number } {
+  const k = MODEL_SIZE[model] ?? 1;
+  body.scale.setScalar(k);
+  body.position.y *= k;
+  return { k };
+}
+
+/** mounted() for a sized model: its mount is scaled down to the model, so the muzzles go back up by the size inside the scaled turret. */
+function mountedSized(model: string, turret: THREE.Object3D, k: number): Pick<ModelRig, 'muzzles'> {
+  const muzzles = mountOf(model)!.muzzles.map(([x, y, z]) => {
+    const m = new THREE.Object3D();
+    m.name = 'muzzle';
+    m.position.set(x / k, y / k, z / k);
+    turret.add(m);
+    return m;
+  });
+  return { muzzles };
+}
+
+/** A walker leg like makeLeg's, with an optional light knee guard (`guard`) and a longer foot (`footLen`, in leg thicknesses; makeLeg's is 2.2). */
+function armouredLeg(thigh: number, shin: number, t: number, opts: { guard?: number; footLen?: number }): Leg {
+  const hip = new THREE.Group();
+  hip.name = 'leg';
+  hip.add(box(t, thigh, t, METAL, 0, -thigh / 2, 0));
+  const knee = new THREE.Group();
+  knee.position.y = -thigh;
+  knee.add(box(t * 0.85, shin, t * 0.85, METAL, 0, -shin / 2, 0));
+  knee.add(box(t * (opts.footLen ?? 2.2), t * 0.5, t * 1.6, DARK, t * 0.3, -shin, 0));
+  if (opts.guard !== undefined) knee.add(box(t * 0.5, t * 1.6, t * 1.1, opts.guard, t * 0.55, -t * 0.4, 0));
+  hip.add(knee);
+  return { hip, knee };
+}
+
+/**
+ * A digitigrade (reverse-jointed) leg, Talon's: the thigh reaches forward,
+ * the shin rakes back, and a long upright foot bone runs down to a
+ * two-toed foot, so the joint that shows bends backwards. Standing, the
+ * joints rest at DIGI_POSE (radians round z, positive swings the lower end
+ * forward) and the foot is turned back flat on the ground.
+ */
+interface DigiLeg extends Leg {
+  ankle: THREE.Group;
+  foot: THREE.Group;
+}
+
+const DIGI_POSE = [0.6, -1.45, 1.05] as const;
+
+function makeDigiLeg(thigh: number, shin: number, meta: number, t: number): DigiLeg {
+  const [a, b, c] = DIGI_POSE;
+  const hip = new THREE.Group();
+  hip.name = 'leg';
+  hip.rotation.z = a;
+  hip.add(box(t * 1.15, thigh, t * 1.15, METAL, 0, -thigh / 2, 0));
+  const knee = new THREE.Group();
+  knee.position.y = -thigh;
+  knee.rotation.z = b;
+  knee.add(cylinder(t * 0.62, t * 0.62, t * 1.2, 8, DARK).rotateX(Math.PI / 2));
+  knee.add(box(t * 0.85, shin, t * 0.85, METAL, 0, -shin / 2, 0));
+  const ankle = new THREE.Group();
+  ankle.position.y = -shin;
+  ankle.rotation.z = c;
+  ankle.add(cylinder(t * 0.5, t * 0.5, t, 8, DARK).rotateX(Math.PI / 2));
+  ankle.add(box(t * 0.7, meta, t * 0.7, METAL, 0, -meta / 2, 0));
+  const foot = new THREE.Group();
+  foot.position.y = -meta;
+  foot.rotation.z = -(a + b + c);
+  foot.add(box(t * 1.2, t * 0.45, t * 1.4, DARK, t * 0.2, -t * 0.1, 0));
+  for (const z of [-0.375, 0.375]) foot.add(box(t * 1.3, t * 0.3, t * 0.35, DARK, t * 1.1, -t * 0.2, z * t * 2));
+  foot.add(box(t * 0.8, t * 0.28, t * 0.35, DARK, -t * 0.7, -t * 0.15, 0)); // spur
+  ankle.add(foot);
+  knee.add(ankle);
+  hip.add(knee);
+  return { hip, knee, ankle, foot };
+}
+
+/**
+ * Digitigrade walk: the leg swings from the hip about its standing pose,
+ * and on the forward swing the knee and ankle fold up to lift the foot,
+ * which stays level.
+ */
+function digiWalkCycle(legs: DigiLeg[], body: THREE.Object3D, stride: number, swing: number) {
+  let phase = 0;
+  let amount = 0;
+  const bodyY = body.position.y;
+  const [a, b, c] = DIGI_POSE;
+  return (s: AnimState) => {
+    phase += (s.speed * s.dt * Math.PI) / stride;
+    amount += ((s.speed > 0.05 ? 1 : 0) - amount) * Math.min(1, s.dt * 6);
+    legs.forEach((leg, i) => {
+      const p = phase + i * Math.PI;
+      const lift = Math.max(0, Math.cos(p)) * swing * amount;
+      leg.hip.rotation.z = a + Math.sin(p) * swing * amount;
+      leg.knee.rotation.z = b - lift * 1.1;
+      leg.ankle.rotation.z = c + lift * 0.9;
+      leg.foot.rotation.z = -(leg.hip.rotation.z + leg.knee.rotation.z + leg.ankle.rotation.z);
+    });
+    body.position.y = bodyY + Math.abs(Math.sin(phase)) * 0.06 * amount;
+  };
+}
+
+/** A digitigrade walker's rig: its walk, and the usual walker wrecks (the folded ankle lies as it was). */
+function digiWalker(legs: DigiLeg[], body: THREE.Object3D, stride: number, swing: number) {
+  return { animate: digiWalkCycle(legs, body, stride, swing), wreck: walkerWreck(legs, body) };
+}
+
+/** Two digitigrade legs the Sprinter's proportions, `k` times its size, hung from `body` at height -0.1, `z` either side. */
+function talonLegs(body: THREE.Object3D, k: number, z: number): DigiLeg[] {
+  return [-1, 1].map((side) => {
+    const leg = makeDigiLeg(1.0 * k, 1.1 * k, 0.8 * k, 0.28 * k);
+    leg.hip.position.set(0, -0.1, side * z);
+    body.add(leg.hip);
+    return leg;
+  });
 }
 
 registerModel('strider', (faction) => {
@@ -829,29 +951,52 @@ registerModel('railgun', (faction) => {
   return setRig(root, { turret, ...mounted('railgun', root, turret, [gun]) });
 });
 
+// A walking casemate: a tall bunker hull with a wedge of sloped front armour, one long siege gun in a mantlet on
+// the roof (it fires its two-shell bursts from the one barrel), a radar mast behind, and short,
+// wide-set legs with big feet. Bastion cares about height, so the hull stands tall.
 registerModel('fortress', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   const body = new THREE.Group();
-  body.position.y = 2.6;
+  body.position.y = 2.275;
   root.add(body);
-  body.add(box(1.2, 0.5, 1.5, METAL, 0, 0, 0));
+  const sized = sizeBody('fortress', body);
+  body.add(box(1.3, 0.5, 1.8, METAL, 0, 0, 0));
   const turret = new THREE.Group();
   turret.position.y = 0.3;
-  turret.add(box(2.0, 1.2, 1.9, primary, 0, 0.6, 0));
-  turret.add(box(1.6, 0.25, 2.0, secondary, -0.1, 1.3, 0)); // armoured roof
-  turret.add(box(0.3, 0.3, 1.0, GLASS, 1.05, 0.85, 0));
-  for (const side of [-1, 1]) turret.add(box(1.6, 0.26, 0.26, DARK, 1.4, 0.45, side * 0.6)); // twin siege guns
-  turret.add(box(0.1, 0.8, 0.1, METAL, -0.6, 1.8, 0)); // sensor mast
-  turret.add(box(0.12, 0.5, 0.6, secondary, -0.5, 2.2, 0));
+  const h = 1.35;
+  turret.add(box(2.0, h, 2.3, primary, -0.1, h / 2, 0));
+  // The front: a thick plate sloping from the hull's top edge down and out, sunk into the hull so
+  // from the side it reads as a wedge, with the cockpit glass high on it and a light lower band.
+  const slope = -1.141; // from the top edge (0.9, h) down to (1.45, 0.15)
+  const [nx, ny] = [0.909, 0.417]; // its outward normal
+  const onPlate = (w: number, l: number, color: number, u: number, out: number, thick = 0.06) => {
+    const m = box(l, thick, w, color, 0.9 + 0.55 * u + nx * out, h - 1.2 * u + ny * out, 0);
+    m.rotation.z = slope;
+    turret.add(m);
+  };
+  const plate = box(1.32, 0.6, 2.28, primary, 0.902, 0.625, 0);
+  plate.rotation.z = slope;
+  turret.add(plate);
+  onPlate(1.4, 0.3, GLASS, 0.25, 0.02); // cockpit glass
+  onPlate(2.54, 0.6, secondary, 0.775, 0.04, 0.12); // armour band, wrapping round into the skirts
+  turret.add(box(1.5, 0.16, 2.4, secondary, -0.3, h + 0.08, 0)); // armoured roof
+  for (const side of [-1, 1]) turret.add(box(2.25, 0.7, 0.14, secondary, 0.075, 0.37, side * 1.19)); // side skirts, running forward under the band
+  turret.add(box(0.8, 0.6, 0.85, primary, 0.35, h + 0.28, 0)); // mantlet, sat on the hull
+  turret.add(box(2.8, 0.3, 0.3, DARK, 1.85, h + 0.32, 0)); // siege gun
+  turret.add(box(0.4, 0.42, 0.42, METAL, 3.25, h + 0.32, 0)); // muzzle brake
+  turret.add(box(0.08, 1.0, 0.08, METAL, -0.9, h + 0.65, 0.7)); // sensor mast
+  const radar = box(0.12, 0.4, 0.8, secondary, -0.9, h + 1.2, 0.7);
+  radar.rotation.y = 0.6;
+  turret.add(radar);
   body.add(turret);
   const legs = [-1, 1].map((side) => {
-    const leg = makeLeg(1.3, 1.3, 0.42, METAL, DARK);
-    leg.hip.position.set(0, -0.1, side * 0.6);
+    const leg = armouredLeg(1.0, 1.05, 0.5, { guard: secondary, footLen: 2.8 });
+    leg.hip.position.set(0, -0.1, side * 0.9);
     body.add(leg.hip);
     return leg;
   });
-  return setRig(root, { turret, ...walker(legs, body, 1.6, 0.3), ...mounted('fortress', root, turret) });
+  return setRig(root, { turret, ...walker(legs, body, 1.4 * sized.k, 0.3), ...mountedSized('fortress', turret, sized.k) });
 });
 
 /**
@@ -956,61 +1101,55 @@ registerModel('siegeSpider', (faction) => {
   return setRig(root, { turret, ...spiderLegs(body, 4, 3.0, 0.9, 2.3, 0.3), ...mounted('siegeSpider', root, turret, [barrel]) });
 });
 
+// Talon's fast walker: one block of torso and cockpit with a glass band across the front, two
+// swept fins on its back and cannons at its hips, on digitigrade legs.
 registerModel('warhound', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   const body = new THREE.Group();
-  body.position.y = 2.0;
+  body.position.y = 2.53;
   root.add(body);
-  body.add(box(0.9, 0.4, 1.1, METAL, 0, 0, 0));
+  body.add(box(0.8, 0.35, 1.0, METAL, 0, 0, 0));
   const turret = new THREE.Group();
-  turret.position.y = 0.25;
-  turret.add(box(1.4, 0.8, 1.3, primary, 0, 0.4, 0));
-  turret.add(box(0.3, 0.22, 0.8, GLASS, 0.62, 0.55, 0));
-  turret.add(box(1.0, 0.18, 1.36, secondary, -0.15, 0.85, 0));
+  turret.position.y = 0.2;
+  turret.add(box(1.4, 0.85, 1.05, primary, 0.05, 0.42, 0));
+  turret.add(box(0.08, 0.18, 0.8, GLASS, 0.76, 0.6, 0));
+  turret.add(box(1.0, 0.12, 1.1, secondary, -0.14, 0.9, 0));
   for (const side of [-1, 1]) {
-    turret.add(box(0.5, 0.45, 0.35, secondary, 0.1, 0.35, side * 0.85)); // arms
-    turret.add(box(1.3, 0.16, 0.16, DARK, 0.85, 0.3, side * 0.85)); // arm cannons
+    const fin = box(0.8, 0.18, 0.06, secondary, -0.45, 1.05, side * 0.3);
+    fin.rotation.z = 0.55;
+    turret.add(fin);
+    turret.add(box(0.45, 0.35, 0.3, secondary, 0.15, -0.1, side * 0.72)); // hip gun housings
+    turret.add(box(1.3, 0.16, 0.16, DARK, 0.85, -0.1, side * 0.72));
   }
   body.add(turret);
-  const legs = [-1, 1].map((side) => {
-    const leg = makeLeg(1.0, 1.0, 0.3, METAL, DARK);
-    leg.hip.position.set(0, -0.05, side * 0.45);
-    body.add(leg.hip);
-    return leg;
-  });
-  return setRig(root, { turret, ...walker(legs, body, 1.2, 0.45), ...mounted('warhound', root, turret) });
+  const legs = talonLegs(body, 1, 0.45);
+  return setRig(root, { turret, ...digiWalker(legs, body, 1.2, 0.4), ...mounted('warhound', root, turret) });
 });
 
+// Talon's super: the Titan family's big hull and glass on heavier digitigrade legs, with missile
+// pods on its shoulders that rise a little past the roof.
 registerModel('juggernaut', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   const body = new THREE.Group();
-  body.position.y = 2.9;
+  body.position.y = 3.63;
   root.add(body);
+  const sized = sizeBody('juggernaut', body);
   body.add(box(1.4, 0.55, 1.7, METAL, 0, 0, 0));
   const turret = new THREE.Group();
   turret.position.y = 0.35;
   turret.add(box(2.2, 1.3, 2.0, primary, 0, 0.65, 0));
-  turret.add(box(0.35, 0.35, 1.2, GLASS, 1.2, 0.95, 0));
+  turret.add(box(0.35, 0.35, 1.2, GLASS, 1.0, 0.95, 0));
   turret.add(box(1.8, 0.3, 2.1, secondary, -0.2, 1.45, 0));
   for (const side of [-1, 1]) {
-    // Shoulder missile racks, bigger than the Titan's, and heavy arms.
-    const rack = new THREE.Group();
-    rack.position.set(-0.2, 1.75, side * 1.25);
-    rack.add(box(1.4, 0.8, 0.8, secondary));
-    rack.add(box(0.05, 0.62, 0.62, DARK, 0.72, 0, 0));
-    turret.add(rack);
-    turret.add(box(0.6, 0.6, 0.5, primary, 0.1, 0.5, side * 1.25));
+    turret.add(box(1.7, 1.05, 0.9, secondary, -0.13, 1.3, side * 1.42)); // missile pod
+    turret.add(box(0.05, 0.8, 0.68, DARK, 0.73, 1.3, side * 1.42)); // its launch tubes
+    turret.add(box(0.6, 0.55, 0.5, primary, 0.15, 0.5, side * 1.3)); // arm
   }
   body.add(turret);
-  const legs = [-1, 1].map((side) => {
-    const leg = makeLeg(1.45, 1.45, 0.48, METAL, DARK);
-    leg.hip.position.set(0, -0.1, side * 0.7);
-    body.add(leg.hip);
-    return leg;
-  });
-  return setRig(root, { turret, ...walker(legs, body, 1.8, 0.3), ...mounted('juggernaut', root, turret) });
+  const legs = talonLegs(body, 1.45, 0.75);
+  return setRig(root, { turret, ...digiWalker(legs, body, 1.8 * sized.k, 0.3), ...mountedSized('juggernaut', turret, sized.k) });
 });
 
 /** Hovers bob gently on their air cushion; boats rock on the water. */
@@ -1290,26 +1429,30 @@ registerModel('lanceWalker', (faction) => {
   return setRig(root, { turret, ...walker(legs, body, 0.95, 0.5), ...mounted('lanceWalker', root, turret) });
 });
 
-// Aegis's super unit: a heavy walker with a dome emitter on its back and a lance on each arm.
+// Aegis's super: an eight-sided torso under a shallow cap with the shield emitter glowing in its
+// middle, and short, thick lances with glowing tips on its arms.
 registerModel('citadel', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   const body = new THREE.Group();
   body.position.y = 2.8;
   root.add(body);
+  const sized = sizeBody('citadel', body);
   body.add(box(1.3, 0.5, 1.6, METAL, 0, 0, 0));
   const turret = new THREE.Group();
   turret.position.y = 0.3;
-  turret.add(box(2.0, 1.2, 2.0, primary, 0, 0.6, 0));
-  turret.add(box(0.3, 0.3, 1.1, GLASS, 1.05, 0.8, 0));
-  turret.add(box(1.6, 0.25, 2.1, secondary, -0.1, 1.3, 0));
-  turret.add(cylinder(0.5, 0.7, 0.4, 8, secondary, -0.2, 1.6, 0)); // emitter
-  const orb = glowBox(0.45, 0.3, 0.45, EMITTER);
-  orb.position.set(-0.2, 1.9, 0);
+  turret.add(cylinder(1.05, 1.1, 1.25, 8, primary, 0, 0.62, 0));
+  turret.add(cylinder(0.75, 1.05, 0.3, 8, secondary, 0, 1.4, 0)); // cap
+  const orb = glowBox(0.4, 0.35, 0.4, EMITTER);
+  orb.position.set(0, 1.7, 0);
   turret.add(orb);
+  turret.add(box(0.1, 0.25, 0.8, GLASS, 1.04, 0.85, 0));
   for (const side of [-1, 1]) {
-    turret.add(box(0.6, 0.55, 0.45, secondary, 0.2, 0.5, side * 1.2)); // arms
-    turret.add(box(1.4, 0.2, 0.2, DARK, 0.9, 0.5, side * 1.2)); // lances
+    turret.add(box(0.65, 0.6, 0.5, secondary, 0.2, 0.6, side * 1.25)); // arms
+    turret.add(box(1.0, 0.28, 0.28, DARK, 0.95, 0.6, side * 1.25)); // lances
+    const tip = glowBox(0.18, 0.3, 0.3, EMITTER);
+    tip.position.set(1.5, 0.6, side * 1.25);
+    turret.add(tip);
   }
   body.add(turret);
   const legs = [-1, 1].map((side) => {
@@ -1318,7 +1461,7 @@ registerModel('citadel', (faction) => {
     body.add(leg.hip);
     return leg;
   });
-  return setRig(root, { turret, ...walker(legs, body, 1.6, 0.3), ...mounted('citadel', root, turret) });
+  return setRig(root, { turret, ...walker(legs, body, 1.6 * sized.k, 0.3), ...mountedSized('citadel', turret, sized.k) });
 });
 
 // Corsair: a flatbed with a big harpoon gun on a swivel and a cable drum behind it.
@@ -1728,36 +1871,44 @@ registerModel('freezerTruck', (faction) => {
   return setRig(root, { turret, ...mounted('freezerTruck', root, turret, [tube]) });
 });
 
-// Rime's super unit: a frosted walker with shard cannons on its shoulders and ice on its back.
+// Rime's super: a banded coolant tank across its back, one heavy shard cannon crusted with ice
+// at the muzzle, and a small cockpit head on its left shoulder wearing two ice "ears".
 registerModel('glacier', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   const body = new THREE.Group();
   body.position.y = 2.9;
   root.add(body);
+  const sized = sizeBody('glacier', body);
   body.add(box(1.4, 0.55, 1.7, METAL, 0, 0, 0));
   const turret = new THREE.Group();
   turret.position.y = 0.35;
-  turret.add(box(2.2, 1.3, 2.0, primary, 0, 0.65, 0));
-  turret.add(box(0.35, 0.35, 1.2, GLASS, 1.2, 0.95, 0));
-  turret.add(box(1.8, 0.3, 2.1, ICE, -0.2, 1.45, 0));
-  for (const z of [-0.5, 0.5]) {
-    const spike = box(0.3, 0.6, 0.3, ICE, -0.6, 1.8, z);
-    spike.rotation.x = z * 0.6;
-    turret.add(spike);
+  turret.add(box(1.9, 1.2, 1.9, primary, 0.1, 0.6, 0));
+  turret.add(cylinder(0.65, 0.65, 2.3, 10, ICE, -0.8, 1.4, 0).rotateX(Math.PI / 2)); // coolant tank
+  for (const z of [-0.8, 0, 0.8]) turret.add(cylinder(0.68, 0.68, 0.12, 10, METAL, -0.8, 1.4, z).rotateX(Math.PI / 2));
+  turret.add(box(0.6, 0.45, 0.6, secondary, 0.6, 1.42, -0.6)); // cockpit head
+  turret.add(box(0.1, 0.18, 0.45, GLASS, 0.92, 1.45, -0.6));
+  for (const dz of [-0.16, 0.16]) {
+    const ear = box(0.14, 0.42, 0.14, ICE, 0.5, 1.8, -0.6 + dz);
+    ear.rotation.x = Math.sign(dz) * 0.45;
+    turret.add(ear);
   }
-  for (const side of [-1, 1]) {
-    turret.add(box(0.6, 0.6, 0.5, secondary, 0.1, 0.55, side * 1.22));
-    turret.add(box(1.5, 0.22, 0.22, DARK, 0.8, 0.55, side * 1.22));
+  turret.add(box(0.7, 0.6, 0.7, secondary, 1.1, 0.6, 0.15)); // gun housing
+  turret.add(box(1.8, 0.34, 0.34, DARK, 2.0, 0.6, 0.15)); // shard cannon
+  for (const [y, z, r] of [[0.25, 0, 0.3], [-0.2, 0.15, -0.4], [0.1, -0.2, 0.8]]) {
+    const ice = box(0.3, 0.25, 0.25, ICE, 2.82, 0.6 + y * 0.7, 0.15 + z * 0.7);
+    ice.rotation.set(r, 0, r);
+    turret.add(ice);
   }
+  for (const side of [-1, 1]) turret.add(box(0.6, 0.7, 0.4, secondary, 0.1, 0.55, side * 1.1)); // shoulders
   body.add(turret);
   const legs = [-1, 1].map((side) => {
-    const leg = makeLeg(1.45, 1.45, 0.48, METAL, DARK);
+    const leg = armouredLeg(1.45, 1.45, 0.48, { guard: secondary });
     leg.hip.position.set(0, -0.1, side * 0.7);
     body.add(leg.hip);
     return leg;
   });
-  return setRig(root, { turret, ...walker(legs, body, 1.8, 0.3), ...mounted('glacier', root, turret) });
+  return setRig(root, { turret, ...walker(legs, body, 1.8 * sized.k, 0.3), ...mountedSized('glacier', turret, sized.k) });
 });
 
 const BLADE = 0xc8ccd2;
@@ -1857,34 +2008,51 @@ registerModel('reaver', (faction) => {
   });
 });
 
-// Sabre's super unit: a giant with hammer fists and a rocket rack on its back.
+// Sabre's super: a hunched brawler with long arms and big fists, a level head looking ahead, short
+// thick legs, and a rocket rack riding on its back.
 registerModel('colossus', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   const body = new THREE.Group();
-  body.position.y = 2.9;
+  body.position.y = 2.35;
   root.add(body);
-  body.add(box(1.4, 0.55, 1.7, METAL, 0, 0, 0));
+  body.add(box(1.4, 0.55, 1.8, METAL, 0, 0, 0));
   const turret = new THREE.Group();
   turret.position.y = 0.35;
-  turret.add(box(2.2, 1.3, 2.0, primary, 0, 0.65, 0));
-  turret.add(box(0.35, 0.35, 1.2, GLASS, 1.2, 0.95, 0));
-  turret.add(box(1.8, 0.3, 2.1, secondary, -0.2, 1.45, 0));
+  // Everything above the hips leans forward a little; the head is set back level.
+  const hunch = new THREE.Group();
+  hunch.rotation.z = -0.12;
+  turret.add(hunch);
+  hunch.add(box(1.8, 1.4, 2.3, primary, 0, 0.7, 0));
+  hunch.add(box(1.3, 0.25, 2.35, secondary, -0.2, 1.5, 0));
+  const head = new THREE.Group();
+  head.position.set(0.95, 1.15, 0);
+  head.rotation.z = 0.12;
+  head.add(box(0.65, 0.5, 0.75, secondary, 0, 0, 0));
+  head.add(box(0.08, 0.16, 0.55, GLASS, 0.33, 0.05, 0));
+  hunch.add(head);
   const fists = new THREE.Group();
+  const arms: THREE.Group[] = [];
   for (const side of [-1, 1]) {
-    fists.add(box(0.7, 0.7, 0.6, secondary, 0.3, 0.4, side * 1.25));
-    fists.add(box(1.2, 0.5, 0.5, METAL, 1.0, 0.4, side * 1.25));
+    const arm = new THREE.Group();
+    arms.push(arm);
+    arm.position.set(0.25, 1.1, side * 1.5);
+    arm.rotation.z = 0.15;
+    arm.add(box(0.75, 0.75, 0.75, secondary, 0, 0, 0)); // shoulder
+    arm.add(box(0.45, 1.4, 0.45, METAL, 0.05, -0.9, 0));
+    arm.add(box(1.0, 0.9, 0.9, STEEL, 0.1, -1.95, 0)); // fist
+    fists.add(arm);
   }
-  turret.add(fists);
+  hunch.add(fists);
   body.add(turret);
   const legs = [-1, 1].map((side) => {
-    const leg = makeLeg(1.45, 1.45, 0.5, METAL, DARK);
-    leg.hip.position.set(0, -0.1, side * 0.7);
+    const leg = armouredLeg(1.05, 1.05, 0.6, {});
+    leg.hip.position.set(0, -0.1, side * 0.75);
     body.add(leg.hip);
     return leg;
   });
   const rack = ownMount(root, 'colossus#rockets', (t) => {
-    t.add(box(0.6, 0.2, 0.6, DARK, 0, 0.08, 0));
+    t.add(box(0.6, 0.3, 0.6, DARK, 0, 0.05, 0)); // set down into its back
     t.add(box(0.9, 0.5, 1.0, secondary, 0.1, 0.45, 0));
     for (const z of [-0.25, 0.25]) t.add(box(0.05, 0.36, 0.36, DARK, 0.585, 0.45, z));
   });
@@ -1893,12 +2061,13 @@ registerModel('colossus', (faction) => {
   rack.turret.position.y -= body.position.y;
   return setRig(root, {
     turret,
-    ...walker(legs, body, 1.8, 0.3),
+    ...walker(legs, body, 1.6, 0.3),
     ...mounted('colossus', root, turret),
     mounts: [rack],
-    // The fists come up and slam down.
+    // The arms swing up round the shoulders, then slam the fists down.
     strike(k) {
-      fists.position.y = Math.sin(Math.PI * k) * 0.8;
+      const up = k < 0.6 ? Math.sin((k / 0.6) * (Math.PI / 2)) : 1 - ((k - 0.6) / 0.4) * ((k - 0.6) / 0.4);
+      for (const arm of arms) arm.rotation.z = 0.15 + up * 2.2;
     },
   });
 });
@@ -1985,37 +2154,41 @@ registerModel('jammer', (faction) => {
   });
 });
 
-// Cipher's super unit: a heavy walker with twin cannons and a hack array on its back.
+// Cipher's super: a slim torso with a tall server rack on its back, rows of signal lights down its
+// sides and an antenna at its back corner, the hack dish on top, and small twin cannons low down.
 registerModel('overmind', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   const body = new THREE.Group();
   body.position.y = 2.8;
   root.add(body);
-  body.add(box(1.3, 0.5, 1.6, METAL, 0, 0, 0));
+  body.add(box(1.2, 0.5, 1.4, METAL, 0, 0, 0));
   const turret = new THREE.Group();
   turret.position.y = 0.3;
-  turret.add(box(2.0, 1.2, 2.0, primary, 0, 0.6, 0));
-  turret.add(box(0.3, 0.3, 1.1, GLASS, 1.05, 0.8, 0));
-  turret.add(box(1.6, 0.25, 2.1, secondary, -0.1, 1.3, 0));
-  for (const side of [-1, 1]) {
-    turret.add(box(0.6, 0.55, 0.45, secondary, 0.2, 0.5, side * 1.2)); // arms
-    turret.add(box(1.4, 0.2, 0.2, DARK, 0.9, 0.5, side * 1.2)); // cannons
+  turret.add(box(1.4, 1.1, 1.5, primary, 0.2, 0.55, 0));
+  turret.add(box(0.08, 0.22, 1.0, GLASS, 0.91, 0.8, 0));
+  turret.add(box(1.1, 1.9, 1.6, secondary, -0.9, 0.95, 0)); // server rack
+  for (let i = 0; i < 3; i++) {
+    for (const side of [-1, 1]) {
+      const light = glowBox(0.7, 0.07, 0.04, SIGNAL);
+      light.position.set(-0.9, 0.5 + i * 0.45, side * 0.82);
+      turret.add(light);
+    }
   }
-  for (const z of [-0.6, 0.6]) {
-    const node = glowBox(0.2, 0.2, 0.2, SIGNAL);
-    node.position.set(-1.05, 0.7, z);
-    turret.add(node);
+  turret.add(box(0.06, 1.2, 0.06, DARK, -1.38, 2.5, -0.72)); // antenna
+  for (const side of [-1, 1]) {
+    turret.add(box(0.4, 0.35, 0.3, secondary, 0.4, 0.2, side * 0.9));
+    turret.add(box(1.0, 0.16, 0.16, DARK, 0.9, 0.2, side * 0.9)); // cannons
   }
   body.add(turret);
   const legs = [-1, 1].map((side) => {
-    const leg = makeLeg(1.4, 1.4, 0.45, METAL, DARK);
-    leg.hip.position.set(0, -0.1, side * 0.65);
+    const leg = makeLeg(1.4, 1.4, 0.42, METAL, DARK);
+    leg.hip.position.set(0, -0.1, side * 0.6);
     body.add(leg.hip);
     return leg;
   });
   const array = ownMount(root, 'overmind#array', (t) => {
-    t.add(cylinder(0.18, 0.22, 0.3, 8, METAL, 0, -0.17, 0)); // a mast down into its back
+    t.add(cylinder(0.18, 0.22, 0.3, 8, METAL, 0, -0.17, 0)); // a mast down into the rack
     t.add(cylinder(0.25, 0.3, 0.3, 8, DARK, 0, 0.1, 0));
     t.add(box(0.42, 0.14, 0.12, DARK, 0.2, 0.3, 0)); // a boom out to the dish
     t.add(cylinder(0.7, 0.15, 0.25, 12, secondary, 0.5, 0.35, 0).rotateZ(-Math.PI / 2));
@@ -2023,14 +2196,17 @@ registerModel('overmind', (faction) => {
     core.position.set(0.72, 0.35, 0);
     t.add(core);
   });
-  // On its back: it bobs with the body as it walks, and comes down with it when it falls.
-  body.add(array.turret);
-  array.turret.position.y -= body.position.y;
+  // On top of the rack, which turns with the torso, so the dish rides round with it (as the World
+  // Tree's seed pod does); it bobs with the body as it walks and comes down with it when it falls.
+  turret.add(array.turret);
+  array.turret.position.y -= body.position.y + turret.position.y;
   return setRig(root, { turret, ...walker(legs, body, 1.6, 0.3), ...mounted('overmind', root, turret), mounts: [array] });
 });
 
 /** Veil's soot-dark stacks and vents. */
 const SOOT = 0x34303a;
+/** The Eclipse's eyes. */
+const VISOR = 0x8a6fd6;
 
 registerModel('shadeTrooper', (faction) => infantry(faction, 'launcher'));
 
@@ -2078,28 +2254,40 @@ registerModel('ghostTank', (faction) => {
   return setRig(root, { turret, ...mounted('ghostTank', root, turret, [gun]) });
 });
 
-// Veil's super unit: a heavy walker with twin cannons and smoke stacks pouring off its back.
+// Veil's super: a three-sided arrowhead of a torso on a matching three-sided hip, a dark visor
+// glowing faintly across its nose, two low raked smoke stacks, and gun pods on its flanks.
 registerModel('eclipse', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   const body = new THREE.Group();
   body.position.y = 2.8;
   root.add(body);
-  body.add(box(1.3, 0.5, 1.6, METAL, 0, 0, 0));
+  const hips = cylinder(0.85, 0.85, 0.5, 3, METAL, -0.05, 0, 0);
+  hips.rotation.y = Math.PI / 2; // a corner forward
+  body.add(hips);
   const turret = new THREE.Group();
   turret.position.y = 0.3;
-  turret.add(box(2.0, 1.2, 2.0, primary, 0, 0.6, 0));
-  turret.add(box(0.3, 0.3, 1.1, GLASS, 1.05, 0.8, 0));
-  turret.add(box(1.6, 0.25, 2.1, secondary, -0.1, 1.3, 0));
+  const wedge = cylinder(1.35, 1.35, 1.1, 3, primary, -0.1, 0.55, 0);
+  wedge.rotation.y = Math.PI / 2;
+  turret.add(wedge);
+  const cap = cylinder(1.05, 1.05, 0.1, 3, secondary, -0.25, 1.15, 0);
+  cap.rotation.y = Math.PI / 2;
+  turret.add(cap);
   for (const side of [-1, 1]) {
-    turret.add(box(0.6, 0.55, 0.45, secondary, 0.2, 0.5, side * 1.2)); // arms
-    turret.add(box(1.4, 0.2, 0.2, DARK, 0.9, 0.5, side * 1.2)); // cannons
+    const eye = glowBox(0.62, 0.13, 0.06, VISOR);
+    eye.position.set(0.8, 0.75, side * 0.33);
+    eye.rotation.y = side * 0.52;
+    turret.add(eye);
+    const stack = box(0.22, 0.8, 0.22, SOOT, -0.9, 1.3, side * 0.35);
+    stack.rotation.z = 0.6;
+    turret.add(stack);
+    turret.add(box(0.55, 0.45, 0.4, primary, -0.1, 0.5, side * 1.05)); // gun pods
+    turret.add(box(1.4, 0.18, 0.18, DARK, 0.6, 0.45, side * 1.05));
   }
-  for (const z of [-0.55, 0.55]) turret.add(cylinder(0.22, 0.28, 1.0, 8, SOOT, -0.75, 1.9, z)); // stacks
   body.add(turret);
   const legs = [-1, 1].map((side) => {
-    const leg = makeLeg(1.4, 1.4, 0.45, METAL, DARK);
-    leg.hip.position.set(0, -0.1, side * 0.65);
+    const leg = makeLeg(1.4, 1.4, 0.42, METAL, DARK);
+    leg.hip.position.set(-0.15, -0.1, side * 0.55);
     body.add(leg.hip);
     return leg;
   });

@@ -22,6 +22,11 @@ replays, the page's view of the worker's battle, and who fights whom.
   fields, and a new doctrine, also need their words in the encyclopedia
   (`ui/encyclopediaText.ts`: a unit description, a doctrine's playstyle);
   `test/encyclopedia.test.ts` fails until they have them.
+  Walkers' legs come from `render/models/units.ts`: `makeLeg` (straight),
+  `armouredLeg` (a knee guard, longer feet) with `walker` for the walk and
+  wrecks, or `talonLegs` (Talon's reverse-jointed legs) with `digiWalker`.
+  Supers share parts (faction-coloured hull, light trim, grey legs, dark
+  guns, a glass cockpit) but each gets its own silhouette.
 - **An ability with a clock** (a recharge, a pulse, a batch) gets a progress
   circle in the inspect panel: if its state is on a component, add it to
   `readinessOf` in `game/readiness.ts`; if it lives inside a system, post it
@@ -184,8 +189,7 @@ muzzle flashes and smoke leave from the muzzle, and the models in
 poses every model and checks its muzzles are where the sim fires from, at
 the end of a barrel). With several barrels, a burst takes turns along them
 (a tower's twin guns go left, right, left) or, with `salvo: 'together'`,
-fires them all at once (the Fortress Walker's siege guns, the
-Dreadnought's broadside, flame lances).
+fires them all at once (the Dreadnought's broadside, flame lances).
 
 Tanks, trucks and hovers **lie along the ground** (`systems/tilt.ts`): a
 plane through the ground on a ring round the hull gives its pitch and
