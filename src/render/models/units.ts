@@ -1541,14 +1541,14 @@ registerModel('trackLayer', (faction) => {
   root.add(box(2.1, 0.25, 0.9, METAL, 0, 0.5, 0));
   root.add(box(0.6, 0.6, 0.88, primary, 0.7, 0.92, 0)); // cab
   root.add(box(0.06, 0.25, 0.6, GLASS, 1.03, 1.0, 0));
-  for (const y of [0.7, 0.82, 0.94]) root.add(box(1.2, 0.1, 0.7, METAL, -0.45, y, 0)); // rails stacked in the bed
+  for (const [y, w] of [[0.675, 1.2], [0.775, 1.16], [0.875, 1.12]] as const) root.add(box(w, 0.1, 0.7, METAL, -0.45, y, 0)); // rails stacked in the bed
   root.add(box(0.1, 0.9, 0.1, secondary, -0.2, 1.2, 0.36)); // crane post
   root.add(box(0.4, 0.07, 0.07, DARK, 0.95, 1.25, 0)); // cab gun
   return setRig(root, { ...mounted('trackLayer', root, null) });
 });
 /** A train car's running gear and body: bogies, a box, and a roof a little narrower. */
 function railCar(root: THREE.Group, color: number, roof: number, length: number, height: number) {
-  for (const x of [-length * 0.32, length * 0.32]) root.add(box(0.9, 0.34, 1.0, DARK, x, 0.2, 0)); // bogies
+  for (const x of [-length * 0.32, length * 0.32]) root.add(box(0.9, 0.42, 1.0, DARK, x, 0.21, 0)); // bogies, up to the floor
   root.add(box(length, height, 1.4, color, 0, 0.4 + height / 2, 0));
   root.add(box(length - 0.3, 0.1, 1.26, roof, 0, 0.45 + height, 0));
 }
@@ -1580,7 +1580,7 @@ registerModel('gunCar', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   railCar(root, primary, secondary, 3.0, 0.7);
-  const turret = carTurret([0, 1.25, 0], [1.0, 0.42, 0.9], secondary);
+  const turret = carTurret([0, 1.2, 0], [1.0, 0.42, 0.9], secondary);
   for (const z of [-0.17, 0.17]) turret.add(box(0.7, 0.1, 0.1, DARK, 0.6, 0.22, z));
   root.add(turret);
   return setRig(root, { turret, ...mounted('gunCar', root, turret) });
@@ -1589,7 +1589,7 @@ registerModel('flakCar', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   railCar(root, primary, DARK, 3.0, 0.65);
-  const turret = carTurret([0, 1.2, 0], [0.8, 0.36, 0.8], secondary);
+  const turret = carTurret([0, 1.15, 0], [0.8, 0.36, 0.8], secondary);
   for (const z of [-0.15, 0.15]) turret.add(box(0.6, 0.08, 0.08, DARK, 0.5, 0.3, z));
   root.add(turret);
   return setRig(root, { turret, ...mounted('flakCar', root, turret) });
@@ -1607,9 +1607,9 @@ registerModel('troopCar', (faction) => {
 registerModel('artilleryCar', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
-  for (const x of [-0.96, 0.96]) root.add(box(0.9, 0.34, 1.0, DARK, x, 0.2, 0));
+  for (const x of [-0.96, 0.96]) root.add(box(0.9, 0.42, 1.0, DARK, x, 0.21, 0));
   root.add(box(3.0, 0.25, 1.4, primary, 0, 0.5, 0)); // flat bed
-  const turret = carTurret([0, 1.0, 0], [1.2, 0.3, 1.1], secondary);
+  const turret = carTurret([0, 0.625, 0], [1.2, 0.3, 1.1], secondary);
   turret.add(box(1.0, 0.16, 0.16, DARK, 0.95, 0.35, 0));
   root.add(turret);
   return setRig(root, { turret, ...mounted('artilleryCar', root, turret) });
@@ -1619,7 +1619,7 @@ registerModel('railwayGun', (faction) => {
   const root = new THREE.Group();
   for (const x of [-1.5, -0.5, 0.5, 1.5]) root.add(box(0.7, 0.34, 1.0, DARK, x, 0.2, 0)); // four bogies
   root.add(box(4.0, 0.5, 1.5, primary, 0, 0.62, 0)); // the gun's carriage
-  const turret = carTurret([-0.2, 1.3, 0], [1.6, 0.6, 1.3], secondary);
+  const turret = carTurret([-0.2, 0.87, 0], [1.6, 0.6, 1.3], secondary);
   turret.add(box(2.2, 0.3, 0.3, DARK, 1.6, 0.42, 0)); // the great gun
   root.add(turret);
   return setRig(root, { turret, ...mounted('railwayGun', root, turret) });
@@ -1629,7 +1629,7 @@ registerModel('tender', (faction) => {
   const root = new THREE.Group();
   railCar(root, primary, secondary, 3.0, 0.9);
   root.add(cylinder(0.14, 0.18, 0.4, 8, DARK, 0.9, 1.6, 0)); // funnel
-  const turret = carTurret([-0.6, 1.55, 0], [0.5, 0.3, 0.5], DARK);
+  const turret = carTurret([-0.6, 1.4, 0], [0.5, 0.3, 0.5], DARK);
   for (const z of [-0.12, 0.12]) turret.add(box(0.3, 0.05, 0.05, METAL, 0.25, 0.12, z));
   root.add(turret);
   return setRig(root, { turret, ...mounted('tender', root, turret) });
