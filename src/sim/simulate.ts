@@ -1,4 +1,5 @@
 import { generateBattle } from '../campaign/generator';
+import { kitWeaponNames } from '../game/kits';
 import { rollProvince } from '../campaign/roll';
 import { campaignRequest } from '../campaign/calibrate';
 import { BattleReport, recordBattle } from '../campaign/report';
@@ -1144,7 +1145,9 @@ function weaponNames(unit: string): string[] {
 export function weaponSplit(rows: UnitReportRow[]): { doctrine: DoctrineId; unit: string; weapons: { name: string; share: number }[] }[] {
   const out: { doctrine: DoctrineId; unit: string; weapons: { name: string; share: number }[] }[] = [];
   for (const r of rows) {
-    const names = weaponNames(r.unit);
+    // A kit unit (a welded scrap unit) carries different guns from one to the next: list the ones that did something.
+    const kit = !!(UNIT_DEFS as Record<string, UnitDef>)[r.unit]?.kit;
+    const names = kit ? kitWeaponNames().filter((n) => (r.dealtBy[n] ?? 0) > 0) : weaponNames(r.unit);
     if (names.length < 2 || r.built === 0) continue;
     const total = names.reduce((a, n) => a + (r.dealtBy[n] ?? 0), 0);
     if (total <= 0) continue;

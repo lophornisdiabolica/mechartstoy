@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Rng } from '../../core/rng';
 import { MODEL_SIZE, mountOf } from '../../game/mounts';
+import './kits';
 import { AnimState, ModelRig, barrelPivot, box, cylinder, glowBox, glowMaterial, factionColors, flatMaterial, markShared, mounted, registerModel, setRig } from '../models';
 
 /**
@@ -1905,29 +1906,7 @@ registerModel('salvageTruck', (faction) => {
   return setRig(root, { turret, ...mounted('salvageTruck', root, turret, [gun]) });
 });
 
-// Patchwork: a tank welded together from bits that don't match: a rusted plate on the hull,
-// a turret off something else, and a machine gun bolted on the side.
-registerModel('scrapTank', (faction) => {
-  const { primary, secondary } = factionColors(faction);
-  const root = new THREE.Group();
-  root.add(...tracks(2.4, 0.42, 0.48, 0.64));
-  root.add(box(2.2, 0.5, 1.2, primary, 0, 0.7, 0));
-  root.add(box(0.8, 0.44, 0.5, RUST, -0.55, 0.72, -0.36)); // a patch off another hull
-  root.add(box(0.45, 0.26, 1.26, METAL, 0.9, 0.56, 0)); // a borrowed bumper
-  const turret = new THREE.Group();
-  turret.position.set(0, 0.95, 0);
-  turret.add(box(1.0, 0.42, 0.9, METAL, 0, 0.21, 0));
-  turret.add(box(0.45, 0.14, 0.55, secondary, -0.2, 0.47, 0.05));
-  const gun = barrelPivot('scrapTank', turret);
-  gun.add(box(1.4, 0.15, 0.15, DARK, 0.7, 0, 0));
-  root.add(turret);
-  const mg = ownMount(root, 'scrapTank#mg', (t) => {
-    t.add(cylinder(0.12, 0.14, 0.08, 8, METAL, 0, 0.04, 0));
-    t.add(box(0.24, 0.12, 0.13, DARK, 0.02, 0.12, 0));
-    t.add(box(0.42, 0.06, 0.06, DARK, 0.24, 0.12, 0));
-  });
-  return setRig(root, { turret, ...mounted('scrapTank', root, turret, [gun]), mounts: [mg] });
-});
+// Patchwork's scrap units are kits of parts, drawn in ./kits.ts.
 
 // Patchwork's super unit: a tank turret with twin guns on a hull on two legs, rusted plates
 // welded over it, and a rocket pod off something else on its back.

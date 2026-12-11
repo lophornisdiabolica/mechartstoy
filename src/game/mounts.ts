@@ -1,4 +1,5 @@
 import * as D from '../core/dmath';
+import { HULLS, HullId, kitKey, kitMount, sampleKits, SIDE_GUNS, SideGun, sideMountKey } from './kits';
 
 /**
  * Where each armed model's guns are: the turret's pivot, the pivot its
@@ -137,8 +138,6 @@ export const MOUNTS: Record<string, Mount> = {
   marshal: { turret: [-0.2, 1.4, 0], pivot: [0.7, 0.35, 0], muzzles: [[2.3, 0, 0]], elev: GUN },
   // Patchwork.
   salvageTruck: { turret: [0.55, 1.15, 0], pivot: [0, 0.25, 0], muzzles: [[0.55, 0, 0]], elev: AA },
-  scrapTank: { turret: [0, 0.95, 0], pivot: [0.45, 0.22, 0], muzzles: [[1.4, 0, 0]], elev: GUN },
-  'scrapTank#mg': { turret: [0.3, 0.95, 0.55], muzzles: [[0.45, 0.12, 0]] },
   chimera: { turret: [0, 3.17, 0], pivot: [0.7, 0.5, 0], muzzles: pair(1.9, 0, 0.35), elev: GUN },
   'chimera#rockets': { turret: [-0.3, 3.0, -1.45], muzzles: pair(0.61, 0.4, 0.22), salvo: 'alternate' },
   // Myriad: guns on the plates of the head and each segment (the hull: segments don't turn on themselves).
@@ -270,7 +269,22 @@ export const MOUNTS: Record<string, Mount> = {
 };
 
 export function mountOf(model: string): Mount | undefined {
-  return MOUNTS[model];
+  return MOUNTS[model] ?? (model.startsWith('kit:') ? kitMountOf(model) : undefined);
+}
+
+/** Kits' mounts (see kits.ts) work out from their keys, once each. */
+function kitMountOf(key: string): Mount | undefined {
+  const m = kitMount(key);
+  if (m) MOUNTS[key] = m;
+  return m;
+}
+
+// The sample kits and every side gun's mount, up front, so the tests check each one against its model.
+for (const kit of sampleKits()) kitMountOf(kitKey(kit));
+for (const hull of Object.keys(HULLS) as HullId[]) {
+  HULLS[hull].sides.forEach((_, slot) => {
+    for (const gun of Object.keys(SIDE_GUNS) as SideGun[]) kitMountOf(sideMountKey(hull, slot, gun));
+  });
 }
 
 const scaledMounts = new WeakMap<Mount, Map<number, Mount>>();
