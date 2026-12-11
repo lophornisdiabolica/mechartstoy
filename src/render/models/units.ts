@@ -1605,7 +1605,7 @@ registerModel('launcherTruck', (faction) => {
   root.add(box(0.6, 0.6, 0.98, primary, 0.85, 0.95, 0)); // cab
   root.add(box(0.06, 0.25, 0.7, GLASS, 1.16, 1.05, 0));
   const turret = new THREE.Group();
-  turret.position.set(-0.4, 0.9, 0);
+  turret.position.set(-0.4, 0.645, 0); // on the bed
   turret.add(box(0.7, 0.2, 0.8, secondary, 0, 0.1, 0));
   const rails = barrelPivot('launcherTruck', turret);
   for (const z of [-0.22, 0.22]) {
