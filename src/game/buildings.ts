@@ -75,6 +75,10 @@ export interface BuildingDef {
   rearms?: boolean;
   /** Units falling back to mend go to the nearest of these of their side (see retreat.ts): Leviathan's shrine. */
   mends?: boolean;
+  /** Hands out ammunition to its side's units with a magazine nearby (see UnitDef.resupplies and magazines.ts). */
+  resupplies?: { radius: number; rate: number };
+  /** Shoots down enemy lobbed shells passing nearby (see UnitDef.pointDefence and pointDefence.ts). */
+  pointDefence?: { range: number; reload: number };
   /** A Hive building that chews wreckage round it into units (see hive.ts). */
   eats?: EatsDef;
   /** Nomad's crawler yard (see nomad.ts): the crawler it turns out now and then. */

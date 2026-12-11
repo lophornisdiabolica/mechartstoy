@@ -4,6 +4,7 @@ import { productionFor } from './doctrines';
 import {
   Ai,
   Ammo,
+  Magazine,
   Armed,
   Arsenal,
   Carrier,
@@ -188,6 +189,7 @@ export function spawnUnit(world: World, ctx: SimContext, def: UnitDef, faction: 
   if (def.shield) world.add(e, Shield, makeShield(def.shield));
   if (def.stealth) world.add(e, Veiled, { hidden: false });
   if (def.ammo) world.add(e, Ammo, { left: def.ammo, max: def.ammo, rearming: false, readyAt: null });
+  if (def.magazine) world.add(e, Magazine, { left: def.magazine.rounds, max: def.magazine.rounds, resupplying: false });
   if (faction >= 0 && ctx.pools) {
     if (!free) ctx.pools.charge(ctx, e, def, faction);
     leaveAtOnce(world, ctx, e, faction);

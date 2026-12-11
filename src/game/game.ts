@@ -1,3 +1,5 @@
+import { magazineSystem } from './magazines';
+import { pointDefenceSystem } from './pointDefence';
 import { EventBus } from '../core/events';
 import { AbilityTimers } from './readiness';
 import { World } from '../core/ecs';
@@ -221,6 +223,8 @@ export class Game {
       toppleSystem(),
       shieldSystem(ctx),
       weaponSystem(ctx),
+      magazineSystem(ctx),
+      pointDefenceSystem(ctx),
       // Before projectiles, so a bomb let go this tick starts falling at once (and does nothing unless a power was used).
       godSystem(ctx),
       projectileSystem(ctx),

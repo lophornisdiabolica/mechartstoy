@@ -1,5 +1,5 @@
 import { Entity, System, World } from '../../core/ecs';
-import { Ai, Ammo, Armed, Building, Construction, FallingBack, Faction, GroundFollow, Guard, Health, Leaving, Mover, Nomad, Rearguard, Targetable, Transform, Unit } from '../components';
+import { Ai, Ammo, Armed, Magazine, Building, Construction, FallingBack, Faction, GroundFollow, Guard, Health, Leaving, Mover, Nomad, Rearguard, Targetable, Transform, Unit } from '../components';
 import { SimContext } from '../context';
 import { CAPTURE_RADIUS, Outpost } from '../outposts';
 import { objectiveIn } from '../spawn';
@@ -17,6 +17,7 @@ import { tideEscape } from '../tides';
 import { floodEscape } from '../flood';
 import { campSpot } from '../nomad';
 import { mendingPlace } from '../retreat';
+import { supplyPoint } from '../magazines';
 import { presenting } from '../alternate';
 import { REARM_TIME } from '../readiness';
 
@@ -186,6 +187,14 @@ export function aiSystem(ctx: SimContext): System {
           const enemy = ctx.sides.target(faction, ctx.offensive.attack(faction, world.time));
           const face = enemy !== null ? ctx.field.baseSites[enemy] : { x: t.x, z: t.z };
           moveTo(mover, t, home.x + ai.rallyOffsetX * 0.3, home.z + ai.rallyOffsetZ * 0.3, face.x, face.z);
+          continue;
+        }
+        // Nearly out of ground ammunition: back to the nearest supply, fighting only what it passes (see magazines.ts).
+        if (world.get(e, Magazine)?.resupplying) {
+          const at = supplyPoint(world, ctx, faction, t.x, t.z);
+          const enemy = ctx.sides.target(faction, ctx.offensive.attack(faction, world.time));
+          const face = enemy !== null ? ctx.field.baseSites[enemy] : { x: t.x, z: t.z };
+          moveTo(mover, t, at.x + ai.rallyOffsetX * 0.2, at.z + ai.rallyOffsetZ * 0.2, face.x, face.z);
           continue;
         }
         // Out of ammunition: home to the airpad, set down, and wait to be loaded again (see Ammo).

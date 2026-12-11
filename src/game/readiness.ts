@@ -1,5 +1,5 @@
 import { Entity, World } from '../core/ecs';
-import { Ammo, Armed, Arsenal, Carrier, Construction, Producer, Shield, Unit, Veiled, WindUp } from './components';
+import { Ammo, Armed, Magazine, Arsenal, Carrier, Construction, Producer, Shield, Unit, Veiled, WindUp } from './components';
 import type { SimContext } from './context';
 import { lastFired } from './arsenal';
 
@@ -106,6 +106,8 @@ export function readinessOf(world: World, ctx: SimContext, e: Entity): Readiness
     if (ammo.rearming) abilities.push({ label: ammo.readyAt === null ? 'Out of ammo, flying home' : 'Rearming', frac: ammo.readyAt === null ? 0 : countdown(ammo.readyAt - t, REARM_TIME) });
     else abilities.push({ label: `Ammo ${ammo.left}/${ammo.max}`, frac: clamp(ammo.left / ammo.max) });
   }
+  const magazine = world.get(e, Magazine);
+  if (magazine) abilities.push({ label: magazine.resupplying ? 'Low on ammo, resupplying' : `Ammo ${Math.floor(magazine.left)}/${magazine.max}`, frac: clamp(magazine.left / magazine.max) });
   const windUp = world.get(e, WindUp);
   const spring = world.get(e, Unit)?.def.windUp;
   if (windUp && spring) {

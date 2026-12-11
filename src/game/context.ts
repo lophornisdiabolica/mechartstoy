@@ -43,6 +43,8 @@ export type GameEvents = {
   /** `heading` and `climb` are which way the barrel points. */
   fired: { entity: Entity; x: number; y: number; z: number; heading: number; climb: number; kind: ProjectileKind };
   impact: { x: number; y: number; z: number; kind: ProjectileKind; splash: number };
+  /** Point defence burned a shell out of the air (see pointDefence.ts): from where, and where the shell was. */
+  shotDown: { entity: Entity; faction: number; fx: number; fy: number; fz: number; x: number; y: number; z: number; kind: ProjectileKind };
   /**
    * A melee blow landed (see systems/melee.ts): where (the target's edge),
    * the way the striker faced, how it swung, how far it lunged in for it,
