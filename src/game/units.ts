@@ -1,4 +1,5 @@
 import { MoveClass } from '../world/moveClasses';
+import { assemble, Kit, MAIN_GUNS } from './kits';
 
 /**
  * Unit and weapon definitions. Adding a unit type is a new entry here plus a
@@ -353,6 +354,8 @@ export interface UnitDef {
    * mending `heal` health.
    */
   scavenges?: { reach: number; heal: number };
+  /** Put together from parts (see kits.ts): what it's made of. Set by `assemble`, which also sets the model, guns and moves to match. */
+  kit?: Kit;
   /**
    * Hands out ammunition (see magazines.ts): its side's units with a
    * magazine within `radius` get `rate` rounds a second. With a `load`, it
@@ -1977,29 +1980,32 @@ export const UNIT_DEFS = {
     wreckTime: 15,
     siege: false,
   },
-  // Welded together at a junkyard from a hulk (see BuildingDef.welds): a tank hull, a gun
-  // off something else, and a machine gun bolted on the side.
-  scrapTank: {
-    id: 'scrapTank',
-    name: 'Scrap Tank',
-    class: 'vehicle',
-    category: 'vehicle',
-    move: 'tracked',
-    role: 'frontline',
-    model: 'scrapTank',
-    hp: 200,
-    armor: 5,
-    speed: 2.3,
-    turnRate: 1.5,
-    radius: 1.1,
-    sight: 17,
-    turret: true,
-    turretTurnRate: 1.6,
-    weapon: weapon({ name: 'Scrap cannon', range: 14, damage: 40, cooldown: 3.2, projectile: 'shell', speed: 34, splash: 0.6, spread: 0.06, muzzleHeight: 1.2 }),
-    mounts: [{ weapon: weapon({ name: 'Bolted-on machine gun', range: 10, damage: 4, cooldown: 1.2, burst: 3, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 1.1, targets: 'both' }), mount: 'scrapTank#mg', turnRate: 3.5 }],
-    wreckTime: 20,
-    siege: false,
-  },
+  // Welded together at a junkyard from a hulk (see BuildingDef.welds and kits.ts). Each weld
+  // is its own kit of parts on this base; this one, a tank hull with a cannon and a machine gun
+  // bolted on the side, is what the model viewer and encyclopedia show.
+  scrapTank: assemble(
+    {
+      id: 'scrapTank',
+      name: 'Scrap Tank',
+      class: 'vehicle',
+      category: 'vehicle',
+      move: 'tracked',
+      role: 'frontline',
+      model: 'scrapTank',
+      hp: 200,
+      armor: 5,
+      speed: 2.3,
+      turnRate: 1.5,
+      radius: 1.1,
+      sight: 17,
+      turret: true,
+      turretTurnRate: 1.6,
+      weapon: MAIN_GUNS.cannon.weapon,
+      wreckTime: 20,
+      siege: false,
+    },
+    { hull: 'tracks', main: 'cannon', sides: ['mg'] },
+  ),
   chimera: {
     id: 'chimera',
     name: 'Chimera',

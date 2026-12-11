@@ -558,9 +558,22 @@ A map style re-roll gives most maps a trait or two (the link key is
     and swings round only as the rope pulls it. Trucks only go for hulks
     that haven't started falling apart, and one a truck is after, on the
     rope or waiting at the yard doesn't fall apart. The **junkyard** welds each hulk in turn, 18 seconds
-    apiece, into a scrap tank (a tank hull with a scrap cannon and a
-    bolted-on machine gun) that drives off from where the hulk lay, while
-    the side has room in its vehicle cap; it also turns out a salvage
+    apiece, into a scrap unit that drives off from where the hulk lay,
+    while the side has room in its vehicle cap. Every scrap unit is put
+    together from parts (`game/kits.ts`), so no two look alike: the
+    hulk's own kind of hull (a truck's or buggy's becomes a wheeled Scrap
+    Buggy, a hovercraft's a Scrap Skimmer, a tank's a Scrap Tank, a big
+    tank's or a walker's a heavy Scrap Crawler), a main gun on a turret
+    (half the time the kind the hulk died with: a cannon, twin
+    autocannon, rocket rack, junk mortar or flamer), a bolted-on side gun
+    for each of the hull's side hardpoints (a tank has one, a crawler
+    two: machine gun, rocket pod or cutting torch), and often one system
+    (side plates, +3 armour and a little slower; smoke pots; salvage
+    jaws that eat hulks to mend, like the Chimera; a spotter mast that
+    spots for artillery; or, off a hulk that had one, a point-defence
+    laser). Health and armour are the same for all of them; the hull
+    sets the speed, the guns the fight. The model viewer's *Patchwork
+    kits* list shows a sample; it also turns out a salvage
     truck every 55 seconds. If the truck dies on the way the hulk lies where it was
     dropped, for anyone's truck to fetch. Its factory builds tanks,
     salvage trucks, flak tanks and scouts. Super unit: the Chimera, a tank
