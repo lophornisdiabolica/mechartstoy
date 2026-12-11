@@ -519,8 +519,8 @@ A map style re-roll gives most maps a trait or two (the link key is
     fire on it. The arcs do little to armour: its AT troopers and the hose
     trucks' light coilguns are its anti-tank. Its **pylon works** turns
     out arc tanks and hose trucks and throws arcs from its pylon at
-    anything within 15. Super unit: the Thunderhead, a storm cloud with a
-    gondola (an aircraft, so only anti-air reaches it) that strikes with
+    anything within 15. Super unit: the Thunderhead, a heavy storm bomber
+    with a tesla coil on its back (an aircraft, so only anti-air reaches it) that strikes with
     lightning jumping up to 3 times.
   - *Salvo:* missiles (`game/salvo.ts`), in Vermilion Command colours. Its
     launcher trucks fire pairs of missiles at anything 6 to 30 units off.

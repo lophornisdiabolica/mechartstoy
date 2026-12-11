@@ -1150,8 +1150,8 @@ registerModel('bld:broodPit', (faction) => {
     const a = (k / 6) * Math.PI * 1.5;
     g.add(box(0.6, 0.35, 0.6, k === 0 ? secondary : 0x3b2a1e, Math.cos(a) * 1.0, 0.5, Math.sin(a) * 1.0)); // a coiled young myriad
   }
-  g.add(box(0.2, 2.0, 0.2, METAL, 2.3, 1.4, 2.3)); // a lamp mast
-  g.add(box(0.4, 0.2, 0.4, 0xffc040, 2.3, 2.45, 2.3));
+  g.add(box(0.2, 2.0, 0.2, METAL, 2.3, 1.3, 2.3)); // a lamp mast
+  g.add(box(0.4, 0.2, 0.4, 0xffc040, 2.3, 2.38, 2.3));
   return g;
 });
 

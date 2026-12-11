@@ -227,7 +227,7 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   arcTrooper: 'Infantry with arc rifles: each bolt jumps on to another enemy or two close by, further over wet ground.',
   arcTank: 'A tank with an arc projector: bolts that leap through a crowd, but do little to armour.',
   hoseTruck: 'A water tanker with a hose that soaks the ground round what it aims at, so the arcs jump further, and a light coilgun for armour.',
-  thunderhead: 'Tempest\'s super unit: a storm cloud with a gondola that rains on the ground below and strikes with lightning that leaps through the wet.',
+  thunderhead: 'Tempest\'s super unit: a heavy storm bomber on four ducted fans. Its spray booms rain on the ground below, and it strikes with lightning that leaps through the wet.',
   launcherTruck: 'A truck with twin missile rails: it fires pairs of slow missiles from a long way off, which fly like little aircraft and can be shot down.',
   salvoMissile: 'A Salvo missile in flight: a one-way aircraft that bursts on its target, or weaker where it falls if it\'s shot down.',
   starfall: 'Salvo\'s super unit: a tracked launcher whose great missile splits into six warheads over the enemy.',
