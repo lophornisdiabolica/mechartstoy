@@ -20,7 +20,9 @@ import { CAPTURE_RADIUS, Outpost } from './outposts';
 /** Seconds between checks. */
 const TICK = 0.25;
 /** Enemies of the holder this close to the hill stop its clock: a little beyond the capture ring, so a fight at its edge counts. */
-export const CONTEST_RADIUS = CAPTURE_RADIUS + 6;
+// (Added where it's used, not here: outposts.ts and this file import each other through spawn.ts, and
+// depending on which loads first CAPTURE_RADIUS can still be undefined when this file's constants are set.)
+const CONTEST_BEYOND = 6;
 /** Ticker milestones: seconds left on a team's clock worth announcing. */
 export const HILL_CALLS = [60, 30];
 
@@ -118,7 +120,7 @@ export function hillSystem(ctx: SimContext): System {
         return;
       }
       let contested = false;
-      ctx.grid.forEachNear(hill.x, hill.z, CONTEST_RADIUS, (e) => {
+      ctx.grid.forEachNear(hill.x, hill.z, CAPTURE_RADIUS + CONTEST_BEYOND, (e) => {
         if (contested || !world.has(e, Unit)) return;
         const f = world.req(e, Faction).id;
         if (f >= 0 && ctx.sides.hostile(f, owner)) contested = true;

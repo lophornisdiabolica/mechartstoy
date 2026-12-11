@@ -11,6 +11,12 @@ replays, the page's view of the worker's battle, and who fights whom.
 - **Determinism.** The sim runs at a fixed 30 Hz and only uses `Rng`
   streams forked from the map seed. Don't use `Math.random()` in `game/` or
   `world/`.
+- **Import cycles.** Many `game/` modules import each other in a ring
+  (through `spawn.ts`, `outposts.ts`, `systems/production.ts`), so which one
+  loads first depends on who imports what. A module-level constant computed
+  from another module's export (`const R = CAPTURE_RADIUS + 6`) can see
+  `undefined` and silently become NaN; use the import where it's needed, in
+  a function, instead.
 - **Coordinates.** x is the long axis, z across, y up. Heading 0 faces +x;
   models are built facing +x. Bases sit round the edge of the map in
   "seats" (`seatPoint` in `world/battlefield.ts`), starting on the west side;
@@ -18,7 +24,8 @@ replays, the page's view of the worker's battle, and who fights whom.
 - **Adding a unit.** Add an entry to `UNIT_DEFS` in `game/units.ts` (with a
   movement class and a role, below), register
   a model under its `model` key (see `render/models/units.ts`), and add it to
-  the wave table in `game/systems/reinforcements.ts`. A unit a doctrine
+  its doctrine's wave table (`waves` in `game/doctrines.ts`) if reinforcement
+  waves should bring it. A unit a doctrine
   fields, and a new doctrine, also need their words in the encyclopedia
   (`ui/encyclopediaText.ts`: a unit description, a doctrine's playstyle);
   `test/encyclopedia.test.ts` fails until they have them.

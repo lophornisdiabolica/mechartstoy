@@ -79,6 +79,11 @@ export interface BuildingDef {
   resupplies?: { radius: number; rate: number };
   /** Shoots down enemy lobbed shells passing nearby (see UnitDef.pointDefence and pointDefence.ts). */
   pointDefence?: { range: number; reload: number };
+  /**
+   * A junkyard (Patchwork; see salvage.ts): hulks towed here are welded into
+   * `unit`, one at a time, `time` seconds each, while the side has room for it.
+   */
+  welds?: { unit: UnitId; time: number };
   /** A Hive building that chews wreckage round it into units (see hive.ts). */
   eats?: EatsDef;
   /** Nomad's crawler yard (see nomad.ts): the crawler it turns out now and then. */
@@ -397,6 +402,20 @@ export const BUILDING_DEFS = {
     height: 2.8,
     production: { table: [{ unit: 'supplyTruck', weight: 1, count: 1 }], interval: 20 },
     resupplies: { radius: 10, rate: 3 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
+  // Patchwork: a scrapyard with a crane, where towed-in hulks are welded into scrap tanks.
+  junkyard: {
+    id: 'junkyard',
+    name: 'Junkyard',
+    model: 'bld:junkyard',
+    hp: 850,
+    armor: 7,
+    radius: 2.7,
+    height: 2.8,
+    production: { table: [{ unit: 'salvageTruck', weight: 1, count: 1 }], interval: 55 },
+    welds: { unit: 'scrapTank', time: 18 },
     rebuildDelay: 40,
     buildTime: 10,
   },

@@ -7,6 +7,7 @@ import {
   Cargo,
   Pinned,
   Boarder,
+  Salvager,
   Magazine,
   Armed,
   Arsenal,
@@ -67,6 +68,10 @@ function wreckageFor(ctx: SimContext, def: UnitDef, x: number, z: number): numbe
   // The battle setting scales it (0 for none: the hulks still fall apart, but leave no junk).
   return wreckageOf(def.radius) * (ctx.settings.map.wreckage ?? 1);
 }
+/** Whether a hulk is a ground vehicle's that a salvage truck can tow off (see salvage.ts): not a super unit's or an aircraft's. */
+function towable(def: UnitDef, mass: number, falls: boolean): boolean {
+  return mass > 0 && !falls && def.category !== 'super' && def.class !== 'aircraft';
+}
 /** How fast a shot-down aircraft falls, world units per second; and a plane, which glides down. */
 const FALL_SPEED = 7;
 const GLIDE_SPEED = 3;
@@ -115,12 +120,12 @@ export function deathSystem(ctx: SimContext): System {
             const speed = d.fixedWing ? d.speed * 0.8 : d.speed * 0.45;
             world.add(e, Falling, { vx: D.cos(t.heading) * speed, vz: -D.sin(t.heading) * speed, spin: d.fixedWing ? 0 : ((e % 2) * 2 - 1) * (d.radius > 2 ? 0.3 : 2.5), damage: 15 + d.hp * 0.08, radius: 1.5 + d.radius, ...(crater ? { crater } : {}) });
           }
-          for (const c of [Unit, Health, Armed, Arsenal, Shield, Ai, Mover, Collider, Targetable, Ammo, Magazine, Cargo, Pinned, Boarder]) world.remove(e, c);
+          for (const c of [Unit, Health, Armed, Arsenal, Shield, Ai, Mover, Collider, Targetable, Ammo, Magazine, Cargo, Pinned, Boarder, Salvager]) world.remove(e, c);
           // Bits fly off as it goes (an aircraft's land where it comes down); the hulk keeps the rest.
           const mass = wreckageFor(ctx, unit.def, t.x, t.z);
           const falls = world.has(e, Falling);
           if (mass > 0 && !falls) ctx.wreckage.add(t.x, t.z, unit.def.radius * 1.2, mass * BLOWN_OFF);
-          world.add(e, Wreck, { removeAt: world.time + wreckLife(unit.def), mass: falls ? mass : mass * (1 - BLOWN_OFF), size: unit.def.radius });
+          world.add(e, Wreck, { removeAt: world.time + wreckLife(unit.def), mass: falls ? mass : mass * (1 - BLOWN_OFF), size: unit.def.radius, ...(towable(unit.def, mass, falls) ? { towable: true } : {}) });
           continue;
         }
 

@@ -32,11 +32,13 @@ reads the battle, so its decisions take effect next tick.
   then nearest, and not one another truck is already with), so the trucks
   go where the guns went and spread over the army; a supply truck that has handed
   out its load drives back to the nearest dump or its base to load up,
-  and a boarding crew (or a boarding buggy with a crew aboard) with a
-  vehicle picked out runs straight at it (`corsair.ts`); nobody shoots a
-  vehicle their own side's boarders are fighting aboard (`targeting.ts`). Until then a
-  boarding buggy is support that tags along behind a harpoon truck
-  (`UnitDef.escorts.follows`).
+  a boarding crew (or a boarding buggy with a crew aboard) with a
+  vehicle picked out runs straight at it (`corsair.ts`; until then a
+  boarding buggy is support that tags along behind a harpoon truck,
+  `UnitDef.escorts.follows`, and nobody shoots a vehicle their own side's
+  boarders are fighting aboard, `targeting.ts`), and a salvage truck with
+  a hulk picked out drives to it, then tows it to its junkyard
+  (`salvage.ts`).
   They fight only what they pass.
 - **When to attack** (`game/offensive.ts`). With the default *readiness*
   timing, each team masses at home until it fields at least 70% of its unit

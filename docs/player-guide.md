@@ -506,6 +506,22 @@ A map style re-roll gives most maps a trait or two (the link key is
     see-through. Its factory turns out ghost tanks in place of plain ones,
     and strike jets in place of scout copters. Super unit: the Eclipse, a
     walker breathing out haze over the army that walks with it.
+  - *Patchwork:* salvage (`game/salvage.ts`), in Rust Commune colours.
+    Salvage trucks look for vehicle hulks within 26 units, anyone's (not
+    super units' or aircraft's), drive out, hook one on a tow rope (drawn
+    as a sagging line) and drag it home at 55% of their speed to the
+    nearest junkyard. The hulk is dragged: it trails at the rope's length
+    and swings round only as the rope pulls it. Trucks only go for hulks
+    that haven't started falling apart, and one a truck is after, on the
+    rope or waiting at the yard doesn't fall apart. The **junkyard** welds each hulk in turn, 18 seconds
+    apiece, into a scrap tank (a tank hull with a scrap cannon and a
+    bolted-on machine gun) that drives off from where the hulk lay, while
+    the side has room in its vehicle cap; it also turns out a salvage
+    truck every 55 seconds. If the truck dies on the way the hulk lies where it was
+    dropped, for anyone's truck to fetch. Its factory builds tanks,
+    salvage trucks, flak tanks and scouts. Super unit: the Chimera, a tank
+    turret with twin guns on two legs and a rocket pod on a bracket at its side, which
+    eats a hulk it walks within 3 units of to mend 110 health.
   - *Corsair:* harpoons and boarding (`game/corsair.ts`), in Indigo
     Free Company colours. Heavy harpoon trucks fire a harpoon on a cable (drawn as a
     sagging line) that pins an enemy vehicle to 8% of its speed for six

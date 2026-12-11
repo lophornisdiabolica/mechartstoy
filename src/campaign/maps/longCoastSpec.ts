@@ -65,7 +65,7 @@ const ROWS: Row[] = [
   // Scrap, beasts and monsters.
   ['hive', 'Chartreuse Collective', 'hive', null, 'scrap', 680, 330, 'aggressive'],
   ['lodestar', 'Ferrous Union', 'lodestar', null, 'scrap', 800, 335, 'balanced'],
-  ['patchwork', 'Rust Commune', 'lodestar', 'Patchwork', 'scrap', 655, 445, 'raider', 0xa0461e],
+  ['patchwork', 'Rust Commune', 'patchwork', null, 'scrap', 655, 445, 'raider', 0xa0461e],
   ['myriad', 'Umber Hegemony', 'hive', 'Myriad', 'highland', 795, 480, 'aggressive', 0x6b4a2e],
   ['talon', 'Violet Covenant', 'talon', null, 'highland', 695, 535, 'balanced'],
   ['bio', 'Carnelian Menagerie', 'hive', 'Serum', 'forest', 250, 470, 'aggressive', 0xb0302a],

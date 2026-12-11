@@ -202,6 +202,8 @@ export class Effects {
     events.on('shatter', (e) => this.shatter(e.x, e.y, e.z));
     events.on('cable', (e) => this.cable(e.fx, e.fy, e.fz, e.x, e.y, e.z));
     events.on('boarded', (e) => this.hacked(e.x, e.y, e.z, false));
+    events.on('hooked', (e) => this.dust(e.x, e.y, e.z, 0.8, 3));
+    events.on('welded', (e) => this.welded(e.x, e.y, e.z));
     events.on('shotDown', (e) => this.shotDown(e.fx, e.fy, e.fz, e.x, e.y, e.z));
     events.on('dropPod', (e) => {
       if (e.landed) {
@@ -455,6 +457,17 @@ export class Effects {
       const sp = rand(1, 2.5);
       this.flashes.spawn({ x: x + Math.cos(a) * 0.6, y: y + rand(0.3, 1.6), z: z + Math.sin(a) * 0.6, vx: Math.cos(a) * sp, vy: rand(0.5, 2), vz: Math.sin(a) * sp, life: rand(0.25, 0.5), size: 0.12, endSize: 0.03, color, endColor: 0x103830, drag: 2 });
     }
+  }
+
+  /** A junkyard welding a hulk back into a vehicle (see game/salvage.ts): a shower of white-hot sparks and a puff of smoke. */
+  private welded(x: number, y: number, z: number): void {
+    this.flashes.spawn({ x, y: y + 0.8, z, life: 0.25, size: 0.5, endSize: 1.4, color: 0xfff4e0, endColor: 0x000000 });
+    for (let i = 0; i < 16; i++) {
+      const a = rand(0, Math.PI * 2);
+      const sp = rand(1.5, 4);
+      this.flashes.spawn({ x, y: y + rand(0.4, 1.2), z, vx: Math.cos(a) * sp, vy: rand(1, 3.5), vz: Math.sin(a) * sp, life: rand(0.3, 0.7), size: 0.08, endSize: 0.02, color: 0xffe9a0, endColor: 0x803010, drag: 1.5 });
+    }
+    this.smoke.spawn({ x, y: y + 1, z, vy: 0.5, life: 1.6, size: 0.5, endSize: 1.4, color: 0x6a6660, drag: 1 });
   }
 
   /** A hologram coming up or breaking up: a soft column of pale motes drifting up, no blast. */

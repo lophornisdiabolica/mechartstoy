@@ -610,8 +610,30 @@ export interface Wreck {
   mass?: number;
   /** How far its wreckage spreads when it falls apart, world units (its footprint). */
   size?: number;
+  /** A ground vehicle's hulk, small enough for a salvage truck to tow away (see salvage.ts). */
+  towable?: boolean;
 }
 export const Wreck = defineComponent<Wreck>('Wreck');
+
+/** A salvage truck (UnitDef.salvages; see salvage.ts): the hulk it's after or towing. */
+export interface Salvager {
+  hulk: Entity | null;
+  towing: boolean;
+  /** The junkyard it's taking the hulk to. */
+  yard: Entity | null;
+  /** When the tow rope is next drawn (a 'cable' event). */
+  ropeAt: number;
+  lookAt: number;
+}
+export const Salvager = defineComponent<Salvager>('Salvager');
+
+/** A hulk on a tow rope (see salvage.ts), or parked in a junkyard being welded (`yard`, done at `doneAt`). */
+export interface Towed {
+  by: Entity | null;
+  yard: Entity | null;
+  doneAt: number;
+}
+export const Towed = defineComponent<Towed>('Towed');
 
 /**
  * A drop pod (Zenith; see zenith.ts): a little shelter that comes down from
