@@ -16,6 +16,10 @@ history, not a baseline.
 
 ---
 
+### 2026-12-11 · Lumen after the review (branch `-n2lmp1-lumen`) · cloud · 3 × 22-25 battles
+
+`npm run sims -- --latin --involving lumen --only 1v1 --niche`. After the review changes (no beam troopers, walking Sunspire, softer beams) Lumen had fallen to 36% (PC 44% on 12-09). Beam walker damage 14 -> 16, hp 195 -> 215: 36%; damage 18, hp 230: 55% (Strength 1.02x). Patchwork on the same check: 44%, left alone. Owed: PC full `--latin` for both.
+
 ### 2026-12-09 · Terrain outliers, part 2 (main 84c55b0; branch `-r35dr5-terrain`) · PC + cloud · ~4,500 battles
 Third baseline, `--only 1v1 --latin --maps <one at a time> --offset 20000` at 84c55b0 (PC, 1,155, `base3-*`): Bastion 71% overall (wet 81, rugged 85), Firestorm 38 (wet 30, rugged 25), Tin 30 (wet 16, rugged 21, medium 14), Antiquity 34, Rime 36, Aegis 39, Zenith rugged 75, Tidewater wet 90. Over the three baselines Tidewater wet pools to ~67 (60 / 50 / 90): left alone.
 Wet edge, probes that ruled things out: Zenith with drops off, Lance range ×0.8 or uplink range ×0.8 stays ~58-62 on wet (cloud, 42 each); Bastion howitzer range ×0.85 (PC, 105): 64 → 55 overall but wet unchanged and medium 62 → 38. Extra prebuilt bridges where a short span cuts the walk between bases (built, not kept): only ~0.4 bridges per wet map qualified, and the walk between bases on wet maps is no longer than on hilly ones (12 maps each). The edge is firing across open water, not the walk round.
