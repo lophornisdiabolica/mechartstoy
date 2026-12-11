@@ -524,7 +524,8 @@ A map style re-roll gives most maps a trait or two (the link key is
     railhead (the end of the track or the first break) or up behind the
     train ahead, stopping to fight whatever any of its cars has in its
     sights. Below 40% health (front and cars together) it backs down the
-    line to the yard and mends there (3% a second), and goes out again at
+    line to the yard and mends there (1.5% a second, not while enemies are
+    within 13), and goes out again at
     90%. A train that has stood at the end of its way for 20 seconds with
     nothing to shoot goes back to the yard and out along another line.
     Trains behind one coming back back up to let it by (or, at the yard,

@@ -29,7 +29,7 @@ import * as D from '../core/dmath';
  * first break in it), or up behind the train ahead, and stops to fight
  * whatever it meets on the way. Once it's badly hurt (RETREAT of its
  * health, front and cars together) it backs down the line to the yard,
- * mends there (HEAL) and goes out again; trains behind it on the line back
+ * mends there while no enemy is near (HEAL) and goes out again; trains behind it on the line back
  * up to let it by. A troop car (UnitDef.drops) lets off a squad every so
  * often while its train stands at the railhead.
  *
@@ -61,9 +61,9 @@ const BRANCH_LENGTH = 1.1;
 /** Layers kept per yard, and seconds before a lost one is replaced. */
 const LAYERS = 3;
 const REPLACE = 25;
-/** A train backs to the yard below this share of its health, mends this share of each part's health a second there, and goes out again at RETURN. */
+/** A train backs to the yard below this share of its health, mends this share of each part's health a second there (only with no enemy within DANGER of it), and goes out again at RETURN. */
 const RETREAT = 0.4;
-const HEAL = 0.03;
+const HEAL = 0.015;
 const RETURN = 0.9;
 /** Seconds a train stands at the end of its way with nothing to shoot before it goes back to the yard to take another line. */
 const IDLE = 20;
@@ -533,7 +533,8 @@ function run(world: World, ctx: SimContext, t: Train, trains: Train[], dt: numbe
     t.s = Math.max(Math.min(t.s, floor), t.s - speed * dt);
     // Mending needs the yard: it's there, or up behind the trains standing there.
     if (t.back && t.s <= floor + 0.05) {
-      mend(world, t.entity, dt);
+      const at = world.req(t.entity, Transform);
+      if (!enemyNear(world, ctx, t.line.faction, at.x, at.z)) mend(world, t.entity, dt);
       if (health(world, t.entity) >= RETURN) t.back = false;
     }
     // At the yard, a train going to take another line, or one in the way of a train coming back, moves over to another line.
