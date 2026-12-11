@@ -53,7 +53,7 @@ const AT = 2;
 const DANGER = 13;
 const ESCORT = 20;
 /** Furthest the main line goes toward the enemy base, as a share of the way. */
-const REACH = 0.9;
+const REACH = 1;
 /** Most lines per yard; a branch to an outpost must head off at least this far (radians) from the others, and be no longer than this share of the main line. */
 const LINES = 3;
 const SPREAD = 0.45;
