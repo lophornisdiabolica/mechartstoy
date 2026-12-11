@@ -201,7 +201,7 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   boardingBuggy: 'A fast open buggy that waits behind the harpoon trucks with a crew of three boarders, then runs them in beside a pinned or badly hurt vehicle.',
   harpoonTruck: 'A heavy six-wheeled truck with stabiliser legs that fires a harpoon on a cable into an enemy vehicle and holds it in place while the truck lives, for the boarders to reach.',
   salvageTruck: 'Hooks the hulk of a destroyed vehicle, anyone\'s, and tows it slowly back to the junkyard to be welded into a scrap tank.',
-  scrapTank: 'Welded together at a junkyard from a towed-in hulk: a tank hull with a gun off something else and a machine gun bolted on the side.',
+  scrapTank: 'Welded together at a junkyard from a towed-in hulk, out of whatever was to hand: the hulk\'s own hull, wheels, skirt or tracks, a gun on top (often the one it died with), a machine gun, rocket pod or cutting torch on the side, and maybe side plates, smoke pots, salvage jaws or a spotter mast. No two come out alike.',
   myriadling: 'A short myriad, three segments long: quick and cheap, a head cannon and a few little guns.',
   myriad: 'A centipede war machine six segments long. A hit on its head takes off its last segment instead. Long enough to lie across a river as a bridge.',
   greatMyriad: 'A myriad ten segments long with a heavy head cannon, every third segment a spitter lobbing armour-eating globs.',

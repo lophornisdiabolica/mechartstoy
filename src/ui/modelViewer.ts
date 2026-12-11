@@ -16,6 +16,7 @@ import '../render/models/buildings';
 import '../render/models/projectiles';
 import '../render/models/units';
 import { el } from './dom';
+import { assemble, sampleKits } from '../game/kits';
 
 /**
  * The model viewer (`?models`): every unit of a doctrine (or every
@@ -30,7 +31,8 @@ import { el } from './dom';
  * `npm run shot -- --models "doctrine=aegis&slope=20"` takes the same
  * picture again (see scripts/shot.mjs).
  *
- * Link options: `doctrine` (a doctrine id, `all` or `buildings`), `unit`
+ * Link options: `doctrine` (a doctrine id, `all`, `kits` for a sample of
+ * Patchwork's welded kits, or `buildings`), `unit`
  * (just that one), `slope` (degrees), `aim` and `elev` (degrees, aim
  * relative to the hull), `spin` (turntable, 0 or 1), `walk`, `wreck`,
  * `ghost` (stealth fade), `pose` (which of the wreck poses), `labels`.
@@ -38,7 +40,7 @@ import { el } from './dom';
 
 /** What the viewer shows, all of it in the link. */
 export interface ViewerOptions {
-  doctrine: DoctrineId | 'all' | 'buildings';
+  doctrine: DoctrineId | 'all' | 'buildings' | 'kits';
   unit: string | null;
   slope: number;
   aim: number;
@@ -59,7 +61,7 @@ export function viewerOptions(params: URLSearchParams): ViewerOptions {
   const flag = (k: string, d: boolean) => (params.has(k) ? params.get(k) !== '0' : d);
   const d = params.get('doctrine');
   return {
-    doctrine: d === 'all' || d === 'buildings' || (d !== null && (DOCTRINE_IDS as string[]).includes(d)) ? (d as ViewerOptions['doctrine']) : 'armour',
+    doctrine: d === 'all' || d === 'buildings' || d === 'kits' || (d !== null && (DOCTRINE_IDS as string[]).includes(d)) ? (d as ViewerOptions['doctrine']) : 'armour',
     unit: params.get('unit'),
     slope: num('slope', 12),
     aim: num('aim', 0),
@@ -89,6 +91,8 @@ function viewerParams(o: ViewerOptions): URLSearchParams {
 
 /** What one doctrine's list holds: its units, or the buildings. */
 export function viewerList(doctrine: ViewerOptions['doctrine']): ({ kind: 'unit'; def: UnitDef } | { kind: 'building'; def: BuildingDef })[] {
+  // A sample of Patchwork's welded kits: every hull with every gun and system on it somewhere.
+  if (doctrine === 'kits') return sampleKits().map((kit) => ({ kind: 'unit' as const, def: assemble(UNIT_DEFS.scrapTank, kit) }));
   if (doctrine === 'buildings') return Object.values(BUILDING_DEFS as Record<string, BuildingDef>).map((def) => ({ kind: 'building' as const, def }));
   const ids: UnitId[] = doctrine === 'all' ? (Object.keys(UNIT_DEFS) as UnitId[]) : doctrineUnits(DOCTRINES[doctrine]);
   return ids.map((id) => ({ kind: 'unit' as const, def: UNIT_DEFS[id] as UnitDef }));
@@ -215,7 +219,7 @@ export class ModelViewer {
     if (this.opts.unit) list = list.filter((m) => m.def.id === this.opts.unit);
     // Biggest first, so each row holds models of about one size.
     list = [...list].sort((a, b) => b.def.radius - a.def.radius);
-    const faction = this.opts.doctrine === 'all' || this.opts.doctrine === 'buildings' ? 0 : DOCTRINE_IDS.indexOf(this.opts.doctrine);
+    const faction = this.opts.doctrine === 'all' || this.opts.doctrine === 'buildings' ? 0 : this.opts.doctrine === 'kits' ? DOCTRINE_IDS.indexOf('patchwork') : DOCTRINE_IDS.indexOf(this.opts.doctrine);
     const across = Math.max(1, Math.ceil(Math.sqrt(list.length * 1.6)));
     const size = (def: UnitDef | BuildingDef) => def.radius * 2 + GAP;
     // Rows along z, columns up the slope (x), each as wide as its widest model.
@@ -394,7 +398,7 @@ export class ModelViewer {
       body.append(r);
     };
     const select = el('select', { 'aria-label': 'Doctrine' });
-    for (const [value, label] of [...DOCTRINE_IDS.map((d) => [d, DOCTRINES[d].name] as const), ['all', 'Every unit'] as const, ['buildings', 'Buildings'] as const]) {
+    for (const [value, label] of [...DOCTRINE_IDS.map((d) => [d, DOCTRINES[d].name] as const), ['all', 'Every unit'] as const, ['kits', 'Patchwork kits'] as const, ['buildings', 'Buildings'] as const]) {
       const opt = el('option', { value }, label);
       if (value === o.doctrine) opt.selected = true;
       select.append(opt);

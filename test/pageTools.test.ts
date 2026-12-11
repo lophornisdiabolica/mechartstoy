@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { modelKeys } from '../src/render/models';
+import { hasModel } from '../src/render/models';
+import '../src/render/models/units';
 import { parseDuel, runDuel, setupDuel, duelState } from '../src/sim/duel';
 import { viewerList, viewerOptions } from '../src/ui/modelViewer';
 import { DOCTRINE_IDS } from '../src/game/doctrines';
@@ -12,11 +13,10 @@ describe('model viewer', () => {
   });
 
   it('lists every doctrine’s units and every building, all with models', () => {
-    const keys = new Set(modelKeys());
-    for (const d of [...DOCTRINE_IDS, 'all', 'buildings'] as const) {
+    for (const d of [...DOCTRINE_IDS, 'all', 'kits', 'buildings'] as const) {
       const list = viewerList(d);
       expect(list.length).toBeGreaterThan(0);
-      for (const m of list) expect(keys.has(m.def.model), `${d}: ${m.def.id}`).toBe(true);
+      for (const m of list) expect(hasModel(m.def.model), `${d}: ${m.def.id}`).toBe(true);
     }
   });
 });
