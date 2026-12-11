@@ -33,7 +33,7 @@ const KNOWN = new Set<string>([
   'toyCannon', 'uplinkTruck', 'warElephant', 'warKite', 'worldTree',
 ]);
 /** Models whose parts float apart on purpose. */
-const MEANT = new Set<string>([]);
+const MEANT = new Set<string>(['rubble']); // scattered debris, drawn at random
 
 describe('models', () => {
   it('have no floating parts, aimed anywhere', () => {
