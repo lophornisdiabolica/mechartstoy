@@ -16,6 +16,9 @@ history, not a baseline.
 
 ---
 
+### 2026-12-11 · Lumen after the review (branch `-n2lmp1-lumen`) · cloud · 3 × 22-25 battles
+
+`npm run sims -- --latin --involving lumen --only 1v1 --niche`. After the review changes (no beam troopers, walking Sunspire, softer beams) Lumen had fallen to 36% (PC 44% on 12-09). Beam walker damage 14 -> 16, hp 195 -> 215: 36%; damage 18, hp 230: 55% (Strength 1.02x). Patchwork on the same check: 44%, left alone. Owed: PC full `--latin` for both.
 ### 2026-12-10 · Quartermaster round 3: magazines in bursts (branch `-n2lmp1-quartermaster`) · cloud · 4 × 23 battles
 
 `npm run sims -- --latin --involving quartermaster --only 1v1 --niche`. Guns were 91% full in a fight: a magazine counts trigger pulls and a burst is one pull, so the round-2 flak, Marshal and rocket magazines were 8x too big. Now gunner and Marshal 8, heavy and flak tanks 6, rocket hauler 1 (one salvo); trucks carry 40, reach 6, refill 1 pull/s (were 120, 8, 3); fed 1.35; flak damage 8, rockets 30.
