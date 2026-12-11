@@ -1425,13 +1425,15 @@ registerModel('galleon', (faction) => {
   body.add(box(0.9, 0.08, 0.08, 0x5a4630, 3.6, 0.55, 0)); // bowsprit
   body.add(box(3.7, 0.08, 1.5, 0x8a6a48, 0.45, 0.415, 0)); // deck
   body.add(box(1.0, 0.6, 1.44, secondary, -1.0, 0.75, 0)); // stern castle
-  for (const x of [0.15, 1.5]) {
-    body.add(cylinder(0.07, 0.09, 2.6, 6, 0x5a4630, x, 1.75, 0)); // masts
-    body.add(box(0.08, 1.1, 1.6, 0xe8e0c8, x + 0.1, 2.05, 0)); // sails
-  }
+  // The main mast stands on the deck; the foremast stands on the gun turret and turns with it,
+  // so the barrels (either side of it) never swing through it. Both tops are level.
+  body.add(cylinder(0.07, 0.09, 2.87, 6, 0x5a4630, 0.15, 1.885, 0));
+  body.add(box(0.08, 1.1, 1.6, 0xe8e0c8, 0.25, 2.32, 0));
   const turret = new THREE.Group();
-  turret.position.set(0.75, 3.85 - HIP, 0);
+  turret.position.set(1.5, 3.85 - HIP, 0);
   turret.add(box(1.0, 0.3, 1.1, secondary, 0, 0.12, 0));
+  turret.add(cylinder(0.07, 0.09, 2.6, 6, 0x5a4630, 0, 1.57, 0));
+  turret.add(box(0.08, 1.1, 1.6, 0xe8e0c8, -0.12, 1.87, 0));
   const gun = barrelPivot('galleon', turret);
   for (const z of [-0.35, 0.35]) gun.add(box(1.0, 0.16, 0.16, DARK, 0.5, 0, z));
   body.add(turret);

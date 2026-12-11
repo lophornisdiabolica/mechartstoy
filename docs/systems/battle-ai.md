@@ -124,8 +124,9 @@ reads the battle, so its decisions take effect next tick.
   nearest. A base that starts with a dock gets no hover pad: a coastal
   base with both from the first minute out-produced everyone and won most
   wet-map battles early, while an inland base has to dig for its dock.
-  Corsair builds a dock too, but only on a shore that's already there (no
-  basin, no canals, no hover pad). Legion also puts a pair of walls out in front of each trench
+  Corsair builds a dock too, on the nearest shore, or with none near it
+  digs a harbour basin (or water in from further off) for it the same way;
+  it builds no hover pad and digs no canal toward the enemy. Legion also puts a pair of walls out in front of each trench
   line, and Skyline puts up forward helipads behind outposts it holds,
   where its aircraft rearm. Quartermaster puts up forward dumps in the
   same way (two at most, sharing the count): the first a third of the way
