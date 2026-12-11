@@ -128,6 +128,10 @@ export const MOUNTS: Record<string, Mount> = {
   shardTank: { turret: [-0.1, 0.83, 0], pivot: [0.4, 0.22, 0], muzzles: [[1.3, 0, 0]], elev: GUN },
   freezerTruck: { turret: [-0.7, 0.62, 0], pivot: [0.05, 0.36, 0], muzzles: [[0.66, 0, 0]], elev: [0, 1.1], rest: 0.6 },
   glacier: sized('glacier', { turret: [0, 3.25, 0], muzzles: [[2.9, 0.6, 0.15]] }),
+  // Lumen.
+  beamWalker: { turret: [0, 1.85, 0], muzzles: [[1.26, 0, 0]] },
+  haloTruck: { turret: [-0.3, 0.92, 0], pivot: [0, 0.8, 0], muzzles: [[0.565, 0, 0]], elev: AA },
+  sunspire: { turret: [0, 4.14, 0], muzzles: [[0.91, 0.32, 0]] },
   // Sabre. Its melee weapons' "muzzles" are the tips of the blades; each gun on a mount of its own is
   // keyed by its model and '#' (see UnitDef.mounts), and sits on top of the body, where the torso turns.
   duelist: { turret: [0, 1.2, 0], muzzles: [[1.13, 0, -0.36]] },

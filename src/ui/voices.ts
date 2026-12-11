@@ -203,6 +203,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Offer it that {unit}.', 'The {unit} will make a fine meal.'],
     lost: ['The {unit} is lost. It will be avenged.', 'We lost the {unit}. The Deep One remembers.'],
   },
+  lumen: {
+    attack: ['Focus on {enemy}.', 'Bring the light to {enemy}.'],
+    regroup: ['Dim the beams. Fall back to the array.', 'Withdraw under the halo.'],
+    defend: ['They are under the array. Hold the beams on them.', 'Burn them off the base.'],
+    took: ['{where} stands in the light.', 'We hold {where}.'],
+    hunt: ['Hold a beam on that {unit}.', 'Burn the {unit} out.'],
+    lost: ['The {unit} has gone dark.', 'We lost the {unit}. Its light goes out.'],
+  },
 };
 
 /** Lines for a doctrine without a voice of its own. */

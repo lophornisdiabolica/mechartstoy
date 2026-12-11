@@ -48,7 +48,7 @@ describe('campaign maps', () => {
 
   it('the committed Long Coast and Marches are what the generator makes (run npm run genmap after changing it)', () => {
     expect(generateMap(LONG_COAST_SPEC)).toEqual(JSON.parse(JSON.stringify(LONG_COAST)));
-    expect(generateMap(proceduralSpec('marches-1', { id: 'marches', name: 'The Marches', nations: 10, provinces: 50 }))).toEqual(JSON.parse(JSON.stringify(MARCHES)));
+    expect(generateMap(proceduralSpec('marches-1', { id: 'marches', name: 'The Marches', nations: 10, provinces: 50, pool: DOCTRINE_IDS.slice(0, 22) }))).toEqual(JSON.parse(JSON.stringify(MARCHES)));
   });
 
   it('procedural maps are sound, the same for a seed and different between seeds', () => {

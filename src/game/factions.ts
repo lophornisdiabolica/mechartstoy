@@ -40,6 +40,7 @@ export const FACTIONS: readonly FactionDef[] = [
   { id: 19, name: 'Moss Wardens', primary: 0x5a7a3a, secondary: 0xd8c8a0 },
   { id: 20, name: 'Ferrous Union', primary: 0x8a5a44, secondary: 0xc8ccd2 },
   { id: 21, name: 'Abyssal Cult', primary: 0x2a5a6a, secondary: 0xc8b070 },
+  { id: 22, name: 'Argent Synod', primary: 0xc0c6cc, secondary: 0xc8a040 },
 ];
 
 /** Most sides a battle can have. */

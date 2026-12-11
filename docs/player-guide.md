@@ -506,6 +506,22 @@ A map style re-roll gives most maps a trait or two (the link key is
     see-through. Its factory turns out ghost tanks in place of plain ones,
     and strike jets in place of scout copters. Super unit: the Eclipse, a
     walker breathing out haze over the army that walks with it.
+  - *Lumen:* beams that build up (`game/beams.ts`), in Argent Synod
+    colours. Its infantry are ordinary rifle squads. Beam walkers, halo
+    trucks and the Sunspire hold a steady beam in the side's colour on their target
+    that bites harder the longer it stays on it, up to 1.85 times as hard
+    after four seconds for walkers, and is drawn thicker and brighter as it
+    heats. A new target
+    or a break of more than a second in firing starts it over. Halo trucks
+    follow the army with a laser that builds up on aircraft, and a ring of
+    point-defence lasers (`game/pointDefence.ts`) that burns enemy lobbed
+    shells, mortar bombs and thrown scrap out of the air within 13 units,
+    one every 0.9 seconds: a flick of light and a puff, and nothing lands.
+    Its **halo array** turns out beam walkers and halo trucks and guards
+    the base the same way (20 units, one every half second). Direct fire,
+    flame and orbital strikes can't be shot down. Super unit: the
+    Sunspire, a tall truncated pyramid on four short legs with a great lens in its
+    turning capstone, whose long beam builds up for five seconds.
   - Walkers (on any side) step over walls, and don't waste shots on them.
   **Carriers** (`systems/carriers.ts`) bring a squad with them and drop it
   off when an enemy they're after is close or they reach their objective;

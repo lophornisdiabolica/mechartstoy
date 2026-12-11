@@ -1075,6 +1075,41 @@ registerModel('bld:shieldWorks', (faction) => {
   return g;
 });
 
+// Lumen: a pale hall with a ring of lasers held up over its roof.
+registerModel('bld:haloArray', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(5.0, 0.25, 4.8, CONCRETE, 0, 0.12, 0));
+  g.add(box(3.6, 2.0, 3.4, WALLS[2], 0.2, 1.25, 0));
+  g.add(box(3.7, 0.25, 3.5, primary, 0.2, 2.35, 0));
+  g.add(box(0.06, 1.2, 1.4, DARK, 2.01, 0.85, 0)); // door
+  g.add(cylinder(0.25, 0.35, 1.0, 8, METAL, 0, 2.97, 0)); // pedestal
+  // A big radar-style dish that sweeps round, tipped up at the sky, with its laser glowing
+  // in the feed housing at the focus.
+  const head = new THREE.Group();
+  head.position.set(0, 3.55, 0);
+  head.add(cylinder(0.45, 0.45, 0.12, 12, secondary, 0, -0.02, 0)); // turntable
+  const dish = new THREE.Group();
+  dish.position.y = 0.75;
+  dish.rotation.z = 0.7;
+  dish.add(cylinder(1.4, 0.35, 0.5, 18, 0xd8dade, 0, 0, 0).rotateZ(-Math.PI / 2));
+  dish.add(cylinder(1.2, 1.2, 0.03, 18, secondary, 0.25, 0, 0).rotateZ(-Math.PI / 2));
+  dish.add(cylinder(0.05, 0.05, 0.75, 6, DARK, 0.62, 0, 0).rotateZ(-Math.PI / 2)); // boom out to the feed
+  dish.add(cylinder(0.14, 0.18, 0.32, 10, DARK, 1.15, 0, 0).rotateZ(-Math.PI / 2)); // feed housing
+  const light = glowBox(0.03, 0.16, 0.16, 0xfff0c0);
+  light.position.set(1.32, 0, 0);
+  dish.add(light);
+  head.add(dish);
+  head.add(box(0.2, 0.7, 0.2, METAL, 0, 0.38, 0)); // the arm it tips on
+  g.add(head);
+  head.rotation.y = faction * 1.3;
+  return setRig(g, {
+    animate: ({ dt }) => {
+      head.rotation.y += dt * 0.5;
+    },
+  });
+});
+
 // Rime: cooling towers and a coolant tank, frosted over.
 registerModel('bld:cryoPlant', (faction) => {
   const { primary, secondary } = factionColors(faction);

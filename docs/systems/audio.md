@@ -147,6 +147,11 @@ distant gunfire. When you're zoomed out over a big battle, you hear a
 roar rather than a thousand separate shots, which is also how a crowd of
 distant guns really sounds. This is what keeps the audio mostly ambient.
 
+Some shots reuse a sound at a lower level rather than getting one of
+their own: Lumen's beams fire in quick pulses, so each is a soft zap (a
+third of the lance's), and a shell burned out of the air by point defence
+is a half-level zap where the shell was, not a blast.
+
 Alert chimes work differently. By default they are heard wherever they
 happen and are never muffled, because their job is to tell you something.
 They queue up and play at least 0.9 seconds apart so a burst of captures

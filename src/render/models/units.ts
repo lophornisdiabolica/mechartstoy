@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Rng } from '../../core/rng';
 import { MODEL_SIZE, mountOf } from '../../game/mounts';
-import { AnimState, ModelRig, barrelPivot, box, cylinder, glowBox, factionColors, flatMaterial, markShared, mounted, registerModel, setRig } from '../models';
+import { AnimState, ModelRig, barrelPivot, box, cylinder, glowBox, glowMaterial, factionColors, flatMaterial, markShared, mounted, registerModel, setRig } from '../models';
 
 /**
  * Low-poly unit models. Each is a handful of boxes built facing +x, with
@@ -1452,6 +1452,126 @@ registerModel('citadel', (faction) => {
     return leg;
   });
   return setRig(root, { turret, ...walker(legs, body, 1.6 * sized.k, 0.3), ...mountedSized('citadel', turret, sized.k) });
+});
+
+/** Lumen's lenses and emitters: warm white light. */
+const LENS = 0xfff0c0;
+
+/**
+ * A round emitter facing +x (Lumen): a dark housing with the light seen
+ * through its mouth, set just inside the rim, so it reads as a glow from
+ * inside the machine rather than a lamp stuck on. Its front face is at `x`.
+ */
+function emitter(radius: number, depth: number, x: number, y = 0, z = 0): THREE.Object3D[] {
+  const housing = cylinder(radius, radius * 1.15, depth, 12, DARK, x - depth / 2, y, z).rotateZ(-Math.PI / 2);
+  const light = cylinder(radius * 0.72, radius * 0.72, 0.02, 12, LENS, x + 0.005, y, z).rotateZ(-Math.PI / 2);
+  (light as THREE.Mesh).material = glowMaterial(LENS);
+  light.userData.noShadow = true;
+  return [housing, light];
+}
+
+// Lumen: a walker with a pale hull and a reverse-tapered focus barrel down the middle of its torso,
+// its light glowing in the barrel's mouth.
+registerModel('beamWalker', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 1.85;
+  root.add(body);
+  const turret = new THREE.Group();
+  turret.add(box(1.0, 0.55, 0.85, primary, -0.05, 0.12, 0));
+  turret.add(box(0.7, 0.14, 0.9, secondary, -0.15, 0.45, 0));
+  turret.add(box(0.25, 0.18, 0.5, GLASS, 0.42, 0.3, 0));
+  turret.add(cylinder(0.14, 0.2, 0.9, 8, METAL, 0.8, 0, 0).rotateZ(Math.PI / 2)); // the focus barrel, widening to its mouth
+  turret.add(cylinder(0.24, 0.24, 0.12, 10, secondary, 0.4, 0, 0).rotateZ(Math.PI / 2)); // coil ring
+  // Its light, round, glowing in the barrel's mouth.
+  const mouth = cylinder(0.13, 0.13, 0.02, 8, LENS, 1.255, 0, 0).rotateZ(-Math.PI / 2) as THREE.Mesh;
+  mouth.material = glowMaterial(LENS);
+  mouth.userData.noShadow = true;
+  turret.add(mouth);
+  body.add(turret);
+  const legs = [-1, 1].map((side) => {
+    const leg = makeLeg(0.9, 0.95, 0.2, METAL, DARK);
+    leg.hip.position.set(-0.05, -0.05, side * 0.32);
+    body.add(leg.hip);
+    return leg;
+  });
+  return setRig(root, { turret, ...walker(legs, body, 0.95, 0.5), ...mounted('beamWalker', root, turret) });
+});
+
+// Lumen: a squat armoured six-wheeler carrying a big radar-style halo dish on a yoke. The dish
+// turns and tips up to follow what it's shooting, shells and aircraft included, with its laser
+// glowing in the feed at the dish's focus.
+registerModel('haloTruck', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...wheels([-0.7, 0, 0.7], 0.58, 0.4));
+  root.add(box(2.1, 0.5, 1.3, primary, 0, 0.55, 0)); // hull, low and wide
+  root.add(box(0.5, 0.36, 1.24, secondary, 0.82, 0.98, 0)); // armoured cab
+  root.add(box(0.06, 0.16, 0.8, GLASS, 1.07, 1.0, 0));
+  root.add(box(1.2, 0.12, 1.1, METAL, -0.3, 0.86, 0)); // the dish's deck
+  const turret = new THREE.Group();
+  turret.position.set(-0.3, 0.92, 0);
+  turret.add(cylinder(0.42, 0.48, 0.12, 12, METAL, 0, 0.06, 0)); // turntable
+  turret.add(cylinder(0.12, 0.16, 0.5, 8, METAL, 0, 0.37, 0)); // mast, lifting the dish clear of the deck
+  turret.add(box(0.2, 0.08, 0.92, DARK, 0, 0.6, 0));
+  for (const z of [-0.39, 0.39]) turret.add(box(0.16, 0.42, 0.08, DARK, 0, 0.78, z)); // yoke
+  const dish = barrelPivot('haloTruck', turret);
+  dish.add(cylinder(0.6, 0.16, 0.22, 16, secondary, 0, 0, 0).rotateZ(-Math.PI / 2)); // the dish, opening forward
+  dish.add(cylinder(0.5, 0.5, 0.02, 16, 0xd8dade, 0.105, 0, 0).rotateZ(-Math.PI / 2)); // its face
+  dish.add(cylinder(0.03, 0.03, 0.3, 6, DARK, 0.27, 0, 0).rotateZ(-Math.PI / 2)); // boom out to the feed
+  dish.add(...emitter(0.07, 0.16, 0.55));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('haloTruck', root, turret, [dish]) });
+});
+
+// Lumen's super unit: a tall truncated pyramid of pale stone and metal striding on four short,
+// thick legs, a band of the side's colour round its middle, and on its flat top a turning
+// capstone with the great lens set deep in its face.
+registerModel('sunspire', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  const HIP = 1.0; // everything below is placed at its height above the ground, less HIP
+  body.position.y = HIP;
+  root.add(body);
+  body.add(box(3.1, 0.4, 2.7, METAL, 0, 0.82 - HIP, 0)); // deck
+  const pyramid = cylinder(0.85, 1.7, 3.1, 4, primary, 0, 2.58 - HIP, 0);
+  pyramid.rotation.y = Math.PI / 4;
+  body.add(pyramid);
+  const band = cylinder(1.33, 1.36, 0.22, 4, secondary, 0, 2.5 - HIP, 0);
+  band.rotation.y = Math.PI / 4;
+  body.add(band);
+  // Light leaking from slits in each face, from whatever burns inside.
+  for (let k = 0; k < 4; k++) {
+    const a = (k * Math.PI) / 2;
+    const frame = box(0.06, 0.8, 0.2, DARK, Math.cos(a) * 1.04, 1.85 - HIP, -Math.sin(a) * 1.04);
+    frame.rotation.y = a;
+    body.add(frame);
+    const slit = glowBox(0.06, 0.66, 0.08, LENS);
+    slit.position.set(Math.cos(a) * 1.05, 1.85 - HIP, -Math.sin(a) * 1.05);
+    slit.rotation.y = a;
+    body.add(slit);
+  }
+  const turret = new THREE.Group();
+  turret.position.set(0, 4.14 - HIP, 0);
+  turret.add(box(1.25, 0.55, 1.25, METAL, 0, 0.3, 0)); // capstone
+  turret.add(box(0.95, 0.12, 0.95, secondary, -0.05, 0.63, 0));
+  turret.add(...emitter(0.4, 0.3, 0.9, 0.32, 0));
+  body.add(turret);
+  // Four legs at the deck's corners, stepping in diagonal pairs.
+  const legs = [
+    [1.45, -1.25],
+    [1.45, 1.25],
+    [-1.45, 1.25],
+    [-1.45, -1.25],
+  ].map(([x, z]) => {
+    const leg = makeLeg(0.52, 0.5, 0.48, METAL, DARK);
+    leg.hip.position.set(x, 1.04 - HIP, z);
+    body.add(leg.hip);
+    return leg;
+  });
+  return setRig(root, { turret, ...walker(legs, body, 1.1, 0.25), ...mounted('sunspire', root, turret) });
 });
 
 // Rime: a tank with ice crystals along its hull.

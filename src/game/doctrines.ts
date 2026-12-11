@@ -13,7 +13,7 @@ import type { BuildingDef } from './buildings';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'bastionSpider';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'bastionSpider';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -577,6 +577,28 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     signature: 'shrine',
     waves: [{ unit: 'cultist', weight: 3, count: 6 }, { unit: 'zealot', weight: 2, count: 4 }],
   },
+  lumen: {
+    id: 'lumen',
+    name: 'Lumen',
+    blurb: 'Light. Beam walkers fire thin beams that brighten and bite harder the longer they hold one target, so they melt what stands still and waste their heat on what scatters. Halo trucks follow the army with a laser that brings down aircraft and a ring of lasers that burns lobbed shells out of the air, and its halo array does the same over the base. Artillery and mortars struggle against it; energy domes soak its beams. Super unit: the Sunspire, a walker whose long beam builds up the furthest.',
+    caps: { infantry: 1, vehicle: 1.2 },
+    production: {
+      barracks: { table: [rifleSquad(4, 3)] },
+      hq: { table: [rifleSquad(4, 1)] },
+      barracksBlock: { table: [rifleSquad(4, 1)] },
+      factory: {
+        table: [
+          { unit: 'beamWalker', weight: 3, count: 1 },
+          { unit: 'haloTruck', weight: 1.4, count: 1 },
+          { unit: 'tank', weight: 1, count: 1 },
+          { unit: 'scout', weight: 0.8, count: 1 },
+        ],
+      },
+      mechbay: { table: [{ unit: 'sunspire', weight: 1, count: 1 }] },
+    },
+    signature: 'haloArray',
+    waves: [rifleSquad(4, 4), { unit: 'beamWalker', weight: 2, count: 1 }, { unit: 'haloTruck', weight: 1, count: 1 }],
+  },
 
 
 
@@ -601,7 +623,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

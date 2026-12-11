@@ -408,8 +408,8 @@ export class Effects {
     }
     // Bowstrings and throwing arms don't flash.
     if (kind === 'arrow' || kind === 'spine' || kind === 'stone' || kind === 'seed' || kind === 'vine' || kind === 'scrap') return;
-    if (kind === 'beam' || kind === 'frost') {
-      this.flashes.spawn({ x, y, z, life: 0.08, size: kind === 'beam' ? 0.4 : 0.2, color: kind === 'beam' ? 0xc8f0ff : 0xf0faff, endColor: 0x000000 });
+    if (kind === 'beam' || kind === 'frost' || kind === 'ray') {
+      this.flashes.spawn({ x, y, z, life: 0.08, size: kind === 'frost' ? 0.2 : 0.4, color: kind === 'beam' ? 0xc8f0ff : kind === 'ray' ? 0xfff2c0 : 0xf0faff, endColor: 0x000000 });
       return;
     }
     const flat = Math.cos(climb);
@@ -481,6 +481,10 @@ export class Effects {
     if (kind === 'acid') {
       this.flashes.spawn({ x, y, z, life: 0.2, size: 0.3 + splash * 0.3, endSize: 0.6 + splash * 0.6, color: 0xd4f04a, endColor: 0x203000 });
       this.smoke.spawn({ x, y, z, vy: 0.5, life: 0.9, size: 0.2, endSize: 0.5 + splash * 0.4, color: 0x9aa84a });
+      return;
+    }
+    if (kind === 'ray') {
+      this.flashes.spawn({ x, y, z, life: 0.12, size: 0.3, endSize: 0.6, color: 0xfff0c0, endColor: 0x000000 });
       return;
     }
     if (kind === 'beam') {
