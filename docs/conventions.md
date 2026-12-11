@@ -29,6 +29,11 @@ replays, the page's view of the worker's battle, and who fights whom.
   fields, and a new doctrine, also need their words in the encyclopedia
   (`ui/encyclopediaText.ts`: a unit description, a doctrine's playstyle);
   `test/encyclopedia.test.ts` fails until they have them.
+  Walkers' legs come from `render/models/units.ts`: `makeLeg` (straight),
+  `armouredLeg` (a knee guard, longer feet) with `walker` for the walk and
+  wrecks, or `talonLegs` (Talon's reverse-jointed legs) with `digiWalker`.
+  Supers share parts (faction-coloured hull, light trim, grey legs, dark
+  guns, a glass cockpit) but each gets its own silhouette.
 - **An ability with a clock** (a recharge, a pulse, a batch) gets a progress
   circle in the inspect panel: if its state is on a component, add it to
   `readinessOf` in `game/readiness.ts`; if it lives inside a system, post it
@@ -113,7 +118,9 @@ replays, the page's view of the worker's battle, and who fights whom.
   `recordSquad` when raised) get missing soldiers back one at a time,
   appearing beside the squad.
 - **Unit caps** (`game/caps.ts`). Every unit has a `category` (infantry,
-  vehicle, super) and counts `capCost(def)` (default 1) against that cap; ask `canBuild` before
+  vehicle, super) and counts `capCost(def)` (default 1) against that cap, unless it has a
+  small cap of its own (`UnitDef.fleet`, Quartermaster's supply trucks), which takes none of
+  the category's; ask `canBuild` before
   producing one, which also checks the super unit's outpost gate (if on). Caps are
   scaled by side strength like production. Outpost guards don't count.
 - **Settings.** Tuning the player can change lives in `BattleSettings`
@@ -140,7 +147,13 @@ replays, the page's view of the worker's battle, and who fights whom.
   hook (walk cycles etc.).
   `test/models.test.ts` builds every model and fails if two parts have
   faces in the same plane (z-fighting); make trim a touch larger or smaller
-  than the part it sits on rather than flush.
+  than the part it sits on rather than flush. **No floating parts:** every
+  part touches, or visibly rests on, the part under it (a turret on a hull
+  or pedestal, a gun on its turret, a pod on a mount), in every pose the
+  model takes, and the body sits on the ground on its wheels, tracks or
+  legs rather than sinking into it. When a model's height changes, move
+  what it carries with it, and check a screenshot (`npm run shot --
+  --models ...`).
 - **Effects** listen to game events (`fired`, `impact`, `unitDestroyed`) and
   never touch the simulation.
 - **Transforms** keep previous-tick values (`px`, `py`, ...) so rendering can
@@ -193,8 +206,7 @@ muzzle flashes and smoke leave from the muzzle, and the models in
 poses every model and checks its muzzles are where the sim fires from, at
 the end of a barrel). With several barrels, a burst takes turns along them
 (a tower's twin guns go left, right, left) or, with `salvo: 'together'`,
-fires them all at once (the Fortress Walker's siege guns, the
-Dreadnought's broadside, flame lances).
+fires them all at once (the Dreadnought's broadside, flame lances).
 
 Tanks, trucks and hovers **lie along the ground** (`systems/tilt.ts`): a
 plane through the ground on a ring round the hull gives its pitch and
@@ -223,7 +235,7 @@ a mount of its own fires when the hull happens to face its target.
 `game/arsenal.ts` goes over all of a unit's weapons for everything that
 asks "is it fighting", "how strong is it" or "can it shoot aircraft"
 (strength, the Commander's threat map and production advice, alertness,
-healing, stats).
+healing, stats). An unarmed unit (the Quartermaster supply truck) still has a main weapon, with range 0 and damage 0: it never finds a target, so it never fires, and every system that reads `UnitDef.weapon` keeps working. Its model still needs a mount (game/mounts.ts); point its one muzzle at the front of the hull.
 
 A weapon with `melee` (`MeleeDef`) is a **melee weapon**
 (`systems/melee.ts`): it fires no projectile but lands a blow on what it's
