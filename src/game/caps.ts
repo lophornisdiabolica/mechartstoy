@@ -20,14 +20,15 @@ import { doctrineOf } from './doctrines';
 
 export const CATEGORIES: UnitCategory[] = ['infantry', 'vehicle', 'air', 'super'];
 
-export type CategoryCounts = Record<UnitCategory, number>;
+/** Cap used per category; `fleet` counts units with a cap of their own (UnitDef.fleet) by type. */
+export type CategoryCounts = Record<UnitCategory, number> & { fleet?: Record<string, number> };
 
 /**
  * Units alive per side and category. Outpost guards don't count: they stay
  * at their outpost and aren't part of the army.
  */
 export function countByCategory(world: World, sides: number): CategoryCounts[] {
-  const out = Array.from({ length: sides }, () => ({ infantry: 0, vehicle: 0, air: 0, super: 0 }));
+  const out: CategoryCounts[] = Array.from({ length: sides }, () => ({ infantry: 0, vehicle: 0, air: 0, super: 0 }));
   for (const e of world.query(Unit, Faction)) {
     const f = world.req(e, Faction).id;
     if (f < 0 || world.has(e, Guard)) continue;
@@ -35,6 +36,11 @@ export function countByCategory(world: World, sides: number): CategoryCounts[] {
     // Boats are berthed rather than capped (see BOAT_BERTHS), so they don't crowd out the land army,
     // and so are flagships (see isFlagship); engineers aren't the army.
     if (isBoat(def) || isFlagship(def) || def.builds) continue;
+    if (def.fleet) {
+      const fleet = (out[f].fleet ??= {});
+      fleet[def.id] = (fleet[def.id] ?? 0) + 1;
+      continue;
+    }
     out[f][def.category] += capCost(def);
   }
   return out;
@@ -42,7 +48,8 @@ export function countByCategory(world: World, sides: number): CategoryCounts[] {
 
 /** How much of its category's cap a unit takes (see UnitDef.capCost). */
 export function capCost(def: UnitDef): number {
-  return def.capCost ?? 1;
+  // A unit with a cap of its own (UnitDef.fleet) takes none of its category's.
+  return def.fleet ? 0 : (def.capCost ?? 1);
 }
 
 /**
@@ -132,6 +139,7 @@ export function superPermitted(ctx: SimContext, faction: number): boolean {
 
 /** Whether a side has room for one more of this unit (and, for a super unit, the outpost it needs). */
 export function canBuild(ctx: SimContext, counts: CategoryCounts[], faction: number, def: UnitDef): boolean {
+  if (def.fleet) return (counts[faction].fleet?.[def.id] ?? 0) < Math.max(1, Math.round(def.fleet * ctx.sides.strength[faction]));
   if (counts[faction][def.category] >= capFor(ctx, faction, def.category)) return false;
   // Railhead keeps only so many trains (see railhead.ts).
   if (def.rides && def.category !== 'super' && !ctx.tracks.roomFor(faction)) return false;

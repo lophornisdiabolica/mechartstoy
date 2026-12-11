@@ -23,6 +23,7 @@ import { WreckageGround } from './wreckageGround';
 import { SmokeClouds } from './smokeClouds';
 import { StrikeMarks } from './strikeMarks';
 import { Domes } from './domes';
+import { Beams } from './beams';
 import { JamMarks } from './jamMarks';
 import { DEBUG_LAYERS, DebugLayer, DebugOverlay } from './debugOverlay';
 import { setFactionPalette } from './models';
@@ -110,6 +111,7 @@ export class Stage {
   private smokeClouds!: SmokeClouds;
   private strikeMarks!: StrikeMarks;
   private domes!: Domes;
+  private beams!: Beams;
   private jamMarks!: JamMarks;
   /** Where a god power will land (see GodPanel). */
   readonly godCursor = new GodCursor();
@@ -285,6 +287,7 @@ export class Stage {
       this.smokeClouds.dispose();
       this.strikeMarks.dispose();
       this.domes.dispose();
+      this.beams.dispose();
       this.jamMarks.dispose();
       this.debugOverlay.dispose();
       disposeTree(this.battle);
@@ -344,6 +347,8 @@ export class Stage {
     battle.add(this.strikeMarks.root);
     this.domes = new Domes(game);
     battle.add(this.domes.root);
+    this.beams = new Beams(game);
+    battle.add(this.beams.root);
     this.jamMarks = new JamMarks(game);
     battle.add(this.jamMarks.root);
     const debugShown = this.debugOverlay ? DEBUG_IDS.filter((l) => this.debugOverlay.isShown(l)) : [];
@@ -559,6 +564,7 @@ export class Stage {
     this.smokeClouds.update(simSeconds);
     this.strikeMarks.update(simSeconds);
     this.domes.update(simSeconds);
+    this.beams.update();
     this.jamMarks.update(simSeconds);
     p?.lap('fire, frost, smoke, domes');
     this.wreckage.update(simSeconds);
