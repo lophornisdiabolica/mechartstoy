@@ -507,7 +507,7 @@ A map style re-roll gives most maps a trait or two (the link key is
     and strike jets in place of scout copters. Super unit: the Eclipse, a
     walker breathing out haze over the army that walks with it.
   - *Corsair:* harpoons and boarding (`game/corsair.ts`), in Indigo
-    Brethren colours. Heavy harpoon trucks fire a harpoon on a cable (drawn as a
+    Free Company colours. Heavy harpoon trucks fire a harpoon on a cable (drawn as a
     sagging line) that pins an enemy vehicle to 8% of its speed for six
     seconds, while the truck lives; they only aim at vehicles that can be
     boarded. Boarding crews of three ride in on **boarding buggies** from
@@ -528,11 +528,13 @@ A map style re-roll gives most maps a trait or two (the link key is
     in the unit cap (harpoon trucks take only half a slot), so captures can push it over and stop it building
     more of that kind until it's back under. Its **prize yard** turns out
     boarding buggies and harpoon trucks. Its barracks turn out plain rifle
-    squads. Its engineers put up a dock on a shore near the base when there
-    is one, which launches light **gunboats** (a bow gun, thin hulls): they
+    squads. Its engineers put up a dock on the nearest shore (with none
+    near, they dig a harbour basin by the base for it, as Tidewater's do,
+    but no canals), which launches light **gunboats** (a bow gun, thin hulls): they
     patrol the water and don't board anything.
     Super unit: the Galleon, a warship's hull on two legs set back under
-    its stern, with four deck cannons, that puts four boarders over the
+    its stern, with a twin gun turret on the foredeck that carries the
+    foremast, that puts four boarders over the
     rail every 45 seconds.
   - *Quartermaster:* ground ammunition (`game/magazines.ts`), in Khaki
     Commissariat colours. Gunners (heavy machine guns, squads of three
