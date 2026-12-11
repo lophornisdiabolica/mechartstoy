@@ -1,5 +1,5 @@
-import { System } from '../../core/ecs';
-import { Ai, Armed, Carrier, Faction, Transform, Unit } from '../components';
+import { Entity, System, World } from '../../core/ecs';
+import { Ai, Armed, Boarder, BoardFight, Carrier, Faction, Transform, Unit } from '../components';
 import { SimContext } from '../context';
 import { canBuild, countByCategory, capCost } from '../caps';
 import { newSquad, spawnUnit } from '../spawn';
@@ -13,6 +13,8 @@ import * as D from '../../core/dmath';
 export const DROP_RANGE = 16;
 /** ...or once it's this close to the point it's pushing for. */
 const DROP_AT_OBJECTIVE = 10;
+/** A boarding buggy drops its crew this far (edge to edge) from the vehicle they're after. */
+const BOARD_DROP = 1;
 /** Seconds between checks. */
 const TICK = 0.5;
 
@@ -42,43 +44,94 @@ export function carrierSystem(ctx: SimContext): System {
           continue;
         }
         const t = world.req(e, Transform);
-        const armed = world.get(e, Armed);
         let drop = false;
-        if (armed?.target != null && world.has(armed.target, Transform)) {
-          const tt = world.req(armed.target, Transform);
-          drop = D.sq(tt.x - t.x) + D.sq(tt.z - t.z) <= D.sq(DROP_RANGE);
+        if (carries.boarding) {
+          // A boarding crew goes over the side once the buggy is alongside the vehicle it's after (see corsair.ts).
+          const prey = world.get(e, Boarder)?.prey ?? null;
+          if (prey !== null && world.has(prey, Transform)) {
+            const pt = world.req(prey, Transform);
+            const reach = BOARD_DROP + world.req(e, Unit).def.radius + (world.get(prey, Unit)?.def.radius ?? 1);
+            drop = D.sq(pt.x - t.x) + D.sq(pt.z - t.z) <= D.sq(reach);
+          }
+        } else {
+          const armed = world.get(e, Armed);
+          if (armed?.target != null && world.has(armed.target, Transform)) {
+            const tt = world.req(armed.target, Transform);
+            drop = D.sq(tt.x - t.x) + D.sq(tt.z - t.z) <= D.sq(DROP_RANGE);
+          }
+          const ai = world.get(e, Ai);
+          if (!drop && ai && ai.target >= 0) drop = D.sq(ai.objectiveX - t.x) + D.sq(ai.objectiveZ - t.z) <= D.sq(DROP_AT_OBJECTIVE);
         }
-        const ai = world.get(e, Ai);
-        if (!drop && ai && ai.target >= 0) drop = D.sq(ai.objectiveX - t.x) + D.sq(ai.objectiveZ - t.z) <= D.sq(DROP_AT_OBJECTIVE);
         if (!drop) continue;
-
-        const faction = world.req(e, Faction).id;
         counts ??= countByCategory(world, ctx.sides.count);
-        const lineUp = carries.squad.flatMap((m) => new Array<UnitId>(m.count).fill(m.unit as UnitId));
-        const squad = newSquad(ctx);
-        let dropped = 0;
-        // Out of the back, spread a little either side.
-        const back = t.heading + Math.PI;
-        for (const id of lineUp) {
-          const def = ctx.units[id];
-          if (!canBuild(ctx, counts, faction, def)) break;
-          const side = ctx.rng.range(-1.2, 1.2);
-          const r = world.req(e, Unit).def.radius + 0.8;
-          const x = t.x + D.cos(back) * r - D.sin(back) * side;
-          const z = t.z - D.sin(back) * r - D.cos(back) * side;
-          // Aircraft (drones off an airship) take off from where they are; soldiers need ground with room.
-          const spot = MOVE_RULES[def.move].flies ? (ctx.field.contains(x, z, 1) ? { x, z } : null) : spawnSpot(ctx, x, z, def.radius);
-          if (!spot) continue;
-          spawnUnit(world, ctx, def, faction, spot.x, spot.z, squad);
-          counts[faction][def.category] += capCost(def);
-          dropped++;
-        }
-        if (dropped === 0) continue;
-        recordSquad(ctx, squad, faction, lineUp);
-        ctx.events.emit('squadDropped', { carrier: e, x: t.x, y: t.y, z: t.z, count: dropped });
-        c.loaded = false;
-        c.reloadAt = world.time + carries.every;
+        dropSquad(world, ctx, e, counts);
       }
     },
   };
+}
+
+/**
+ * Put `e`'s squad on the ground beside it, as far as the cap allows, and mark
+ * it unloaded. Also used when a boarding buggy is wrecked with its crew
+ * aboard (death.ts), so they jump clear. Returns whether anyone got out.
+ */
+export function dropSquad(world: World, ctx: SimContext, e: Entity, counts = countByCategory(world, ctx.sides.count)): boolean {
+  const c = world.get(e, Carrier);
+  const unit = world.get(e, Unit);
+  if (!c?.loaded || !unit?.def.carries) return false;
+  const carries = unit.def.carries;
+  const t = world.req(e, Transform);
+  const faction = world.req(e, Faction).id;
+  const lineUp = carries.squad.flatMap((m) => new Array<UnitId>(m.count).fill(m.unit as UnitId));
+  const squad = newSquad(ctx);
+  const prey = world.get(e, Boarder)?.prey ?? null;
+  let dropped = 0;
+  // Out of the back, spread a little either side.
+  const back = t.heading + Math.PI;
+  for (const id of lineUp) {
+    const def = ctx.units[id];
+    if (!canBuild(ctx, counts, faction, def)) break;
+    const side = ctx.rng.range(-1.2, 1.2);
+    const r = unit.def.radius + 0.8;
+    const x = t.x + D.cos(back) * r - D.sin(back) * side;
+    const z = t.z - D.sin(back) * r - D.cos(back) * side;
+    // Aircraft (drones off an airship) take off from where they are; soldiers need ground with room.
+    const spot = MOVE_RULES[def.move].flies ? (ctx.field.contains(x, z, 1) ? { x, z } : null) : spawnSpot(ctx, x, z, def.radius);
+    if (!spot) continue;
+    const man = spawnUnit(world, ctx, def, faction, spot.x, spot.z, squad);
+    // A boarding crew goes straight for the vehicle the buggy brought it to.
+    const b = prey !== null ? world.get(man, Boarder) : undefined;
+    if (b) b.prey = prey;
+    counts[faction][def.category] += capCost(def);
+    dropped++;
+  }
+  if (dropped === 0) return false;
+  recordSquad(ctx, squad, faction, lineUp);
+  ctx.events.emit('squadDropped', { carrier: e, x: t.x, y: t.y, z: t.z, count: dropped });
+  c.loaded = false;
+  c.reloadAt = world.time + carries.every;
+  return true;
+}
+
+/**
+ * A vehicle wrecked with a boarding party fighting aboard (see corsair.ts):
+ * the boarders still alive jump clear round it and fight on on foot.
+ */
+export function bailOut(world: World, ctx: SimContext, e: Entity): void {
+  const fight = world.get(e, BoardFight);
+  world.remove(e, BoardFight);
+  const def = fight ? ctx.units[fight.unit as UnitId] : undefined;
+  if (!fight || !def) return;
+  const t = world.req(e, Transform);
+  const r = (world.get(e, Unit)?.def.radius ?? 1) + 0.8;
+  const squad = newSquad(ctx);
+  const out: UnitId[] = [];
+  fight.crewIds.forEach((_, i) => {
+    const a = t.heading + Math.PI * 0.5 + (i * Math.PI * 2) / fight.crewIds.length;
+    const spot = spawnSpot(ctx, t.x + D.cos(a) * r, t.z + D.sin(a) * r, def.radius);
+    if (!spot) return;
+    spawnUnit(world, ctx, def, fight.faction, spot.x, spot.z, squad);
+    out.push(def.id as UnitId);
+  });
+  if (out.length) recordSquad(ctx, squad, fight.faction, out);
 }

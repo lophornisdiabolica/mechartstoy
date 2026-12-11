@@ -16,6 +16,30 @@ history, not a baseline.
 
 ---
 
+### 2026-12-11 · Lumen after the review (branch `-n2lmp1-lumen`) · cloud · 3 × 22-25 battles
+
+`npm run sims -- --latin --involving lumen --only 1v1 --niche`. After the review changes (no beam troopers, walking Sunspire, softer beams) Lumen had fallen to 36% (PC 44% on 12-09). Beam walker damage 14 -> 16, hp 195 -> 215: 36%; damage 18, hp 230: 55% (Strength 1.02x). Patchwork on the same check: 44%, left alone. Owed: PC full `--latin` for both.
+
+### 2026-12-10 · Corsair round 3: fighting aboard (branch `-n2lmp1-corsair`) · cloud · 4 × 24 battles
+
+`npm run sims -- --latin --involving corsair --only 1v1 --niche`. Boarders now climb in and fight the crew (corsair.ts), the prize yard makes buggies and harpoon trucks (no tanks), a shore dock adds gunboats. Vehicles boarded per battle ~3 -> 7.5, boarders lost per capture 19 -> 8.6, but win rate fell to 21% (17% with fewer factory buggies). Vehicle cap 1.2 and prize yard every 24 s (was 32): 46%, 7.7 boarded. Engineers digging a basin for the dock where no shore is near (gunboats on every map): 54%, 7.5 boarded. Owed: PC full `--latin`.
+
+### 2026-12-10 · Quartermaster round 3: magazines in bursts (branch `-n2lmp1-quartermaster`) · cloud · 4 × 23 battles
+
+`npm run sims -- --latin --involving quartermaster --only 1v1 --niche`. Guns were 91% full in a fight: a magazine counts trigger pulls and a burst is one pull, so the round-2 flak, Marshal and rocket magazines were 8x too big. Now gunner and Marshal 8, heavy and flak tanks 6, rocket hauler 1 (one salvo); trucks carry 40, reach 6, refill 1 pull/s (were 120, 8, 3); fed 1.35; flak damage 8, rockets 30.
+Win rate 57% (round 2) -> 61 -> 52 -> 52%. Fill in a fight 91% -> 79%, time resupplying 0 -> 2%: most guns die before they run dry. Owed: PC full `--latin`.
+
+### 2026-12-10 · Quartermaster round 2 (branch `-n2lmp1-quartermaster`) · cloud · 5 × 23 battles
+`--latin --involving quartermaster --only 1v1 --niche` (one battle against each doctrine). Before: 36% (depot every 24 s, trucks half a vehicle slot).
+Trucks as a fleet of 4 off the vehicle cap with 120 rounds, following the neediest gun; quad flak, rocket hauler, rotary Marshal, heavy-tank splash 2.4: 100% (guns 94% fed in fights).
+Rocket salvo damage 40 → 24, quad flak 11 → 7, heavy tank 44/2.4 → 40/2.1, haulers rarer: 70%. Vehicle cap lean 1.25 → 1.05: 65%. Well-fed rate ×1.4 → ×1.2: 65%, army strength edge 1.03× (kept).
+±20 points at 23 battles; a PC `--involving quartermaster` pass should confirm.
+
+### 2026-12-09 · Corsair boarding buggies (branch `-n2lmp1-corsair`) · cloud · 5 × 24 battles
+`--latin --involving corsair --only 1v1 --niche` (one battle against each doctrine), with the new takeovers section. Before buggies: Corsair 21%, 3.2 vehicles boarded a battle, 47 boarders lost per vehicle boarded (most of them crews from the barracks running at the line).
+Buggies (3 boarders, from the factory, behind the harpoon trucks): 50% / 2.3 boarded / 23 lost each. Buggies only for pinned or already beaten targets, crew dropped 1 unit off: 38% / 3.1 / 19 (kept). Boarding line 80% → 90%: 21% / 2.8 / 15 (dropped: no gain).
+Captures stay near 3 a battle: about one buggy in three lands a capture, and each carries one crew. ±19 points at 24 battles; a PC `--involving corsair` pass should confirm.
+
 ### 2026-12-09 · Wave 4a doctrines (branch `-n2lmp1-patchwork` 257772e, PRs #155-#159) · PC + cloud · ~1,600 battles
 `--latin --involving <doctrines> --only 1v1 --maps medium,wet,dry,hilly,rugged` (PC, `wave4a-*`); overall, then medium / wet / dry / hilly / rugged.
 First pass (384512a): Lumen 68, Quartermaster 9, Corsair 4. Support trucks and boarders were taking cap slots and dying without effect.
