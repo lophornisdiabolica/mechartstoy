@@ -58,6 +58,10 @@ import { Shortcuts } from './shortcuts';
  *   footbridge back over the canal.
  * - Skyline puts up forward helipads at outposts it holds out toward the
  *   enemy, where its aircraft rearm without flying all the way home.
+ * - Quartermaster puts up forward dumps (see magazines.ts): the first a
+ *   third of the way toward the nearest enemy, then behind outposts it
+ *   holds out front, two at most between them, where its supply trucks load
+ *   up without driving all the way home.
  * - Land armies (everyone but Tidewater) answer boats shelling them: they
  *   remember where on their own part of the map enemy boats have fired on
  *   them from, and once it's quiet there again, an engineer puts up a
@@ -116,6 +120,8 @@ const LEGION_TOWER_BACK = 5.5;
 export const ARRAYS_MOST = 2;
 const ARRAY_BACK = 5;
 const ARRAY_OUT = 0.38;
+/** Quartermaster's first forward dump: this share of the way from its base to the nearest enemy's (behind where the armies meet). */
+const DUMP_OUT = 0.3;
 
 /** A field tower of any doctrine's kind (Rime's frost tower too): they share the tower count. */
 function isFieldTower(id: string): boolean {
@@ -651,7 +657,7 @@ export class Engineers {
       const f = world.req(e, Faction).id;
       const def = world.req(e, Building).def;
       if (f >= 0 && f < n && def.id === 'hq') hq[f] = true;
-      if (f >= 0 && f < n && def.id === 'helipad') this.pads[f]++;
+      if (f >= 0 && f < n && (def.id === 'helipad' || def.id === 'ammoDump')) this.pads[f]++;
       if (f < 0 || f >= n || !def.lasts) continue;
       if (isFieldTower(def.id)) this.towers[f]++;
       else if (def.id === 'commsArray') this.arrays[f]++;
@@ -738,6 +744,12 @@ export class Engineers {
     if (doctrine === 'bastion') add(this.approachArray(world, ctx, side));
     // Skyline: forward helipads at outposts out front.
     if (doctrine === 'skyline') out.push(...this.helipadJobs(world, ctx, side));
+    // Quartermaster: a forward dump out along the way to the enemy, then more at outposts out front (they share the helipads' count).
+    if (doctrine === 'quartermaster' && (this.pads[side] ?? 0) < HELIPADS_MOST) {
+      const dump = this.approachArray(world, ctx, side, ctx.buildings.ammoDump, DUMP_OUT);
+      if (dump) out.push({ ...dump, urgent: true });
+      else out.push(...this.helipadJobs(world, ctx, side, ctx.buildings.ammoDump));
+    }
     // Everyone but Tidewater: bridges over an enemy Tidewater's canals, where they cut the way short.
     if (doctrine !== 'tidewater') {
       const span = this.bridgeJob(world, ctx, side);
@@ -960,7 +972,7 @@ export class Engineers {
   }
 
   /** Bastion's comms array out along the way to its nearest enemy, past where the base's mast spots. */
-  private approachArray(world: World, ctx: SimContext, side: number): BuildJob | null {
+  private approachArray(world: World, ctx: SimContext, side: number, def: BuildingDef = ctx.buildings.commsArray, out = ARRAY_OUT): BuildJob | null {
     const { field, sides } = ctx;
     const home = field.baseSites[side];
     const enemies = sides.enemiesOf(side).filter((g) => !sides.eliminated[g]);
@@ -970,13 +982,12 @@ export class Engineers {
     const d = Math.max(1, D.hypot(base.x - home.x, base.z - home.z));
     const dx = (base.x - home.x) / d;
     const dz = (base.z - home.z) / d;
-    const def = ctx.buildings.commsArray;
-    const cell = ctx.navs.land.nearestOpen(home.x + dx * d * ARRAY_OUT, home.z + dz * d * ARRAY_OUT, 4, def.radius + 0.5);
+    const cell = ctx.navs.land.nearestOpen(home.x + dx * d * out, home.z + dz * d * out, 4, def.radius + 0.5);
     if (!cell) return null;
     const p = ctx.navs.land.center(cell[0], cell[1]);
     // Not if one already stands near (the cap counts every array, so this keeps it to one out here).
     for (const e of world.query(Building, Faction, Transform)) {
-      if (world.req(e, Faction).id !== side || world.req(e, Building).def.id !== 'commsArray') continue;
+      if (world.req(e, Faction).id !== side || world.req(e, Building).def.id !== def.id) continue;
       const t = world.req(e, Transform);
       if (D.hypot(t.x - p.x, t.z - p.z) < 10) return null;
     }
@@ -1433,8 +1444,12 @@ export class Engineers {
     return null;
   }
 
-  /** Skyline: a forward helipad behind each outpost it holds out toward the enemy (the furthest out first), up to HELIPADS_MOST. */
-  private helipadJobs(world: World, ctx: SimContext, side: number): BuildJob[] {
+  /**
+   * Skyline: a forward helipad behind each outpost it holds out toward the
+   * enemy (the furthest out first), up to HELIPADS_MOST. Quartermaster puts
+   * its forward dumps (`def`) in the same places.
+   */
+  private helipadJobs(world: World, ctx: SimContext, side: number, def: BuildingDef = ctx.buildings.helipad): BuildJob[] {
     let room = HELIPADS_MOST - (this.pads[side] ?? 0);
     if (room <= 0) return [];
     const { field, lanes } = ctx;
@@ -1443,14 +1458,14 @@ export class Engineers {
     const home = field.baseSites[side];
     const pads: { x: number; z: number }[] = [];
     for (const e of world.query(Building, Faction, Transform)) {
-      if (world.req(e, Faction).id !== side || !world.req(e, Building).def.rearms) continue;
+      const there = world.req(e, Building).def;
+      if (world.req(e, Faction).id !== side || !(def.rearms ? there.rearms : there.id === def.id)) continue;
       const t = world.req(e, Transform);
       pads.push({ x: t.x, z: t.z });
     }
     const held = ctx.outposts
       .filter((o) => o.owner === side && D.hypot(o.x - home.x, o.z - home.z) > home.radius + HELIPAD_APART)
       .sort((a, b) => lanes.progress(side, enemy, b.x, b.z) - lanes.progress(side, enemy, a.x, a.z) || a.index - b.index);
-    const def = ctx.buildings.helipad;
     const out: BuildJob[] = [];
     for (const o of held) {
       if (room <= 0) break;
@@ -2049,7 +2064,7 @@ export class Engineers {
           ? this.towers[side] >= TOWERS_MOST
           : id === 'commsArray'
             ? this.arrays[side] >= ARRAYS_MOST
-            : id === 'helipad'
+            : id === 'helipad' || id === 'ammoDump'
               ? this.pads[side] >= HELIPADS_MOST
               : id === 'shoreBattery'
                 ? this.batteries[side] >= BATTERIES_MOST
@@ -2062,7 +2077,7 @@ export class Engineers {
       if (job.def.lasts) this.crumbling.push(b);
       if (isFieldTower(id)) this.towers[side]++;
       else if (id === 'commsArray') this.arrays[side]++;
-      else if (id === 'helipad') this.pads[side]++;
+      else if (id === 'helipad' || id === 'ammoDump') this.pads[side]++;
       else if (id === 'shoreBattery') this.batteries[side]++;
       else if (job.def.lasts) this.walls[side]++;
       this.open[side] = Math.max(0, this.open[side] - 1);

@@ -1075,6 +1075,32 @@ registerModel('bld:shieldWorks', (faction) => {
   return g;
 });
 
+// Quartermaster: a long store shed with crates and fuel drums stacked by its doors.
+registerModel('bld:depot', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(5.0, 0.25, 4.8, CONCRETE, 0, 0.12, 0));
+  g.add(box(3.8, 1.9, 2.6, WALLS[1], 0.3, 1.2, -0.7));
+  g.add(box(3.9, 0.22, 2.7, primary, 0.3, 2.26, -0.7));
+  g.add(box(0.06, 1.2, 1.4, DARK, 2.21, 0.85, -0.7)); // door
+  for (const [x, z] of [[-1.4, 1.5], [-0.7, 1.5], [-1.05, 1.5]]) g.add(box(0.6, 0.55, 0.6, 0x7a6a44, x, 0.52 + (x === -1.05 ? 0.55 : 0), z));
+  for (const x of [0.5, 1.0, 1.5]) g.add(cylinder(0.22, 0.22, 0.6, 8, 0x4a5a3a, x, 0.55, 1.5));
+  g.add(box(0.5, 0.06, 2.0, secondary, -2.1, 0.5, -0.7)); // loading ramp
+  return g;
+});
+
+// Quartermaster's engineers: a forward dump, crates and drums under a camouflage net.
+registerModel('bld:ammoDump', (faction) => {
+  const { secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(2.6, 0.1, 2.4, 0x6a5e44, 0, 0.05, 0));
+  for (const [x, z] of [[-0.6, -0.5], [0.1, -0.5], [-0.25, 0.3]]) g.add(box(0.6, 0.5, 0.6, 0x7a6a44, x, 0.35, z));
+  for (const z of [-0.6, 0, 0.6]) g.add(cylinder(0.2, 0.2, 0.55, 8, 0x4a5a3a, 0.85, 0.38, z));
+  g.add(box(2.2, 0.06, 2.0, secondary, 0, 1.15, 0)); // the net
+  for (const [x, z] of [[-1.05, -0.95], [1.05, -0.95], [-1.05, 0.95], [1.05, 0.95]]) g.add(box(0.08, 1.1, 0.08, 0x3a3026, x, 0.6, z));
+  return g;
+});
+
 // Lumen: a pale hall with a ring of lasers held up over its roof.
 registerModel('bld:haloArray', (faction) => {
   const { primary, secondary } = factionColors(faction);

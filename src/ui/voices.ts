@@ -203,6 +203,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Offer it that {unit}.', 'The {unit} will make a fine meal.'],
     lost: ['The {unit} is lost. It will be avenged.', 'We lost the {unit}. The Deep One remembers.'],
   },
+  quartermaster: {
+    attack: ['Trucks up behind the line. Advance on {enemy}.', 'Full magazines. Move on {enemy}.'],
+    regroup: ['Fall back to the dumps and fill up.', 'Pull back and resupply.'],
+    defend: ['They are at the depot! Hand out everything.', 'Defend the stores.'],
+    took: ['{where} is ours. Bring up the dump.', 'Took {where}. Push the supply line up.'],
+    hunt: ['Cut off that {unit}.', 'Go round and catch the {unit}.'],
+    lost: ['The {unit} is written off.', 'We lost the {unit}. Indent for another.'],
+  },
   lumen: {
     attack: ['Focus on {enemy}.', 'Bring the light to {enemy}.'],
     regroup: ['Dim the beams. Fall back to the array.', 'Withdraw under the halo.'],

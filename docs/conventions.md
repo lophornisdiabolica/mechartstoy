@@ -101,7 +101,9 @@ replays, the page's view of the worker's battle, and who fights whom.
   `recordSquad` when raised) get missing soldiers back one at a time,
   appearing beside the squad.
 - **Unit caps** (`game/caps.ts`). Every unit has a `category` (infantry,
-  vehicle, super) and counts `capCost(def)` (default 1) against that cap; ask `canBuild` before
+  vehicle, super) and counts `capCost(def)` (default 1) against that cap, unless it has a
+  small cap of its own (`UnitDef.fleet`, Quartermaster's supply trucks), which takes none of
+  the category's; ask `canBuild` before
   producing one, which also checks the super unit's outpost gate (if on). Caps are
   scaled by side strength like production. Outpost guards don't count.
 - **Settings.** Tuning the player can change lives in `BattleSettings`
@@ -210,7 +212,7 @@ a mount of its own fires when the hull happens to face its target.
 `game/arsenal.ts` goes over all of a unit's weapons for everything that
 asks "is it fighting", "how strong is it" or "can it shoot aircraft"
 (strength, the Commander's threat map and production advice, alertness,
-healing, stats).
+healing, stats). An unarmed unit (the Quartermaster supply truck) still has a main weapon, with range 0 and damage 0: it never finds a target, so it never fires, and every system that reads `UnitDef.weapon` keeps working. Its model still needs a mount (game/mounts.ts); point its one muzzle at the front of the hull.
 
 A weapon with `melee` (`MeleeDef`) is a **melee weapon**
 (`systems/melee.ts`): it fires no projectile but lands a blow on what it's

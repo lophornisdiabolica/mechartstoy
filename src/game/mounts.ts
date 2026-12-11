@@ -128,6 +128,13 @@ export const MOUNTS: Record<string, Mount> = {
   shardTank: { turret: [-0.1, 0.83, 0], pivot: [0.4, 0.22, 0], muzzles: [[1.3, 0, 0]], elev: GUN },
   freezerTruck: { turret: [-0.7, 0.62, 0], pivot: [0.05, 0.36, 0], muzzles: [[0.66, 0, 0]], elev: [0, 1.1], rest: 0.6 },
   glacier: sized('glacier', { turret: [0, 3.25, 0], muzzles: [[2.9, 0.6, 0.15]] }),
+  // Quartermaster.
+  heavyTank: { turret: [-0.15, 0.95, 0], pivot: [0.5, 0.25, 0], muzzles: [[1.7, 0, 0]], elev: GUN },
+  // Unarmed, but every model has a mount: its "muzzle" is the windscreen.
+  supplyTruck: { turret: [0, 0, 0], muzzles: [[1.4, 1.2, 0]], hull: true },
+  quadFlak: { turret: [-0.1, 0.92, 0], pivot: [0.4, 0.32, 0], muzzles: [...pair(1.25, 0.11, 0.2), ...pair(1.25, -0.11, 0.2)], elev: AA },
+  rocketHauler: { turret: [-0.55, 0.95, 0], pivot: [0, 0.4, 0], muzzles: [...pair(0.83, 0.12, 0.3), ...pair(0.83, 0.12, 0.1), ...pair(0.83, -0.12, 0.3), ...pair(0.83, -0.12, 0.1)], elev: [0, 0.9], rest: 0.45 },
+  marshal: { turret: [-0.2, 1.4, 0], pivot: [0.7, 0.35, 0], muzzles: [[2.3, 0, 0]], elev: GUN },
   // Lumen.
   beamWalker: { turret: [0, 1.85, 0], muzzles: [[1.26, 0, 0]] },
   haloTruck: { turret: [-0.3, 0.92, 0], pivot: [0, 0.8, 0], muzzles: [[0.565, 0, 0]], elev: AA },

@@ -19,6 +19,16 @@ history, not a baseline.
 ### 2026-12-11 · Lumen after the review (branch `-n2lmp1-lumen`) · cloud · 3 × 22-25 battles
 
 `npm run sims -- --latin --involving lumen --only 1v1 --niche`. After the review changes (no beam troopers, walking Sunspire, softer beams) Lumen had fallen to 36% (PC 44% on 12-09). Beam walker damage 14 -> 16, hp 195 -> 215: 36%; damage 18, hp 230: 55% (Strength 1.02x). Patchwork on the same check: 44%, left alone. Owed: PC full `--latin` for both.
+### 2026-12-10 · Quartermaster round 3: magazines in bursts (branch `-n2lmp1-quartermaster`) · cloud · 4 × 23 battles
+
+`npm run sims -- --latin --involving quartermaster --only 1v1 --niche`. Guns were 91% full in a fight: a magazine counts trigger pulls and a burst is one pull, so the round-2 flak, Marshal and rocket magazines were 8x too big. Now gunner and Marshal 8, heavy and flak tanks 6, rocket hauler 1 (one salvo); trucks carry 40, reach 6, refill 1 pull/s (were 120, 8, 3); fed 1.35; flak damage 8, rockets 30.
+Win rate 57% (round 2) -> 61 -> 52 -> 52%. Fill in a fight 91% -> 79%, time resupplying 0 -> 2%: most guns die before they run dry. Owed: PC full `--latin`.
+
+### 2026-12-10 · Quartermaster round 2 (branch `-n2lmp1-quartermaster`) · cloud · 5 × 23 battles
+`--latin --involving quartermaster --only 1v1 --niche` (one battle against each doctrine). Before: 36% (depot every 24 s, trucks half a vehicle slot).
+Trucks as a fleet of 4 off the vehicle cap with 120 rounds, following the neediest gun; quad flak, rocket hauler, rotary Marshal, heavy-tank splash 2.4: 100% (guns 94% fed in fights).
+Rocket salvo damage 40 → 24, quad flak 11 → 7, heavy tank 44/2.4 → 40/2.1, haulers rarer: 70%. Vehicle cap lean 1.25 → 1.05: 65%. Well-fed rate ×1.4 → ×1.2: 65%, army strength edge 1.03× (kept).
+±20 points at 23 battles; a PC `--involving quartermaster` pass should confirm.
 
 ### 2026-12-09 · Terrain outliers, part 2 (main 84c55b0; branch `-r35dr5-terrain`) · PC + cloud · ~4,500 battles
 Third baseline, `--only 1v1 --latin --maps <one at a time> --offset 20000` at 84c55b0 (PC, 1,155, `base3-*`): Bastion 71% overall (wet 81, rugged 85), Firestorm 38 (wet 30, rugged 25), Tin 30 (wet 16, rugged 21, medium 14), Antiquity 34, Rime 36, Aegis 39, Zenith rugged 75, Tidewater wet 90. Over the three baselines Tidewater wet pools to ~67 (60 / 50 / 90): left alone.

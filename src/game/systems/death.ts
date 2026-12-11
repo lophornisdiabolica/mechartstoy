@@ -3,6 +3,8 @@ import { restartSuperBuilds } from './production';
 import {
   Ai,
   Ammo,
+  Cargo,
+  Magazine,
   Armed,
   Arsenal,
   Shield,
@@ -105,7 +107,7 @@ export function deathSystem(ctx: SimContext): System {
             const speed = d.fixedWing ? d.speed * 0.8 : d.speed * 0.45;
             world.add(e, Falling, { vx: D.cos(t.heading) * speed, vz: -D.sin(t.heading) * speed, spin: d.fixedWing ? 0 : ((e % 2) * 2 - 1) * (d.radius > 2 ? 0.3 : 2.5), damage: 15 + d.hp * 0.08, radius: 1.5 + d.radius, ...(crater ? { crater } : {}) });
           }
-          for (const c of [Unit, Health, Armed, Arsenal, Shield, Ai, Mover, Collider, Targetable, Ammo]) world.remove(e, c);
+          for (const c of [Unit, Health, Armed, Arsenal, Shield, Ai, Mover, Collider, Targetable, Ammo, Magazine, Cargo]) world.remove(e, c);
           // Bits fly off as it goes (an aircraft's land where it comes down); the hulk keeps the rest.
           const mass = wreckageFor(ctx, unit.def, t.x, t.z);
           const falls = world.has(e, Falling);

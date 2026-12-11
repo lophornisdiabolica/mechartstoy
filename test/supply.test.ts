@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BUILDING_DEFS } from '../src/game/buildings';
-import { Ai, Magazine, Transform } from '../src/game/components';
+import { Ai, Cargo, Magazine, Mover, Transform } from '../src/game/components';
 import { Game } from '../src/game/game';
 import { defaultSettings } from '../src/game/settings';
 import { spawnBuilding, spawnUnit } from '../src/game/spawn';
@@ -121,5 +121,29 @@ describe('ground ammunition', () => {
     };
     expect(shots(8)).toBeGreaterThan(0);
     expect(shots(0)).toBe(0);
+  });
+});
+
+describe('supply trucks', () => {
+  it('hand out what they carry, drive home to load up, and go back out', () => {
+    const game = emptyGame();
+    const p = openGround(game, 40);
+    const truck = spawnUnit(game.world, game.ctx, UNIT_DEFS.supplyTruck, 0, p.x, p.z);
+    const cargo = game.world.req(truck, Cargo);
+    // A thirsty gun next to it, kept empty, so the truck runs out.
+    const gun = spawnUnit(game.world, game.ctx, UNIT_DEFS.heavyTank, 0, p.x + 2, p.z);
+    game.world.remove(gun, Ai);
+    game.world.remove(gun, Mover);
+    let emptied = false;
+    let reloaded = false;
+    for (let i = 0; i < 90 / DT && !reloaded; i++) {
+      game.world.req(gun, Magazine).left = 0;
+      game.step(DT);
+      if (cargo.reloading) emptied = true;
+      if (emptied && !cargo.reloading) reloaded = true;
+    }
+    expect(emptied).toBe(true);
+    expect(reloaded).toBe(true);
+    expect(cargo.left).toBe(cargo.max);
   });
 });

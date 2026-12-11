@@ -14,7 +14,7 @@ export const LONG_COAST: CampaignMap = {
     {"id":"bastion","name":"Gilded Directorate","color":13804853,"doctrine":"bastion","style":"cautious"},
     {"id":"skyline","name":"Ivory Compact","color":14998988,"doctrine":"skyline","style":"balanced"},
     {"id":"tidewater","name":"Teal Concord","color":3120794,"doctrine":"tidewater","style":"cautious"},
-    {"id":"quartermaster","name":"Khaki Commissariat","color":10720355,"doctrine":"armour","style":"cautious","standIn":"Quartermaster"},
+    {"id":"quartermaster","name":"Khaki Commissariat","color":10720355,"doctrine":"quartermaster","style":"cautious"},
     {"id":"railhead","name":"Copper Combine","color":12088115,"doctrine":"armour","style":"balanced","standIn":"Railhead"},
     {"id":"sapper","name":"Ochre Corps","color":12884538,"doctrine":"legion","style":"cautious","standIn":"Sapper"},
     {"id":"salvo","name":"Vermilion Command","color":14697518,"doctrine":"skyline","style":"aggressive","standIn":"Salvo"},
