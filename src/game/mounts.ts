@@ -48,13 +48,27 @@ const GUN: [number, number] = [-0.17, 0.4];
 /** Machine guns and flak on a pintle or a high turret: they can shoot at aircraft. */
 const AA: [number, number] = [-0.35, 1.3];
 
+/**
+ * Models drawn smaller than they're built (the Titan-family supers, brought
+ * near the Titan's size): the render builds them at full size in a group
+ * scaled by this, and their mounts below are scaled to match with `sized`.
+ */
+export const MODEL_SIZE: Readonly<Record<string, number>> = { fortress: 0.88, citadel: 0.88, glacier: 0.85, juggernaut: 0.85 };
+
+/** A mount as built, scaled down with its model (see MODEL_SIZE). */
+function sized(model: string, m: Mount): Mount {
+  const k = MODEL_SIZE[model];
+  const s = (v: V3): V3 => [v[0] * k, v[1] * k, v[2] * k];
+  return { ...m, turret: s(m.turret), ...(m.pivot ? { pivot: s(m.pivot) } : {}), muzzles: m.muzzles.map(s) };
+}
+
 export const MOUNTS: Record<string, Mount> = {
   // Walkers: the torso turns, and the guns are fixed in it (legs take the slopes, the body stays level).
   strider: { turret: [0, 1.55, 0], muzzles: pair(0.85, -0.08, 0.45) },
   titan: { turret: [0, 2.8, 0], muzzles: pair(0.43, 1.35, 1.0) },
-  fortress: { turret: [0, 2.575, 0], muzzles: [[3.45, 1.67, 0]] },
+  fortress: sized('fortress', { turret: [0, 2.575, 0], muzzles: [[3.45, 1.67, 0]] }),
   warhound: { turret: [0, 2.73, 0], muzzles: pair(1.5, -0.1, 0.72) },
-  juggernaut: { turret: [0, 3.98, 0], muzzles: pair(0.755, 1.3, 1.42) },
+  juggernaut: sized('juggernaut', { turret: [0, 3.98, 0], muzzles: pair(0.755, 1.3, 1.42) }),
   cinderWalker: { turret: [0, 1.5, 0], muzzles: pair(1.31, 0.05, 0.45), salvo: 'together' },
   inferno: { turret: [0.8, 3.2, 0], muzzles: pair(1.57, 0.12, 0.35), salvo: 'together' },
   flakWalker: {
@@ -110,10 +124,10 @@ export const MOUNTS: Record<string, Mount> = {
   // Aegis and Rime.
   domeTruck: { turret: [0.55, 1.15, 0], pivot: [0, 0.25, 0], muzzles: [[0.55, 0, 0]], elev: AA },
   lanceWalker: { turret: [0, 1.75, 0], muzzles: [[1.5, 0, -0.5]] },
-  citadel: { turret: [0, 3.1, 0], muzzles: pair(1.59, 0.6, 1.25) },
+  citadel: sized('citadel', { turret: [0, 3.1, 0], muzzles: pair(1.59, 0.6, 1.25) }),
   shardTank: { turret: [-0.1, 0.83, 0], pivot: [0.4, 0.22, 0], muzzles: [[1.3, 0, 0]], elev: GUN },
   freezerTruck: { turret: [-0.7, 0.62, 0], pivot: [0.05, 0.36, 0], muzzles: [[0.66, 0, 0]], elev: [0, 1.1], rest: 0.6 },
-  glacier: { turret: [0, 3.25, 0], muzzles: [[2.9, 0.6, 0.15]] },
+  glacier: sized('glacier', { turret: [0, 3.25, 0], muzzles: [[2.9, 0.6, 0.15]] }),
   // Sabre. Its melee weapons' "muzzles" are the tips of the blades; each gun on a mount of its own is
   // keyed by its model and '#' (see UnitDef.mounts), and sits on top of the body, where the torso turns.
   duelist: { turret: [0, 1.2, 0], muzzles: [[1.13, 0, -0.36]] },

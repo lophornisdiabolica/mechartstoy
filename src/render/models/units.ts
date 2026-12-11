@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Rng } from '../../core/rng';
-import { mountOf } from '../../game/mounts';
-import { AnimState, barrelPivot, box, cylinder, glowBox, factionColors, flatMaterial, markShared, mounted, registerModel, setRig } from '../models';
+import { MODEL_SIZE, mountOf } from '../../game/mounts';
+import { AnimState, ModelRig, barrelPivot, box, cylinder, glowBox, factionColors, flatMaterial, markShared, mounted, registerModel, setRig } from '../models';
 
 /**
  * Low-poly unit models. Each is a handful of boxes built facing +x, with
@@ -135,6 +135,31 @@ function walkCycle(legs: Leg[], body: THREE.Object3D, stride: number, swing: num
     });
     body.position.y = bodyY + Math.abs(Math.sin(phase)) * 0.06 * amount;
   };
+}
+
+/**
+ * For a model drawn smaller than it's built (see MODEL_SIZE): a group under
+ * `root` scaled down by its size, to build the model in at full size, and
+ * the size itself, to scale its stride by.
+ */
+function sizedGroup(model: string, root: THREE.Object3D): { group: THREE.Group; k: number } {
+  const k = MODEL_SIZE[model] ?? 1;
+  const group = new THREE.Group();
+  group.scale.setScalar(k);
+  root.add(group);
+  return { group, k };
+}
+
+/** mounted() for a sized model: its mount is scaled down to the model, so the muzzles go back up by the size inside the scaled turret. */
+function mountedSized(model: string, turret: THREE.Object3D, k: number): Pick<ModelRig, 'muzzles'> {
+  const muzzles = mountOf(model)!.muzzles.map(([x, y, z]) => {
+    const m = new THREE.Object3D();
+    m.name = 'muzzle';
+    m.position.set(x / k, y / k, z / k);
+    turret.add(m);
+    return m;
+  });
+  return { muzzles };
 }
 
 /** A walker leg like makeLeg's, with an optional light knee guard (`guard`) and a longer foot (`footLen`, in leg thicknesses; makeLeg's is 2.2). */
@@ -927,7 +952,8 @@ registerModel('fortress', (faction) => {
   const root = new THREE.Group();
   const body = new THREE.Group();
   body.position.y = 2.275;
-  root.add(body);
+  const sized = sizedGroup('fortress', root);
+  sized.group.add(body);
   body.add(box(1.3, 0.5, 1.8, METAL, 0, 0, 0));
   const turret = new THREE.Group();
   turret.position.y = 0.3;
@@ -963,7 +989,7 @@ registerModel('fortress', (faction) => {
     body.add(leg.hip);
     return leg;
   });
-  return setRig(root, { turret, ...walker(legs, body, 1.4, 0.3), ...mounted('fortress', root, turret) });
+  return setRig(root, { turret, ...walker(legs, body, 1.4 * sized.k, 0.3), ...mountedSized('fortress', turret, sized.k) });
 });
 
 /**
@@ -1101,7 +1127,8 @@ registerModel('juggernaut', (faction) => {
   const root = new THREE.Group();
   const body = new THREE.Group();
   body.position.y = 3.63;
-  root.add(body);
+  const sized = sizedGroup('juggernaut', root);
+  sized.group.add(body);
   body.add(box(1.4, 0.55, 1.7, METAL, 0, 0, 0));
   const turret = new THREE.Group();
   turret.position.y = 0.35;
@@ -1115,7 +1142,7 @@ registerModel('juggernaut', (faction) => {
   }
   body.add(turret);
   const legs = talonLegs(body, 1.45, 0.75);
-  return setRig(root, { turret, ...digiWalker(legs, body, 1.8, 0.3), ...mounted('juggernaut', root, turret) });
+  return setRig(root, { turret, ...digiWalker(legs, body, 1.8 * sized.k, 0.3), ...mountedSized('juggernaut', turret, sized.k) });
 });
 
 /** Hovers bob gently on their air cushion; boats rock on the water. */
@@ -1400,7 +1427,8 @@ registerModel('citadel', (faction) => {
   const root = new THREE.Group();
   const body = new THREE.Group();
   body.position.y = 2.8;
-  root.add(body);
+  const sized = sizedGroup('citadel', root);
+  sized.group.add(body);
   body.add(box(1.3, 0.5, 1.6, METAL, 0, 0, 0));
   const turret = new THREE.Group();
   turret.position.y = 0.3;
@@ -1424,7 +1452,7 @@ registerModel('citadel', (faction) => {
     body.add(leg.hip);
     return leg;
   });
-  return setRig(root, { turret, ...walker(legs, body, 1.6, 0.3), ...mounted('citadel', root, turret) });
+  return setRig(root, { turret, ...walker(legs, body, 1.6 * sized.k, 0.3), ...mountedSized('citadel', turret, sized.k) });
 });
 
 // Rime: a tank with ice crystals along its hull.
@@ -1482,7 +1510,8 @@ registerModel('glacier', (faction) => {
   const root = new THREE.Group();
   const body = new THREE.Group();
   body.position.y = 2.9;
-  root.add(body);
+  const sized = sizedGroup('glacier', root);
+  sized.group.add(body);
   body.add(box(1.4, 0.55, 1.7, METAL, 0, 0, 0));
   const turret = new THREE.Group();
   turret.position.y = 0.35;
@@ -1499,7 +1528,7 @@ registerModel('glacier', (faction) => {
   turret.add(box(0.7, 0.6, 0.7, secondary, 1.1, 0.6, 0.15)); // gun housing
   turret.add(box(1.8, 0.34, 0.34, DARK, 2.0, 0.6, 0.15)); // shard cannon
   for (const [y, z, r] of [[0.25, 0, 0.3], [-0.2, 0.15, -0.4], [0.1, -0.2, 0.8]]) {
-    const ice = box(0.3, 0.25, 0.25, ICE, 2.72, 0.6 + y * 0.7, 0.15 + z * 0.7);
+    const ice = box(0.3, 0.25, 0.25, ICE, 2.82, 0.6 + y * 0.7, 0.15 + z * 0.7);
     ice.rotation.set(r, 0, r);
     turret.add(ice);
   }
@@ -1511,7 +1540,7 @@ registerModel('glacier', (faction) => {
     body.add(leg.hip);
     return leg;
   });
-  return setRig(root, { turret, ...walker(legs, body, 1.8, 0.3), ...mounted('glacier', root, turret) });
+  return setRig(root, { turret, ...walker(legs, body, 1.8 * sized.k, 0.3), ...mountedSized('glacier', turret, sized.k) });
 });
 
 const BLADE = 0xc8ccd2;
@@ -1635,8 +1664,10 @@ registerModel('colossus', (faction) => {
   head.add(box(0.08, 0.16, 0.55, GLASS, 0.33, 0.05, 0));
   hunch.add(head);
   const fists = new THREE.Group();
+  const arms: THREE.Group[] = [];
   for (const side of [-1, 1]) {
     const arm = new THREE.Group();
+    arms.push(arm);
     arm.position.set(0.25, 1.1, side * 1.5);
     arm.rotation.z = 0.15;
     arm.add(box(0.75, 0.75, 0.75, secondary, 0, 0, 0)); // shoulder
@@ -1665,9 +1696,10 @@ registerModel('colossus', (faction) => {
     ...walker(legs, body, 1.6, 0.3),
     ...mounted('colossus', root, turret),
     mounts: [rack],
-    // The fists come up and slam down.
+    // The arms swing up round the shoulders, then slam the fists down.
     strike(k) {
-      fists.position.y = Math.sin(Math.PI * k) * 0.8;
+      const up = k < 0.6 ? Math.sin((k / 0.6) * (Math.PI / 2)) : 1 - ((k - 0.6) / 0.4) * ((k - 0.6) / 0.4);
+      for (const arm of arms) arm.rotation.z = 0.15 + up * 2.2;
     },
   });
 });
