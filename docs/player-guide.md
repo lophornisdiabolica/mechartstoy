@@ -585,49 +585,75 @@ A map style re-roll gives most maps a trait or two (the link key is
     Salvage trucks look for vehicle hulks within 26 units, anyone's (not
     super units' or aircraft's), drive out, hook one on a tow rope (drawn
     as a sagging line) and drag it home at 55% of their speed to the
-    nearest junkyard. A hulk on the rope or waiting at the yard doesn't
-    fall apart. The **junkyard** welds each hulk in turn, 18 seconds
+    nearest junkyard. The hulk is dragged: it trails at the rope's length
+    and swings round only as the rope pulls it. Trucks only go for hulks
+    that haven't started falling apart, and one a truck is after, on the
+    rope or waiting at the yard doesn't fall apart. The **junkyard** welds each hulk in turn, 18 seconds
     apiece, into a scrap tank (a tank hull with a scrap cannon and a
     bolted-on machine gun) that drives off from where the hulk lay, while
     the side has room in its vehicle cap; it also turns out a salvage
     truck every 55 seconds. If the truck dies on the way the hulk lies where it was
     dropped, for anyone's truck to fetch. Its factory builds tanks,
     salvage trucks, flak tanks and scouts. Super unit: the Chimera, a tank
-    turret with twin guns on two legs and a rocket pod on its back, which
+    turret with twin guns on two legs and a rocket pod on a bracket at its side, which
     eats a hulk it walks within 3 units of to mend 110 health.
   - *Corsair:* harpoons and boarding (`game/corsair.ts`), in Indigo
-    Brethren colours. Harpoon trucks fire a harpoon on a cable (drawn as a
+    Free Company colours. Heavy harpoon trucks fire a harpoon on a cable (drawn as a
     sagging line) that pins an enemy vehicle to 8% of its speed for six
     seconds, while the truck lives; they only aim at vehicles that can be
-    boarded. Boarding crews (squads of four with an AT trooper) look for
-    pinned or hurt enemy vehicles within 18 units, run at them, and
-    after two and a half seconds alongside take one whose health is at or below 80%:
-    it turns Corsair colours, fights for Corsair from then on, and the crew
-    stays aboard. Above the line they keep trying. Super units, carriers,
+    boarded. Boarding crews of three ride in on **boarding buggies** from
+    the factory, which hang back behind the harpoon trucks until a pinned
+    or hurt enemy vehicle is within 18 units, then run in and drop the crew
+    beside it (a crew whose buggy is wrecked under it jumps clear and goes
+    on on foot). The crew climbs in, out of reach of the guns outside, and
+    fights the vehicle's own crew for it: every boarder inside pushes the
+    takeover on, and the defenders throw one out dead every few seconds,
+    faster the healthier the vehicle is. One crew of three takes a vehicle
+    at about 80% health or less; a fresh one needs a second crew in with
+    them. While the fight goes on the vehicle barely moves and its guns fire
+    slowly, and the boarders' own side holds its fire on it. A taken vehicle
+    turns Corsair colours, fights for Corsair from then on, and the survivors
+    stay aboard as its crew; if it's wrecked under them they jump clear.
+    Super units, carriers,
     engineers and outpost guards can't be pinned or boarded. Prizes count
     in the unit cap (harpoon trucks take only half a slot), so captures can push it over and stop it building
     more of that kind until it's back under. Its **prize yard** turns out
-    harpoon trucks and tanks. Super unit: the Galleon, a hover warship with
-    four deck cannons that puts four boarders over the rail every 45 seconds.
+    boarding buggies and harpoon trucks. Its barracks turn out plain rifle
+    squads. Its engineers put up a dock on the nearest shore (with none
+    near, they dig a harbour basin by the base for it, as Tidewater's do,
+    but no canals), which launches light **gunboats** (a bow gun, thin hulls): they
+    patrol the water and don't board anything.
+    Super unit: the Galleon, a warship's hull on two legs set back under
+    its stern, with a twin gun turret on the foredeck that carries the
+    foremast, that puts four boarders over the
+    rail every 45 seconds.
   - *Quartermaster:* ground ammunition (`game/magazines.ts`), in Khaki
     Commissariat colours. Gunners (heavy machine guns, squads of three
-    with an AT trooper), heavy gun tanks and the Marshal carry so many
-    trigger pulls: over half full they fire 1.4 times as often, under a
+    with an AT trooper), heavy gun tanks (a big, wide shell blast), quad
+    flak tanks (four barrels, hitting aircraft and ground), rocket haulers
+    (an eight-rocket salvo that empties the magazine, so each salvo needs a
+    reload) and the Marshal carry so many trigger pulls (a whole burst or
+    salvo is one: 8 for gunners and the Marshal, 6 for heavy and flak
+    tanks, 1 for rocket haulers): over half full they fire 1.35 times as often (the rocket hauler doesn't speed up), under a
     quarter they fire slower, and under 15% they break off to the nearest
     supply truck or dump (or home) and come back once full. Supply trucks
-    follow the army and top up every magazine within 7 units, carry 40
-    rounds (half a vehicle slot each), and drive back to a dump or home to load up when they're
-    empty. Its engineers put up **forward dumps** (two at most): one a
+    are a small fleet on a cap of their own (four, outside the vehicle
+    cap): each carries 40 rounds and no gun, follows whichever gun needs
+    it most (so they go down the lanes the guns took), tops up every
+    magazine within 6 units by one trigger pull a second, and drives back to a dump or home to load up
+    when it's empty. Its engineers put up **forward dumps** (two at most): one a
     third of the way to the enemy, then behind outposts it holds. Its
-    **supply depot** turns out heavy gun tanks and supply trucks and feeds
-    the base. Enemy Commanders hunt supply trucks that are feeding guns
+    **supply depot** turns out the supply trucks (and only them; its
+    factory builds the fighting vehicles) and feeds the base. Enemy Commanders hunt supply trucks that are feeding guns
     firing on them, like long-range artillery. Super unit: the Marshal, a
-    twin-gunned heavy tank that goes through shells fastest of all.
+    heavy tank with a huge six-barrelled rotary cannon that goes through
+    shells fastest of all.
   - *Lumen:* beams that build up (`game/beams.ts`), in Argent Synod
-    colours. Beam troopers (squads of three with an AT trooper) and beam
-    walkers fire quick pulses of a thin white-gold beam; held on the same
-    target, each pulse hits harder, up to 1.75 times as hard after four seconds (1.85 for walkers),
-    and the beam is drawn thicker and brighter as it heats. A new target
+    colours. Its infantry are ordinary rifle squads. Beam walkers, halo
+    trucks and the Sunspire hold a steady beam in the side's colour on their target
+    that bites harder the longer it stays on it, up to 1.85 times as hard
+    after four seconds for walkers, and is drawn thicker and brighter as it
+    heats. A new target
     or a break of more than a second in firing starts it over. Halo trucks
     follow the army with a laser that builds up on aircraft, and a ring of
     point-defence lasers (`game/pointDefence.ts`) that burns enemy lobbed
@@ -636,7 +662,8 @@ A map style re-roll gives most maps a trait or two (the link key is
     Its **halo array** turns out beam walkers and halo trucks and guards
     the base the same way (20 units, one every half second). Direct fire,
     flame and orbital strikes can't be shot down. Super unit: the
-    Sunspire, a tall walker whose long beam builds up for five seconds.
+    Sunspire, a tall truncated pyramid on four short legs with a great lens in its
+    turning capstone, whose long beam builds up for five seconds.
   - Walkers (on any side) step over walls, and don't waste shots on them.
   **Carriers** (`systems/carriers.ts`) bring a squad with them and drop it
   off when an enemy they're after is close or they reach their objective;

@@ -27,11 +27,18 @@ reads the battle, so its decisions take effect next tick.
   any order): a unit with `retreats` falls back to mend when beaten
   (`retreat.ts`), and a unit with a ground `magazine` that is nearly dry
   drops back to the nearest supply truck or dump of its side, or its base,
-  and returns once full (`magazines.ts`); a supply truck that has handed
+  and returns once full (`magazines.ts`); a supply truck with rounds aboard
+  follows whichever allied gun with a magazine needs it most (emptiest,
+  then nearest, and not one another truck is already with), so the trucks
+  go where the guns went and spread over the army; a supply truck that has handed
   out its load drives back to the nearest dump or its base to load up,
-  a boarding crew with a vehicle picked out runs straight at it
-  (`corsair.ts`), and a salvage truck with a hulk picked out drives to it,
-  then tows it to its junkyard (`salvage.ts`).
+  a boarding crew (or a boarding buggy with a crew aboard) with a
+  vehicle picked out runs straight at it (`corsair.ts`; until then a
+  boarding buggy is support that tags along behind a harpoon truck,
+  `UnitDef.escorts.follows`, and nobody shoots a vehicle their own side's
+  boarders are fighting aboard, `targeting.ts`), and a salvage truck with
+  a hulk picked out drives to it, then tows it to its junkyard
+  (`salvage.ts`).
   They fight only what they pass. A myriad lying across water as a body
   bridge has its AI put away until it gets up (`myriad.ts`), a
   segmented unit's segments never have any (`segments.ts`), and
@@ -123,7 +130,10 @@ reads the battle, so its decisions take effect next tick.
   digging toward it, come before any other job, whichever engineer is
   nearest. A base that starts with a dock gets no hover pad: a coastal
   base with both from the first minute out-produced everyone and won most
-  wet-map battles early, while an inland base has to dig for its dock. Legion also puts a pair of walls out in front of each trench
+  wet-map battles early, while an inland base has to dig for its dock.
+  Corsair builds a dock too, on the nearest shore, or with none near it
+  digs a harbour basin (or water in from further off) for it the same way;
+  it builds no hover pad and digs no canal toward the enemy. Legion also puts a pair of walls out in front of each trench
   line, and Skyline puts up forward helipads behind outposts it holds,
   where its aircraft rearm. Quartermaster puts up forward dumps in the
   same way (two at most, sharing the count): the first a third of the way

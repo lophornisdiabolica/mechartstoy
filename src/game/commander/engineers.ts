@@ -731,6 +731,15 @@ export class Engineers {
       const canal = this.canalJob(world, ctx, side);
       if (canal) out.push(canal);
     }
+    // Corsair: a dock for its gunboats, on the nearest shore or, with none near, a basin dug by the base
+    // (or water dug in from further off); no hover pad, and no canal toward the enemy once the dock's up.
+    if (doctrine === 'corsair') {
+      out.push(...this.harbourJobs(world, ctx, side));
+      if (!this.harbour(world, ctx, side)) {
+        const dig = this.canalJob(world, ctx, side);
+        if (dig) out.push(dig);
+      }
+    }
     const sites = this.sites(world, ctx, side);
     let towers = TOWERS_MOST - this.towers[side];
     let walls = WALLS_MOST - this.walls[side];
@@ -1053,8 +1062,13 @@ export class Engineers {
     return [work('trench', -half, 0, 0), work('trench', 0, half, 0), work('berm', -half - 0.5, half + 0.5, BERM_AHEAD)];
   }
 
-  /** Tidewater: a hover pad in a base that has neither, and a dock on the nearest shore, or a dug basin, for a base that has none. */
+  /**
+   * Tidewater: a hover pad in a base that has neither, and a dock on the nearest shore, or a dug basin, for a base
+   * that has none. `shoreOnly` (Corsair): just the dock, and only where there's a shore within DOCK_SEARCH.
+   */
   private harbourJobs(world: World, ctx: SimContext, side: number): BuildJob[] {
+    // Corsair only wants a dock: no hover pad, and the nearest shore will do (see harbourPlan).
+    const dockOnly = canonicalDoctrine(doctrineOf(ctx, side).id) === 'corsair';
     const have = new Set<string>();
     for (const e of world.query(Building, Faction)) if (world.req(e, Faction).id === side) have.add(world.req(e, Building).def.id);
     // A base dock or pad that's rubble will be rebuilt where it was.
@@ -1068,7 +1082,7 @@ export class Engineers {
     const nav = ctx.navs.land;
     // A base with a dock gets no hover pad: a coastal base that had both from the first minute out-produced
     // everyone and won most wet-map battles early, while an inland base has to dig its way to its dock.
-    if (!have.has('hoverPad') && !have.has('dock')) {
+    if (!dockOnly && !have.has('hoverPad') && !have.has('dock')) {
       const def: BuildingDef = { ...ctx.buildings.hoverPad, field: true };
       const enemy = this.nearestEnemy(ctx, side);
       const forward = enemy !== null ? D.atan2(-(field.baseSites[enemy].z - home.z), field.baseSites[enemy].x - home.x) : 0;
@@ -1095,9 +1109,9 @@ export class Engineers {
       const version = ctx.navs.for('naval').passableVersion;
       let known = this.shores[side];
       if (!known || known.version !== version || world.time >= known.at + SHORE_RECHECK) {
-        const plan = this.harbourPlan(ctx, side, def, fits);
+        const plan = this.harbourPlan(ctx, side, def, fits, dockOnly);
         // With a basin chosen, the dock goes on it (once it's dug), not on any other shore.
-        const basin = plan.basin?.[0];
+        const basin = 'basin' in plan ? plan.basin?.[0] : undefined;
         const by = basin ? (x: number, z: number, r: number) => distanceToSegment(x, z, { x: basin.ax, z: basin.az }, { x: basin.bx, z: basin.bz }) <= BASIN_HALF + r + 4 && fits(x, z, r) : fits;
         known = { version, at: world.time, shore: findShore(field, home, def.radius, by, DOCK_SEARCH, HARBOUR_WATER) };
         this.shores[side] = known;
@@ -1117,15 +1131,23 @@ export class Engineers {
    * enemy would be BASIN_WORTH longer than from a harbour basin dug out in
    * front of the base (or there's no shore near at all), when it digs the
    * basin (see planBasin) and the dock goes on that. Water that already
-   * reaches the enemy, or a short canal from it, keeps the shore.
+   * reaches the enemy, or a short canal from it, keeps the shore. With
+   * `nearest` (a side that only wants a dock, Corsair), any shore near
+   * the base will do, and the basin is only for a base with none.
    */
-  private harbourPlan(ctx: SimContext, side: number, def: BuildingDef, fits: (x: number, z: number, r: number) => boolean): { kind: 'shore' | 'basin'; basin?: Earthwork[] } {
+  private harbourPlan(ctx: SimContext, side: number, def: BuildingDef, fits: (x: number, z: number, r: number) => boolean, nearest = false): { kind: 'shore' | 'basin'; basin?: Earthwork[] } {
     const known = this.plans[side];
     if (known) return known;
     const { field } = ctx;
     const home = field.baseSites[side];
     const enemy = this.nearestEnemy(ctx, side);
     const choose = (plan: { kind: 'shore' | 'basin'; basin?: Earthwork[] }) => (this.plans[side] = plan);
+    // Just a dock wanted (Corsair): any shore near will do, else a basin by the base.
+    if (nearest) {
+      if (findShore(field, home, def.radius, fits, DOCK_SEARCH, HARBOUR_WATER)) return choose({ kind: 'shore' });
+      const basin = this.planBasin(ctx, side);
+      return choose(basin ? { kind: 'basin', basin } : { kind: 'shore' });
+    }
     if (enemy === null) return choose({ kind: 'shore' });
     const target = field.baseSites[enemy];
     const reach = canalReach(ctx, target, 0);
