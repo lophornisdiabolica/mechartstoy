@@ -29,7 +29,7 @@ import * as D from '../core/dmath';
  *
  * Trains (UnitDef.rides) come out of the yard like any unit and are put on
  * the start of the line with fewest trains once it's clear; they have no
- * AI. A train runs out to the railhead (the end of the laid track, or the
+ * AI, and it and its cars sit on the rails, lying as the track lies. A train runs out to the railhead (the end of the laid track, or the
  * first break in it), or up behind the train ahead, and stops to fight
  * whatever it meets on the way. Once it's badly hurt (RETREAT of its
  * health, front and cars together) it backs down the line to the yard,
@@ -48,6 +48,8 @@ import * as D from '../core/dmath';
  * sees them like anything else; their wear lives here.
  */
 
+/** How far a train's wheels stand above the middle of the track (on the rails' tops). */
+const ON_RAILS = 0.12;
 /** Length of one piece of track, and how much it takes before it's gone (and its armour). */
 export const STEP = 2.5;
 const TRACK_HP = 160;
@@ -697,6 +699,40 @@ function run(world: World, ctx: SimContext, t: Train, trains: Train[], dt: numbe
   tr.z = p.z;
   // A train backing up still faces up the line.
   tr.heading = p.heading;
+  // Front and cars ride on the rails: at the track's height, lying as it lies.
+  sit(world, ctx, t.line, t.entity, t.s);
+  const c = world.get(t.entity, Chain);
+  if (c) {
+    c.segs.forEach((car, i) => {
+      // Each car exactly on the track behind the front (the segments system's trail follows it only roughly round bends).
+      const at = pointAt(t.line, Math.max(0, t.s - (i + 1) * c.spacing));
+      const ct = world.req(car, Transform);
+      ct.x = at.x;
+      ct.z = at.z;
+      ct.heading = at.heading;
+      sit(world, ctx, t.line, car, t.s - (i + 1) * c.spacing);
+    });
+  }
+}
+
+/** Put a train's front or car `s` along a line onto the rails there: up at the track's height, pitched and rolled as the length under it is (after the tilt system, which would lay it on the ground instead). */
+function sit(world: World, ctx: SimContext, line: Line, e: Entity, s: number): void {
+  const t = world.get(e, Transform);
+  if (!t) return;
+  const f = Math.max(0, s / STEP - 0.5);
+  const k = Math.min(line.pieces.length - 1, Math.floor(f));
+  const a = line.pieces[k];
+  const b = line.pieces[Math.min(line.pieces.length - 1, k + 1)];
+  const u = Math.min(1, f - k);
+  const ya = a.entity !== null ? world.req(a.entity, Transform).y : ctx.field.surfaceAt(a.x, a.z);
+  const yb = b.entity !== null ? world.req(b.entity, Transform).y : ctx.field.surfaceAt(b.x, b.z);
+  t.y = ya + (yb - ya) * u + ON_RAILS;
+  const under = u < 0.5 ? a : b;
+  const lie = under.entity !== null ? world.get(under.entity, Tilt) : undefined;
+  const tilt = world.get(e, Tilt);
+  if (!lie || !tilt) return;
+  tilt.pitch = tilt.wantPitch = lie.pitch;
+  tilt.roll = tilt.wantRoll = lie.roll;
 }
 
 /** A train's health, front and cars together, as a share of what it started with. */
