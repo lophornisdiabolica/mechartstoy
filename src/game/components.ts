@@ -715,6 +715,8 @@ export interface Chain {
   spacing: number;
   /** Hits on the front go to the last segment instead while it has any (Myriad: it loses segments, not its life). */
   shed: boolean;
+  /** The segments keep to the front's own path (UnitDef.chain.track), rather than hanging behind it like a rope. */
+  track: boolean;
 }
 export const Chain = defineComponent<Chain>('Chain');
 

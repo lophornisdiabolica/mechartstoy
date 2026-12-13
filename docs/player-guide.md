@@ -508,9 +508,11 @@ A map style re-roll gives most maps a trait or two (the link key is
     walker breathing out haze over the army that walks with it.
   - *Myriad:* segmented centipedes (`game/segments.ts`, `game/myriad.ts`),
     in Umber Hegemony colours. A myriad is a head and a line of segments
-    that follow its path, each with its own health and guns (a pair of
-    little guns that shred infantry and barely scratch armour; a Great
-    Myriad's every third segment spits armour-eating acid instead). A hit
+    that hang one behind another and swing round after it, never bending
+    sharply enough to fold back through themselves, each with its own
+    health and guns that turn on their own (a pair of little guns that
+    shred infantry and barely scratch armour; a Great Myriad's every third
+    segment spits armour-eating acid instead). A hit
     on the head takes off the last segment instead while there are any, so
     a myriad gets shorter rather than dying; the segments behind a dead one
     close up. (Death throes, where each segment that dies fires one weak
