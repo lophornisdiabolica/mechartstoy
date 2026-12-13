@@ -54,8 +54,10 @@ reads the battle, so its decisions take effect next tick.
   Railhead's trains and track layers have none: `railhead.ts` drives them
   along the line. When the offensive counts whether a team fields enough of
   its army to attack, segments don't count as units (they go with their
-  front), and trains count for nothing, neither units nor strength (they
-  can't leave their track), and are never on an attack's roster.
+  front). Trains are never on an attack's roster (they can't leave their
+  track), but they push up their line anyway, so they count toward
+  whether the team is ready: their strength, and as many units as the cap
+  room they take.
   Engineers put up nothing on track their side or an ally has planned
   (`Tracks.crosses`, checked in `engineers.ts` buildAt).
 - **When to attack** (`game/offensive.ts`). With the default *readiness*
