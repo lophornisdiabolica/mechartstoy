@@ -45,6 +45,8 @@ export interface ModelRig {
    * while one is under way, and with 1 when it's over.
    */
   strike?(k: number, style: MeleeDef['style']): void;
+  /** Segments (see game/segments.ts): the neck reaching into the piece in front, turned and pitched toward it (Segment.bend, lift). */
+  neck?: THREE.Object3D;
   /** Orient the whole model along its velocity (projectiles). Build these facing +z. */
   faceVelocity?: boolean;
   /** Aircraft: lean into turns, this many radians of roll per radian a second of turning (planes most). */

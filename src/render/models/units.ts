@@ -1524,12 +1524,17 @@ function myriadPiece(faction: number, size: number, head: boolean, extra?: (body
       feeler.rotation.set(0, -side * 0.45, 0.35);
       body.add(feeler);
     }
-  } else {
-    body.add(box(0.45 * k, 0.16 * k, 0.42 * k, CHITIN, 0.625 * k, 0.02 * k, 0)); // the neck, into the piece ahead
-    for (const x of [0.55, 0.72]) body.add(box(0.06 * k, 0.2 * k, 0.48 * k, DARK, x * k, 0.02 * k, 0)); // its ribs
+  }
+  // The neck, reaching into the piece ahead from a hinge at the front of this one, turned toward it as the body bends.
+  const neck = new THREE.Group();
+  if (!head) {
+    neck.position.set(0.42 * k, 0.02 * k, 0);
+    neck.add(box(0.5 * k, 0.16 * k, 0.42 * k, CHITIN, 0.205 * k, 0, 0));
+    for (const x of [0.13, 0.3]) neck.add(box(0.06 * k, 0.2 * k, 0.48 * k, DARK, x * k, 0, 0)); // its ribs
+    body.add(neck);
   }
   extra?.(body, primary, secondary);
-  return { root, body };
+  return { root, body, neck: head ? undefined : neck };
 }
 
 registerModel('myriadHead', (faction) => {
@@ -1544,18 +1549,18 @@ registerModel('greatMyriadHead', (faction) => {
   return setRig(root, { ...spiderLegs(body, 1, 0.7, 0.65, 0.55, 0.1), ...mounted('greatMyriadHead', root, null) });
 });
 registerModel('myriadSegment', (faction) => {
-  const { root, body } = myriadPiece(faction, 1, false, (b) => {
+  const { root, body, neck } = myriadPiece(faction, 1, false, (b) => {
     for (const side of [-1, 1]) b.add(box(0.3, 0.05, 0.05, DARK, 0.2, 0.2, side * 0.2)); // the little guns
   });
-  return setRig(root, { ...spiderLegs(body, 2, 0.55, 0.45, 0.42, 0.07), ...mounted('myriadSegment', root, null) });
+  return setRig(root, { ...spiderLegs(body, 2, 0.55, 0.45, 0.42, 0.07), neck, ...mounted('myriadSegment', root, null) });
 });
 registerModel('myriadSpitter', (faction) => {
-  const { root, body } = myriadPiece(faction, 1.05, false, (b) => {
+  const { root, body, neck } = myriadPiece(faction, 1.05, false, (b) => {
     const sac = cylinder(0.22, 0.28, 0.35, 8, 0x8fbf3a, 0, 0.42, 0); // the acid sac
     b.add(sac);
     b.add(box(0.25, 0.08, 0.08, DARK, 0.125, 0.64, 0)); // its nozzle
   });
-  return setRig(root, { ...spiderLegs(body, 2, 0.55, 0.48, 0.44, 0.07), ...mounted('myriadSpitter', root, null) });
+  return setRig(root, { ...spiderLegs(body, 2, 0.55, 0.48, 0.44, 0.07), neck, ...mounted('myriadSpitter', root, null) });
 });
 registerModel('wormKingHead', (faction) => {
   const { root, body } = myriadPiece(faction, 2.3, true, (b, primary, secondary) => {
@@ -1566,10 +1571,85 @@ registerModel('wormKingHead', (faction) => {
   return setRig(root, { ...spiderLegs(body, 2, 1.6, 1.1, 0.95, 0.16), ...mounted('wormKingHead', root, null) });
 });
 registerModel('wormSegment', (faction) => {
-  const { root, body } = myriadPiece(faction, 2.0, false, (b) => {
+  const { root, body, neck } = myriadPiece(faction, 2.0, false, (b) => {
     for (const side of [-1, 1]) b.add(box(0.5, 0.1, 0.1, DARK, 0.15, 0.32, side * 0.6)); // flank guns
   });
-  return setRig(root, { ...spiderLegs(body, 2, 1.0, 0.95, 0.84, 0.14), ...mounted('wormSegment', root, null) });
+  return setRig(root, { ...spiderLegs(body, 2, 1.0, 0.95, 0.84, 0.14), neck, ...mounted('wormSegment', root, null) });
+});
+
+// Myriad's Carapace: a trilobite. A broad, flat shield of a head with a raised middle ridge, eyes on top and swept-back
+// cheek spines, and a short body of plates that narrow toward the tail. Each plate is a raised ridge down the middle
+// between ribbed side lobes ending in a little backward spike, and reaches forward under the plate ahead, so the body
+// reads as one shell.
+function carapacePlate(body: THREE.Group, primary: number, secondary: number, width: number, length: number, h: number) {
+  body.add(box(length, h, width * 0.8, CHITIN, 0, 0, 0));
+  body.add(box(length * 1.15, h * 0.5, width, primary, 0.05 * length, h * 0.55, 0)); // the plate, out over the legs
+  body.add(box(length * 1.2, h * 0.6, width * 0.32, secondary, 0.05 * length, h * 0.75, 0)); // the middle ridge
+  for (const side of [-1, 1]) {
+    body.add(box(0.06 * length, h * 0.52, width * 0.3, DARK, -0.15 * length, h * 0.6, side * width * 0.32)); // a rib across the side lobe
+    body.add(box(length * 0.5, h * 0.3, 0.1 * width, primary, -0.45 * length, h * 0.55, side * width * 0.47)); // the side spike, swept back
+  }
+  // Reaching forward under the plate ahead, from a hinge at this one's front, turned toward it as the body bends.
+  const neck = new THREE.Group();
+  neck.position.set(0.4 * length, h * 0.35, 0);
+  neck.add(box(length * 0.55, h * 0.45, width * 0.6, CHITIN, 0.25 * length, 0, 0));
+  body.add(neck);
+  return neck;
+}
+registerModel('carapaceHead', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 0.45;
+  root.add(body);
+  body.add(box(1.3, 0.32, 2.0, CHITIN, 0, 0, 0));
+  body.add(box(1.4, 0.18, 2.6, primary, 0, 0.22, 0)); // the shield
+  body.add(box(0.5, 0.18, 2.2, primary, 0.8, 0.18, 0)); // its rounded front
+  body.add(box(0.3, 0.16, 1.5, primary, 1.15, 0.12, 0));
+  body.add(box(0.36, 0.1, 1.54, secondary, 1.24, 0.06, 0)); // the jaw edge it rams with
+  body.add(box(1.1, 0.3, 0.8, secondary, 0.25, 0.4, 0)); // the raised middle
+  for (const side of [-1, 1]) {
+    body.add(box(0.2, 0.18, 0.2, 0xffc040, 0.3, 0.5, side * 0.45)); // eyes
+    body.add(box(1.2, 0.12, 0.14, primary, -0.8, 0.22, side * 1.25)); // cheek spines, swept back
+  }
+  return setRig(root, { ...spiderLegs(body, 2, 0.8, 0.9, 0.45, 0.1), ...mounted('carapaceHead', root, null) });
+});
+for (const [id, width, length, h, legs] of [
+  ['carapaceSegment', 2.0, 0.95, 0.3, 0.42],
+  ['carapaceMid', 1.55, 0.85, 0.27, 0.38],
+  ['carapaceTail', 1.05, 0.75, 0.24, 0.33],
+] as const) {
+  registerModel(id, (faction) => {
+    const { primary, secondary } = factionColors(faction);
+    const root = new THREE.Group();
+    const body = new THREE.Group();
+    body.position.y = legs;
+    root.add(body);
+    const neck = carapacePlate(body, primary, secondary, width, length, h);
+    if (id === 'carapaceTail') body.add(box(0.7, 0.08, 0.1, DARK, -0.6, h * 0.6, 0)); // the tail spine
+    return setRig(root, { neck, ...spiderLegs(body, 1, length * 0.7, width * 0.35, legs, 0.07), ...mounted(id, root, null) });
+  });
+}
+
+// Myriad's Skitter Tank: a battle tank's turret on a low armoured body carried on six jointed legs.
+registerModel('skitterTank', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 0.85;
+  root.add(body);
+  body.add(box(1.7, 0.45, 1.3, CHITIN, 0, 0, 0));
+  body.add(box(1.8, 0.16, 1.45, primary, 0, 0.29, 0)); // the deck plate
+  body.add(box(0.3, 0.3, 1.0, secondary, 0.95, -0.02, 0)); // the prow
+  for (const side of [-1, 1]) body.add(box(1.2, 0.12, 0.08, secondary, -0.1, 0.05, side * 0.68)); // flank seams
+  const turret = new THREE.Group();
+  turret.position.set(-0.1, 0.37, 0);
+  turret.add(box(0.9, 0.36, 0.8, primary, 0, 0.18, 0));
+  turret.add(box(0.5, 0.1, 0.6, secondary, -0.15, 0.41, 0));
+  const gun = barrelPivot('skitterTank', turret);
+  gun.add(box(1.0, 0.12, 0.12, DARK, 0.5, 0, 0));
+  body.add(turret);
+  return setRig(root, { turret, ...spiderLegs(body, 3, 1.4, 0.55, 0.85, 0.13), ...mounted('skitterTank', root, turret, [gun]) });
 });
 
 // Tempest: an arc tank with coils round its projector, the hose truck, and the Thunderhead.

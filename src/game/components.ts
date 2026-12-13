@@ -723,5 +723,12 @@ export const Chain = defineComponent<Chain>('Chain');
 /** One segment of a segmented unit (see segments.ts): the front it follows. It has no AI of its own. */
 export interface Segment {
   head: Entity;
+  /**
+   * How far the piece in front is turned from this one (radians, + to its
+   * left) and how far above it it stands (as a slope angle): for drawing the
+   * neck between them (see render/entityView.ts).
+   */
+  bend: number;
+  lift: number;
 }
 export const Segment = defineComponent<Segment>('Segment');

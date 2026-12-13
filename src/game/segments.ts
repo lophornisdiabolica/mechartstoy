@@ -1,5 +1,5 @@
 import { Entity, System, World } from '../core/ecs';
-import { Ai, Chain, Health, Mover, Segment, Transform, Unit } from './components';
+import { Ai, Chain, Hacked, Health, Mover, Segment, Transform, Unit } from './components';
 import { SimContext } from './context';
 import { UnitDef, UnitId } from './units';
 import { spawnUnit } from './spawn';
@@ -20,7 +20,9 @@ import * as D from '../core/dmath';
  * segments start bunched up where it was made and pay out behind it as it
  * moves off.
  *
- * When a segment dies, the ones behind close up. A front with `shed`
+ * When a creature's segment in the middle dies, it splits there: the
+ * segments behind the gap go on as a unit of their own, the first of them
+ * leading (see split). A train's cars close up instead. A front with `shed`
  * passes its hits to the last segment while it has one, so a myriad gets
  * shorter instead of dying; without it, the segments stop where they are
  * once the front is gone and fight on where they stand.
@@ -49,7 +51,7 @@ export function spawnSegments(world: World, ctx: SimContext, head: Entity, def: 
     const e = spawnUnit(world, ctx, car, faction, t.x, t.z, squad, true);
     world.remove(e, Ai);
     world.req(e, Transform).heading = t.heading;
-    world.add(e, Segment, { head });
+    world.add(e, Segment, { head, bend: 0, lift: 0 });
     segs.push(e);
   }
   world.add(head, Chain, { segs, trail: [t.x, t.z], spacing: chain.spacing, shed: chain.shed === true, track: chain.track === true });
@@ -78,11 +80,17 @@ export function segmentSystem(_ctx: SimContext): System {
       for (const head of world.query(Chain, Transform)) {
         const c = world.req(head, Chain);
         const ht = world.req(head, Transform);
-        // Drop the dead; the rest close up.
-        for (let k = c.segs.length - 1; k >= 0; k--) {
-          const s = c.segs[k];
-          if (!world.isAlive(s) || (world.get(s, Health)?.hp ?? 0) <= 0) c.segs.splice(k, 1);
+        // A creature broken in the middle splits there: what's behind the gap goes off as a unit of its own.
+        // A train (or a creature lost at its tail) just closes up.
+        const dead = (s: Entity) => !world.isAlive(s) || (world.get(s, Health)?.hp ?? 0) <= 0;
+        if (!c.track) {
+          const gap = c.segs.findIndex(dead);
+          if (gap >= 0 && gap < c.segs.length - 1) {
+            const rest = c.segs.splice(gap).slice(1).filter((s) => !dead(s));
+            if (rest.length > 0) split(world, head, c, rest);
+          }
         }
+        for (let k = c.segs.length - 1; k >= 0; k--) if (dead(c.segs[k])) c.segs.splice(k, 1);
         if ((world.get(head, Health)?.hp ?? 0) <= 0) {
           // The front is gone: what's left stops where it is.
           for (const s of c.segs) if (world.isAlive(s)) world.remove(s, Segment);
@@ -98,6 +106,28 @@ export function segmentSystem(_ctx: SimContext): System {
       }
     },
   };
+}
+
+/**
+ * Make `rest`, the segments behind a break, a unit of their own: the first
+ * becomes a front, with a mind like the old front's (same squad, so the
+ * same orders), and the others follow it. It keeps the old front's rules
+ * (shedding hits on to its last segment). It came off a unit already paid
+ * for, so it costs nothing against the cap (segments' capCost is 0).
+ */
+function split(world: World, head: Entity, c: Chain, rest: Entity[]): void {
+  const front = rest[0];
+  world.remove(front, Segment);
+  const ai = world.get(head, Ai);
+  if (ai) world.add(front, Ai, { ...ai, threat: null, escort: null, roleCheckAt: 0 });
+  // Broken off a hacked unit: it goes home when the rest does, with a mind like the front's.
+  const hacked = world.get(head, Hacked);
+  if (hacked) world.add(front, Hacked, { ...hacked, ai: hacked.ai ? { ...hacked.ai, threat: null, escort: null } : null });
+  const t = world.req(front, Transform);
+  if (rest.length > 1) {
+    for (const s of rest.slice(1)) world.req(s, Segment).head = front;
+    world.add(front, Chain, { segs: rest.slice(1), trail: [t.x, t.z], spacing: c.spacing, shed: c.shed, track: false });
+  }
 }
 
 /** Put the front's position on its trail when it has moved far enough, and forget what's further back than the line reaches. */
@@ -190,6 +220,8 @@ function trail(world: World, c: Chain, ht: Transform, step: number): void {
   // Straight back from the piece in front: behind the head's facing, then along the line.
   let bx = -D.cos(ht.heading);
   let bz = D.sin(ht.heading);
+  let aheadHeading = ht.heading;
+  let aheadY = ht.y;
   for (const s of c.segs) {
     const t = world.req(s, Transform);
     let dx = t.x - ax;
@@ -230,6 +262,9 @@ function trail(world: World, c: Chain, ht: Transform, step: number): void {
       bx = -fx / f;
       bz = -fz / f;
     }
+    bent(world, s, t, aheadHeading, aheadY, c.spacing);
+    aheadHeading = t.heading;
+    aheadY = t.y;
     ax = t.x;
     az = t.z;
     const mover = world.get(s, Mover);
@@ -240,6 +275,17 @@ function trail(world: World, c: Chain, ht: Transform, step: number): void {
   }
 }
 
+/** Note how the piece in front sits from this one, for drawing the neck between them (Segment.bend, lift). */
+function bent(world: World, s: Entity, t: Transform, aheadHeading: number, aheadY: number, spacing: number): void {
+  const seg = world.get(s, Segment);
+  if (!seg) return;
+  let d = aheadHeading - t.heading;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  seg.bend = d;
+  seg.lift = D.atan2(aheadY - t.y, spacing);
+}
+
 /** Whether `e` is a segment (it moves with its front and has no orders of its own). */
 export function isSegment(world: World, e: Entity): boolean {
   return world.has(e, Segment);
@@ -248,4 +294,10 @@ export function isSegment(world: World, e: Entity): boolean {
 /** The front of a segment's unit, or the entity itself. */
 export function frontOf(world: World, e: Entity): Entity {
   return world.get(e, Segment)?.head ?? e;
+}
+
+/** A unit's whole body: the entity and, for a front, its segments (alive ones, front to back). */
+export function bodyOf(world: World, e: Entity): Entity[] {
+  const c = world.get(e, Chain);
+  return c ? [e, ...c.segs.filter((s) => world.isAlive(s))] : [e];
 }

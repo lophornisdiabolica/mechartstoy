@@ -44,8 +44,13 @@ reads the battle, so its decisions take effect next tick.
   frontline is that near it; otherwise it flies over the nearest of them,
   so it can't drift off alone to circle the enemy base.
   They fight only what they pass. A myriad lying across water as a body
-  bridge has its AI put away until it gets up (`myriad.ts`), a
-  segmented unit's segments never have any (`segments.ts`), and
+  bridge has its AI put away until it gets up (`myriad.ts`), and a
+  segmented unit's segments never have any (`segments.ts`); one broken
+  off in the middle leads the rest with a copy of its old front's mind
+  (same squad, so the same orders). A unit with `UnitDef.circles` (the
+  Great Myriad, the Worm King) doesn't stop at range in a fight but
+  circles its target like an aircraft, so its body sweeps round and every
+  segment's guns bear.
   Railhead's trains and track layers have none: `railhead.ts` drives them
   along the line. When the offensive counts whether a team fields enough of
   its army to attack, segments don't count as units (they go with their
