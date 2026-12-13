@@ -16,6 +16,23 @@ history, not a baseline.
 
 ---
 
+### 2026-12-13 · Railhead forking track, Myriad rope bodies (branches `-uztqxr-railhead`, `-uztqxr-myriad`, PRs #161, #162) · cloud · 189 battles
+
+`npm run sims -- --latin --only 1v1 --involving <doctrine> --workers 4` (27 battles each; `--offset 10000` for the second seed set). Win rates are of decided battles.
+
+| Railhead version | Seeds | Won | Undecided |
+| --- | --- | --- | --- |
+| Before (41c65a0, separate lines) | 0 | 52% | 6 |
+| Before (41c65a0) | 10000 | 43% | 6 |
+| Branches share track up to wherever they part | 0 | 18% | 5 |
+| Same | 10000 | 24% | 2 |
+| Same, no sharing at all | 0 | 45% | 5 |
+| Sharing only up to 40% of the line (shipped) | 0 | 36% | 5 |
+
+Sharing a long way puts every train on one track at the front, like the old single line. Shipped the 40% cap: forks near the yard, separate tracks where the fighting is.
+
+Myriad (rope-hung segments that never fold, segment guns that turn on their own, tighter spacing): 42% before, **63%** after (seeds 0, all 27 decided). Strong but watchable; the segments no longer turn their bodies away to aim. A PC full-batch `--latin` should confirm both.
+
 ### 2026-12-11 · Railhead rework (branch `-uztqxr-railhead`, PR #162) · cloud · ~135 battles
 `--latin --only 1v1 --involving railhead` (27 battles each): win rate of decided battles, then how many ran to 60 min.
 Old Railhead on today's main (5041a71): 24, 2 of 27 undecided. Several lines, layers that pick a safe line, trains that back off to mend and switch lines (4a8f342): 45, 7 undecided. Mending at half pace, never under fire: 35, 7. Trains out of attack strength, escort 20: 50, 7. Main line into the enemy base (41c65a0): 52, 6.
