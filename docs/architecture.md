@@ -129,7 +129,7 @@ src/
     scrap.ts, wreckage.ts, craters.ts, bridges.ts   things that change the map in battle
     fire.ts, frost.ts, smoke.ts, shields.ts, hacking.ts, windup.ts, alternate.ts   doctrine mechanics
     pointDefence.ts, magazines.ts   shared wave 4 mechanics: shooting down shells; ground ammo and resupply
-    segments.ts      segmented units: a front and a line of segments that follow its path (Myriad, Railhead)
+    segments.ts      segmented units: a front and a line of segments that hang behind it (Myriad) or keep to its path (Railhead)
     beams.ts         Lumen's beams that build up on one target
     hive.ts, nomad.ts, zenith.ts, mirage.ts, lodestar.ts, leviathan.ts, verdant.ts, corsair.ts, salvage.ts (Patchwork), myriad.ts  one doctrine each
     tides.ts, flood.ts, ice.ts, rail.ts, wildfire.ts, traits.ts   map traits in battle
