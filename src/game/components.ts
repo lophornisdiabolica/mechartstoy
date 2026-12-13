@@ -601,6 +601,8 @@ export interface Falling {
   radius: number;
   /** The crater it leaves where it comes down (a super unit; see craters.ts). */
   crater?: { radius: number; depth: number };
+  /** How fast it sinks, world units per second, if not as a plane or a helicopter does (a glider: see UnitDef.glides). */
+  sink?: number;
 }
 export const Falling = defineComponent<Falling>('Falling');
 

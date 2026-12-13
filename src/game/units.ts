@@ -342,6 +342,13 @@ export interface UnitDef {
   explodes?: { damage: number; radius: number };
   /** A plane: it can't hover, so it never stops (see Mover.cruise), and attacks in runs over its target. */
   fixedWing?: boolean;
+  /**
+   * Shot down, it glides on a long way before it hits the ground, like a
+   * stricken plane: forward at this speed, sinking slowly (see
+   * systems/death.ts), for an aircraft that flies like a helicopter but is
+   * built as a plane (Tempest's Thunderhead).
+   */
+  glides?: number;
   /** Trigger pulls before it flies home to rearm (see the Ammo component). */
   ammo?: number;
   /**
@@ -2177,15 +2184,17 @@ export const UNIT_DEFS = {
     move: 'climber',
     role: 'frontline',
     model: 'skitterTank',
-    hp: 235,
-    armor: 8,
-    speed: 2.7,
+    hp: 150,
+    armor: 5,
+    speed: 2.9,
     turnRate: 2.2,
-    radius: 1.1,
+    radius: 0.85,
     sight: 16,
     turret: true,
     turretTurnRate: 2,
-    weapon: weapon({ name: 'Cannon', range: 14, damage: 28, cooldown: 2.6, projectile: 'shell', speed: 36, splash: 0.5, spread: 0.05, muzzleHeight: 1.3, pierce: 0.2 }),
+    weapon: weapon({ name: 'Cannon', range: 14, damage: 22, cooldown: 2.6, projectile: 'shell', speed: 36, splash: 0.5, spread: 0.05, muzzleHeight: 1.0, pierce: 0.2 }),
+    // Small and cheap: Myriad's plain workhorse, weaker than a battle tank, so its long creatures are the stars.
+    capCost: 0.7,
     wreckTime: 20,
     siege: false,
   },
@@ -2197,15 +2206,15 @@ export const UNIT_DEFS = {
     move: 'amphibious',
     role: 'frontline',
     model: 'myriadHead',
-    hp: 220,
-    armor: 7,
+    hp: 320,
+    armor: 9,
     speed: 2.5,
     turnRate: 1.8,
     radius: 0.9,
     sight: 18,
     turret: false,
     turretTurnRate: 1.8,
-    weapon: weapon({ name: 'Heavy mandible cannon', range: 14, damage: 48, cooldown: 3.2, projectile: 'shell', speed: 36, splash: 0.7, spread: 0.06, muzzleHeight: 0.9, pierce: 0.3 }),
+    weapon: weapon({ name: 'Heavy mandible cannon', range: 14, damage: 70, cooldown: 2.8, projectile: 'shell', speed: 36, splash: 0.7, spread: 0.06, muzzleHeight: 0.9, pierce: 0.3 }),
     circles: true,
     chain: { cars: ['myriadSegment', 'myriadSegment', 'myriadMortar'], count: 6, spacing: 1.25, shed: true, bridges: true },
     capCost: 2.5,
@@ -2220,8 +2229,8 @@ export const UNIT_DEFS = {
     move: 'amphibious',
     role: 'frontline',
     model: 'myriadSegment',
-    hp: 55,
-    armor: 4,
+    hp: 85,
+    armor: 6,
     speed: 2.9,
     turnRate: 3,
     radius: 0.65,
@@ -2230,7 +2239,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 3,
     // A pair of little guns on each segment's back: good against infantry, a scratch on armour.
-    weapon: weapon({ name: 'Segment guns', range: 11, damage: 5, cooldown: 1.2, burst: 2, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 0.9 }),
+    weapon: weapon({ name: 'Segment guns', range: 11, damage: 7, cooldown: 1.2, burst: 2, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 0.9 }),
     capCost: 0,
     wreckTime: 6,
     siege: false,
@@ -2243,8 +2252,8 @@ export const UNIT_DEFS = {
     move: 'amphibious',
     role: 'frontline',
     model: 'myriadMortar',
-    hp: 70,
-    armor: 5,
+    hp: 100,
+    armor: 7,
     speed: 2.9,
     turnRate: 3,
     radius: 0.7,
@@ -2253,7 +2262,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 3,
     // A Myriad's every third segment carries a mortar on its back, lobbing shells over its own line.
-    weapon: weapon({ name: 'Back mortar', range: 13, minRange: 3, damage: 18, cooldown: 3, projectile: 'shell', speed: 24, splash: 0.9, spread: 0.08, arc: true, muzzleHeight: 1.2, pierce: 0.3 }),
+    weapon: weapon({ name: 'Back mortar', range: 13, minRange: 3, damage: 28, cooldown: 3, projectile: 'shell', speed: 24, splash: 0.9, spread: 0.08, arc: true, muzzleHeight: 1.2, pierce: 0.3 }),
     capCost: 0,
     wreckTime: 6,
     siege: false,
@@ -2586,6 +2595,7 @@ export const UNIT_DEFS = {
     weapon: weapon({ name: 'Lightning', range: 14, damage: 40, cooldown: 3.2, projectile: 'beam', speed: 120, spread: 0.02, muzzleHeight: 1, arcs: { jumps: 3, reach: 5, wet: 11, falloff: 0.75 } }),
     rains: { radius: 7, rate: 1.2 },
     keepsUp: 14,
+    glides: 3.2,
     wreckTime: 20,
     siege: true,
   },

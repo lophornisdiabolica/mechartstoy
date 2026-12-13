@@ -532,7 +532,8 @@ A map style re-roll gives most maps a trait or two (the link key is
     machine-gun trucks, reach it) that strikes with lightning jumping up
     to 3 times. It keeps with the army: it only goes after a target while
     some of its side's ground army is within 14 of it, and otherwise flies
-    over the nearest of them.
+    over the nearest of them. Shot down, it glides on for about 20 units,
+    sinking slowly, before it crashes.
   - *Salvo:* missiles (`game/salvo.ts`), in Vermilion Command colours. Its
     launcher trucks (240 hp) raise a box of three rails into the sky and
     fire three missiles at anything 6 to 30 units off. A missile is a small
@@ -589,6 +590,13 @@ A map style re-roll gives most maps a trait or two (the link key is
     move over to another line); trains on lines that share track keep
     clear of each other on the shared part. A troop car lets off a squad of four
     riflemen every 45 seconds while its train stands at the railhead.
+    Its network grows as the battle goes: once no line leads to a side
+    still in the battle, a new line forks off its track where it comes
+    nearest the nearest enemy base left and runs on there past the beaten
+    side's ground, and a line whose railhead has been held for 90 seconds
+    gets a flank line, forking off halfway back and going round (kept 14
+    units clear of where it's held) to the same place, at most six lines
+    a yard. Lines to a beaten side's base are laid no further.
     Shells and blasts bursting on enemy track wear it down, and a length
     that's worn through is gone: trains stop at the break and the layers
     go back to lay it again. Its engineers build nothing on track it has

@@ -29,6 +29,15 @@ import * as D from '../core/dmath';
  * STEP long, takes LAY seconds, and lies along the ground under it, end to
  * end and across.
  *
+ * The network grows as the battle goes (see grow): once no line leads to
+ * a side still in the battle, a new line forks off the network where it
+ * comes nearest the nearest enemy base left and runs on past whatever has
+ * been beaten; and a line whose railhead has been held for STALL seconds
+ * gets a flank line forking off it halfway back and going round to the
+ * same goal, so trains can fight at more than one place at the front.
+ * Lines to a beaten side's base are laid no further, and trains take them
+ * last.
+ *
  * Trains (UnitDef.rides) come out of the yard like any unit and are put on
  * the start of the line with fewest trains once it's clear; they have no
  * AI, and it and its cars sit on the rails, lying as the track lies. A train runs out to the railhead (the end of the laid track, or the
@@ -85,6 +94,14 @@ const ROUND = [3, 1.5, 0.75];
 const AHEAD = 3;
 /** Layers kept per yard, and seconds before a lost one is replaced. */
 const LAYERS = 3;
+/** Seconds between a yard's looks at whether its network needs another line, and the most lines a yard keeps (see grow). */
+const REPLAN = 10;
+const MOST_LINES = 6;
+/** A line whose railhead hasn't moved on for this long is stalled, and gets a flank line forking off it this far back along the way to its railhead, kept round the railhead (see branch). */
+const STALL = 90;
+const FLANK_BACK = 0.5;
+const FLANK_WIDE = 14;
+const FLANK_COST = 6;
 const REPLACE = 25;
 /** A train backs to the yard below this share of its health, mends this share of each part's health a second there (only with no enemy within DANGER of it), and goes out again at RETURN. */
 const RETREAT = 0.4;
@@ -117,6 +134,14 @@ interface Line {
   most: number;
   /** The yard's other lines this one shares track with from the start (it forks off them), and how far along they part. */
   shares: Map<Line, number>;
+  /** Where it's going, and the side whose base that is (-1 for an outpost). */
+  goal: { x: number; z: number };
+  target: number;
+  /** Its first gap when last looked at, and since when it's been there (see grow). */
+  gap: number;
+  since: number;
+  /** A flank line has gone round it already. */
+  flanked: boolean;
 }
 
 /** A layer's work: a piece of a line. */
@@ -135,6 +160,8 @@ interface Yard {
   job: Map<Entity, Job>;
   work: Map<Entity, number>;
   nextLayer: number;
+  /** When it next looks at whether its network needs another line (see grow). */
+  nextLook: number;
 }
 
 interface Train {
@@ -249,9 +276,11 @@ export function railheadSystem(ctx: SimContext): System {
             job: new Map(),
             work: new Map(),
             nextLayer: 0,
+            nextLook: world.time + REPLAN,
           });
         }
         for (const yard of tracks.yards) layers(world, ctx, yard, trains, step);
+        for (const yard of tracks.yards) grow(world, ctx, yard);
         for (let k = waiting.length - 1; k >= 0; k--) {
           const e = waiting[k];
           if (!world.isAlive(waiting[k]) || (world.get(e, Health)?.hp ?? 0) <= 0) {
@@ -285,10 +314,10 @@ export function railheadSystem(ctx: SimContext): System {
 function plan(world: World, ctx: SimContext, yard: Entity): Line[] {
   const faction = world.req(yard, Faction).id;
   const yt = world.req(yard, Transform);
-  let goal: { x: number; z: number } | null = null;
+  let goal: { x: number; z: number; faction: number } | null = null;
   let best = Infinity;
   for (const site of ctx.field.baseSites) {
-    if (!ctx.sides.hostile(faction, site.faction)) continue;
+    if (!ctx.sides.hostile(faction, site.faction) || ctx.sides.eliminated[site.faction]) continue;
     const d = D.hypot(site.x - yt.x, site.z - yt.z);
     if (d < best) {
       best = d;
@@ -311,7 +340,7 @@ function plan(world: World, ctx: SimContext, yard: Entity): Line[] {
       };
   const main = track(ctx, start, goal);
   if (!main) return [];
-  const lines = [lineOf(faction, yard, main, REACH)];
+  const lines = [lineOf(faction, yard, main, REACH, goal, goal.faction)];
   const posts = ctx.outposts
     .filter((o) => o.owner !== faction && !(o.owner >= 0 && ctx.sides.allied(o.owner, faction)))
     .map((o) => ({ o, d: D.hypot(o.x - start.x, o.z - start.z) }))
@@ -352,10 +381,36 @@ function plan(world: World, ctx: SimContext, yard: Entity): Line[] {
       };
       pieces = nav.fitsAt(off.x, off.z, 1) ? track(ctx, off, o) : direct;
     }
-    if (pieces) lines.push(lineOf(faction, yard, pieces, 1));
+    if (pieces) lines.push(lineOf(faction, yard, pieces, 1, o, -1));
   }
-  // How much track each pair of the yard's lines share from the start.
+  linkShares(lines);
+  return lines;
+}
+
+function lineOf(faction: number, yard: Entity, pieces: Piece[], reach: number, goal: { x: number; z: number }, target: number): Line {
+  return {
+    faction,
+    yard,
+    pieces,
+    most: Math.max(4, Math.floor(pieces.length * reach)),
+    shares: new Map(),
+    goal: { x: goal.x, z: goal.z },
+    target,
+    gap: -1,
+    since: 0,
+    flanked: false,
+  };
+}
+
+/** Whether a line still leads anywhere worth going: to an outpost, or to the base of a side still in the battle. */
+function live(ctx: SimContext, line: Line): boolean {
+  return line.target < 0 || !ctx.sides.eliminated[line.target];
+}
+
+/** How much track each pair of a yard's lines share from the start (lines that fork off one another share the same pieces up to the fork). */
+function linkShares(lines: Line[]): void {
   for (const a of lines) {
+    a.shares.clear();
     for (const b of lines) {
       if (a === b) continue;
       let k = 0;
@@ -363,17 +418,111 @@ function plan(world: World, ctx: SimContext, yard: Entity): Line[] {
       if (k > 0) a.shares.set(b, k * STEP);
     }
   }
-  return lines;
 }
 
-function lineOf(faction: number, yard: Entity, pieces: Piece[], reach: number): Line {
-  return {
-    faction,
-    yard,
-    pieces,
-    most: Math.max(4, Math.floor(pieces.length * reach)),
-    shares: new Map(),
+/**
+ * Grow a yard's network as the battle goes. When no line leads to a side
+ * still in the battle (the bases they were laid to have fallen), a new
+ * line forks off the network where it comes nearest the nearest enemy
+ * base left, and runs on there past whatever has been beaten. And a line
+ * whose railhead hasn't moved on for STALL seconds gets a flank line: one
+ * that forks off it well back from the front and goes round to the same
+ * goal, keeping clear of where the line is held, so more than one train
+ * can fight at the front. At most MOST_LINES lines a yard, one new line a
+ * look.
+ */
+function grow(world: World, ctx: SimContext, yard: Yard): void {
+  if (world.time < yard.nextLook) return;
+  yard.nextLook = world.time + REPLAN;
+  if (!world.isAlive(yard.entity) || (world.get(yard.entity, Health)?.hp ?? 0) <= 0 || yard.lines.length >= MOST_LINES) return;
+  const add = (line: Line | null) => {
+    if (!line) return false;
+    yard.lines.push(line);
+    ctx.tracks.lines.push(line);
+    linkShares(yard.lines);
+    return true;
   };
+  if (!yard.lines.some((l) => l.target >= 0 && live(ctx, l))) {
+    const yt = world.req(yard.entity, Transform);
+    let site: { x: number; z: number; faction: number } | null = null;
+    let best = Infinity;
+    for (const b of ctx.field.baseSites) {
+      if (!ctx.sides.hostile(yard.faction, b.faction) || ctx.sides.eliminated[b.faction]) continue;
+      const d = D.hypot(b.x - yt.x, b.z - yt.z);
+      if (d < best) {
+        best = d;
+        site = b;
+      }
+    }
+    if (!site) return;
+    // Out of the network where its planned track comes nearest the base.
+    let from: Line | null = null;
+    let k = 0;
+    best = Infinity;
+    for (const l of yard.lines) {
+      for (let i = 0; i < l.most; i++) {
+        const d = D.hypot(l.pieces[i].x - site.x, l.pieces[i].z - site.z);
+        if (d < best) {
+          best = d;
+          from = l;
+          k = i;
+        }
+      }
+    }
+    if (from && add(branch(ctx, from, k, site, site.faction, null))) return;
+  }
+  for (const line of yard.lines) {
+    if (!live(ctx, line)) continue;
+    const gap = firstGap(ctx, line) ?? line.most;
+    if (gap !== line.gap) {
+      line.gap = gap;
+      line.since = world.time;
+      continue;
+    }
+    if (line.flanked || gap >= line.most || gap < 6 || world.time - line.since < STALL) continue;
+    line.flanked = true;
+    if (add(branch(ctx, line, Math.floor(gap * FLANK_BACK), line.goal, line.target, line.pieces[gap]))) return;
+  }
+}
+
+/**
+ * A new line that shares `from`'s track up to its piece `k` and forks off
+ * there to `goal`; with `avoid`, its route keeps round that point (the
+ * cells within FLANK_WIDE of it cost FLANK_COST more each to cross), and
+ * it's no line at all if it still comes within FLANK_WIDE / 2 of it.
+ */
+function branch(ctx: SimContext, from: Line, k: number, goal: { x: number; z: number }, target: number, avoid: { x: number; z: number } | null): Line | null {
+  const last = from.pieces[k];
+  const fork = {
+    x: last.x + (D.cos(last.heading) * last.len) / 2,
+    z: last.z - (D.sin(last.heading) * last.len) / 2,
+  };
+  const own = avoid ? avoiding(ctx, avoid, () => track(ctx, fork, goal)) : track(ctx, fork, goal);
+  if (!own || own.length < 4) return null;
+  if (avoid && own.some((p) => D.hypot(p.x - avoid.x, p.z - avoid.z) < FLANK_WIDE / 2)) return null;
+  return lineOf(from.faction, from.yard, [...from.pieces.slice(0, k + 1), ...own], 1, goal, target);
+}
+
+/** Run a route search with the cells round a point made dearer to cross (on the nav grid's hazard costs, put back after). */
+function avoiding<T>(ctx: SimContext, at: { x: number; z: number }, plan: () => T): T {
+  const nav = ctx.navs.for('tracked');
+  const hazard = nav.obstacles.hazard;
+  const [ci, cj] = nav.cellOf(at.x, at.z);
+  const r = Math.ceil(FLANK_WIDE / nav.cellSize);
+  const touched: number[] = [];
+  for (let j = Math.max(0, cj - r); j <= Math.min(nav.rows - 1, cj + r); j++) {
+    for (let i = Math.max(0, ci - r); i <= Math.min(nav.cols - 1, ci + r); i++) {
+      if ((i - ci) * (i - ci) + (j - cj) * (j - cj) > r * r) continue;
+      const c = j * nav.cols + i;
+      hazard[c] += FLANK_COST;
+      touched.push(c);
+    }
+  }
+  try {
+    return plan();
+  } finally {
+    for (const c of touched) hazard[c] -= FLANK_COST;
+  }
 }
 
 /**
@@ -467,6 +616,8 @@ function layers(world: World, ctx: SimContext, yard: Yard, trains: Train[], dt: 
   // Which lines can be worked on now: those with a gap whose next piece is clear of enemies, or covered by a train.
   const open = new Map<Line, number>();
   for (const line of yard.lines) {
+    // Nobody lays track to a beaten side's base (see grow).
+    if (!live(ctx, line)) continue;
     const gap = firstGap(ctx, line);
     if (gap === null) continue;
     const p = line.pieces[gap];
@@ -593,7 +744,8 @@ function board(world: World, ctx: SimContext, e: Entity, trains: Train[]): Train
   let fewest = Infinity;
   for (const l of ctx.tracks.lines) {
     if (l.faction !== faction || !roomAtStart(world, ctx, l, length, trains)) continue;
-    const n = trains.filter((t) => t.line === l).length;
+    // Lines to a beaten side's base last.
+    const n = trains.filter((t) => t.line === l).length + (live(ctx, l) ? 0 : 100);
     if (n < fewest) {
       fewest = n;
       line = l;
@@ -718,7 +870,7 @@ function run(world: World, ctx: SimContext, t: Train, trains: Train[], dt: numbe
       let fewest = Infinity;
       for (const l of ctx.tracks.lines) {
         if (l === t.line || l.yard !== t.line.yard || !roomAtStart(world, ctx, l, t.length, trains, t)) continue;
-        const n = trains.filter((o) => o.line === l).length;
+        const n = trains.filter((o) => o.line === l).length + (live(ctx, l) ? 0 : 100);
         if (n < fewest) {
           fewest = n;
           to = l;

@@ -91,4 +91,19 @@ describe('Tempest', () => {
     discharge(game.world, game.ctx, x, 0, { x, y: 2, z: 0 }, w, by);
     expect(hurt(far)).toBeGreaterThan(0);
   });
+
+  it('a shot-down Thunderhead glides on a long way before it crashes', async () => {
+    const { Falling } = await import('../src/game/components');
+    const { game, x } = setup();
+    const e = spawnUnit(game.world, game.ctx, UNIT_DEFS.thunderhead, 0, x, 0);
+    game.world.remove(e, Ai);
+    const t = game.world.req(e, Transform);
+    const x0 = t.x;
+    const z0 = t.z;
+    game.world.req(e, Health).hp = 0;
+    for (let i = 0; i < 3 * 30; i++) game.step(1 / 30);
+    // Still in the air after 3 seconds, and well on from where it was hit.
+    expect(game.world.has(e, Falling)).toBe(true);
+    expect(Math.hypot(t.x - x0, t.z - z0)).toBeGreaterThan(8);
+  });
 });

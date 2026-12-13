@@ -76,6 +76,8 @@ function towable(def: UnitDef, mass: number, falls: boolean): boolean {
 /** How fast a shot-down aircraft falls, world units per second; and a plane, which glides down. */
 const FALL_SPEED = 7;
 const GLIDE_SPEED = 3;
+/** How fast a glider (UnitDef.glides) sinks. */
+const GLIDER_SINK = 0.9;
 
 /**
  * Handles anything at 0 hp. Units become wrecks (or vanish); buildings are
@@ -118,8 +120,9 @@ export function deathSystem(ctx: SimContext): System {
           const mover = world.get(e, Mover);
           if (mover && MOVE_RULES[mover.move].flies) {
             const d = unit.def;
-            const speed = d.fixedWing ? d.speed * 0.8 : d.speed * 0.45;
-            world.add(e, Falling, { vx: D.cos(t.heading) * speed, vz: -D.sin(t.heading) * speed, spin: d.fixedWing ? 0 : ((e % 2) * 2 - 1) * (d.radius > 2 ? 0.3 : 2.5), damage: 15 + d.hp * 0.08, radius: 1.5 + d.radius, ...(crater ? { crater } : {}) });
+            const speed = d.glides ?? (d.fixedWing ? d.speed * 0.8 : d.speed * 0.45);
+            const plane = d.fixedWing || d.glides !== undefined;
+            world.add(e, Falling, { vx: D.cos(t.heading) * speed, vz: -D.sin(t.heading) * speed, spin: plane ? 0 : ((e % 2) * 2 - 1) * (d.radius > 2 ? 0.3 : 2.5), damage: 15 + d.hp * 0.08, radius: 1.5 + d.radius, ...(crater ? { crater } : {}), ...(d.glides !== undefined ? { sink: GLIDER_SINK } : {}) });
           }
           for (const c of [Unit, Health, Armed, Arsenal, Shield, Ai, Mover, Collider, Targetable, Ammo, Magazine, Cargo, Pinned, Boarder, Salvager]) world.remove(e, c);
           // Bits fly off as it goes (an aircraft's land where it comes down); the hulk keeps the rest.
@@ -181,7 +184,7 @@ export function wreckSystem(ctx?: SimContext): System {
           t.x += falling.vx * dt;
           t.z += falling.vz * dt;
           t.heading += falling.spin * dt;
-          g.offset = Math.max(0, g.offset - dt * (falling.spin === 0 ? GLIDE_SPEED : FALL_SPEED));
+          g.offset = Math.max(0, g.offset - dt * (falling.sink ?? (falling.spin === 0 ? GLIDE_SPEED : FALL_SPEED)));
           if (g.offset <= 0) {
             world.remove(e, Falling);
             if (ctx && wreck.mass) {

@@ -5,7 +5,7 @@ import { UNIT_DEFS, UnitDef, UnitId, WeaponDef } from './units';
 import { SimContext } from './context';
 import { AttackTiming, MAP_SIZES } from './settings';
 import { Sides } from './sides';
-import { armyCap } from './caps';
+import { armyCap, capCost } from './caps';
 import { CAPTURE_RADIUS, outpostBonus } from './outposts';
 import { hillOf, hillReach, hillTimeLeft, hillUrgency } from './hill';
 import { STYLES } from './commander/advice';
@@ -243,11 +243,13 @@ export class Offensive {
       if (world.has(e, Guard)) continue;
       const f = world.req(e, Faction).id;
       if (f < 0) continue;
-      // A train can't go anywhere off its track, so it's no part of an attack (see railhead.ts); a segment is part of its front's unit (segments.ts).
-      if (onRails(world, e)) continue;
       army[f] += fightingStrength(world, e);
-      // A missile is on its way already (see salvo.ts).
-      if (!world.has(e, Segment) && !world.req(e, Unit).def.warhead) count[f]++;
+      // A segment is part of its front's unit (segments.ts), and a missile is on its way already (see salvo.ts). A train
+      // can't go anywhere off its track, so it joins no attack (see railhead.ts), but it pushes up its line as far as it
+      // can anyway, so it counts toward whether the side is strong enough to attack: its strength, cars and all, and as
+      // many units as the cap room it takes.
+      if (world.has(e, Segment) || world.req(e, Unit).def.warhead) continue;
+      count[f] += onRails(world, e) ? capCost(world.req(e, Unit).def) : 1;
     }
     for (const [team, plan] of this.plans) {
       const members = sides.standing().filter((f) => sides.teams[f] === team);
