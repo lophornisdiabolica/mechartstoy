@@ -523,12 +523,12 @@ A map style re-roll gives most maps a trait or two (the link key is
     with a tesla coil on its back (an aircraft, so only anti-air reaches it) that strikes with
     lightning jumping up to 3 times.
   - *Salvo:* missiles (`game/salvo.ts`), in Vermilion Command colours. Its
-    launcher trucks (300 hp) raise a box of three rails into the sky and
+    launcher trucks (240 hp) raise a box of three rails into the sky and
     fire three missiles at anything 6 to 30 units off. A missile is a small
     one-way aircraft (28 hp, speed 6.5): it climbs from its rail to
     cruising height, flies at its target, following it if it moves, and
     9 units short pitches over and dives onto it nose first, bursting
-    there (70 damage, splash 2.2). Anything that shoots at aircraft can
+    there (60 damage, splash 2.2). Anything that shoots at aircraft can
     shoot it down, and one shot down comes down where it is and bursts at
     40%. One that flies 16 seconds without arriving bursts where it is.
     The factory makes battle tanks, launcher trucks, **payload walkers**

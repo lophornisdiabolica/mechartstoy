@@ -16,6 +16,18 @@ history, not a baseline.
 
 ---
 
+### 2026-12-13 · Salvo revision (branch `-uztqxr-salvo`, PR #164) · cloud · 54 battles
+
+`npm run sims -- --latin --only 1v1 --involving salvo --workers 4` (27 battles each), after slower diving missiles, three-missile launcher trucks at lower weight, the Payload Walker, more scout copters spotting, the Starfall's autocannon turret and the Missile Works silo:
+
+| Version | Won (of decided) | Undecided |
+| --- | --- | --- |
+| Before (12-09) | 28% | - |
+| Launcher trucks 300 hp, armour 5, warhead 70 | 75% | 1 |
+| Launcher trucks 240 hp, armour 4, warhead 60 (shipped) | 59% | 2 |
+
+Launcher trucks pile up from the middle of a battle on (a sixth of Salvo's army after 30 min), so their toughness is the lever. A PC full-batch `--latin` should confirm.
+
 ### 2026-12-13 · Railhead forking track, Myriad rope bodies (branches `-uztqxr-railhead`, `-uztqxr-myriad`, PRs #161, #162) · cloud · 189 battles
 
 `npm run sims -- --latin --only 1v1 --involving <doctrine> --workers 4` (27 battles each; `--offset 10000` for the second seed set). Win rates are of decided battles.
