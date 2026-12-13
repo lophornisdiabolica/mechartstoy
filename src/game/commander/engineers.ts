@@ -801,6 +801,8 @@ export class Engineers {
     const { field } = ctx;
     const nav = ctx.navs.land;
     if (!field.contains(x, z, 2) || field.isWater(x, z) || !nav.terrainAllowsAt(x, z) || !nav.fitsAt(x, z, def.radius) || field.nearBridge(x, z, def.radius + 1)) return null;
+    // Not on track the side (or an ally) has planned: Railhead's trains would run through it (see railhead.ts).
+    if (ctx.tracks.crosses(ctx, side, x, z, def.radius)) return null;
     if (!this.safe(world, ctx, side, x, z)) return null;
     if (this.seals(ctx, side, def, x, z)) return null;
     return { kind: 'build', def, x, z, heading, standX: x - dx * STAND_BACK, standZ: z - dz * STAND_BACK };

@@ -541,7 +541,11 @@ A map style re-roll gives most maps a trait or two (the link key is
     riflemen every 45 seconds while its train stands at the railhead.
     Shells and blasts bursting on enemy track wear it down, and a length
     that's worn through is gone: trains stop at the break and the layers
-    go back to lay it again. When a locomotive is destroyed its cars stay
+    go back to lay it again. Its engineers build nothing on track it has
+    planned (nor do its allies'), and a line doesn't round a corner through
+    a building; an enemy wall built across the line is a break too, which
+    trains stop short of and shoot, and the layers wait till it's down.
+    When a locomotive is destroyed its cars stay
     where they are and fight on. Tanks, flak tanks and scouts come from the
     factory. Super unit: the railway gun, a great gun (44 range) on the
     track, pushed by its own locomotive, its barrel lifting for range.

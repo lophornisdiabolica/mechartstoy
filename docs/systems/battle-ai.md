@@ -52,6 +52,8 @@ reads the battle, so its decisions take effect next tick.
   its army to attack, segments don't count as units (they go with their
   front), and trains count for nothing, neither units nor strength (they
   can't leave their track), and are never on an attack's roster.
+  Engineers put up nothing on track their side or an ally has planned
+  (`Tracks.crosses`, checked in `engineers.ts` buildAt).
 - **When to attack** (`game/offensive.ts`). With the default *readiness*
   timing, each team masses at home until it fields at least 70% of its unit
   cap and its army outweighs the defence at the enemy base (units and
