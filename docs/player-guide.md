@@ -544,8 +544,8 @@ A map style re-roll gives most maps a trait or two (the link key is
     nearest the nearest enemy base left and runs on there past the beaten
     side's ground, and a line whose railhead has been held for 90 seconds
     gets a flank line, forking off halfway back and going round (kept 14
-    units clear of where it's held) to the same place, at most six lines
-    a yard. Lines to a beaten side's base are laid no further.
+    units clear of where it's held) to the same place (two flank lines a
+    yard at most, none round a flank line), at most six lines a yard. Lines to a beaten side's base are laid no further.
     Shells and blasts bursting on enemy track wear it down, and a length
     that's worn through is gone: trains stop at the break and the layers
     go back to lay it again. Its engineers build nothing on track it has
