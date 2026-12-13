@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Entity, World } from '../core/ecs';
-import { Armed, Arsenal, Building, Collider, Construction, Faction, Nomad, Unit, Renderable, Tilt, Transform, Veiled, Wreck } from '../game/components';
+import { Armed, Arsenal, Building, Collider, Construction, Faction, Nomad, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment } from '../game/components';
 import { UNIT_DEFS, UnitDef } from '../game/units';
 import { hullMatrix, mountOf, turretYaw } from '../game/mounts';
 import { Batcher } from './batcher';
@@ -83,6 +83,8 @@ const HIDE_HOLD = 0.6;
 const FADE_OUT = 0.9;
 const FADE_IN = 0.25;
 
+/** How much of the turn and pitch to the piece in front a segment's neck takes (the piece in front's back plate meets it the rest of the way). */
+const NECK_TURN = 0.8;
 /** Seconds a melee blow takes to draw. */
 const STRIKE_TIME = 0.35;
 
@@ -343,6 +345,14 @@ export class EntityView {
         const tilted = obj.rotation.x !== 0 || obj.rotation.z !== 0;
         rig.turret.rotation.y = tilted && mountOf(w.req(e, Renderable).model) ? turretYaw(hullMatrix(obj.rotation.y, obj.rotation.z, obj.rotation.x, _m), armed.aim) : armed.aim - obj.rotation.y;
         if (rig.barrels) for (const b of rig.barrels) b.rotation.z = armed.elev;
+      }
+      // A segment's neck bends toward the piece in front of it.
+      if (rig?.neck) {
+        const seg = w.get(e, Segment);
+        if (seg) {
+          rig.neck.rotation.y = seg.bend * NECK_TURN;
+          rig.neck.rotation.z = seg.lift * NECK_TURN;
+        }
       }
       // Weapons on mounts of their own turn and pitch to their own aim.
       const arsenal = rig?.mounts ? w.get(e, Arsenal) : undefined;

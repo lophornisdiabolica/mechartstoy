@@ -65,7 +65,7 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
   patchwork:
     'Turning the dead into reinforcements. Its trucks tow every vehicle hulk they can reach back to the junkyard to be welded into scrap tanks, so a long, bloody fight feeds it and a quick one doesn\'t. Kill the trucks on the way home and the hulks go nowhere.',
   myriad:
-    'Centipedes that get shorter instead of dying. Every segment shoots, and a hit on the head only takes off the tail, so a myriad wears down slowly and spits a shell at its killers with each segment it loses. Long ones lie across rivers as bridges. Their little guns shred infantry but barely scratch tanks, so it leans on the head cannons and its AT troopers against armour.',
+    'Creatures that get shorter instead of dying. Every segment shoots, and a hit on the head only takes off the tail, so a myriad wears down slowly; cut one through the middle and it splits in two. Long ones lie across rivers as bridges and circle what they fight. Carapaces ram in behind their shields, and Skitter Tanks are the plain guns among them.',
   railhead:
     'Heavy guns that only go where the track goes. Its layers lay the line out from the yard over the battle, so it starts slow and its trains arrive at the front one after another. Break the track with shells and the trains stand stuck while the layers mend it; kill the layers and the line goes no further.',
   tempest:
@@ -208,12 +208,17 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   harpoonTruck: 'A heavy six-wheeled truck with stabiliser legs that fires a harpoon on a cable into an enemy vehicle and holds it in place while the truck lives, for the boarders to reach.',
   salvageTruck: 'Hooks the hulk of a destroyed vehicle, anyone\'s, and tows it slowly back to the junkyard to be welded into a scrap tank.',
   scrapTank: 'Welded together at a junkyard from a towed-in hulk, out of whatever was to hand: the hulk\'s own hull, wheels, skirt or tracks, a gun on top (often the one it died with), a machine gun, rocket pod or cutting torch on the side, and maybe side plates, smoke pots, salvage jaws or a spotter mast. No two come out alike.',
+  carapace: 'A trilobite of a machine: a broad armoured shield of a head that rams into the enemy and crushes what it meets, and a short body of plates narrowing to the tail. Hits on the head are taken by the tail first.',
+  carapaceSegment: 'A plate of the Carapace\'s body, with a few short spines to shoot with.',
+  carapaceMid: 'A narrower plate of the Carapace\'s body.',
+  carapaceTail: 'The Carapace\'s tail plate, with a spine down the back.',
+  skitterTank: 'A battle tank\'s turret on a low armoured body carried on six jointed legs. It climbs walls and slopes no tank could, and is Myriad\'s plain workhorse among its long creatures.',
   myriadling: 'A short myriad, three segments long: quick and cheap, a head cannon and a few little guns.',
-  myriad: 'A centipede war machine six segments long. A hit on its head takes off its last segment instead. Long enough to lie across a river as a bridge.',
-  greatMyriad: 'A myriad ten segments long with a heavy head cannon, every third segment a spitter lobbing armour-eating globs.',
+  myriad: 'A centipede war machine four segments long. A hit on its head takes off its last segment instead. Long enough to lie across a river as a bridge.',
+  greatMyriad: 'A myriad six segments long with a heavy head cannon, every third segment a spitter lobbing armour-eating globs. In a fight it circles its target so its whole body fires.',
   myriadSegment: 'One segment of a myriad: a pair of little guns on its back.',
   myriadSpitter: 'A Great Myriad’s spitter segment: it lobs globs that eat through armour.',
-  wormKing: 'Myriad’s super unit: a huge armoured centipede twelve segments long, with a maw cannon in its head and guns down its flanks that also reach aircraft.',
+  wormKing: 'Myriad’s super unit: a huge armoured centipede eight segments long, with a maw cannon in its head and guns down its flanks that also reach aircraft. It circles what it fights, so its flanks sweep round.',
   wormSegment: 'One of the Worm King’s armoured segments: flank guns that reach aircraft.',
   trackLayer: 'A truck that lays Railhead\'s track, one length at a time, out from the rail yard toward the enemy, and mends breaks.',
   warTrain: 'A gun locomotive pulling a gun car, a troop car and a flak car. It runs out to the end of the track and fights from there.',

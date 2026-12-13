@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Ai, Chain, Health, Mover, Projectile, Transform } from '../src/game/components';
+import { Ai, Chain, Faction, Health, Mover, Projectile, Segment, Transform } from '../src/game/components';
+import { hack } from '../src/game/hacking';
 import { patchUnit } from '../src/game/overrides';
 import { DEATH_THROES } from '../src/game/myriad';
 import { Game } from '../src/game/game';
@@ -8,7 +9,7 @@ import { spawnUnit } from '../src/game/spawn';
 import { applyDamage } from '../src/game/systems/projectiles';
 import { UNIT_DEFS } from '../src/game/units';
 
-/* Myriad: death throes (a tech) and the body bridge (see myriad.ts). */
+/* Myriad: death throes (a tech) and the body bridge (see myriad.ts), splitting, and being hacked whole (see segments.ts). */
 
 const DT = 1 / 30;
 
@@ -27,7 +28,7 @@ describe('Myriad', () => {
     game.world.remove(head, Ai);
     const tank = spawnUnit(game.world, game.ctx, UNIT_DEFS.tank, 1, p.x + 9, p.z);
     game.world.remove(tank, Ai);
-    const seg = game.world.req(head, Chain).segs[5];
+    const seg = game.world.req(head, Chain).segs[3];
     const before = new Set(game.world.query(Projectile));
     applyDamage(game.world, game.ctx, seg, 10000);
     // Death, then the throes on the next tick.
@@ -58,7 +59,7 @@ describe('Myriad', () => {
         if (spot) break;
       }
       if (!spot) continue;
-      const head = spawnUnit(game.world, game.ctx, UNIT_DEFS.myriad, 0, spot.a - 8, 0);
+      const head = spawnUnit(game.world, game.ctx, UNIT_DEFS.greatMyriad, 0, spot.a - 8, 0);
       game.world.remove(head, Ai);
       const m = game.world.req(head, Mover);
       let bridged = false;
@@ -81,5 +82,34 @@ describe('Myriad', () => {
       return;
     }
     throw new Error('no map with a narrow strip of water');
+  });
+
+  it('a myriad broken in the middle splits into two units', () => {
+    const game = new Game(4, { settings: defaultSettings(), populate: false });
+    const p = openGround(game);
+    const head = spawnUnit(game.world, game.ctx, UNIT_DEFS.myriad, 0, p.x, p.z);
+    const segs = [...game.world.req(head, Chain).segs];
+    expect(segs.length).toBe(4);
+    applyDamage(game.world, game.ctx, segs[1], 10000);
+    game.step(DT);
+    game.step(DT);
+    expect(game.world.req(head, Chain).segs).toEqual([segs[0]]);
+    // The piece behind the break leads the rest now, with a mind of its own.
+    const front = segs[2];
+    expect(game.world.has(front, Segment)).toBe(false);
+    expect(game.world.has(front, Ai)).toBe(true);
+    expect(game.world.req(front, Chain).segs).toEqual([segs[3]]);
+    expect(game.world.req(segs[3], Segment).head).toBe(front);
+  });
+
+  it('a hacked myriad turns whole, and comes back whole', () => {
+    const game = new Game(4, { settings: defaultSettings(), populate: false });
+    const p = openGround(game);
+    const head = spawnUnit(game.world, game.ctx, UNIT_DEFS.myriad, 0, p.x, p.z);
+    const segs = [...game.world.req(head, Chain).segs];
+    hack(game.world, game.ctx, head, 1, 2);
+    for (const e of [head, ...segs]) expect(game.world.req(e, Faction).id).toBe(1);
+    for (let i = 0; i < 3 / DT; i++) game.step(DT);
+    for (const e of [head, ...segs]) expect(game.world.req(e, Faction).id).toBe(0);
   });
 });

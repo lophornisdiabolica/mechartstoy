@@ -372,8 +372,9 @@ export function aiSystem(ctx: SimContext): System {
               mover.targetZ = tt.z;
             } else if (def?.fixedWing) {
               attackRun(ai, mover, t, tt, world.time);
-            } else if (MOVE_RULES[mover.move].flies) {
-              // Aircraft don't park over a fight: they circle it, guns on the target.
+            } else if (MOVE_RULES[mover.move].flies || def?.circles) {
+              // Aircraft don't park over a fight: they circle it, guns on the target. So does a long creature
+              // with guns down its body (UnitDef.circles), sweeping round so every segment's guns bear.
               const a = D.atan2(t.z - tt.z, t.x - tt.x) + ORBIT_STEP;
               const r = Math.max(2, reach * 0.6);
               mover.targetX = tt.x + D.cos(a) * r;

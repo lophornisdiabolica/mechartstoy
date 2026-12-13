@@ -608,7 +608,9 @@ export function separationSystem(ctx: SimContext): System {
           // moves part of it; enemies push a little harder so lines hold.
           // Between friends, one standing still gives way to one going somewhere, so a unit
           // setting off can work its way out through a crowd parked at the rally point or in a trench.
-          const share = body.building ? 1 : ctx.sides.allied((body.faction ?? world.req(other, Faction)).id, myFaction) ? friendShare(moving, body.mover?.targetX != null) : 0.35;
+          // A segment is put in place by its front and never gives way, so a friend takes most of the overlap at once
+          // rather than sliding through a passing body a little each tick.
+          const share = body.building ? 1 : ctx.sides.allied((body.faction ?? world.req(other, Faction)).id, myFaction) ? (segs.size > 0 && segs.has(other) ? SEGMENT_SHARE : friendShare(moving, body.mover?.targetX != null)) : 0.35;
           const push = ((minDist - d) / d) * share;
           const nx = t.x + (t.x - ot.x) * push;
           const nz = t.z + (t.z - ot.z) * push;
@@ -622,6 +624,9 @@ export function separationSystem(ctx: SimContext): System {
     },
   };
 }
+
+/** How much of an overlap with a friendly segment a unit takes each tick (see segments.ts). */
+const SEGMENT_SHARE = 0.6;
 
 /** How much of an overlap with a friend a unit takes: an even split, unless only one of them is on the move. */
 function friendShare(moving: boolean, otherMoving: boolean): number {
