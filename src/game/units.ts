@@ -329,6 +329,13 @@ export interface UnitDef {
   explodes?: { damage: number; radius: number };
   /** A plane: it can't hover, so it never stops (see Mover.cruise), and attacks in runs over its target. */
   fixedWing?: boolean;
+  /**
+   * Shot down, it glides on a long way before it hits the ground, like a
+   * stricken plane: forward at this speed, sinking slowly (see
+   * systems/death.ts), for an aircraft that flies like a helicopter but is
+   * built as a plane (Tempest's Thunderhead).
+   */
+  glides?: number;
   /** Trigger pulls before it flies home to rearm (see the Ammo component). */
   ammo?: number;
   /**
@@ -2395,6 +2402,7 @@ export const UNIT_DEFS = {
     weapon: weapon({ name: 'Lightning', range: 14, damage: 40, cooldown: 3.2, projectile: 'beam', speed: 120, spread: 0.02, muzzleHeight: 1, arcs: { jumps: 3, reach: 5, wet: 11, falloff: 0.75 } }),
     rains: { radius: 7, rate: 1.2 },
     keepsUp: 14,
+    glides: 3.2,
     wreckTime: 20,
     siege: true,
   },

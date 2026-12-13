@@ -532,7 +532,8 @@ A map style re-roll gives most maps a trait or two (the link key is
     machine-gun trucks, reach it) that strikes with lightning jumping up
     to 3 times. It keeps with the army: it only goes after a target while
     some of its side's ground army is within 14 of it, and otherwise flies
-    over the nearest of them.
+    over the nearest of them. Shot down, it glides on for about 20 units,
+    sinking slowly, before it crashes.
   - *Railhead:* trains on track laid in the battle (`game/railhead.ts`), in
     Copper Combine colours. Its **rail yard** plans up to three lines, on
     the route tracked vehicles would take: one into the nearest enemy
