@@ -324,9 +324,11 @@ export interface UnitDef {
    * the unit gets shorter rather than dying (Myriad); without it the
    * segments stop where they are once the front is gone (a train's cars).
    * The segments count nothing against the cap (give them capCost 0): the
-   * front's cost is the whole unit's.
+   * front's cost is the whole unit's. With `track`, each one keeps to the
+   * very path the front took (a train's cars on its rails); without it they
+   * hang one behind another like a creature's body.
    */
-  chain?: { cars: string[]; count?: number; spacing: number; shed?: boolean; bridges?: boolean };
+  chain?: { cars: string[]; count?: number; spacing: number; shed?: boolean; bridges?: boolean; track?: boolean };
   /**
    * Death throes (a Myriad tech, `DEATH_THROES` in myriad.ts): as it dies it lets go one
    * last shot, this weapon's, at the nearest enemy in its range. A shot of its
@@ -2049,7 +2051,7 @@ export const UNIT_DEFS = {
     turret: false,
     turretTurnRate: 2.6,
     weapon: weapon({ name: 'Mandible cannon', range: 12, damage: 22, cooldown: 2.6, projectile: 'shell', speed: 34, splash: 0.4, spread: 0.06, muzzleHeight: 0.6 }),
-    chain: { cars: ['myriadSegment'], count: 3, spacing: 1.5, shed: true },
+    chain: { cars: ['myriadSegment'], count: 3, spacing: 1.2, shed: true },
     capCost: 0.8,
     wreckTime: 10,
     siege: false,
@@ -2071,7 +2073,7 @@ export const UNIT_DEFS = {
     turret: false,
     turretTurnRate: 2.2,
     weapon: weapon({ name: 'Mandible cannon', range: 13, damage: 30, cooldown: 2.8, projectile: 'shell', speed: 34, splash: 0.5, spread: 0.06, muzzleHeight: 0.6, pierce: 0.2 }),
-    chain: { cars: ['myriadSegment'], count: 6, spacing: 1.5, shed: true, bridges: true },
+    chain: { cars: ['myriadSegment'], count: 6, spacing: 1.2, shed: true, bridges: true },
     capCost: 1.5,
     wreckTime: 12,
     siege: false,
@@ -2093,7 +2095,7 @@ export const UNIT_DEFS = {
     turret: false,
     turretTurnRate: 1.8,
     weapon: weapon({ name: 'Heavy mandible cannon', range: 14, damage: 48, cooldown: 3.2, projectile: 'shell', speed: 36, splash: 0.7, spread: 0.06, muzzleHeight: 0.7, pierce: 0.3 }),
-    chain: { cars: ['myriadSegment', 'myriadSegment', 'myriadSpitter'], count: 10, spacing: 1.5, shed: true, bridges: true },
+    chain: { cars: ['myriadSegment', 'myriadSegment', 'myriadSpitter'], count: 10, spacing: 1.25, shed: true, bridges: true },
     capCost: 2.5,
     wreckTime: 14,
     siege: false,
@@ -2112,7 +2114,8 @@ export const UNIT_DEFS = {
     turnRate: 3,
     radius: 0.65,
     sight: 14,
-    turret: false,
+    // It's turned by the piece in front (game/segments.ts): its guns turn on their own.
+    turret: true,
     turretTurnRate: 3,
     // A pair of little guns on each segment's back: good against infantry, a scratch on armour.
     weapon: weapon({ name: 'Segment guns', range: 11, damage: 5, cooldown: 1.2, burst: 2, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 0.6 }),
@@ -2134,7 +2137,8 @@ export const UNIT_DEFS = {
     turnRate: 3,
     radius: 0.7,
     sight: 15,
-    turret: false,
+    // It's turned by the piece in front (game/segments.ts): its guns turn on their own.
+    turret: true,
     turretTurnRate: 3,
     // A Great Myriad's every third segment spits an armour-eating glob.
     weapon: weapon({ name: 'Spitter', range: 12, damage: 26, cooldown: 3, projectile: 'acid', speed: 26, splash: 0.5, spread: 0.08, arc: true, muzzleHeight: 0.7, pierce: 0.4 }),
@@ -2159,7 +2163,7 @@ export const UNIT_DEFS = {
     turret: false,
     turretTurnRate: 1.1,
     weapon: weapon({ name: 'Maw cannon', range: 16, damage: 80, cooldown: 3.6, projectile: 'shell', speed: 34, splash: 1.4, spread: 0.06, muzzleHeight: 1.1, pierce: 0.4 }),
-    chain: { cars: ['wormSegment'], count: 12, spacing: 2.6, shed: true, bridges: true },
+    chain: { cars: ['wormSegment'], count: 12, spacing: 2.2, shed: true, bridges: true },
     wreckTime: 35,
     siege: true,
   },
@@ -2177,7 +2181,8 @@ export const UNIT_DEFS = {
     turnRate: 2,
     radius: 1.2,
     sight: 16,
-    turret: false,
+    // It's turned by the piece in front (game/segments.ts): its guns turn on their own.
+    turret: true,
     turretTurnRate: 2,
     weapon: weapon({ name: 'Flank guns', range: 13, damage: 9, cooldown: 1.4, burst: 3, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 1, targets: 'both' }),
     capCost: 0,
