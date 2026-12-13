@@ -16,6 +16,25 @@ history, not a baseline.
 
 ---
 
+### 2026-12-13 · Tempest after the Thunderhead fixes (branch `-uztqxr-tempest`, PR #163) · cloud · 189 battles + duels
+
+`npm run sims -- --latin --only 1v1 --involving tempest --workers 4 --niche` (27 battles; `--offset 10000` for the second seed set). Win rates are of decided battles (1 undecided in each run).
+
+| Tempest version | Seeds | Won |
+| --- | --- | --- |
+| Before (Thunderhead unhittable, raiding alone) | 0 | 55% |
+| Thunderhead hittable (body height fixed) and kept with the army | 0 | 7% |
+| Plus arc pylons, capacitor spider, lasting bolts | 0 | 4% |
+| Tune 1: arc trooper hp 62, damage 14; Thunderhead hp 1200; spider hp 300 | 0 | 19% |
+| Tune 2: arc rifle range 11, sight 14; discharge damage 40; vehicle cap 1.15 | 0 | 26% |
+| Tune 3: arc trooper hp 75, arc tank hp 245 | 0 | 67% |
+| Tune 4 (shipped): arc trooper hp 68, arc tank hp 230 | 0 | 33% |
+| Same | 10000 | 41% |
+
+The Thunderhead's muzzleHeight was negative, so `unitHeight` gave it a body below itself and no shot could hit it (duels: 6 MG trucks and 3 flak tanks did 0 damage). That and its lone base raids carried most of Tempest's wins. Arc troopers trade worst (0.5-0.8; they fire about 12% of the time) and the capacitor spider trades about 0.6 (strong on infantry crowds, near useless on armour: duels 3 spiders vs 12 troopers 100%, vs 2 tanks 0%). Shipped tune 4 at about 37% over both seed sets: watchable, below the band. A PC full-batch `--latin` should confirm.
+
+How much wet ground adds (custom probe: 12 rounds of unkillable, harmless enemies at duel spacing, damage per second over 20-30 s, everything round the fight kept soaked against kept dry): arcs +0% on infantry, +2-4% on light and battle tanks (the enemy already stands within the dry jump reach, and the jumps run out first); the hose truck's own soaking +0% (its coilgun is all it adds, about 15-20% of a group's damage); the Thunderhead's own rain +0% on infantry, +3-4% on tanks. The capacitor spider's discharge gains much more (a 9 instead of 6.5 reach takes in many more enemies): about 2x on infantry, ~10x on tanks that keep their distance.
+
 ### 2026-12-13 · Railhead forking track, Myriad rope bodies (branches `-uztqxr-railhead`, `-uztqxr-myriad`, PRs #161, #162) · cloud · 189 battles
 
 `npm run sims -- --latin --only 1v1 --involving <doctrine> --workers 4` (27 battles each; `--offset 10000` for the second seed set). Win rates are of decided battles.
