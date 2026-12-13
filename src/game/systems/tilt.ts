@@ -1,5 +1,5 @@
 import { System } from '../../core/ecs';
-import { Collider, GroundFollow, Tilt, Transform, Wreck } from '../components';
+import { Collider, GroundFollow, Tilt, Transform, Unit, Wreck } from '../components';
 import { SimContext } from '../context';
 import * as D from '../../core/dmath';
 
@@ -40,7 +40,8 @@ export function tiltSystem(ctx: SimContext): System {
         const tilt = world.req(e, Tilt);
         tilt.ppitch = tilt.pitch;
         tilt.proll = tilt.roll;
-        if (world.has(e, Wreck)) continue;
+        // Wrecks lie where they fell, and what isn't a unit (laid track, see railhead.ts) was laid along the ground once.
+        if (world.has(e, Wreck) || !world.has(e, Unit)) continue;
         const fresh = tilt.sx !== tilt.sx;
         const moved = fresh || tilt.sx !== t.x || tilt.sz !== t.z || tilt.sheading !== t.heading || (world.tick + e) % RECHECK === 0;
         if (moved) {
