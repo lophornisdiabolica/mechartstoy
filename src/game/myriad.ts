@@ -51,7 +51,7 @@ interface Lying {
 
 /** The death throes tech: the side's myriad segments and Worm King segments get their last shells (see overrides.ts). */
 export const DEATH_THROES: UnitPatch[] = [
-  { match: { units: ['myriadSegment', 'myriadSpitter'] }, set: { throes: THROES_SHELL } },
+  { match: { units: ['myriadSegment', 'myriadMortar'] }, set: { throes: THROES_SHELL } },
   { match: { units: ['wormSegment'] }, set: { throes: THROES_GREAT_SHELL } },
 ];
 
