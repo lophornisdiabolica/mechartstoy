@@ -9,20 +9,19 @@ import type { GameEvents } from '../game/context';
  * for a moment, so the eye can follow what it struck. The sim's own shot
  * is gone in a frame; this listens for the 'arc' event instead (the
  * weapon's bolt, `main`, and every jump), and keeps each bolt lit for
- * LIFE seconds, flickering: its kinks are drawn afresh every FLICKER
- * seconds, and it thins as it fades. A bright core inside a pale blue glow.
+ * LIFE seconds on the one jagged path it was struck along, thinning as it
+ * fades. A pale core inside a faint glow, no brighter than Lumen's beams
+ * (render/beams.ts): it's one unit's attack among many, not a flash.
  */
 
 /** Seconds a bolt stays lit: the weapon's own, and a jump on to the next enemy. */
 const LIFE = 0.55;
 const JUMP_LIFE = 0.45;
-/** Seconds between redrawing a bolt's kinks. */
-const FLICKER = 0.06;
 /** Segments drawn at once, at most. */
 const MOST = 1536;
 /** Core and glow radius of a main bolt (jumps are drawn a little thinner). */
 const CORE = 0.045;
-const GLOW = 3.2;
+const GLOW = 2.6;
 
 interface Bolt {
   fx: number;
@@ -34,11 +33,10 @@ interface Bolt {
   born: number;
   life: number;
   width: number;
-  /** The kinks, as offsets across the line, drawn afresh each flicker. */
+  /** The kinks, as offsets across the line, picked once when it strikes. */
   kinks: number[];
   /** A short fork off one of the kinks, for main bolts. */
   fork: number;
-  rolledAt: number;
 }
 
 const _a = new THREE.Vector3();
@@ -67,8 +65,8 @@ export class Bolts {
     const tube = new THREE.CylinderGeometry(1, 1, 1, 6, 1, true);
     tube.translate(0, 0.5, 0);
     const material = (color: number, opacity: number) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false });
-    this.core = new THREE.InstancedMesh(tube, material(0xf4fbff, 0.95), MOST);
-    this.glow = new THREE.InstancedMesh(tube, material(0x7cc4ff, 0.32), MOST);
+    this.core = new THREE.InstancedMesh(tube, material(0xdcefff, 0.5), MOST);
+    this.glow = new THREE.InstancedMesh(tube, material(0x7cc4ff, 0.15), MOST);
     for (const m of [this.core, this.glow]) {
       m.frustumCulled = false;
       m.count = 0;
@@ -76,7 +74,7 @@ export class Bolts {
     }
     events.on('arc', (e) => {
       const main = e.main === true;
-      this.bolts.push({ fx: e.fx, fy: e.fy, fz: e.fz, x: e.x, y: e.y, z: e.z, born: this.time, life: main ? LIFE : JUMP_LIFE, width: main ? 1 : 0.75, kinks: [], fork: main ? 1 : 0, rolledAt: -Infinity });
+      this.bolts.push({ fx: e.fx, fy: e.fy, fz: e.fz, x: e.x, y: e.y, z: e.z, born: this.time, life: main ? LIFE : JUMP_LIFE, width: main ? 1 : 0.75, kinks: [], fork: main ? 1 : 0 });
     });
   }
 
@@ -106,9 +104,7 @@ export class Bolts {
     const length = _d.length();
     if (length < 0.1) return;
     const steps = Math.max(4, Math.min(16, Math.round(length * 1.1)));
-    if (this.time - b.rolledAt >= FLICKER) {
-      b.rolledAt = this.time;
-      b.kinks = [];
+    if (b.kinks.length === 0) {
       const amp = 0.22 + length * 0.035;
       for (let i = 0; i <= steps; i++) b.kinks.push(i === 0 || i === steps ? 0 : (Math.random() * 2 - 1) * amp, i === 0 || i === steps ? 0 : (Math.random() * 2 - 1) * amp);
       b.fork = b.fork > 0 ? 1 + Math.floor(Math.random() * (steps - 2)) : 0;
@@ -117,8 +113,8 @@ export class Bolts {
     _d.normalize();
     _side.crossVectors(_d, Math.abs(_d.y) > 0.9 ? _side.set(1, 0, 0) : _up).normalize();
     _lift.crossVectors(_side, _d).normalize();
-    // Thins as it fades, with a flicker of brightness early on.
-    const fade = Math.sqrt(1 - k) * (k < 0.5 && Math.random() < 0.2 ? 0.6 : 1);
+    // Thins as it fades.
+    const fade = Math.sqrt(1 - k);
     const r = CORE * b.width * fade;
     const at = (i: number, out: THREE.Vector3) =>
       out

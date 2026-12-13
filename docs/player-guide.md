@@ -513,12 +513,14 @@ A map style re-roll gives most maps a trait or two (the link key is
     troopers 2 jumps within 3.5), never to its own side, aircraft or
     anything already hit. Over water or wet ground at either end a jump
     reaches about twice as far. **Wet ground** is a patch field like frost,
-    drawn as dark puddles: hose trucks' water cannons soak the ground round
+    drawn as small dark six-sided puddles, evenly spaced, each lying on
+    the ground under it: hose trucks' water cannons soak the ground round
     what they aim at, and the Thunderhead rains on everything within 7
     units below it. It slows nobody, dries in a minute or so, and puts out
-    fire on it. Each bolt, and each jump, stays drawn as a flickering
-    line of light for about half a second, so you can see what it struck.
-    Capacitor spiders walk into the enemy and every 6 seconds let a shock
+    fire on it. Each bolt, and each jump, stays drawn as a jagged line of
+    light, holding one path, for about half a second, so you can see what
+    it struck; it's drawn no brighter than Lumen's beams.
+    Capacitor spiders (a big capacitor can on six spider legs) walk into the enemy and every 6 seconds let a shock
     go at every enemy on the ground within 6.5 units at once (up to 10),
     out to 9 for one stood on water or wet ground. Its engineers put up
     **arc pylons** as its field towers, throwing arcs at anything within
