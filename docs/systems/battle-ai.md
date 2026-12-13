@@ -82,8 +82,12 @@ reads the battle, so its decisions take effect next tick.
   are over (its base, its army, outposts it holds, its task forces), where
   its side has least anti-air for them, and a task force heading where
   there are enemy aircraft takes flak first. Between attacks, artillery
-  waits on the highest ground within 30 units of the rally point (if it's
-  at least 1.5 higher, and not out in front). On an attack, the three
+  waits on high ground near the rally point: up to four hilltops within 30
+  units of it (at least 1.5 higher, not out in front, 9 apart, highest
+  first), each a short drive from it by ground (route cost at most 42, so
+  never across water or out along a long neck), four guns on each, the
+  nearest first; any more wait at the rally point, so an artillery-heavy
+  army doesn't jam itself onto one peak. On an attack, the three
   nearest vehicles keep round each super unit. Like task forces, the rally
   flag and stances override these, and an attack on the base calls
   everyone home except the flak.

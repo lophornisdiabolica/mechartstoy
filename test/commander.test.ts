@@ -5,6 +5,8 @@ import { TOWERS_MOST, WALLS_MOST } from '../src/game/commander/engineers';
 import { countByCategory } from '../src/game/caps';
 import { Ai, Building, Faction, Guard, Health, Rubble, Transform, Unit } from '../src/game/components';
 import { Game } from '../src/game/game';
+import { hashSeed } from '../src/core/rng';
+import { linkSettings } from '../src/sim/trace';
 import { defaultSettings } from '../src/game/settings';
 import { spawnBuilding, spawnUnit } from '../src/game/spawn';
 import { UNIT_DEFS } from '../src/game/units';
@@ -127,6 +129,30 @@ describe('jobs that suit the unit', () => {
     run(game, PICTURE_INTERVAL + DT);
     const escorts = tanks.filter((e) => game.ctx.commander.roles.jobFor(e)?.lead === titan);
     expect(escorts.length).toBe(3);
+  });
+
+  it('spreads artillery over a few nearby hilltops it can drive to, not one heap', () => {
+    // The wet island map where Salvo's launcher trucks all piled onto one hill on a side island.
+    const s = linkSettings('seed=xsp55w&mode=conquest&size=large&biome=steppe&terrain=islands&traits=fortLine&tsize=small&water=0.48&hills=0.85&towns=2');
+    s.armies.taskForces = 0;
+    s.mode = 'eternal'; // no buildings here, which would knock both sides out of a conquest
+    const game = new Game(hashSeed(s.seed), { settings: s, populate: false, autoSpawn: false });
+    game.ctx.offensive.attacking = () => false;
+    const b = game.field.baseSites[1];
+    const guns = Array.from({ length: 14 }, (_, i) => spawnUnit(game.world, game.ctx, UNIT_DEFS.rocketTruck, 1, b.x + (i % 5) * 3 - 6, b.z + Math.floor(i / 5) * 3 - 3));
+    run(game, PICTURE_INTERVAL + DT);
+    const jobs = guns.map((e) => game.ctx.commander.roles.jobFor(e)).filter((j) => j?.kind === 'overwatch');
+    expect(jobs.length).toBeGreaterThan(0);
+    const perSpot = new Map<string, number>();
+    for (const j of jobs) perSpot.set(`${j!.x},${j!.z}`, (perSpot.get(`${j!.x},${j!.z}`) ?? 0) + 1);
+    expect(Math.max(...perSpot.values())).toBeLessThanOrEqual(4);
+    // Every spot is a short drive from the rally point, not across water or round a long neck.
+    const nav = game.ctx.navs.land;
+    const route = nav.costsFrom(game.ctx.lanes.rally(1, 0, 0));
+    for (const j of jobs) {
+      const [i, k] = nav.cellOf(j!.x, j!.z);
+      expect(route[k * nav.cols + i]).toBeLessThan(45);
+    }
   });
 
   it('gives no jobs under a rally flag', () => {
