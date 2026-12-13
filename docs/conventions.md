@@ -41,8 +41,11 @@ replays, the page's view of the worker's battle, and who fights whom.
   entity when the system forgets it.
 - **A segmented unit** (`UnitDef.chain`, `game/segments.ts`): the front is
   an ordinary unit; its segments are units too (each its own def, health and
-  weapon, `capCost: 0`) with no AI, placed along the front's path every tick
-  and never shoved by separation. `spawnUnit` makes the segments, so
+  weapon, `capCost: 0`) with no AI, placed behind the front every tick
+  (hanging like a rope with a bend limit, or on the front's exact path with
+  `chain.track`) and never shoved by separation. Give segments that shoot
+  `turret: true`: a turret-less unit turns its whole body to aim, which
+  twists a segment across the line. `spawnUnit` makes the segments, so
   production, waves and tests need nothing extra. Code that hands out orders
   should skip `Segment` entities (they have no `Ai` anyway). A front can't
   be hacked or boarded (`hackable`), since its segments would stay behind.

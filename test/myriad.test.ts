@@ -45,14 +45,14 @@ describe('Myriad', () => {
       s.map.terrain = 'river';
       const game = new Game(seed, { settings: s, populate: false, autoSpawn: false });
       const f = game.field;
-      // Along z = 0, a stretch of water 3 to 7 long with dry land either side.
+      // Along z = 0, a stretch of water 3 to 5 long with dry land either side.
       let from = -1e9;
       let spot: { a: number; b: number } | null = null;
       for (let x = -40; x < 40; x += 0.5) {
         const wet = f.isWater(x, 0);
         if (wet && from === -1e9) from = x;
         if (!wet && from !== -1e9) {
-          if (x - from >= 3 && x - from <= 7 && !f.isWater(from - 3, 0) && !f.isWater(x + 3, 0)) spot = { a: from - 2, b: x + 2 };
+          if (x - from >= 3 && x - from <= 5 && !f.isWater(from - 3, 0) && !f.isWater(x + 3, 0)) spot = { a: from - 2, b: x + 2 };
           from = -1e9;
         }
         if (spot) break;

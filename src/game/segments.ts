@@ -11,10 +11,14 @@ import * as D from '../core/dmath';
  * each a unit of its own with its own health and weapon (UnitDef.chain).
  * Myriad's centipedes and Railhead's trains are built from this.
  *
- * The front keeps the path it has taken (Chain.trail); each segment heads
+ * With `track` (a train), the front keeps the path it has taken (Chain.trail); each car heads
  * for the spot `spacing` times its place in the line back along that path,
- * so the line bends where the front turned. A new unit's segments start
- * bunched up where it was made and pay out behind it as it drives off.
+ * so the line bends where the front turned (where the track does). A
+ * creature's segments hang one behind another like a rope instead, each
+ * bent at most BEND off the line in front of it, so the body swings round
+ * smoothly and never folds through itself (see trail). A new unit's
+ * segments start bunched up where it was made and pay out behind it as it
+ * moves off.
  *
  * When a segment dies, the ones behind close up. A front with `shed`
  * passes its hits to the last segment while it has one, so a myriad gets
@@ -29,6 +33,10 @@ import * as D from '../core/dmath';
 const STEP = 0.5;
 /** How much quicker than the front a segment can move to catch up its place. */
 const CATCH_UP = 1.6;
+/** Most a creature's body bends at each joint, radians (see trail): little enough that a whole Worm King can't coil into itself. */
+const BEND = 0.5;
+const BEND_COS = D.cos(BEND);
+const BEND_SIN = D.sin(BEND);
 
 /** Make a new unit's segments, bunched up where it is (see spawnUnit). */
 export function spawnSegments(world: World, ctx: SimContext, head: Entity, def: UnitDef, faction: number, squad: number): void {
@@ -44,7 +52,7 @@ export function spawnSegments(world: World, ctx: SimContext, head: Entity, def: 
     world.add(e, Segment, { head });
     segs.push(e);
   }
-  world.add(head, Chain, { segs, trail: [t.x, t.z], spacing: chain.spacing, shed: chain.shed === true });
+  world.add(head, Chain, { segs, trail: [t.x, t.z], spacing: chain.spacing, shed: chain.shed === true, track: chain.track === true });
 }
 
 /** Who takes a hit meant for `e`: the last segment, if `e` is a front that sheds them, otherwise `e`. */
@@ -82,9 +90,11 @@ export function segmentSystem(_ctx: SimContext): System {
           continue;
         }
         if (c.segs.length === 0) continue;
-        record(c, ht.x, ht.z);
         const speed = (world.get(head, Unit)?.def.speed ?? 2) * CATCH_UP + 1;
-        follow(world, c, ht, speed * dt);
+        if (c.track) {
+          record(c, ht.x, ht.z);
+          follow(world, c, ht, speed * dt);
+        } else trail(world, c, ht, speed * dt);
       }
     },
   };
@@ -160,6 +170,72 @@ function follow(world: World, c: Chain, ht: Transform, step: number): void {
     if (m) {
       m.targetX = null;
       m.targetZ = null;
+    }
+  }
+}
+
+/**
+ * Move a creature's segments: each one hangs `spacing` behind the one in
+ * front, on the line from that one to where it stands now (a rope, so the
+ * body swings round after the head instead of retracing its every step),
+ * but never bent more than BEND off the line of the pieces in front of it,
+ * so the body can't fold back or coil through itself. The first segment
+ * keeps behind the head's own facing the same way, so a head turning to
+ * look at something brings the body round after it. Each faces the one in
+ * front of it.
+ */
+function trail(world: World, c: Chain, ht: Transform, step: number): void {
+  let ax = ht.x;
+  let az = ht.z;
+  // Straight back from the piece in front: behind the head's facing, then along the line.
+  let bx = -D.cos(ht.heading);
+  let bz = D.sin(ht.heading);
+  for (const s of c.segs) {
+    const t = world.req(s, Transform);
+    let dx = t.x - ax;
+    let dz = t.z - az;
+    const d = D.hypot(dx, dz);
+    if (d < 1e-4) {
+      dx = bx;
+      dz = bz;
+    } else {
+      dx /= d;
+      dz /= d;
+    }
+    // Bent too far off the line: turn it back to the most it may bend, on the side it's bent to.
+    const cross = bx * dz - bz * dx;
+    const dot = bx * dx + bz * dz;
+    if (dot < BEND_COS) {
+      const side = cross < 0 ? -1 : 1;
+      dx = bx * BEND_COS - bz * BEND_SIN * side;
+      dz = bz * BEND_COS + bx * BEND_SIN * side;
+    }
+    const gx = ax + dx * c.spacing;
+    const gz = az + dz * c.spacing;
+    const mx = gx - t.x;
+    const mz = gz - t.z;
+    const m = D.hypot(mx, mz);
+    if (m > step) {
+      t.x += (mx / m) * step;
+      t.z += (mz / m) * step;
+    } else {
+      t.x = gx;
+      t.z = gz;
+    }
+    const fx = ax - t.x;
+    const fz = az - t.z;
+    const f = D.hypot(fx, fz);
+    if (f > 0.1) {
+      t.heading = D.atan2(-fz, fx);
+      bx = -fx / f;
+      bz = -fz / f;
+    }
+    ax = t.x;
+    az = t.z;
+    const mover = world.get(s, Mover);
+    if (mover) {
+      mover.targetX = null;
+      mover.targetZ = null;
     }
   }
 }
