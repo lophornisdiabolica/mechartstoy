@@ -59,7 +59,7 @@ describe('Myriad', () => {
         if (spot) break;
       }
       if (!spot) continue;
-      const head = spawnUnit(game.world, game.ctx, UNIT_DEFS.greatMyriad, 0, spot.a - 8, 0);
+      const head = spawnUnit(game.world, game.ctx, UNIT_DEFS.myriad, 0, spot.a - 8, 0);
       game.world.remove(head, Ai);
       const m = game.world.req(head, Mover);
       let bridged = false;
@@ -89,7 +89,7 @@ describe('Myriad', () => {
     const p = openGround(game);
     const head = spawnUnit(game.world, game.ctx, UNIT_DEFS.myriad, 0, p.x, p.z);
     const segs = [...game.world.req(head, Chain).segs];
-    expect(segs.length).toBe(4);
+    expect(segs.length).toBe(6);
     applyDamage(game.world, game.ctx, segs[1], 10000);
     game.step(DT);
     game.step(DT);
@@ -98,7 +98,7 @@ describe('Myriad', () => {
     const front = segs[2];
     expect(game.world.has(front, Segment)).toBe(false);
     expect(game.world.has(front, Ai)).toBe(true);
-    expect(game.world.req(front, Chain).segs).toEqual([segs[3]]);
+    expect(game.world.req(front, Chain).segs).toEqual(segs.slice(3));
     expect(game.world.req(segs[3], Segment).head).toBe(front);
   });
 

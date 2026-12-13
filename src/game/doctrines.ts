@@ -671,7 +671,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
   myriad: {
     id: 'myriad',
     name: 'Myriad',
-    blurb: 'Segmented creatures. Its factory and brood pit turn out centipedes of three lengths, low many-jointed war machines whose every segment carries guns of its own, and Carapaces, trilobites with a broad armoured shield of a head that ram in and crush what they meet; Skitter Tanks, tank turrets on six legs, fight alongside. A myriad loses segments, not its life: a hit on its head takes off its last segment instead, and one cut through the middle splits in two. The longest circle what they fight so every segment fires. A long myriad that comes to lie across a river stops there for a while as a bridge, and anyone can drive over its back. Super unit: the Worm King, eight armoured segments long, with a maw cannon in its head.',
+    blurb: 'Segmented creatures. Its factory and brood pit turn out Myriads, few but strong: six-segment centipedes with a heavy cannon in the head, guns on every segment and a mortar on every third, and Carapaces, trilobites with a broad armoured shield of a head that ram in and crush what they meet; Skitter Tanks, tank turrets on six legs, fight alongside. A myriad loses segments, not its life: a hit on its head takes off its last segment instead, and one cut through the middle splits in two. Myriads circle what they fight so every segment fires. A myriad that comes to lie across a river stops there for a while as a bridge, and anyone can drive over its back. Super unit: the Worm King, eight armoured segments long, with a maw cannon in its head.',
     caps: { infantry: 1, vehicle: 1.1 },
     production: {
       barracks: { table: [rifleSquad(4, 2), { unit: 'atTrooper', weight: 1, count: 3 }] },
@@ -680,10 +680,8 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
       factory: {
         table: [
           { unit: 'skitterTank', weight: 2.5, count: 1 },
-          { unit: 'myriad', weight: 2, count: 1 },
-          { unit: 'carapace', weight: 1.2, count: 1 },
-          { unit: 'greatMyriad', weight: 0.8, count: 1 },
-          { unit: 'myriadling', weight: 1, count: 1 },
+          { unit: 'myriad', weight: 1.3, count: 1 },
+          { unit: 'carapace', weight: 1.4, count: 1 },
           { unit: 'flakTank', weight: 1, count: 1 },
           { unit: 'scout', weight: 0.6, count: 1 },
         ],
@@ -691,7 +689,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
       mechbay: { table: [{ unit: 'wormKing', weight: 1, count: 1 }] },
     },
     signature: 'broodPit',
-    waves: [rifleSquad(4, 2), { unit: 'myriadling', weight: 2, count: 1 }, { unit: 'myriad', weight: 2, count: 1 }],
+    waves: [rifleSquad(4, 2), { unit: 'skitterTank', weight: 2, count: 1 }, { unit: 'carapace', weight: 1, count: 1 }],
   },  railhead: {
     id: 'railhead',
     name: 'Railhead',

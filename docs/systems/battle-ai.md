@@ -48,7 +48,7 @@ reads the battle, so its decisions take effect next tick.
   segmented unit's segments never have any (`segments.ts`); one broken
   off in the middle leads the rest with a copy of its old front's mind
   (same squad, so the same orders). A unit with `UnitDef.circles` (the
-  Great Myriad, the Worm King) doesn't stop at range in a fight but
+  Myriad, the Worm King) doesn't stop at range in a fight but
   circles its target like an aircraft, so its body sweeps round and every
   segment's guns bear.
   Railhead's trains and track layers have none: `railhead.ts` drives them
@@ -56,6 +56,8 @@ reads the battle, so its decisions take effect next tick.
   its army to attack, segments don't count as units (they go with their
   front), and trains count for nothing, neither units nor strength (they
   can't leave their track), and are never on an attack's roster.
+  Engineers put up nothing on track their side or an ally has planned
+  (`Tracks.crosses`, checked in `engineers.ts` buildAt).
 - **When to attack** (`game/offensive.ts`). With the default *readiness*
   timing, each team masses at home until it fields at least 70% of its unit
   cap and its army outweighs the defence at the enemy base (units and

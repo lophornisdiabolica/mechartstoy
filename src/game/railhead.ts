@@ -40,6 +40,13 @@ import * as D from '../core/dmath';
  * each other on the track they share. A troop car (UnitDef.drops) lets off a squad every so
  * often while its train stands at the railhead.
  *
+ * Track and walls keep out of each other's way. The routes' corners are
+ * rounded off only as far as they can be without cutting through a
+ * building, the side's (and its allies') engineers put nothing up on track
+ * it has planned (Tracks.crosses), and a length with a building on it (an
+ * enemy wall built across the line) isn't laid or run over: trains stop
+ * short of it and fight it, and the layers wait till it's down.
+ *
  * Track can be broken: shells and blasts that burst on enemy track wear
  * it down (Tracks.blast), and a length that's worn through is gone. Trains
  * stop at the break, and the layers go back to lay it again before they
@@ -184,6 +191,32 @@ export class Tracks {
   get count(): number {
     return this.lines.length;
   }
+
+  /**
+   * Whether a building of this radius at a point would stand on track a
+   * side or its allies have planned (laid or not): their engineers keep
+   * their walls and towers off it (see engineers.ts buildAt), so trains
+   * never run through their own side's walls.
+   */
+  crosses(ctx: SimContext, side: number, x: number, z: number, radius: number): boolean {
+    const reach = radius + CLEAR;
+    for (const line of this.lines) {
+      if (ctx.sides.hostile(side, line.faction)) continue;
+      for (const p of line.pieces) if (D.hypot(p.x - x, p.z - z) <= reach + p.len / 2) return true;
+    }
+    return false;
+  }
+}
+
+/** How far from a length of track's middle line a building keeps (a train's half-width and a little). */
+const CLEAR = 1.2;
+
+/** Whether a building stands on a length of track: its middle or either end is in a built-on cell. Trains stop short of it, and layers won't lay it. */
+function builtOn(ctx: SimContext, p: { x: number; z: number; heading: number; len: number }): boolean {
+  const nav = ctx.navs.for('tracked');
+  const cx = (D.cos(p.heading) * p.len) / 2;
+  const sx = (D.sin(p.heading) * p.len) / 2;
+  return nav.builtAt(p.x, p.z) || nav.builtAt(p.x + cx, p.z - sx) || nav.builtAt(p.x - cx, p.z + sx);
 }
 
 export function railheadSystem(ctx: SimContext): System {
@@ -351,8 +384,18 @@ function lineOf(faction: number, yard: Entity, pieces: Piece[], reach: number): 
 function track(ctx: SimContext, start: { x: number; z: number }, goal: { x: number; z: number }): Piece[] | null {
   const path = ctx.navs.for('tracked').findPath(start, goal, 1.2);
   if (!path || path.length < 1) return null;
-  let way: { x: number; z: number }[] = [start, ...path];
-  for (const cut of ROUND) way = round(way, cut);
+  // Rounded off as much as it can be without a corner cut through a building (a wall, a gate's posts).
+  for (let n = ROUND.length; n >= 0; n--) {
+    let way: { x: number; z: number }[] = [start, ...path];
+    for (const cut of ROUND.slice(0, n)) way = round(way, cut);
+    const pieces = lengths(way);
+    if (n === 0 || !pieces || !pieces.some((p) => builtOn(ctx, p))) return pieces;
+  }
+  return null;
+}
+
+/** A route cut into pieces STEP along it, each one running straight from where the last one ends. */
+function lengths(way: { x: number; z: number }[]): Piece[] | null {
   const pieces: Piece[] = [];
   let ax = way[0].x;
   let az = way[0].z;
@@ -403,9 +446,9 @@ function round(way: { x: number; z: number }[], cut: number): { x: number; z: nu
   return out;
 }
 
-/** The first piece along a line that isn't laid (a break, or the end of the track), or null if the line's done. */
-function firstGap(line: Line): number | null {
-  for (let k = 0; k < line.most; k++) if (line.pieces[k].entity === null) return k;
+/** The first piece along a line that isn't laid (a break, or the end of the track) or has a building on it (an enemy wall across the line), or null if the line's done. */
+function firstGap(ctx: SimContext, line: Line): number | null {
+  for (let k = 0; k < line.most; k++) if (line.pieces[k].entity === null || builtOn(ctx, line.pieces[k])) return k;
   return null;
 }
 
@@ -424,7 +467,7 @@ function layers(world: World, ctx: SimContext, yard: Yard, trains: Train[], dt: 
   // Which lines can be worked on now: those with a gap whose next piece is clear of enemies, or covered by a train.
   const open = new Map<Line, number>();
   for (const line of yard.lines) {
-    const gap = firstGap(line);
+    const gap = firstGap(ctx, line);
     if (gap === null) continue;
     const p = line.pieces[gap];
     if (!enemyNear(world, ctx, line.faction, p.x, p.z) || trainNear(world, trains, line.faction, p.x, p.z)) open.set(line, gap);
@@ -434,7 +477,7 @@ function layers(world: World, ctx: SimContext, yard: Yard, trains: Train[], dt: 
   const fits = (job: Job) => {
     const gap = open.get(job.line);
     const p = job.line.pieces[job.k];
-    return gap !== undefined && job.k >= gap && job.k < gap + AHEAD && p.entity === null && !taken.has(p);
+    return gap !== undefined && job.k >= gap && job.k < gap + AHEAD && p.entity === null && !taken.has(p) && !builtOn(ctx, p);
   };
   for (const e of yard.layers) {
     const job = yard.job.get(e);
@@ -453,6 +496,7 @@ function layers(world: World, ctx: SimContext, yard: Yard, trains: Train[], dt: 
         const crew = [...yard.job.values()].filter((j) => j.line === line).length;
         for (let k = gap; k < Math.min(line.most, gap + AHEAD); k++) {
           const p = line.pieces[k];
+          if (builtOn(ctx, p)) break;
           if (p.entity !== null || taken.has(p)) continue;
           const v = k + crew * 6;
           if (v < score) {
@@ -470,7 +514,7 @@ function layers(world: World, ctx: SimContext, yard: Yard, trains: Train[], dt: 
     if (!job) {
       // Nothing safe to lay: wait back from the end of the main line.
       const l = yard.lines[0];
-      const gap = firstGap(l) ?? l.most;
+      const gap = firstGap(ctx, l) ?? l.most;
       const back = l.pieces[Math.max(0, gap - 3)];
       m.targetX = back.x;
       m.targetZ = back.z;
@@ -548,7 +592,7 @@ function board(world: World, ctx: SimContext, e: Entity, trains: Train[]): Train
   let line: Line | null = null;
   let fewest = Infinity;
   for (const l of ctx.tracks.lines) {
-    if (l.faction !== faction || !roomAtStart(world, l, length, trains)) continue;
+    if (l.faction !== faction || !roomAtStart(world, ctx, l, length, trains)) continue;
     const n = trains.filter((t) => t.line === l).length;
     if (n < fewest) {
       fewest = n;
@@ -578,9 +622,9 @@ function board(world: World, ctx: SimContext, e: Entity, trains: Train[]): Train
 }
 
 /** Whether a line (of the side's, its yard standing) has laid track for a whole train and its start clear of other trains (its own, or those on track it shares). */
-function roomAtStart(world: World, line: Line, length: number, trains: Train[], self: Train | null = null): boolean {
+function roomAtStart(world: World, ctx: SimContext, line: Line, length: number, trains: Train[], self: Train | null = null): boolean {
   if (!world.isAlive(line.yard)) return false;
-  if ((firstGap(line) ?? line.most) * STEP < length + STEP) return false;
+  if ((firstGap(ctx, line) ?? line.most) * STEP < length + STEP) return false;
   return !trains.some((t) => t !== self && t.s - t.length < Math.min(length + GAP, shared(line, t.line)));
 }
 
@@ -673,7 +717,7 @@ function run(world: World, ctx: SimContext, t: Train, trains: Train[], dt: numbe
       let to: Line | null = null;
       let fewest = Infinity;
       for (const l of ctx.tracks.lines) {
-        if (l === t.line || l.yard !== t.line.yard || !roomAtStart(world, l, t.length, trains, t)) continue;
+        if (l === t.line || l.yard !== t.line.yard || !roomAtStart(world, ctx, l, t.length, trains, t)) continue;
         const n = trains.filter((o) => o.line === l).length;
         if (n < fewest) {
           fewest = n;
@@ -687,7 +731,7 @@ function run(world: World, ctx: SimContext, t: Train, trains: Train[], dt: numbe
       }
     }
   } else {
-    const gap = firstGap(t.line);
+    const gap = firstGap(ctx, t.line);
     let limit = ((gap ?? t.line.most) - 0.5) * STEP;
     if (ahead) limit = Math.min(limit, ahead.s - ahead.length - GAP);
     const busy = fighting(world, t.entity);
@@ -773,7 +817,7 @@ function fighting(world: World, e: Entity): boolean {
 function drop(world: World, ctx: SimContext, t: Train): void {
   const c = world.get(t.entity, Chain);
   if (!c) return;
-  const gap = firstGap(t.line);
+  const gap = firstGap(ctx, t.line);
   const end = ((gap ?? t.line.most) - 0.5) * STEP;
   if (t.s < end - t.length - GAP * 2) return;
   for (const car of c.segs) {

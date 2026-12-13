@@ -81,3 +81,39 @@ describe('Railhead trains', () => {
     expect(yardAt()).toBeLessThan(before);
   }, 120_000);
 });
+
+describe('Railhead track and walls', () => {
+  it("its own side's walls stay off its planned track, and an enemy wall on the line holds the layers there", async () => {
+    const { Building, Faction, Health, Transform } = await import('../src/game/components');
+    const { spawnBuilding } = await import('../src/game/spawn');
+    const s = defaultSettings();
+    s.factions[0].doctrine = 'railhead';
+    s.factions[1].doctrine = 'armour';
+    const game = new Game(3, { settings: s });
+    for (let i = 0; i < 2 / DT; i++) game.step(DT);
+    const tracks = game.ctx.tracks;
+    const line = tracks.lines.find((l) => l.faction === 0)!;
+    expect(tracks.crosses(game.ctx, 0, line.pieces[5].x, line.pieces[5].z, 0.8)).toBe(true);
+    // Only the side's own (and allies') track: the enemy may wall it off.
+    expect(tracks.crosses(game.ctx, 1, line.pieces[5].x, line.pieces[5].z, 0.8)).toBe(false);
+    // An enemy wall across the line a little way out: the layers stop short of it.
+    const k = 8;
+    const p = line.pieces[k];
+    const wall = spawnBuilding(game.world, game.ctx, game.ctx.buildings.wall, 1, p.x, p.z, p.heading + Math.PI / 2);
+    // One that stands however it's shot (trains on the line knock a real one down and go on).
+    game.world.req(wall, Health).hp = 1e9;
+    const before = new Set(game.world.query(Building));
+    for (let i = 0; i < 200 / DT; i++) game.step(DT);
+    expect(game.world.isAlive(wall)).toBe(true);
+    expect(p.entity).toBeNull();
+    expect(line.pieces[k + 1].entity).toBeNull();
+    expect(line.pieces[k - 2].entity).not.toBeNull();
+    // Nothing the railhead side put up since stands on its planned track.
+    for (const e of game.world.query(Building, Transform, Faction)) {
+      if (before.has(e) || game.world.req(e, Faction).id !== 0) continue;
+      const t = game.world.req(e, Transform);
+      const r = game.world.req(e, Building).def.radius;
+      for (const l of tracks.lines) if (l.faction === 0) for (const q of l.pieces) expect(Math.hypot(q.x - t.x, q.z - t.z)).toBeGreaterThan(r + 1.2 + q.len / 2 - 0.01);
+    }
+  }, 120_000);
+});
