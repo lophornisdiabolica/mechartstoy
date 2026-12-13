@@ -428,7 +428,7 @@ export const BUILDING_DEFS = {
     armor: 7,
     radius: 2.6,
     height: 1.6,
-    production: { table: [{ unit: 'myriadling', weight: 2, count: 1 }, { unit: 'myriad', weight: 1, count: 1 }], interval: 34 },
+    production: { table: [{ unit: 'myriadling', weight: 2, count: 1 }, { unit: 'myriad', weight: 1, count: 1 }, { unit: 'carapace', weight: 1, count: 1 }], interval: 34 },
     rebuildDelay: 40,
     buildTime: 10,
   },

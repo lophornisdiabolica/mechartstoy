@@ -147,6 +147,11 @@ export const MOUNTS: Record<string, Mount> = {
   myriadSpitter: { turret: [0, 0, 0], muzzles: [[0.25, 1.08, 0]], hull: true },
   wormKingHead: { turret: [0, 0, 0], muzzles: [[1.7, 1.07, 0]], hull: true },
   wormSegment: { turret: [0, 0, 0], muzzles: pair(0.4, 1.16, 0.6), hull: true },
+  carapaceHead: { turret: [0, 0, 0], muzzles: [[1.42, 0.51, 0]], hull: true },
+  carapaceSegment: { turret: [0, 0, 0], muzzles: [[0.6175, 0.645, 0]], hull: true },
+  carapaceMid: { turret: [0, 0, 0], muzzles: [[0.5525, 0.5825, 0]], hull: true },
+  carapaceTail: { turret: [0, 0, 0], muzzles: [[0.4875, 0.51, 0]], hull: true },
+  skitterTank: { turret: [-0.1, 1.22, 0], pivot: [0.35, 0.2, 0], muzzles: [[1.0, 0, 0]], elev: GUN },
   // Corsair.
   harpoonTruck: { turret: [-0.55, 1.2, 0], pivot: [0, 0.32, 0], muzzles: [[1.2, 0, 0]], elev: GUN },
   gunboat: { turret: [0.55, 0.28, 0], pivot: [0, 0.28, 0], muzzles: [[0.695, 0, 0]], elev: [-0.15, 0.6], rest: 0.1 },

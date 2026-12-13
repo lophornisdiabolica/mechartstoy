@@ -667,7 +667,8 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     },
     signature: 'junkyard',
     waves: [rifleSquad(4, 3), { unit: 'tank', weight: 2, count: 1 }, { unit: 'salvageTruck', weight: 1, count: 1 }],
-  },  myriad: {
+  },
+  myriad: {
     id: 'myriad',
     name: 'Myriad',
     blurb: 'Segmented centipedes. Its factory and brood pit turn out myriads of three lengths: low, many-jointed war machines whose every segment carries guns of its own. A myriad loses segments, not its life: a hit on its head takes off its last segment instead, so it only dies once it has none left. A long myriad that comes to lie across a river stops there for a while as a bridge, and anyone can drive over its back. Super unit: the Worm King, twelve armoured segments long, with a maw cannon in its head.',
@@ -678,9 +679,11 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
       barracksBlock: { table: [rifleSquad(4, 1)] },
       factory: {
         table: [
-          { unit: 'myriad', weight: 3, count: 1 },
-          { unit: 'greatMyriad', weight: 1.2, count: 1 },
-          { unit: 'myriadling', weight: 1.5, count: 1 },
+          { unit: 'skitterTank', weight: 2.5, count: 1 },
+          { unit: 'myriad', weight: 2, count: 1 },
+          { unit: 'carapace', weight: 1.2, count: 1 },
+          { unit: 'greatMyriad', weight: 0.8, count: 1 },
+          { unit: 'myriadling', weight: 1, count: 1 },
           { unit: 'flakTank', weight: 1, count: 1 },
           { unit: 'scout', weight: 0.6, count: 1 },
         ],
