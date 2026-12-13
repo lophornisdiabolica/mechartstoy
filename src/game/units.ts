@@ -64,6 +64,13 @@ export interface WeaponDef {
    * ground (either end) it jumps as far as `wet`. Never to its own side.
    */
   arcs?: { jumps: number; reach: number; wet: number; falloff: number };
+  /**
+   * A shock discharge (Tempest's capacitor spider; see tempest.ts): instead
+   * of one shot, it strikes every enemy on the ground within the weapon's
+   * range at once, at most `most` of them, nearest first; an enemy on water
+   * or wet ground is struck out to `wet`.
+   */
+  discharge?: { wet: number; most: number };
   /** Water: leaves this much wet on the ground where it lands (Tempest's hose; see tempest.ts). */
   soaks?: number;
   /** Verdant's vines (see verdant.ts): lays this much tangle where it lands, ground grown over with vines that drags at enemies. */
@@ -2226,6 +2233,27 @@ export const UNIT_DEFS = {
     turretTurnRate: 6,
     weapon: weapon({ name: 'Arc rifle', range: 9, damage: 10, cooldown: 1.7, projectile: 'beam', speed: 90, spread: 0.04, muzzleHeight: 0.4, arcs: { jumps: 2, reach: 3.5, wet: 7, falloff: 0.65 } }),
     wreckTime: 0,
+    siege: false,
+  },
+  capacitorSpider: {
+    id: 'capacitorSpider',
+    name: 'Capacitor Spider',
+    class: 'mech',
+    category: 'vehicle',
+    move: 'climber',
+    role: 'frontline',
+    model: 'capacitorSpider',
+    hp: 260,
+    armor: 5,
+    speed: 2.6,
+    turnRate: 2.2,
+    radius: 1.1,
+    sight: 15,
+    turret: true,
+    turretTurnRate: 3,
+    // A walking capacitor bank: it closes in, then lets the whole charge go at every enemy round it at once.
+    weapon: weapon({ name: 'Shock discharge', range: 6.5, damage: 30, cooldown: 6, projectile: 'beam', speed: 120, spread: 0, muzzleHeight: 1.8, discharge: { wet: 9, most: 10 } }),
+    wreckTime: 18,
     siege: false,
   },
   arcTank: {

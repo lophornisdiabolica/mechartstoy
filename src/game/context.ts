@@ -53,8 +53,8 @@ export type GameEvents = {
   hooked: { x: number; y: number; z: number };
   /** A junkyard welded a towed-in hulk back into a fighting vehicle, `entity` (see salvage.ts). */
   welded: { entity: Entity; x: number; y: number; z: number; faction: number };
-  /** A Tempest arc jumped from one enemy to the next (see tempest.ts). */
-  arc: { fx: number; fy: number; fz: number; x: number; y: number; z: number };
+  /** An electric bolt (see tempest.ts): `main` for the shot from the weapon itself, otherwise a jump on to the next enemy. */
+  arc: { fx: number; fy: number; fz: number; x: number; y: number; z: number; main?: boolean };
   /** A piece of Railhead track was laid, or worn through (see railhead.ts). */
   trackLaid: { x: number; z: number; faction: number };
   trackBroken: { x: number; z: number; faction: number };

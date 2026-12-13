@@ -1092,6 +1092,30 @@ registerModel('bld:junkyard', (faction) => {
   return g;
 });
 
+// Tempest's arc pylon (its field tower): a tapering four-legged lattice on a pad, an arc ball on top (the turret).
+registerModel('bld:arcPylon', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(1.7, 0.22, 1.7, CONCRETE, 0, 0.11, 0));
+  // Each leg leans in from a corner of the pad to the top, in two straight runs.
+  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) {
+    g.add(box(0.12, 1.8, 0.12, METAL, sx * 0.55, 1.1, sz * 0.55));
+    g.add(box(0.1, 1.55, 0.1, METAL, sx * 0.32, 2.75, sz * 0.32));
+    g.add(box(0.3, 0.1, 0.3, METAL, sx * 0.44, 2.02, sz * 0.44)); // the knee joining the runs
+  }
+  g.add(box(1.24, 0.07, 1.24, METAL, 0, 0.9, 0)); // braces
+  g.add(box(1.24, 0.08, 1.24, primary, 0, 1.95, 0));
+  g.add(box(0.76, 0.07, 0.76, METAL, 0, 3.0, 0));
+  g.add(box(0.78, 0.12, 0.78, secondary, 0, 3.5, 0)); // cap under the ball
+  for (const y of [3.2, 3.32]) g.add(box(0.6, 0.06, 0.6, 0xd8e4ea, 0, y, 0)); // insulator rings
+  const turret = new THREE.Group();
+  turret.position.set(0, 3.55, 0);
+  turret.add(box(0.42, 0.42, 0.42, 0x9fe0ff, 0, 0.2, 0)); // the arc ball
+  turret.add(box(0.2, 0.06, 0.06, secondary, 0.25, 0.2, 0)); // its prong
+  g.add(turret);
+  return setRig(g, { turret, ...mounted('bld:arcPylon', g, turret) });
+});
+
 // Tempest: a works shed under a lattice pylon with a glowing ball on top (the turret: it turns to throw its arcs).
 registerModel('bld:pylonWorks', (faction) => {
   const { primary, secondary } = factionColors(faction);

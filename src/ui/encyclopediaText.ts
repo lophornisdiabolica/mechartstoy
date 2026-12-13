@@ -224,6 +224,7 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   tender: 'The railway gun\'s locomotive, with machine guns on its cab.',
   arcTrooper: 'Infantry with arc rifles: each bolt jumps on to another enemy or two close by, further over wet ground.',
   arcTank: 'A tank with an arc projector: bolts that leap through a crowd, but do little to armour.',
+  capacitorSpider: 'A spider walker carrying a capacitor bank. It walks into the enemy, charges, and lets the whole charge go at once: a bolt to every enemy round it, further out to those stood in the wet. Little use against armour.',
   hoseTruck: 'A water tanker with a hose that soaks the ground round what it aims at, so the arcs jump further, and a light coilgun for armour.',
   thunderhead: 'Tempest\'s super unit: a heavy storm bomber on four ducted fans. Its spray booms rain on the ground below, and it strikes with lightning that leaps through the wet.',
   chimera: 'Patchwork’s super unit: a tank turret with twin guns on two legs and a rocket pod on its back, which eats the hulks it walks past to patch itself up.',

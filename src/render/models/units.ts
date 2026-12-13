@@ -1084,6 +1084,33 @@ registerModel('spider', (faction) => {
   return setRig(root, { turret, ...spiderLegs(body, 3, 1.0, 0.35, 0.7, 0.11), ...mounted('spider', root, turret, [guns]) });
 });
 
+// Tempest's capacitor spider: a squat six-legged walker carrying a stack of insulator discs with a charged ball on top
+// (the turret: the discharge goes all round, so it only turns to face), and capacitor cans down its flanks.
+registerModel('capacitorSpider', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 1.0;
+  root.add(body);
+  body.add(box(1.6, 0.5, 1.2, primary, 0, 0, 0));
+  body.add(box(1.1, 0.14, 0.9, secondary, -0.1, 0.31, 0));
+  body.add(box(0.36, 0.3, 0.7, METAL, 0.92, -0.05, 0)); // head
+  for (const side of [-1, 1]) {
+    body.add(glowBox(0.08, 0.08, 0.08, 0x9fe0ff).translateX(1.11).translateY(0.02).translateZ(side * 0.2));
+    body.add(box(1.0, 0.34, 0.26, METAL, -0.1, 0.02, side * 0.68)); // capacitor cans
+    for (const x of [-0.4, 0, 0.4]) body.add(box(0.06, 0.36, 0.28, 0xd8e4ea, x - 0.1, 0.02, side * 0.68)); // their bands
+  }
+  const turret = new THREE.Group();
+  turret.position.set(-0.1, 0.25, 0);
+  turret.add(box(0.8, 0.2, 0.8, METAL, 0, 0.1, 0));
+  turret.add(box(0.28, 0.62, 0.28, DARK, 0, 0.5, 0)); // core
+  for (const y of [0.3, 0.5, 0.7]) turret.add(box(0.52, 0.1, 0.52, 0xd8e4ea, 0, y, 0)); // insulator discs
+  turret.add(glowBox(0.42, 0.42, 0.42, 0x9fe0ff).translateY(1.0)); // the charge
+  turret.add(box(0.2, 0.06, 0.06, secondary, 0.26, 1.0, 0)); // its prong
+  body.add(turret);
+  return setRig(root, { turret, ...spiderLegs(body, 3, 1.5, 0.6, 1.0, 0.15), ...mounted('capacitorSpider', root, turret) });
+});
+
 // Bastion's test super unit: a howitzer on a giant spider's back.
 registerModel('siegeSpider', (faction) => {
   const { primary, secondary } = factionColors(faction);
