@@ -16,7 +16,9 @@ import * as D from '../../core/dmath';
  *   over (its army, its base, an outpost it holds, a task force), where its
  *   side has least anti-air for the aircraft there;
  * - overwatch: between attacks, artillery waits on high ground near the
- *   rally point instead of on the flat;
+ *   rally point instead of on the flat: a few hilltops it can drive to
+ *   without a long way round, a few guns on each (the rest wait at the
+ *   rally point), so an artillery-heavy army doesn't pile onto one peak;
  * - escort: on an attack, the nearest vehicles stay round the side's super
  *   unit, so it doesn't walk in alone.
  * Jobs are per unit, refreshed with the Commander's picture. The rally flag,
@@ -35,6 +37,16 @@ const OVERWATCH_AHEAD = 6;
 const OVERWATCH_RISE = 1.5;
 /** Spacing of the points tried. */
 const OVERWATCH_STEP = 3;
+/**
+ * Longest way round by ground from the rally point to a spot, as cost
+ * (distance times ground cost; see NavGrid.costsFrom): high ground across
+ * water, or out on a spur reached by a long neck, is no use as overwatch.
+ */
+const OVERWATCH_ROUTE = 42;
+/** Most hilltops a side spreads its artillery over, how far apart they are, and how many guns wait on each. */
+const OVERWATCH_SPOTS = 4;
+const OVERWATCH_APART = 9;
+const OVERWATCH_HOLD = 4;
 /** Vehicles that stay round each super unit on an attack. */
 const ESCORTS = 3;
 /** How far round the super unit its escorts keep. */
@@ -73,7 +85,7 @@ interface Asset {
 export class Roles {
   private jobs = new Map<Entity, Job>();
   /** Overwatch spots found, by side, rally point and land grid version. */
-  private spots = new Map<string, { x: number; z: number } | null>();
+  private spots = new Map<string, { x: number; z: number }[]>();
 
   /** A unit's job, if it has one. */
   jobFor(e: Entity): Job | undefined {
@@ -155,8 +167,24 @@ export class Roles {
 
       // Overwatch: between attacks, artillery to the highest ground near the rally point (not out in front of it).
       if (home && !attacking && target !== null && artillery[side].length > 0) {
-        const spot = this.overwatch(ctx, side, target);
-        if (spot) for (const e of artillery[side]) this.give(side, e, { kind: 'overwatch', x: spot.x, z: spot.z, lead: null });
+        // Each gun to the nearest spot with room; once they're full, the rest wait at the rally point.
+        const spots = this.overwatch(ctx, side, target);
+        const room = spots.map(() => OVERWATCH_HOLD);
+        for (const e of artillery[side]) {
+          let best = -1;
+          let bestD = Infinity;
+          for (let k = 0; k < spots.length; k++) {
+            if (room[k] <= 0) continue;
+            const d = dist(world, e, spots[k]);
+            if (d < bestD) {
+              bestD = d;
+              best = k;
+            }
+          }
+          if (best < 0) break;
+          room[best]--;
+          this.give(side, e, { kind: 'overwatch', x: spots[best].x, z: spots[best].z, lead: null });
+        }
       }
 
       // Escort: on an attack, the nearest vehicles stay round each super unit; at any time (unless the base
@@ -197,20 +225,24 @@ export class Roles {
 
   /**
    * The highest ground within OVERWATCH_RANGE of a side's rally point that
-   * isn't out in front of it, if it's at least OVERWATCH_RISE above the
-   * rally point. Rally points rarely move, so it's remembered per rally point.
+   * isn't out in front of it and is at least OVERWATCH_RISE above the rally
+   * point: up to OVERWATCH_SPOTS hilltops, highest first, OVERWATCH_APART
+   * from each other, each one a short drive from the rally point
+   * (OVERWATCH_ROUTE). Rally points rarely move, so they're remembered per
+   * rally point.
    */
-  private overwatch(ctx: SimContext, side: number, target: number): { x: number; z: number } | null {
+  private overwatch(ctx: SimContext, side: number, target: number): { x: number; z: number }[] {
     const rally = ctx.lanes.rally(side, target, 0);
-    const key = `${side}:${rally.x}:${rally.z}:${ctx.navs.land.passableVersion}`;
+    const nav = ctx.navs.land;
+    const key = `${side}:${rally.x}:${rally.z}:${nav.passableVersion}`;
     const known = this.spots.get(key);
     if (known !== undefined) return known;
     const { field } = ctx;
     const enemy = field.baseSites[target];
     const ahead = D.hypot(rally.x - enemy.x, rally.z - enemy.z) - OVERWATCH_AHEAD;
-    const nav = ctx.navs.land;
-    let best: { x: number; z: number } | null = null;
-    let bestH = field.heightAt(rally.x, rally.z) + OVERWATCH_RISE;
+    const floor = field.heightAt(rally.x, rally.z) + OVERWATCH_RISE;
+    const route = nav.costsFrom(rally);
+    const found: { x: number; z: number; h: number }[] = [];
     for (let dz = -OVERWATCH_RANGE; dz <= OVERWATCH_RANGE; dz += OVERWATCH_STEP) {
       for (let dx = -OVERWATCH_RANGE; dx <= OVERWATCH_RANGE; dx += OVERWATCH_STEP) {
         if (dx * dx + dz * dz > OVERWATCH_RANGE * OVERWATCH_RANGE) continue;
@@ -218,11 +250,19 @@ export class Roles {
         const z = rally.z + dz;
         if (!field.contains(x, z, 2) || nav.terrainBlocksCell(x, z) || D.hypot(x - enemy.x, z - enemy.z) < ahead) continue;
         const h = field.heightAt(x, z);
-        if (h > bestH) {
-          bestH = h;
-          best = { x, z };
-        }
+        if (h <= floor) continue;
+        const [i, j] = nav.cellOf(x, z);
+        if (!(route[j * nav.cols + i] <= OVERWATCH_ROUTE)) continue;
+        found.push({ x, z, h });
       }
+    }
+    // Highest first (ties in scan order), skipping any too near one already taken.
+    found.sort((a, b) => b.h - a.h);
+    const best: { x: number; z: number }[] = [];
+    for (const p of found) {
+      if (best.length >= OVERWATCH_SPOTS) break;
+      if (best.some((q) => D.hypot(q.x - p.x, q.z - p.z) < OVERWATCH_APART)) continue;
+      best.push({ x: p.x, z: p.z });
     }
     this.spots.set(key, best);
     return best;
