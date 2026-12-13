@@ -1084,31 +1084,32 @@ registerModel('spider', (faction) => {
   return setRig(root, { turret, ...spiderLegs(body, 3, 1.0, 0.35, 0.7, 0.11), ...mounted('spider', root, turret, [guns]) });
 });
 
-// Tempest's capacitor spider: a squat six-legged walker carrying a stack of insulator discs with a charged ball on top
-// (the turret: the discharge goes all round, so it only turns to face), and capacitor cans down its flanks.
+// Tempest's capacitor spider: the capacitor itself, a big banded can, walking on six spider legs out of its base.
+// On its lid (the turret: the discharge goes all round, so it only turns to face) two insulated terminals with a
+// charge glowing on each, and a prong between them the discharge leaves from.
 registerModel('capacitorSpider', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   const body = new THREE.Group();
-  body.position.y = 1.0;
+  body.position.y = 0.9;
   root.add(body);
-  body.add(box(1.6, 0.5, 1.2, primary, 0, 0, 0));
-  body.add(box(1.1, 0.14, 0.9, secondary, -0.1, 0.31, 0));
-  body.add(box(0.36, 0.3, 0.7, METAL, 0.92, -0.05, 0)); // head
-  for (const side of [-1, 1]) {
-    body.add(glowBox(0.08, 0.08, 0.08, 0x9fe0ff).translateX(1.11).translateY(0.02).translateZ(side * 0.2));
-    body.add(box(1.0, 0.34, 0.26, METAL, -0.1, 0.02, side * 0.68)); // capacitor cans
-    for (const x of [-0.4, 0, 0.4]) body.add(box(0.06, 0.36, 0.28, 0xd8e4ea, x - 0.1, 0.02, side * 0.68)); // their bands
-  }
+  body.add(cylinder(0.72, 0.72, 1.2, 12, primary, 0, 0.45, 0)); // the can
+  body.add(cylinder(0.8, 0.8, 0.22, 12, METAL, 0, -0.1, 0)); // its foot ring, where the legs come out
+  for (const y of [0.25, 0.55, 0.85]) body.add(cylinder(0.74, 0.74, 0.08, 12, 0xd8e4ea, 0, y, 0)); // insulating bands
+  body.add(box(0.12, 0.5, 0.46, secondary, 0.68, 0.4, 0)); // the rating plate
+  for (const side of [-1, 1]) body.add(glowBox(0.08, 0.08, 0.08, 0x9fe0ff).translateX(0.76).translateY(0.72).translateZ(side * 0.16));
   const turret = new THREE.Group();
-  turret.position.set(-0.1, 0.25, 0);
-  turret.add(box(0.8, 0.2, 0.8, METAL, 0, 0.1, 0));
-  turret.add(box(0.28, 0.62, 0.28, DARK, 0, 0.5, 0)); // core
-  for (const y of [0.3, 0.5, 0.7]) turret.add(box(0.52, 0.1, 0.52, 0xd8e4ea, 0, y, 0)); // insulator discs
-  turret.add(glowBox(0.42, 0.42, 0.42, 0x9fe0ff).translateY(1.0)); // the charge
-  turret.add(box(0.2, 0.06, 0.06, secondary, 0.26, 1.0, 0)); // its prong
+  turret.position.set(0, 1.05, 0);
+  turret.add(cylinder(0.6, 0.66, 0.12, 12, METAL, 0, 0.06, 0)); // the lid
+  for (const side of [-1, 1]) {
+    turret.add(box(0.12, 0.5, 0.12, DARK, 0, 0.35, side * 0.32)); // a terminal
+    for (const y of [0.22, 0.36, 0.5]) turret.add(box(0.3, 0.07, 0.3, 0xd8e4ea, 0, y, side * 0.32)); // its insulator discs
+    turret.add(glowBox(0.22, 0.22, 0.22, 0x9fe0ff).translateY(0.68).translateZ(side * 0.32)); // its charge
+  }
+  turret.add(box(0.12, 0.5, 0.12, DARK, 0, 0.3, 0)); // the middle post
+  turret.add(box(0.36, 0.08, 0.08, secondary, 0.18, 0.5, 0)); // its prong
   body.add(turret);
-  return setRig(root, { turret, ...spiderLegs(body, 3, 1.5, 0.6, 1.0, 0.15), ...mounted('capacitorSpider', root, turret) });
+  return setRig(root, { turret, ...spiderLegs(body, 3, 1.3, 0.55, 0.9, 0.15), ...mounted('capacitorSpider', root, turret) });
 });
 
 // Bastion's test super unit: a howitzer on a giant spider's back.
@@ -1497,30 +1498,31 @@ registerModel('citadel', (faction) => {
   return setRig(root, { turret, ...walker(legs, body, 1.6 * sized.k, 0.3), ...mountedSized('citadel', turret, sized.k) });
 });
 
-// Myriad: centipede war machines, a head and a line of segments (see game/segments.ts). Each piece is a
-// low armoured body under an overlapping back plate, with ridged flanks and spines; the head has mandibles,
-// antennae and a cannon, and each segment a ribbed neck reaching forward into the piece ahead, so the line
-// reads as one creature, and a pair of little guns.
+// Myriad: centipede war machines, a head and a line of segments (see game/segments.ts). Each piece stands high on
+// its legs: a deep armoured body under an overlapping back plate with a raised hump, ridged flanks and spines; the
+// head has mandibles, antennae and a cannon, and each segment a ribbed neck reaching forward into the piece ahead,
+// so the line reads as one creature, and guns of its own on the hump.
 function myriadPiece(faction: number, size: number, head: boolean, extra?: (body: THREE.Group, primary: number, secondary: number) => void) {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   const body = new THREE.Group();
-  body.position.y = 0.42 * size;
-  root.add(body);
   const k = size;
-  body.add(box(0.95 * k, 0.3 * k, 1.0 * k, CHITIN, 0, 0, 0));
-  body.add(box(0.85 * k, 0.14 * k, 1.15 * k, primary, 0, 0.2 * k, 0)); // the plate
-  body.add(box(0.3 * k, 0.08 * k, 1.0 * k, primary, -0.55 * k, 0.24 * k, 0)); // its trailing edge, over the gap behind
-  body.add(box(0.1 * k, 0.16 * k, 1.17 * k, secondary, -0.35 * k, 0.2 * k, 0)); // its seam
-  for (const side of [-1, 1]) body.add(box(0.7 * k, 0.12 * k, 0.06 * k, secondary, 0, 0.02 * k, side * 0.52 * k)); // ridged flanks
-  for (const x of [-0.15, 0.15]) body.add(cylinder(0, 0.06 * k, 0.18 * k, 5, DARK, x * k, 0.35 * k, 0)); // spines
+  body.position.y = 0.62 * k;
+  root.add(body);
+  body.add(box(0.95 * k, 0.5 * k, 0.9 * k, CHITIN, 0, 0, 0));
+  body.add(box(0.85 * k, 0.16 * k, 1.15 * k, primary, 0, 0.3 * k, 0)); // the plate
+  body.add(box(0.55 * k, 0.16 * k, 0.6 * k, primary, 0.02 * k, 0.45 * k, 0)); // the hump on it
+  body.add(box(0.3 * k, 0.1 * k, 0.95 * k, primary, -0.55 * k, 0.32 * k, 0)); // the plate's trailing edge, over the gap behind
+  body.add(box(0.1 * k, 0.2 * k, 1.17 * k, secondary, -0.35 * k, 0.3 * k, 0)); // its seam
+  for (const side of [-1, 1]) body.add(box(0.7 * k, 0.18 * k, 0.06 * k, secondary, 0, 0.04 * k, side * 0.47 * k)); // ridged flanks
+  for (const x of [-0.12, 0.16]) body.add(cylinder(0, 0.06 * k, 0.2 * k, 5, DARK, x * k, 0.62 * k, 0)); // spines
   if (head) {
-    body.add(box(0.2 * k, 0.28 * k, 0.8 * k, secondary, 0.46 * k, 0.03 * k, 0)); // face plate
+    body.add(box(0.2 * k, 0.5 * k, 0.8 * k, secondary, 0.46 * k, 0.05 * k, 0)); // face plate
     for (const side of [-1, 1]) {
-      body.add(box(0.5 * k, 0.1 * k, 0.1 * k, METAL, 0.65 * k, -0.05 * k, side * 0.3 * k)); // mandibles
-      body.add(box(0.2 * k, 0.08 * k, 0.08 * k, METAL, 0.88 * k, -0.05 * k, side * 0.2 * k));
-      body.add(box(0.08 * k, 0.08 * k, 0.08 * k, 0xffc040, 0.45 * k, 0.2 * k, side * 0.22 * k)); // eyes
-      const feeler = box(0.55 * k, 0.03 * k, 0.03 * k, DARK, 0.6 * k, 0.3 * k, side * 0.22 * k); // antennae
+      body.add(box(0.5 * k, 0.12 * k, 0.1 * k, METAL, 0.65 * k, -0.15 * k, side * 0.3 * k)); // mandibles
+      body.add(box(0.2 * k, 0.1 * k, 0.08 * k, METAL, 0.88 * k, -0.15 * k, side * 0.2 * k));
+      body.add(box(0.08 * k, 0.1 * k, 0.1 * k, 0xffc040, 0.58 * k, 0.2 * k, side * 0.24 * k)); // eyes
+      const feeler = box(0.55 * k, 0.03 * k, 0.03 * k, DARK, 0.6 * k, 0.4 * k, side * 0.22 * k); // antennae
       feeler.rotation.set(0, -side * 0.45, 0.35);
       body.add(feeler);
     }
@@ -1528,9 +1530,9 @@ function myriadPiece(faction: number, size: number, head: boolean, extra?: (body
   // The neck, reaching into the piece ahead from a hinge at the front of this one, turned toward it as the body bends.
   const neck = new THREE.Group();
   if (!head) {
-    neck.position.set(0.42 * k, 0.02 * k, 0);
-    neck.add(box(0.5 * k, 0.16 * k, 0.42 * k, CHITIN, 0.205 * k, 0, 0));
-    for (const x of [0.13, 0.3]) neck.add(box(0.06 * k, 0.2 * k, 0.48 * k, DARK, x * k, 0, 0)); // its ribs
+    neck.position.set(0.42 * k, 0.05 * k, 0);
+    neck.add(box(0.5 * k, 0.3 * k, 0.42 * k, CHITIN, 0.205 * k, 0, 0));
+    for (const x of [0.13, 0.3]) neck.add(box(0.06 * k, 0.34 * k, 0.48 * k, DARK, x * k, 0, 0)); // its ribs
     body.add(neck);
   }
   extra?.(body, primary, secondary);
@@ -1538,43 +1540,40 @@ function myriadPiece(faction: number, size: number, head: boolean, extra?: (body
 }
 
 registerModel('myriadHead', (faction) => {
-  const { root, body } = myriadPiece(faction, 1.1, true, (b) => b.add(box(0.5, 0.06, 0.06, DARK, 0.55, 0.05, 0)));
-  return setRig(root, { ...spiderLegs(body, 1, 0.6, 0.5, 0.42, 0.08), ...mounted('myriadHead', root, null) });
-});
-registerModel('greatMyriadHead', (faction) => {
   const { root, body } = myriadPiece(faction, 1.35, true, (b, primary) => {
-    b.add(box(0.6, 0.18, 0.5, primary, 0.1, 0.38, 0)); // a crest
-    b.add(box(0.6, 0.08, 0.08, DARK, 0.7, 0.05, 0));
+    b.add(box(0.62, 0.2, 0.5, primary, 0.1, 0.75, 0)); // a crest
+    b.add(box(0.6, 0.1, 0.1, DARK, 0.75, 0.12, 0)); // the head cannon
   });
-  return setRig(root, { ...spiderLegs(body, 1, 0.7, 0.65, 0.55, 0.1), ...mounted('greatMyriadHead', root, null) });
+  return setRig(root, { ...spiderLegs(body, 1, 0.7, 0.65, 0.85, 0.1), ...mounted('myriadHead', root, null) });
 });
 registerModel('myriadSegment', (faction) => {
   const { root, body, neck } = myriadPiece(faction, 1, false, (b) => {
-    for (const side of [-1, 1]) b.add(box(0.3, 0.05, 0.05, DARK, 0.2, 0.2, side * 0.2)); // the little guns
+    for (const side of [-1, 1]) b.add(box(0.3, 0.05, 0.05, DARK, 0.2, 0.55, side * 0.2)); // the guns
   });
-  return setRig(root, { ...spiderLegs(body, 2, 0.55, 0.45, 0.42, 0.07), neck, ...mounted('myriadSegment', root, null) });
+  return setRig(root, { ...spiderLegs(body, 2, 0.55, 0.45, 0.62, 0.07), neck, ...mounted('myriadSegment', root, null) });
 });
-registerModel('myriadSpitter', (faction) => {
+registerModel('myriadMortar', (faction) => {
   const { root, body, neck } = myriadPiece(faction, 1.05, false, (b) => {
-    const sac = cylinder(0.22, 0.28, 0.35, 8, 0x8fbf3a, 0, 0.42, 0); // the acid sac
-    b.add(sac);
-    b.add(box(0.25, 0.08, 0.08, DARK, 0.125, 0.64, 0)); // its nozzle
+    b.add(cylinder(0.2, 0.24, 0.2, 8, METAL, 0, 0.62, 0)); // the mortar's base ring
+    const tube = box(0.4, 0.15, 0.15, DARK, 0.08, 0.78, 0); // its short tube, pitched up
+    tube.rotation.z = 0.55;
+    b.add(tube);
   });
-  return setRig(root, { ...spiderLegs(body, 2, 0.55, 0.48, 0.44, 0.07), neck, ...mounted('myriadSpitter', root, null) });
+  return setRig(root, { ...spiderLegs(body, 2, 0.55, 0.48, 0.65, 0.07), neck, ...mounted('myriadMortar', root, null) });
 });
 registerModel('wormKingHead', (faction) => {
   const { root, body } = myriadPiece(faction, 2.3, true, (b, primary, secondary) => {
-    b.add(box(1.2, 0.3, 1.4, primary, -0.1, 0.62, 0)); // a heavy crown plate
-    b.add(box(0.2, 0.32, 1.42, secondary, 0.3, 0.62, 0));
+    b.add(box(1.2, 0.3, 1.4, primary, -0.1, 1.25, 0)); // a heavy crown plate
+    b.add(box(0.2, 0.32, 1.42, secondary, 0.3, 1.25, 0));
     b.add(box(0.9, 0.2, 0.2, DARK, 1.25, 0.1, 0)); // the maw cannon
   });
-  return setRig(root, { ...spiderLegs(body, 2, 1.6, 1.1, 0.95, 0.16), ...mounted('wormKingHead', root, null) });
+  return setRig(root, { ...spiderLegs(body, 2, 1.6, 1.1, 1.45, 0.16), ...mounted('wormKingHead', root, null) });
 });
 registerModel('wormSegment', (faction) => {
   const { root, body, neck } = myriadPiece(faction, 2.0, false, (b) => {
-    for (const side of [-1, 1]) b.add(box(0.5, 0.1, 0.1, DARK, 0.15, 0.32, side * 0.6)); // flank guns
+    for (const side of [-1, 1]) b.add(box(0.5, 0.1, 0.1, DARK, 0.15, 0.6, side * 0.6)); // flank guns
   });
-  return setRig(root, { ...spiderLegs(body, 2, 1.0, 0.95, 0.84, 0.14), neck, ...mounted('wormSegment', root, null) });
+  return setRig(root, { ...spiderLegs(body, 2, 1.0, 0.95, 1.25, 0.14), neck, ...mounted('wormSegment', root, null) });
 });
 
 // Myriad's Carapace: a trilobite. A broad, flat shield of a head with a raised middle ridge, eyes on top and swept-back
@@ -1600,24 +1599,24 @@ registerModel('carapaceHead', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   const body = new THREE.Group();
-  body.position.y = 0.45;
+  body.position.y = 0.65;
   root.add(body);
-  body.add(box(1.3, 0.32, 2.0, CHITIN, 0, 0, 0));
-  body.add(box(1.4, 0.18, 2.6, primary, 0, 0.22, 0)); // the shield
-  body.add(box(0.5, 0.18, 2.2, primary, 0.8, 0.18, 0)); // its rounded front
-  body.add(box(0.3, 0.16, 1.5, primary, 1.15, 0.12, 0));
-  body.add(box(0.36, 0.1, 1.54, secondary, 1.24, 0.06, 0)); // the jaw edge it rams with
-  body.add(box(1.1, 0.3, 0.8, secondary, 0.25, 0.4, 0)); // the raised middle
+  body.add(box(1.3, 0.5, 2.0, CHITIN, 0, 0, 0));
+  body.add(box(1.4, 0.2, 2.6, primary, 0, 0.3, 0)); // the shield
+  body.add(box(0.5, 0.3, 2.2, primary, 0.8, 0.2, 0)); // its rounded front
+  body.add(box(0.3, 0.26, 1.5, primary, 1.15, 0.1, 0));
+  body.add(box(0.36, 0.12, 1.54, secondary, 1.24, 0, 0)); // the jaw edge it rams with
+  body.add(box(1.1, 0.36, 0.8, secondary, 0.25, 0.52, 0)); // the raised middle
   for (const side of [-1, 1]) {
-    body.add(box(0.2, 0.18, 0.2, 0xffc040, 0.3, 0.5, side * 0.45)); // eyes
-    body.add(box(1.2, 0.12, 0.14, primary, -0.8, 0.22, side * 1.25)); // cheek spines, swept back
+    body.add(box(0.2, 0.18, 0.2, 0xffc040, 0.3, 0.66, side * 0.45)); // eyes
+    body.add(box(1.2, 0.12, 0.14, primary, -0.8, 0.3, side * 1.25)); // cheek spines, swept back
   }
-  return setRig(root, { ...spiderLegs(body, 2, 0.8, 0.9, 0.45, 0.1), ...mounted('carapaceHead', root, null) });
+  return setRig(root, { ...spiderLegs(body, 2, 0.8, 0.9, 0.65, 0.1), ...mounted('carapaceHead', root, null) });
 });
 for (const [id, width, length, h, legs] of [
-  ['carapaceSegment', 2.0, 0.95, 0.3, 0.42],
-  ['carapaceMid', 1.55, 0.85, 0.27, 0.38],
-  ['carapaceTail', 1.05, 0.75, 0.24, 0.33],
+  ['carapaceSegment', 2.0, 0.95, 0.42, 0.6],
+  ['carapaceMid', 1.55, 0.85, 0.38, 0.55],
+  ['carapaceTail', 1.05, 0.75, 0.34, 0.48],
 ] as const) {
   registerModel(id, (faction) => {
     const { primary, secondary } = factionColors(faction);

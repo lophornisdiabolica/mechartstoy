@@ -45,7 +45,7 @@ export interface PatchLook {
   piece?: () => THREE.BufferGeometry;
   /** Turn each cell's piece a different way round, so a patch of them doesn't read as a grid. */
   turns?: boolean;
-  /** The piece already holds its own small lattice (see droplets): no half-cell shift between rows, no stretch. */
+  /** Small pieces on a lattice of their own over the map, several to a cell, each drawn and tipped on its own (see droplet). */
   fine?: boolean;
   /** A small arch drawn between neighbouring cells that are both fully grown over, one cell long along x. */
   link?: () => THREE.BufferGeometry;
@@ -57,25 +57,25 @@ function plate(thick: number): THREE.BufferGeometry {
 }
 
 /**
- * Wet ground's piece: four small six-sided puddles to a cell, on the
- * opposite lattice to ice's plates, so the two read apart: points along the
- * rows (x), and every other column a half step along z. Two columns and two
- * rows to a cell keep the lattice unbroken from cell to cell.
+ * Wet ground's hexes lie on one lattice over the whole map, not cell by
+ * cell, so neighbours are the same distance apart everywhere: columns HEX_A
+ * apart along x, every other column half a row along z, rows HEX_B apart,
+ * which makes all six neighbours HEX_B away. That's four hexes to a frost
+ * cell on average, smaller than ice's plates and on the opposite lattice
+ * (points along x), so the two read apart. Each is drawn on its own,
+ * tipped to the ground under it, with an even gap (HEX_GAP of the spacing)
+ * all round.
  */
-function droplets(): THREE.BufferGeometry {
-  const step = FROST_CELL / 2;
-  // Flat sides across z, sized so the columns (a step apart) meet point to point; squashed along z to fit the rows.
-  const r = step / 1.5;
-  const squash = step / (Math.sqrt(3) * r);
-  const parts: [THREE.BufferGeometry, number][] = [];
-  for (const col of [0, 1]) {
-    for (const row of [0, 1]) {
-      const x = (col - 0.5) * step;
-      const z = (row - 0.5) * step + col * step * 0.5;
-      parts.push([new THREE.CylinderGeometry(r, r, THICK * 0.6, 6).rotateY(Math.PI / 6).scale(1, 1, squash).translate(x, THICK * 0.3, z), 1]);
-    }
-  }
-  return merged(parts);
+const HEX_A = (FROST_CELL / 2) * Math.sqrt(Math.sqrt(3) / 2);
+const HEX_B = (2 * HEX_A) / Math.sqrt(3);
+const HEX_GAP = 0.14;
+/** At most this many hexes in one cell (four on average). */
+const HEXES_PER_CELL = 6;
+
+/** One of wet ground's small six-sided puddles, points along x, its flat sides HEX_GAP short of its neighbours'. */
+function droplet(): THREE.BufferGeometry {
+  const r = ((HEX_B * (1 - HEX_GAP)) / 2) * (2 / Math.sqrt(3));
+  return merged([[new THREE.CylinderGeometry(r, r, THICK * 0.6, 6).rotateY(Math.PI / 6).translate(0, THICK * 0.3, 0), 1]]);
 }
 
 /** Pieces of geometry, each in one (vertex) colour, merged into one. */
@@ -207,7 +207,7 @@ export const WET_LOOK: PatchLook = {
     [5, new THREE.Color(0x2a4a6e)],
   ],
   opacity: 0.45,
-  piece: droplets,
+  piece: droplet,
   fine: true,
 };
 export const TANGLE_LOOK: PatchLook = { name: 'tangle-ground', field: (g) => g.ctx.tangle, shades: TANGLE_SHADES, opacity: 1, piece: bramble, link: brambleLink, turns: true };
@@ -262,7 +262,7 @@ export class FrostGround {
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -2,
     });
-    this.plates = new THREE.InstancedMesh(piece, material, MOST);
+    this.plates = new THREE.InstancedMesh(piece, material, look.fine ? MOST * HEXES_PER_CELL : MOST);
     this.plates.count = 0;
     this.plates.frustumCulled = false;
     this.plates.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -298,10 +298,10 @@ export class FrostGround {
         this.live.push(k);
       }
     });
-    const field = this.game.field;
     const cols = frost.cols;
     const next: number[] = [];
     const at = this.at!;
+    const most = this.plates.instanceMatrix.count;
     let q = 0;
     for (const k of this.live) {
       at[k * 3] = NaN;
@@ -315,33 +315,35 @@ export class FrostGround {
       }
       next.push(k);
       const amount = shown[k];
-      if (amount < FROZEN * 0.5 || q >= MOST) continue;
+      if (amount < FROZEN * 0.5 || q >= most) continue;
       const c = frost.center(k);
-      // Every other row a half cell across from the last: a quarter each way, so no plate strays far from its cell.
-      const row = (k - (k % cols)) / cols;
-      const x = c.x + (this.look.fine ? 0 : (row % 2 === 0 ? -0.25 : 0.25) * FROST_CELL);
-      const z = c.z;
-      const lies = field.surfaceAt(x, z) < field.seaLevel;
-      _p.set(x, Math.max(field.surfaceAt(x, z), field.seaLevel) + LIFT, z);
-      // Tip each plate to the slope under it (flat on water), so it lies on the ground rather than cutting into it.
-      const dx = lies ? 0 : field.surfaceAt(x + 0.5, z) - field.surfaceAt(x - 0.5, z);
-      const dz = lies ? 0 : field.surfaceAt(x, z + 0.5) - field.surfaceAt(x, z - 0.5);
-      // Each cell turned its own way (from its index, so it stays put frame to frame).
-      const yaw = this.look.turns ? ((k * 2654435761) >>> 0) / 4294967296 * Math.PI * 2 : 0;
-      _e.set(-Math.atan(dz), yaw, Math.atan(dx), 'YXZ');
-      _q.setFromEuler(_e);
       const size = FILL * (0.6 + 0.4 * Math.min(1, amount / FULL));
-      // Stretched along the rows by 2/√3 so the rows, a cell apart, meet point to point.
-      // A tangle's pieces rise as well as spread as it thickens, and keep their shape however they're turned.
-      if (this.look.turns) _s.set(size, size, size);
-      else if (this.look.fine) _s.set(size, 1, size);
-      else _s.set(size, 1, size * (2 / Math.sqrt(3)));
-      _m.compose(_p, _q, _s);
-      this.plates.setMatrixAt(q, _m);
       const shades = this.look.shades;
       let shade = shades[0][1];
       for (const [from, colour] of shades) if (amount >= from) shade = colour;
-      this.plates.setColorAt(q, shade);
+      if (this.look.fine) {
+        // The lattice's hexes whose middles fall in this cell, each shrunk round its own middle as the cell fills.
+        const x0 = c.x - FROST_CELL / 2;
+        const z0 = c.z - FROST_CELL / 2;
+        for (let i = Math.ceil(x0 / HEX_A); i * HEX_A < x0 + FROST_CELL; i++) {
+          const off = ((i % 2) + 2) % 2 === 1 ? 0.5 : 0;
+          for (let j = Math.ceil(z0 / HEX_B - off); (j + off) * HEX_B < z0 + FROST_CELL && q < most; j++) {
+            this.put(q++, i * HEX_A, (j + off) * HEX_B, 0, _s.set(size / FILL, 1, size / FILL), shade);
+          }
+        }
+        continue;
+      }
+      // Every other row a half cell across from the last: a quarter each way, so no plate strays far from its cell.
+      const row = (k - (k % cols)) / cols;
+      const x = c.x + (row % 2 === 0 ? -0.25 : 0.25) * FROST_CELL;
+      const z = c.z;
+      // Each cell turned its own way (from its index, so it stays put frame to frame).
+      const yaw = this.look.turns ? ((k * 2654435761) >>> 0) / 4294967296 * Math.PI * 2 : 0;
+      // Stretched along the rows by 2/√3 so the rows, a cell apart, meet point to point.
+      // A tangle's pieces rise as well as spread as it thickens, and keep their shape however they're turned.
+      if (this.look.turns) _s.set(size, size, size);
+      else _s.set(size, 1, size * (2 / Math.sqrt(3)));
+      this.put(q, x, z, yaw, _s, shade);
       q++;
       if (amount >= FROZEN) {
         at[k * 3] = _p.x;
@@ -353,6 +355,21 @@ export class FrostGround {
     this.plates.count = q;
     uploadInstances(this.plates);
     if (this.links) this.link(next, cols);
+  }
+
+  /** Set piece `q` at a point on the ground (or the water), tipped to the slope under it, turned by `yaw`, scaled and shaded; `_p` is left at where it stands. */
+  private put(q: number, x: number, z: number, yaw: number, scale: THREE.Vector3, shade: THREE.Color): void {
+    const field = this.game.field;
+    const lies = field.surfaceAt(x, z) < field.seaLevel;
+    _p.set(x, Math.max(field.surfaceAt(x, z), field.seaLevel) + LIFT, z);
+    // Tip it to the slope under it (flat on water), so it lies on the ground rather than cutting into it.
+    const dx = lies ? 0 : field.surfaceAt(x + 0.5, z) - field.surfaceAt(x - 0.5, z);
+    const dz = lies ? 0 : field.surfaceAt(x, z + 0.5) - field.surfaceAt(x, z - 0.5);
+    _e.set(-Math.atan(dz), yaw, Math.atan(dx), 'YXZ');
+    _q.setFromEuler(_e);
+    _m.compose(_p, _q, scale);
+    this.plates.setMatrixAt(q, _m);
+    this.plates.setColorAt(q, shade);
   }
 
   /**
