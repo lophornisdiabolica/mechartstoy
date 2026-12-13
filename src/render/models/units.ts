@@ -1597,25 +1597,25 @@ for (const [id, width, length, h, legs] of [
   });
 }
 
-// Myriad's Skitter Tank: a battle tank's turret on a low armoured body carried on six jointed legs.
+// Myriad's Skitter Tank: a small tank turret on a low armoured body carried on six jointed legs.
 registerModel('skitterTank', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   const body = new THREE.Group();
-  body.position.y = 0.85;
+  body.position.y = 0.65;
   root.add(body);
-  body.add(box(1.7, 0.45, 1.3, CHITIN, 0, 0, 0));
-  body.add(box(1.8, 0.16, 1.45, primary, 0, 0.29, 0)); // the deck plate
-  body.add(box(0.3, 0.3, 1.0, secondary, 0.95, -0.02, 0)); // the prow
-  for (const side of [-1, 1]) body.add(box(1.2, 0.12, 0.08, secondary, -0.1, 0.05, side * 0.68)); // flank seams
+  body.add(box(1.28, 0.34, 0.98, CHITIN, 0, 0, 0));
+  body.add(box(1.35, 0.12, 1.09, primary, 0, 0.22, 0)); // the deck plate
+  body.add(box(0.22, 0.22, 0.75, secondary, 0.71, -0.02, 0)); // the prow
+  for (const side of [-1, 1]) body.add(box(0.9, 0.09, 0.06, secondary, -0.08, 0.04, side * 0.51)); // flank seams
   const turret = new THREE.Group();
-  turret.position.set(-0.1, 0.37, 0);
-  turret.add(box(0.9, 0.36, 0.8, primary, 0, 0.18, 0));
-  turret.add(box(0.5, 0.1, 0.6, secondary, -0.15, 0.41, 0));
+  turret.position.set(-0.075, 0.265, 0);
+  turret.add(box(0.68, 0.27, 0.6, primary, 0, 0.135, 0));
+  turret.add(box(0.38, 0.08, 0.45, secondary, -0.11, 0.31, 0));
   const gun = barrelPivot('skitterTank', turret);
-  gun.add(box(1.0, 0.12, 0.12, DARK, 0.5, 0, 0));
+  gun.add(box(0.75, 0.09, 0.09, DARK, 0.375, 0, 0));
   body.add(turret);
-  return setRig(root, { turret, ...spiderLegs(body, 3, 1.4, 0.55, 0.85, 0.13), ...mounted('skitterTank', root, turret, [gun]) });
+  return setRig(root, { turret, ...spiderLegs(body, 3, 1.05, 0.42, 0.65, 0.1), ...mounted('skitterTank', root, turret, [gun]) });
 });
 
 // Corsair: a flatbed with a big harpoon gun on a swivel and a cable drum behind it.
