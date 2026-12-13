@@ -1610,6 +1610,14 @@ registerModel('thunderhead', (faction) => {
 });
 
 // Salvo: a truck with twin missile rails, the Starfall, and the missiles themselves (flying, nose along +x).
+/** A Salvo missile lying along +x from 0: white body, red nose, fins in the side's colour (`length` long, `r` thick). */
+function missileBody(g: THREE.Group, primary: number, length: number, r: number, x = 0, y = 0, z = 0) {
+  g.add(box(length - r, r * 2, r * 2, 0xe8e0d0, x + (length - r) / 2, y, z)); // body
+  g.add(box(r * 1.2, r * 2.1, r * 2.1, 0xc03020, x + length - r * 0.6, y, z)); // nose
+  g.add(box(r * 2, r * 4.4, r * 0.4, primary, x + r * 1.2, y, z)); // fins
+  g.add(box(r * 2, r * 0.4, r * 4, primary, x + r * 1.3, y, z));
+}
+// A heavy six-wheeled truck with an armoured cab and a box of three missile rails that it raises into the sky to fire.
 registerModel('launcherTruck', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
@@ -1617,35 +1625,101 @@ registerModel('launcherTruck', (faction) => {
   root.add(box(2.3, 0.25, 1.0, METAL, 0, 0.52, 0));
   root.add(box(0.6, 0.6, 0.98, primary, 0.85, 0.95, 0)); // cab
   root.add(box(0.06, 0.25, 0.7, GLASS, 1.16, 1.05, 0));
+  root.add(box(0.12, 0.3, 1.02, secondary, 1.18, 0.72, 0)); // armoured grille
+  root.add(box(0.5, 0.08, 1.0, secondary, 0.82, 1.29, 0)); // cab roof plate
+  for (const z of [-0.45, 0.45]) root.add(box(0.12, 0.42, 0.12, DARK, -1.05, 0.33, z)); // stabiliser legs
   const turret = new THREE.Group();
   turret.position.set(-0.4, 0.645, 0); // on the bed
-  turret.add(box(0.7, 0.2, 0.8, secondary, 0, 0.1, 0));
+  turret.add(box(0.7, 0.2, 0.9, secondary, 0, 0.1, 0));
   const rails = barrelPivot('launcherTruck', turret);
-  for (const z of [-0.22, 0.22]) {
-    rails.add(box(1.36, 0.08, 0.16, DARK, 0.28, -0.08, z)); // a rail
-    rails.add(box(0.7, 0.14, 0.14, 0xe8e0d0, 0.65, 0, z)); // a missile on it
+  rails.add(box(0.36, 0.3, 0.96, DARK, 0, 0, 0)); // trunnion block
+  rails.add(box(1.5, 0.08, 0.98, METAL, 0.3, -0.2, 0)); // the rack's floor
+  for (const z of [-0.3, 0, 0.3]) {
+    rails.add(box(1.36, 0.06, 0.12, DARK, 0.3, -0.13, z)); // a rail
+    missileBody(rails, primary, 1.0, 0.07, 0, 0, z); // a missile on it
   }
   root.add(turret);
   return setRig(root, { turret, ...mounted('launcherTruck', root, turret, [rails]) });
 });
+// The Starfall: a long tracked hull with a sloped glacis, skirts and exhaust stacks, an erector that raises its great missile,
+// and a twin autocannon turret on the front deck.
 registerModel('starfall', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   root.add(...tracks(3.6, 0.55, 0.55, 0.8));
   root.add(box(3.4, 0.6, 1.6, primary, 0, 0.85, 0));
+  const glacis = box(0.5, 0.5, 1.58, primary, 1.75, 0.75, 0); // sloped front plate
+  glacis.rotation.z = 0.6;
+  root.add(glacis);
+  for (const z of [-0.84, 0.84]) root.add(box(3.0, 0.32, 0.08, secondary, 0, 0.78, z)); // track skirts
+  for (const z of [-0.5, 0.5]) root.add(cylinder(0.1, 0.12, 0.6, 8, DARK, -1.5, 1.4, z)); // exhaust stacks
+  root.add(box(0.9, 0.18, 1.2, secondary, -1.2, 1.2, 0)); // engine deck
   const turret = new THREE.Group();
   turret.position.set(-0.3, 1.15, 0);
   turret.add(box(1.4, 0.4, 1.3, secondary, 0, 0.2, 0));
+  for (const z of [-0.5, 0.5]) turret.add(box(0.5, 0.5, 0.12, DARK, 0, 0.5, z)); // erector arms
   const rail = barrelPivot('starfall', turret);
-  rail.add(box(2.6, 0.12, 0.5, DARK, 0.6, -0.2, 0)); // the launch rail
-  rail.add(box(1.56, 0.34, 0.34, 0xe8e0d0, 1.38, 0, 0)); // the great missile
-  rail.add(box(0.2, 0.3, 0.3, 0xc03020, 2.2 - 0.1, 0, 0)); // its red nose
+  rail.add(box(0.36, 0.36, 1.0, DARK, 0, 0, 0)); // the erector's hinge
+  rail.add(box(2.6, 0.12, 0.6, DARK, 0.9, -0.24, 0)); // the launch rail
+  for (const x of [0.4, 1.5]) rail.add(box(0.12, 0.3, 0.62, METAL, x, -0.08, 0)); // clamps round the missile
+  missileBody(rail, primary, 2.2, 0.17);
+  rail.add(box(0.3, 0.38, 0.38, secondary, 1.1, 0, 0)); // the band where it splits
   root.add(turret);
-  const mg = ownMount(root, 'starfall#mg', (t) => {
-    t.add(box(0.3, 0.2, 0.3, METAL, 0, 0.1, 0));
-    t.add(box(0.35, 0.05, 0.05, DARK, 0.225, 0.12, 0));
+  const gun = ownMount(
+    root,
+    'starfall#gun',
+    (t) => {
+      t.add(box(0.8, 0.35, 0.8, secondary, 0, 0.175, 0));
+      t.add(box(0.3, 0.14, 0.3, primary, -0.2, 0.42, 0.18)); // cupola
+    },
+    (p) => {
+      p.add(box(0.25, 0.25, 0.5, DARK, 0.05, 0, 0)); // mantlet
+      for (const z of [-0.13, 0.13]) {
+        p.add(box(0.76, 0.08, 0.08, DARK, 0.43, 0, z));
+        p.add(box(0.12, 0.12, 0.12, METAL, 0.79, 0, z)); // muzzle brakes
+      }
+    },
+  );
+  return setRig(root, { turret, ...mounted('starfall', root, turret, [rail]), mounts: [gun] });
+});
+// The Payload Walker: a slow two-legged walker with a twin cannon turret up front and one big missile on a cradle on its back.
+registerModel('payloadWalker', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 1.7;
+  root.add(body);
+  body.add(box(1.5, 0.7, 1.1, primary, -0.1, 0, 0)); // hull
+  body.add(box(1.2, 0.12, 1.16, secondary, -0.2, 0.3, 0)); // its armour band
+  body.add(box(0.3, 0.4, 0.9, METAL, 0.7, -0.1, 0)); // chin plate
+  const turret = new THREE.Group();
+  turret.position.set(0.35, 0.35, 0);
+  turret.add(box(0.7, 0.4, 0.8, secondary, 0, 0.2, 0));
+  turret.add(box(0.2, 0.14, 0.44, GLASS, 0.3, 0.26, 0)); // vision slit
+  const guns = barrelPivot('payloadWalker', turret);
+  guns.add(box(0.25, 0.25, 0.5, DARK, 0.05, 0, 0)); // mantlet
+  for (const z of [-0.15, 0.15]) {
+    guns.add(box(0.9, 0.09, 0.09, DARK, 0.5, 0, z));
+    guns.add(box(0.12, 0.13, 0.13, METAL, 0.94, 0, z)); // muzzle brakes
+  }
+  body.add(turret);
+  const legs = [-1, 1].map((side) => {
+    const leg = makeLeg(0.85, 0.9, 0.22, METAL, DARK);
+    leg.hip.position.set(-0.1, -0.15, side * 0.5);
+    body.add(leg.hip);
+    return leg;
   });
-  return setRig(root, { turret, ...mounted('starfall', root, turret, [rail]), mounts: [mg] });
+  const missile = ownMount(
+    root,
+    'payloadWalker#missile',
+    (t) => t.add(box(0.6, 0.22, 0.7, secondary, 0, 0.11, 0)), // the cradle's turntable
+    (p) => {
+      p.add(box(0.36, 0.36, 0.5, DARK, 0, 0, 0)); // hinge
+      p.add(box(1.6, 0.08, 0.34, METAL, 0.8, -0.2, 0)); // cradle rail
+      missileBody(p, primary, 1.9, 0.15);
+    },
+  );
+  return setRig(root, { turret, ...walker(legs, body, 0.9, 0.45), ...mounted('payloadWalker', root, turret, [guns]), mounts: [missile] });
 });
 registerModel('salvoMissile', (faction) => {
   const { primary } = factionColors(faction);
@@ -1665,6 +1739,19 @@ registerModel('starfallMissile', (faction) => {
   root.add(box(0.35, 0.7, 0.06, primary, -0.8, 0, 0));
   root.add(box(0.35, 0.06, 0.7, primary, -0.78, 0, 0));
   return setRig(root, { ...mounted('starfallMissile', root, null), flies: true });
+});
+registerModel('payloadMissile', (faction) => {
+  const { primary } = factionColors(faction);
+  const root = new THREE.Group();
+  missileBody(root, primary, 1.9, 0.15, -0.95);
+  return setRig(root, { ...mounted('payloadMissile', root, null), flies: true });
+});
+registerModel('siloMissile', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  missileBody(root, primary, 2.6, 0.2, -1.3);
+  root.add(box(0.3, 0.44, 0.44, secondary, 0.2, 0, 0)); // a band
+  return setRig(root, { ...mounted('siloMissile', root, null), flies: true });
 });
 
 // Railhead: a length of track (see game/railhead.ts), the layer truck, and the trains' locomotives and cars.
@@ -2421,20 +2508,23 @@ registerModel('glacier', (faction) => {
 const BLADE = 0xc8ccd2;
 
 /** A gun on a mount of its own (see UnitDef.mounts): a turret group at the mount's point, for the rig's `mounts`. */
-function ownMount(root: THREE.Object3D, key: string, build: (turret: THREE.Group) => void): { turret: THREE.Group } {
+function ownMount(root: THREE.Object3D, key: string, build: (turret: THREE.Group) => void, barrels?: (pivot: THREE.Group) => void): { turret: THREE.Group; barrels?: THREE.Object3D[] } {
   const mount = mountOf(key);
   if (!mount) throw new Error(`No mount for "${key}"`);
   const turret = new THREE.Group();
   turret.position.set(...mount.turret);
   build(turret);
+  // With a pivot, the barrels pitch on it and the muzzles ride on them (see Mount.pivot).
+  const pivot = mount.pivot && barrels ? barrelPivot(key, turret) : null;
+  if (pivot) barrels!(pivot);
   for (const [x, y, z] of mount.muzzles) {
     const m = new THREE.Object3D();
     m.name = 'muzzle';
     m.position.set(x, y, z);
-    turret.add(m);
+    (pivot ?? turret).add(m);
   }
   root.add(turret);
-  return { turret };
+  return pivot ? { turret, barrels: [pivot] } : { turret };
 }
 
 // Sabre: a light two-legged mech with a blade down its right arm and a cannon on its left.

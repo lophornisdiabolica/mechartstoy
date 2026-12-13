@@ -1,5 +1,5 @@
 import { Entity, System, World } from '../core/ecs';
-import { Ai, Faction, Health, makeTransform, Mover, Projectile, Renderable, Targetable, Transform, Unit } from './components';
+import { Ai, Faction, GroundFollow, Health, makeTransform, Mover, Projectile, Renderable, Targetable, Tilt, Transform, Unit } from './components';
 import { SimContext } from './context';
 import { spawnUnit } from './spawn';
 import { UnitDef, UnitId, WeaponDef } from './units';
@@ -19,9 +19,17 @@ import * as D from '../core/dmath';
  * breaks into smaller missiles near its target, each going for an enemy
  * round it (the Starfall).
  *
+ * A missile climbs away from its launcher to its cruising height, and
+ * from DIVE short of its target it pitches over and comes down on it in a
+ * smooth curve, nose first (its Tilt, which the tilt system leaves to it),
+ * bursting when it gets there.
+ *
  * Missiles count nothing against the air cap and are never part of an
  * attack.
  */
+
+/** How far short of its target (along the ground) a missile starts its dive. */
+const DIVE = 9;
 
 export interface Flight {
   entity: Entity;
@@ -42,6 +50,7 @@ export function launchMissile(world: World, ctx: SimContext, shooter: Entity, w:
   const t = world.req(e, Transform);
   t.y = from.y;
   t.heading = D.atan2(-(z - from.z), x - from.x);
+  lift(world, ctx, e, from.y);
   ctx.flights.push({ entity: e, target, x, z, source: world.get(shooter, Unit)?.def.id ?? 'unknown', until: world.time + def.warhead!.life });
   ctx.events.emit('fired', { entity: shooter, x: from.x, y: from.y, z: from.z, heading: t.heading, climb: 0.3, kind: 'missile' });
 }
@@ -93,6 +102,21 @@ export function salvoSystem(ctx: SimContext): System {
         t.x += ((f.x - t.x) / d) * step;
         t.z += ((f.z - t.z) / d) * step;
         t.heading = D.atan2(-(f.z - t.z), f.x - t.x);
+        // The dive: down from cruising height in a smooth curve that meets the ground at the target.
+        const g = world.get(f.entity, GroundFollow);
+        if (g && d - step < DIVE) {
+          const u = Math.max(0, d - step) / DIVE;
+          g.offset = Math.min(g.offset, CRUISE * u * u * (3 - 2 * u));
+          t.y = ctx.field.surfaceAt(t.x, t.z) + g.offset;
+        }
+        // Nose up while it climbs, down as it dives, along its path.
+        const tilt = world.get(f.entity, Tilt);
+        if (tilt) {
+          tilt.ppitch = tilt.pitch;
+          const want = D.atan2(t.y - t.py, step);
+          tilt.pitch += (want - tilt.pitch) * Math.min(1, dt * 6);
+          tilt.wantPitch = tilt.pitch;
+        }
         const m = world.get(f.entity, Mover);
         if (m) {
           m.targetX = null;
@@ -101,6 +125,17 @@ export function salvoSystem(ctx: SimContext): System {
       }
     },
   };
+}
+
+/** How high missiles cruise (an aircraft's height). */
+const CRUISE = MOVE_RULES.air.altitude;
+
+/** Start a new missile at the height it was let go at, to climb from there (see GroundFollow), and give it a Tilt to pitch with. */
+function lift(world: World, ctx: SimContext, e: Entity, y: number): void {
+  const t = world.req(e, Transform);
+  const g = world.get(e, GroundFollow);
+  if (g) g.offset = Math.max(0, y - ctx.field.surfaceAt(t.x, t.z));
+  world.add(e, Tilt, { pitch: 0, roll: 0, ppitch: 0, proll: 0, sx: t.x, sz: t.z, sheading: t.heading, wantPitch: 0, wantRoll: 0, lift: 0 });
 }
 
 const weakened = new WeakMap<WeaponDef, WeaponDef>();
@@ -148,6 +183,7 @@ function split(world: World, ctx: SimContext, f: Flight, def: UnitDef, faction: 
     world.remove(e, Ai);
     const pt = world.req(e, Transform);
     pt.y = t.y;
+    lift(world, ctx, e, t.y);
     launch(e, aim, ax, az, f.source, piece.warhead!.life, world.time);
   }
   ctx.events.emit('starfallSplit', { x: t.x, y: t.y, z: t.z });

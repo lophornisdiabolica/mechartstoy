@@ -733,7 +733,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
   },  salvo: {
     id: 'salvo',
     name: 'Salvo',
-    blurb: 'Missiles. Its launcher trucks fire pairs of slow missiles from a long way off, and the missiles fly like small aircraft: anything that shoots at aircraft can pick them off, and one shot down comes down and bursts weaker where it falls. Battle tanks and infantry hold the line for the trucks. Its guns don\'t shoot at aircraft, so its anti-air is flak tanks. Super unit: the Starfall, a tracked launcher whose great missile splits into six warheads over the enemy.',
+    blurb: 'Missiles. Its launcher trucks fire slow missiles from a long way off, spotted for by its scout copters, and payload walkers carry one big missile each for closer in; the missiles fly like small aircraft, so anything that shoots at aircraft can pick them off, and one shot down comes down and bursts weaker where it falls. Its missile works sends a long-range missile from its silo now and then. Battle tanks and infantry hold the line. Its guns don\'t shoot at aircraft, so its anti-air is flak tanks. Super unit: the Starfall, a tracked launcher whose great missile splits into six warheads over the enemy.',
     caps: { infantry: 1, vehicle: 1.05 },
     production: {
       barracks: { table: [rifleSquad(4, 2), { unit: 'atTrooper', weight: 1, count: 3 }] },
@@ -742,14 +742,17 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
       factory: {
         table: [
           { unit: 'tank', weight: 3, count: 1 },
-          { unit: 'launcherTruck', weight: 2, count: 1 },
+          { unit: 'launcherTruck', weight: 1, count: 1 },
+          { unit: 'payloadWalker', weight: 1, count: 1 },
           { unit: 'flakTank', weight: 1, count: 1 },
-          { unit: 'scout', weight: 0.6, count: 1 },
+          { unit: 'scout', weight: 1.5, count: 1 },
         ],
       },
       mechbay: { table: [{ unit: 'starfall', weight: 1, count: 1 }] },
     },
     signature: 'missileWorks',
+    // Its scout copters spot for the launcher trucks and the silo, so they can use their full range.
+    spotters: { scout: 14 },
     waves: [rifleSquad(4, 3), { unit: 'tank', weight: 2, count: 1 }, { unit: 'launcherTruck', weight: 1, count: 1 }],
   },
 

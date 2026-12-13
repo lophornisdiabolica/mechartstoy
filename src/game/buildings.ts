@@ -430,7 +430,10 @@ export const BUILDING_DEFS = {
     armor: 8,
     radius: 2.6,
     height: 2.4,
-    production: { table: [{ unit: 'launcherTruck', weight: 2, count: 1 }, { unit: 'tank', weight: 1, count: 1 }], interval: 36 },
+    production: { table: [{ unit: 'launcherTruck', weight: 1, count: 1 }, { unit: 'payloadWalker', weight: 1, count: 1 }, { unit: 'tank', weight: 1, count: 1 }], interval: 36 },
+    // Its silo sends a missile a long way now and then (an aircraft, so it can be shot down; see salvo.ts).
+    weapon: { name: 'Silo missile', range: 60, minRange: 15, damage: 0, cooldown: 50, burst: 1, burstGap: 0.1, projectile: 'missile', speed: 6, splash: 0, spread: 0.05, arc: true, muzzleHeight: 1.2, targets: 'ground', launches: 'siloMissile' },
+    sight: 18,
     rebuildDelay: 40,
     buildTime: 10,
   },

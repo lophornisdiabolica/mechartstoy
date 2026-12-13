@@ -1100,11 +1100,19 @@ registerModel('bld:missileWorks', (faction) => {
   g.add(box(3.6, 1.4, 2.6, WALLS[1], -0.5, 0.95, -0.9)); // bunker
   g.add(box(3.8, 0.2, 2.8, primary, -0.5, 1.75, -0.9));
   g.add(box(0.06, 1.0, 1.6, DARK, 1.31, 0.75, -0.9)); // blast doors
-  g.add(box(1.4, 0.15, 1.4, METAL, 1.4, 0.32, 1.4)); // launch pad
-  g.add(box(0.3, 2.0, 0.3, 0xe8e0d0, 1.4, 1.4, 1.4)); // a missile standing on it
-  g.add(box(0.32, 0.25, 0.32, 0xc03020, 1.4, 2.5, 1.4));
-  g.add(box(0.6, 0.3, 0.06, secondary, 1.4, 0.6, 1.4)); // its fins
-  return g;
+  // The silo: a collar sunk in the yard, its two hatch doors swung up, and the nose of the next missile showing.
+  g.add(cylinder(0.85, 0.95, 0.3, 12, CONCRETE, 1.4, 0.3, 1.4)); // collar
+  g.add(cylinder(0.55, 0.55, 0.06, 12, DARK, 1.4, 0.43, 1.4)); // the shaft's mouth
+  for (const side of [-1, 1]) {
+    g.add(box(0.12, 1.0, 1.2, primary, 1.4 + side * 0.72, 0.85, 1.4)); // hatch door, standing open
+    g.add(box(0.1, 0.12, 1.25, secondary, 1.4 + side * 0.72, 1.3, 1.4)); // its stripe
+  }
+  const turret = new THREE.Group();
+  turret.position.set(1.4, 0.3, 1.4);
+  turret.add(box(0.36, 0.9, 0.36, 0xe8e0d0, 0, 0.4, 0)); // the missile, nose up out of the shaft
+  turret.add(box(0.38, 0.2, 0.38, 0xc03020, 0, 0.94, 0)); // its nose
+  g.add(turret);
+  return setRig(g, { turret, ...mounted('bld:missileWorks', g, turret) });
 });
 
 // Tempest: a works shed under a lattice pylon with a glowing ball on top (the turret: it turns to throw its arcs).
