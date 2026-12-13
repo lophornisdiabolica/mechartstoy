@@ -102,6 +102,8 @@ const STALL = 90;
 const FLANK_BACK = 0.5;
 const FLANK_WIDE = 14;
 const FLANK_COST = 6;
+/** Most flank lines a yard lays. */
+const FLANKS = 2;
 const REPLACE = 25;
 /** A train backs to the yard below this share of its health, mends this share of each part's health a second there (only with no enemy within DANGER of it), and goes out again at RETURN. */
 const RETREAT = 0.4;
@@ -140,8 +142,10 @@ interface Line {
   /** Its first gap when last looked at, and since when it's been there (see grow). */
   gap: number;
   since: number;
-  /** A flank line has gone round it already. */
+  /** A flank line has gone round it already (or it is one). */
   flanked: boolean;
+  /** It's a flank line, round a stalled one (see grow). */
+  flank: boolean;
 }
 
 /** A layer's work: a piece of a line. */
@@ -399,6 +403,7 @@ function lineOf(faction: number, yard: Entity, pieces: Piece[], reach: number, g
     gap: -1,
     since: 0,
     flanked: false,
+    flank: false,
   };
 }
 
@@ -428,8 +433,8 @@ function linkShares(lines: Line[]): void {
  * whose railhead hasn't moved on for STALL seconds gets a flank line: one
  * that forks off it well back from the front and goes round to the same
  * goal, keeping clear of where the line is held, so more than one train
- * can fight at the front. At most MOST_LINES lines a yard, one new line a
- * look.
+ * can fight at the front (FLANKS at most, and none round a flank line).
+ * At most MOST_LINES lines a yard, one new line a look.
  */
 function grow(world: World, ctx: SimContext, yard: Yard): void {
   if (world.time < yard.nextLook) return;
@@ -481,7 +486,14 @@ function grow(world: World, ctx: SimContext, yard: Yard): void {
     }
     if (line.flanked || gap >= line.most || gap < 6 || world.time - line.since < STALL) continue;
     line.flanked = true;
-    if (add(branch(ctx, line, Math.floor(gap * FLANK_BACK), line.goal, line.target, line.pieces[gap]))) return;
+    if (yard.lines.filter((l) => l.flank).length >= FLANKS) continue;
+    const flank = branch(ctx, line, Math.floor(gap * FLANK_BACK), line.goal, line.target, line.pieces[gap]);
+    if (flank) {
+      // A flank line isn't flanked in turn.
+      flank.flank = true;
+      flank.flanked = true;
+    }
+    if (add(flank)) return;
   }
 }
 
