@@ -16,6 +16,10 @@ history, not a baseline.
 
 ---
 
+### 2026-12-13 · Myriad rework (branch `-uztqxr-myriad`, PR #161) · cloud · 27 battles + duels
+
+`npm run sims -- --latin --only 1v1 --involving myriad --workers 4 --niche` (seeds 0). After splitting bodies, the Great Myriad and Worm King circling their targets, shorter bodies (myriad 4, Great Myriad 6, Worm King 8 segments), the Carapace (trilobite melee, head 380 hp, armour 12, 45 damage) and the Skitter Tank (no segments, 260 hp, 32-damage cannon) in the factory: Myriad **54%** (26 decided; 63% before). Duels: Carapace×2 vs tank×3 100%, vs trooper×16 100%; Skitter Tank×3 vs tank×3 40%. The Carapace trades best (1.26) and the Worm King worst (0.17: circling keeps it under fire). A PC full-batch `--latin` should confirm.
+
 ### 2026-12-11 · Lumen after the review (branch `-n2lmp1-lumen`) · cloud · 3 × 22-25 battles
 
 `npm run sims -- --latin --involving lumen --only 1v1 --niche`. After the review changes (no beam troopers, walking Sunspire, softer beams) Lumen had fallen to 36% (PC 44% on 12-09). Beam walker damage 14 -> 16, hp 195 -> 215: 36%; damage 18, hp 230: 55% (Strength 1.02x). Patchwork on the same check: 44%, left alone. Owed: PC full `--latin` for both.
