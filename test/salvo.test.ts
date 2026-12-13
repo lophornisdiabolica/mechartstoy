@@ -82,4 +82,11 @@ describe('Salvo', () => {
     expect(most).toBeGreaterThan(1);
     expect(hurt(game, a)).toBeGreaterThan(0);
   });
+
+  it("counts a launcher's missiles as its fighting strength (for Commanders)", async () => {
+    const { strengthOf } = await import('../src/game/offensive');
+    const truck = UNIT_DEFS.launcherTruck;
+    // Its rails do no damage themselves: the strength is the warheads'.
+    expect(strengthOf(truck.hp, truck.armor, truck.weapon)).toBeGreaterThan(strengthOf(UNIT_DEFS.tank.hp, UNIT_DEFS.tank.armor, UNIT_DEFS.tank.weapon) * 0.5);
+  });
 });
