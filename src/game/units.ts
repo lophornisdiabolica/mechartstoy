@@ -2207,7 +2207,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 3,
     // A Myriad's every third segment carries a mortar on its back, lobbing shells over its own line.
-    weapon: weapon({ name: 'Back mortar', range: 13, minRange: 3, damage: 26, cooldown: 3, projectile: 'shell', speed: 24, splash: 0.9, spread: 0.08, arc: true, muzzleHeight: 1.2, pierce: 0.3 }),
+    weapon: weapon({ name: 'Back mortar', range: 13, minRange: 3, damage: 18, cooldown: 3, projectile: 'shell', speed: 24, splash: 0.9, spread: 0.08, arc: true, muzzleHeight: 1.2, pierce: 0.3 }),
     capCost: 0,
     wreckTime: 6,
     siege: false,

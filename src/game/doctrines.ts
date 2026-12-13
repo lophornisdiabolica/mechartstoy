@@ -680,7 +680,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
       factory: {
         table: [
           { unit: 'skitterTank', weight: 2.5, count: 1 },
-          { unit: 'myriad', weight: 1.8, count: 1 },
+          { unit: 'myriad', weight: 1.3, count: 1 },
           { unit: 'carapace', weight: 1.4, count: 1 },
           { unit: 'flakTank', weight: 1, count: 1 },
           { unit: 'scout', weight: 0.6, count: 1 },
