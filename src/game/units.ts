@@ -276,6 +276,13 @@ export interface UnitDef {
   jam?: JamDef;
   /** Rains on the ground under and round it (Tempest's Thunderhead; see tempest.ts): this much wet every second within the radius. */
   rains?: { radius: number; rate: number };
+  /**
+   * Keeps with its own army (Tempest's Thunderhead; see systems/ai.ts): it
+   * goes after a target only while an allied ground unit of the frontline is
+   * within this of it, and otherwise flies over the nearest one, so a flier
+   * doesn't wander off alone over the enemy base.
+   */
+  keepsUp?: number;
   /** Breathes out haze round itself (Veil; see smoke.ts): this much every second within the radius. */
   smokes?: { radius: number; rate: number };
   /**
@@ -2281,9 +2288,10 @@ export const UNIT_DEFS = {
     sight: 22,
     turret: true,
     turretTurnRate: 2,
-    // A storm cloud with a gondola: it rains on the ground below and strikes with lightning that leaps through the wet.
-    weapon: weapon({ name: 'Lightning', range: 14, damage: 40, cooldown: 3.2, projectile: 'beam', speed: 120, spread: 0.02, muzzleHeight: -0.5, arcs: { jumps: 3, reach: 5, wet: 11, falloff: 0.75 } }),
+    // A storm bomber: it rains on the ground below from its spray booms and strikes with lightning that leaps through the wet. Its muzzleHeight sets how tall its body is to shots (lineOfFire.unitHeight).
+    weapon: weapon({ name: 'Lightning', range: 14, damage: 40, cooldown: 3.2, projectile: 'beam', speed: 120, spread: 0.02, muzzleHeight: 1, arcs: { jumps: 3, reach: 5, wet: 11, falloff: 0.75 } }),
     rains: { radius: 7, rate: 1.2 },
+    keepsUp: 14,
     wreckTime: 20,
     siege: true,
   },

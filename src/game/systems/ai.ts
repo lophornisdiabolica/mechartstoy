@@ -311,6 +311,21 @@ export function aiSystem(ctx: SimContext): System {
             continue;
           }
         }
+        // A flier that keeps with its army: off after a target its army isn't near, it goes back over the army instead.
+        if (def?.keepsUp && !post && !ctx.orders[faction].rally) {
+          const backed = armed.target !== null && world.isAlive(armed.target) && armyNear(world, ctx, faction, world.req(armed.target, Transform), def.keepsUp);
+          if (!backed) {
+            if (world.time >= ai.roleCheckAt || ai.escort === null || !world.isAlive(ai.escort)) {
+              ai.roleCheckAt = world.time + ROLE_CHECK;
+              ai.escort = armyLead(world, ctx, e, faction);
+            }
+            if (ai.escort !== null) {
+              const lt = world.req(ai.escort, Transform);
+              moveTo(mover, t, lt.x + ai.rallyOffsetX * 0.3, lt.z + ai.rallyOffsetZ * 0.3, lt.x + D.cos(lt.heading) * 10, lt.z - D.sin(lt.heading) * 10, HOLD_SLACK);
+              continue;
+            }
+          }
+        }
         const melee = armed.weapon.melee;
         if (armed.target !== null && world.isAlive(armed.target) && (!post || near(world, armed.target, post, GUARD_LEASH))) {
           const tt = world.req(armed.target, Transform);
@@ -710,6 +725,39 @@ function nearestEnemyUnit(world: World, ctx: SimContext, e: Entity, faction: num
 }
 
 /** Whether a unit leads the fighting (frontline role, and not an outpost's guard). */
+/** Whether an allied ground unit of the frontline (not a flier, not a guard) is a fighting unit of `faction`'s team. */
+function groundFront(world: World, ctx: SimContext, faction: number, other: Entity): boolean {
+  if (!isFrontline(world, other) || !world.has(other, Ai)) return false;
+  const m = world.get(other, Mover);
+  return m !== undefined && !MOVE_RULES[m.move].flies && ctx.sides.allied(faction, world.req(other, Faction).id);
+}
+
+/** Whether any of `faction`'s team's ground frontline is within `range` of a spot (see UnitDef.keepsUp). */
+function armyNear(world: World, ctx: SimContext, faction: number, at: { x: number; z: number }, range: number): boolean {
+  let found = false;
+  ctx.grid.forEachNear(at.x, at.z, range, (other, d2) => {
+    if (!found && d2 < range * range && groundFront(world, ctx, faction, other)) found = true;
+  });
+  return found;
+}
+
+/** The nearest of its team's ground frontline to a unit, however far off (see UnitDef.keepsUp). */
+function armyLead(world: World, ctx: SimContext, e: Entity, faction: number): Entity | null {
+  const t = world.req(e, Transform);
+  let best: Entity | null = null;
+  let bestD2 = Infinity;
+  for (const other of world.query(Unit, Ai, Transform)) {
+    if (other === e || !groundFront(world, ctx, faction, other)) continue;
+    const ot = world.req(other, Transform);
+    const d2 = D.sq(ot.x - t.x) + D.sq(ot.z - t.z);
+    if (d2 < bestD2) {
+      best = other;
+      bestD2 = d2;
+    }
+  }
+  return best;
+}
+
 function isFrontline(world: World, e: Entity): boolean {
   return world.get(e, Unit)?.def.role === 'frontline' && !world.has(e, Guard);
 }

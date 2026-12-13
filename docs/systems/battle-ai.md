@@ -39,6 +39,10 @@ reads the battle, so its decisions take effect next tick.
   boarders are fighting aboard, `targeting.ts`), and a salvage truck with
   a hulk picked out drives to it, then tows it to its junkyard
   (`salvage.ts`).
+  A flier that keeps with its army (`UnitDef.keepsUp`, Tempest's
+  Thunderhead) goes after a target only while some of its team's ground
+  frontline is that near it; otherwise it flies over the nearest of them,
+  so it can't drift off alone to circle the enemy base.
   They fight only what they pass. A myriad lying across water as a body
   bridge has its AI put away until it gets up (`myriad.ts`), a
   segmented unit's segments never have any (`segments.ts`), and

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Ai, Health } from '../src/game/components';
+import { Ai, Health, Transform } from '../src/game/components';
 import { Game } from '../src/game/game';
 import { defaultSettings } from '../src/game/settings';
 import { spawnUnit } from '../src/game/spawn';
@@ -61,5 +61,18 @@ describe('Tempest', () => {
     trooperAt(game, x + 9, 0);
     for (let i = 0; i < 6 / DT; i++) game.step(DT);
     expect(game.ctx.wet.count).toBeGreaterThan(0);
+  });
+
+  it('the Thunderhead keeps over its army rather than going after an enemy the army is nowhere near', () => {
+    const { game, x } = setup();
+    const tank = spawnUnit(game.world, game.ctx, UNIT_DEFS.tank, 0, x - 10, 0);
+    const storm = spawnUnit(game.world, game.ctx, UNIT_DEFS.thunderhead, 0, x, 0);
+    // In the Thunderhead's sight, out of the tank's.
+    const enemy = spawnUnit(game.world, game.ctx, UNIT_DEFS.heavyTank, 1, x + 18, 0);
+    game.world.remove(enemy, Ai);
+    for (let i = 0; i < 10 / DT; i++) game.step(DT);
+    const at = (e: number) => game.world.req(e, Transform);
+    const gap = Math.hypot(at(storm).x - at(tank).x, at(storm).z - at(tank).z);
+    expect(gap).toBeLessThan(7);
   });
 });
