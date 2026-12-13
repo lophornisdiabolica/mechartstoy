@@ -155,6 +155,7 @@ src/
     terrainMesh.ts, woodsMesh.ts, propsMesh.ts, plantLod.ts, roadTops.ts   the ground and scenery
     effects.ts, wrecks.ts, wreckageGround.ts, and one file per ground effect (fire, frost, smoke, ice...)
     beams.ts         Lumen's steady beams, drawn from what Armed says a beam weapon is held on
+    bolts.ts         Tempest's electric bolts, held lit for a moment from the 'arc' events
     cameraRig.ts, fightWatch.ts, director.ts, tiltShift.ts   cameras and the tilt-shift look
     commanderOverlay.ts, frontLines.ts, debugOverlay.ts, markers.ts, outpostRings.ts   overlays
     renderProfile.ts, upload.ts, dispose.ts   frame timing, GPU uploads, freeing a battle

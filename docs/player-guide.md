@@ -516,12 +516,21 @@ A map style re-roll gives most maps a trait or two (the link key is
     drawn as dark puddles: hose trucks' water cannons soak the ground round
     what they aim at, and the Thunderhead rains on everything within 7
     units below it. It slows nobody, dries in a minute or so, and puts out
-    fire on it. The arcs do little to armour: its AT troopers and the hose
+    fire on it. Each bolt, and each jump, stays drawn as a flickering
+    line of light for about half a second, so you can see what it struck.
+    Capacitor spiders walk into the enemy and every 6 seconds let a shock
+    go at every enemy on the ground within 6.5 units at once (up to 10),
+    out to 9 for one stood on water or wet ground. Its engineers put up
+    **arc pylons** as its field towers, throwing arcs at anything within
+    14. The arcs do little to armour: its AT troopers and the hose
     trucks' light coilguns are its anti-tank. Its **pylon works** turns
-    out arc tanks and hose trucks and throws arcs from its pylon at
-    anything within 15. Super unit: the Thunderhead, a heavy storm bomber
-    with a tesla coil on its back (an aircraft, so only anti-air reaches it) that strikes with
-    lightning jumping up to 3 times.
+    out arc tanks, hose trucks and capacitor spiders and throws arcs from
+    its pylon at anything within 15. Super unit: the Thunderhead, a heavy
+    storm bomber (an aircraft: anti-air and guns that can shoot up, like
+    machine-gun trucks, reach it) that strikes with lightning jumping up
+    to 3 times. It keeps with the army: it only goes after a target while
+    some of its side's ground army is within 14 of it, and otherwise flies
+    over the nearest of them.
   - *Railhead:* trains on track laid in the battle (`game/railhead.ts`), in
     Copper Combine colours. Its **rail yard** plans up to three lines, on
     the route tracked vehicles would take: one into the nearest enemy

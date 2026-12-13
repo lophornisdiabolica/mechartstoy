@@ -113,7 +113,8 @@ reads the battle, so its decisions take effect next tick.
   trains engineers (one every 40 seconds, up to the *Engineers* setting
   under Armies, 2 by default; 0 is off) when its Commander has work for
   them. They fortify with lines of wall segments, each with a field tower
-  (a guard tower; at most two per side) just behind it: across a choke
+  (a guard tower, Rime's with a frost mortar, Tempest's an arc pylon; at
+  most two per side) just behind it: across a choke
   point on the enemy's way in that suits the doctrine (a valley between
   steep slopes for Talon, a neck of land between waters for Tidewater;
   other doctrines only wall a choke close to home), in front of outposts
