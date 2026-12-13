@@ -550,33 +550,31 @@ A map style re-roll gives most maps a trait or two (the link key is
     that hang one behind another and swing round after it, never bending
     sharply enough to fold back through themselves, each with its own
     health and guns that turn on their own (a pair of little guns that
-    shred infantry and barely scratch armour; a Great Myriad's every third
-    segment spits armour-eating acid instead). The neck between two pieces
+    shred infantry and barely scratch armour; every third segment carries a
+    mortar instead, lobbing shells over the creature's own line). The neck between two pieces
     bends toward the one in front. A hit on the head takes off the last
     segment instead while there are any, so a myriad gets shorter rather
     than dying. A segment that dies in the middle **splits** it: the
     segments behind the gap go on as a unit of their own, the first of
     them leading. (Death throes, where each segment that dies fires one
     weak lobbed shell at the nearest enemy within 12 units, is a campaign
-    tech, not part of the doctrine.) Centipedes of three lengths: the
-    myriadling (3 segments, 0.8 of a vehicle slot), the myriad (4) and the
-    Great Myriad (6, with spitters); they wade any water slowly. The Great
-    Myriad and the Worm King circle what they fight instead of stopping at
-    range, so the whole body sweeps round and fires. The **Carapace** is a
+    tech, not part of the doctrine.) Its myriads are few and strong: six
+    segments, a heavy cannon in the head, 2.5 vehicle slots; they wade any
+    water slowly. Myriads and the Worm King circle what they fight instead
+    of stopping at range, so the whole body sweeps round and fires. The **Carapace** is a
     trilobite: a broad armoured shield of a head that rams in and crushes
     what it meets (melee), and three plates narrowing to the tail, which
     take the head's hits first. The **Skitter Tank** is a battle tank's
     turret on six legs, with no segments, that climbs like a spider. A
-    myriad or Great Myriad whose line comes to lie straight across water,
+    myriad whose line comes to lie straight across water,
     head and tail on dry land, stops there for 20 seconds as a **body
     bridge**: anyone can drive over its back (and anything still on it
     when it gets up, or when it dies, goes in the water). It gets up early
     if it loses two segments, waits up to 10 seconds more for its back to
     clear, and won't lie down again for 40 seconds. A hacked or boarded
     creature turns whole, segments and all. Its factory builds Skitter
-    Tanks, myriads, Carapaces, Great Myriads, myriadlings, flak tanks and
-    scouts, and its **brood pit** turns out myriadlings, myriads and
-    Carapaces. Super unit: the Worm King, eight armoured segments long,
+    Tanks, myriads, Carapaces, flak tanks and scouts, and its **brood pit**
+    turns out myriads and Carapaces. Super unit: the Worm King, eight armoured segments long,
     with a maw cannon in its head and flank guns that also reach aircraft.
   - *Patchwork:* salvage (`game/salvage.ts`), in Rust Commune colours.
     Salvage trucks look for vehicle hulks within 26 units, anyone's (not
