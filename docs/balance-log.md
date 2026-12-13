@@ -16,6 +16,9 @@ history, not a baseline.
 
 ---
 
+### 2026-12-13 · Myriad: elite myriads only (branch `-uztqxr-myriad`, PR #161) · cloud · 3 × 27 battles
+
+Question: is Myriad still watchable with the Myriadling and the four-segment Myriad gone (the six-segment one is now the Myriad, mortar segments instead of acid spitters, taller models)? `npm run sims -- --latin --only 1v1 --involving myriad --workers 4`, seeds 0. As first built: 73% ±17 (strength 1.46x). Mortar 26 -> 18 and factory myriad weight 1.8 -> 1.3: 77% ±17; `--niche` showed the Carapace (trade 1.57) and Skitter Tank (1.43) carrying it, more of them now the cheap myriads are gone. Carapace hp 380 -> 330, jaws 45 -> 38; Skitter Tank hp 260 -> 235, cannon 28: **54% ±19**, shipped. A full `--latin` for the batch is still owed.
 ### 2026-12-13 · Salvo revision (branch `-uztqxr-salvo`, PR #164) · cloud · 54 battles
 
 `npm run sims -- --latin --only 1v1 --involving salvo --workers 4` (27 battles each), after slower diving missiles, three-missile launcher trucks at lower weight, the Payload Walker, more scout copters spotting, the Starfall's autocannon turret and the Missile Works silo:
