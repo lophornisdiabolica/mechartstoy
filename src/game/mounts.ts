@@ -160,7 +160,7 @@ export const MOUNTS: Record<string, Mount> = {
   artilleryCar: { turret: [0.1, 0.7, 0], pivot: [0.3, 0.5, 0], muzzles: [[1.5, 0, 0]], elev: [0, 1.0], rest: 0.3 },
   railwayGun: { turret: [-0.4, 0.87, 0], pivot: [1.0, 0.55, 0], muzzles: [[3.0, 0, 0]], elev: [0, 1.0], rest: 0.2 },
   tender: { turret: [-1.15, 1.45, 0], muzzles: pair(0.4, 0.12, 0.12) },
-  skitterTank: { turret: [-0.1, 1.22, 0], pivot: [0.35, 0.2, 0], muzzles: [[1.0, 0, 0]], elev: GUN },
+  skitterTank: { turret: [-0.075, 0.915, 0], pivot: [0.2625, 0.15, 0], muzzles: [[0.75, 0, 0]], elev: GUN },
   // Corsair.
   harpoonTruck: { turret: [-0.55, 1.2, 0], pivot: [0, 0.32, 0], muzzles: [[1.2, 0, 0]], elev: GUN },
   gunboat: { turret: [0.55, 0.28, 0], pivot: [0, 0.28, 0], muzzles: [[0.695, 0, 0]], elev: [-0.15, 0.6], rest: 0.1 },
