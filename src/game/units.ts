@@ -2131,7 +2131,7 @@ export const UNIT_DEFS = {
     move: 'climber',
     role: 'frontline',
     model: 'skitterTank',
-    hp: 180,
+    hp: 150,
     armor: 5,
     speed: 2.9,
     turnRate: 2.2,
@@ -2139,7 +2139,7 @@ export const UNIT_DEFS = {
     sight: 16,
     turret: true,
     turretTurnRate: 2,
-    weapon: weapon({ name: 'Cannon', range: 14, damage: 26, cooldown: 2.6, projectile: 'shell', speed: 36, splash: 0.5, spread: 0.05, muzzleHeight: 1.0, pierce: 0.2 }),
+    weapon: weapon({ name: 'Cannon', range: 14, damage: 22, cooldown: 2.6, projectile: 'shell', speed: 36, splash: 0.5, spread: 0.05, muzzleHeight: 1.0, pierce: 0.2 }),
     // Small and cheap: Myriad's plain workhorse, weaker than a battle tank, so its long creatures are the stars.
     capCost: 0.7,
     wreckTime: 20,
