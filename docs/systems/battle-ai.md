@@ -41,7 +41,12 @@ reads the battle, so its decisions take effect next tick.
   (`salvage.ts`).
   They fight only what they pass. A myriad lying across water as a body
   bridge has its AI put away until it gets up (`myriad.ts`), and a
-  segmented unit's segments never have any (`segments.ts`).
+  segmented unit's segments never have any (`segments.ts`); one broken
+  off in the middle leads the rest with a copy of its old front's mind
+  (same squad, so the same orders). A unit with `UnitDef.circles` (the
+  Great Myriad, the Worm King) doesn't stop at range in a fight but
+  circles its target like an aircraft, so its body sweeps round and every
+  segment's guns bear.
 - **When to attack** (`game/offensive.ts`). With the default *readiness*
   timing, each team masses at home until it fields at least 70% of its unit
   cap and its army outweighs the defence at the enemy base (units and

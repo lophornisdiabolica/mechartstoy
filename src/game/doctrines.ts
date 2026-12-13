@@ -671,7 +671,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
   myriad: {
     id: 'myriad',
     name: 'Myriad',
-    blurb: 'Segmented centipedes. Its factory and brood pit turn out myriads of three lengths: low, many-jointed war machines whose every segment carries guns of its own. A myriad loses segments, not its life: a hit on its head takes off its last segment instead, so it only dies once it has none left. A long myriad that comes to lie across a river stops there for a while as a bridge, and anyone can drive over its back. Super unit: the Worm King, twelve armoured segments long, with a maw cannon in its head.',
+    blurb: 'Segmented creatures. Its factory and brood pit turn out centipedes of three lengths, low many-jointed war machines whose every segment carries guns of its own, and Carapaces, trilobites with a broad armoured shield of a head that ram in and crush what they meet; Skitter Tanks, tank turrets on six legs, fight alongside. A myriad loses segments, not its life: a hit on its head takes off its last segment instead, and one cut through the middle splits in two. The longest circle what they fight so every segment fires. A long myriad that comes to lie across a river stops there for a while as a bridge, and anyone can drive over its back. Super unit: the Worm King, eight armoured segments long, with a maw cannon in its head.',
     caps: { infantry: 1, vehicle: 1.1 },
     production: {
       barracks: { table: [rifleSquad(4, 2), { unit: 'atTrooper', weight: 1, count: 3 }] },

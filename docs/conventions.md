@@ -47,8 +47,16 @@ replays, the page's view of the worker's battle, and who fights whom.
   `turret: true`: a turret-less unit turns its whole body to aim, which
   twists a segment across the line. `spawnUnit` makes the segments, so
   production, waves and tests need nothing extra. Code that hands out orders
-  should skip `Segment` entities (they have no `Ai` anyway). A front can't
-  be hacked or boarded (`hackable`), since its segments would stay behind.
+  should skip `Segment` entities (they have no `Ai` anyway). Code that
+  changes a unit's side must change its whole body (`bodyOf`): hacking and
+  boarding turn a creature through its front, never a segment on its own,
+  and a train (`chain.track`) can't be turned. A creature broken in the
+  middle splits, the piece behind the gap becoming a front with a copy of
+  the old front's `Ai`, so don't keep a front's segment list anywhere else.
+  Friendly units take most of an overlap with a segment at once (it never
+  gives way). A segment model can give its neck as `rig.neck`: it is turned
+  and pitched toward the piece in front from `Segment.bend` and `lift`
+  (mirrored).
 - **Adding a building.** Add an entry to `BUILDING_DEFS` in
   `game/buildings.ts` (give it `production` to make units, or `weapon` to
   defend), register a model, and place it in `world/settlements.ts`.
