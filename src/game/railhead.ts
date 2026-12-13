@@ -1,9 +1,8 @@
 import { Entity, System, World } from '../core/ecs';
-import { Ai, Armed, Building, Chain, Faction, Health, makeTransform, Mover, Renderable, Segment, Transform, Unit } from './components';
+import { Ai, Armed, Building, Chain, Faction, Health, makeTransform, Mover, Renderable, Segment, Tilt, Transform, Unit } from './components';
 import { SimContext } from './context';
 import { canBuild, countByCategory } from './caps';
 import { damageThrough } from './systems/projectiles';
-import { wrapAngle } from './systems/movement';
 import { newSquad, spawnUnit } from './spawn';
 import { recordSquad } from './territory';
 import { UnitId } from './units';
@@ -13,15 +12,20 @@ import * as D from '../core/dmath';
  * Railhead: track laid in the battle, and the trains that run on it.
  *
  * Each rail yard (BuildingDef.railYard) plans up to LINES lines, on the
- * tracked vehicles' route grid: one toward the nearest enemy base (it stops
- * short of it, REACH of the way) and the others to the nearest outposts
- * its side doesn't hold that lie a different way. Nothing is laid at the
- * start. The yard keeps LAYERS track layers, and each works on whichever
- * line it can: the end of a line with enemies near it (DANGER) is left
- * alone unless one of the side's trains stands close by to cover it
- * (ESCORT), so the layers go where the going is safe, and the trains push
- * the line on where it isn't. Each length is STEP long and takes LAY
- * seconds.
+ * tracked vehicles' route grid: one into the nearest enemy base, and
+ * branches to the nearest outposts its side doesn't hold that no line
+ * passes already (SERVED). Where a branch's way runs along a line already
+ * planned (NEAR), it shares that line's track and forks off where the two
+ * part, so there's never a second track laid beside the first. The routes'
+ * corners are rounded off (ROUND) and cut into lengths that run end to end.
+ * Nothing is laid at the start. The yard keeps LAYERS track layers, and
+ * each works on whichever line it can: the end of a line with enemies near
+ * it (DANGER) is left alone unless one of the side's trains stands close by
+ * to cover it (ESCORT), so the layers go where the going is safe, and the
+ * trains push the line on where it isn't. No two layers work on the same
+ * length (a second one on a line lays the one after, AHEAD). Each length is
+ * STEP long, takes LAY seconds, and lies along the ground under it, end to
+ * end and across.
  *
  * Trains (UnitDef.rides) come out of the yard like any unit and are put on
  * the start of the line with fewest trains once it's clear; they have no
@@ -30,7 +34,8 @@ import * as D from '../core/dmath';
  * whatever it meets on the way. Once it's badly hurt (RETREAT of its
  * health, front and cars together) it backs down the line to the yard,
  * mends there while no enemy is near (HEAL) and goes out again; trains behind it on the line back
- * up to let it by. A troop car (UnitDef.drops) lets off a squad every so
+ * up to let it by. Trains on lines that fork off one another keep clear of
+ * each other on the track they share. A troop car (UnitDef.drops) lets off a squad every so
  * often while its train stands at the railhead.
  *
  * Track can be broken: shells and blasts that burst on enemy track wear
@@ -38,8 +43,9 @@ import * as D from '../core/dmath';
  * stop at the break, and the layers go back to lay it again before they
  * go on.
  *
- * The track's lengths are entities with a Transform and a model, so the
- * page sees them like anything else; their wear lives here.
+ * The track's lengths are entities with a Transform, a Tilt (fixed: the
+ * tilt system leaves what isn't a unit alone) and a model, so the page
+ * sees them like anything else; their wear lives here.
  */
 
 /** Length of one piece of track, and how much it takes before it's gone (and its armour). */
@@ -54,10 +60,17 @@ const DANGER = 13;
 const ESCORT = 20;
 /** Furthest the main line goes toward the enemy base, as a share of the way. */
 const REACH = 1;
-/** Most lines per yard; a branch to an outpost must head off at least this far (radians) from the others, and be no longer than this share of the main line. */
+/** Most lines per yard, and how much further than the enemy base an outpost may be for a branch to it. */
 const LINES = 3;
-const SPREAD = 0.45;
 const BRANCH_LENGTH = 1.1;
+/** An outpost a line already passes this near needs no line of its own. */
+const SERVED = 8;
+/** A branch shares the track of a line its way runs this near, and forks off where they part. */
+const NEAR = 3;
+/** How far each pass cuts a route's corners off, so track bends round them. */
+const ROUND = [3, 1.5, 0.75];
+/** A layer may lay this many pieces past the end of the track, so layers on one line work side by side, not on the same piece. */
+const AHEAD = 3;
 /** Layers kept per yard, and seconds before a lost one is replaced. */
 const LAYERS = 3;
 const REPLACE = 25;
@@ -78,6 +91,8 @@ interface Piece {
   x: number;
   z: number;
   heading: number;
+  /** End to end (a little under STEP where the track bends). */
+  len: number;
   entity: Entity | null;
   hp: number;
 }
@@ -88,6 +103,14 @@ interface Line {
   pieces: Piece[];
   /** How far along the plan the track may go. */
   most: number;
+  /** The yard's other lines this one shares track with from the start (it forks off them), and how far along they part. */
+  shares: Map<Line, number>;
+}
+
+/** A layer's work: a piece of a line. */
+interface Job {
+  line: Line;
+  k: number;
 }
 
 /** A rail yard's lines and the layers it keeps for them. */
@@ -96,8 +119,8 @@ interface Yard {
   faction: number;
   lines: Line[];
   layers: Entity[];
-  /** Each layer's line and its progress on the piece it's laying. */
-  job: Map<Entity, Line>;
+  /** Each layer's piece and its progress on it. */
+  job: Map<Entity, Job>;
   work: Map<Entity, number>;
   nextLayer: number;
 }
@@ -131,10 +154,13 @@ export class Tracks {
   /** A shot burst at a point: enemy track within its splash wears down, and a piece worn through is gone. */
   blast(world: World, ctx: SimContext, x: number, z: number, damage: number, splash: number, faction: number): void {
     const reach = splash + STEP * 0.5;
+    // Lines that share track share its pieces: wear each down once.
+    const seen = new Set<Piece>();
     for (const line of this.lines) {
       if (!ctx.sides.hostile(faction, line.faction)) continue;
       for (const p of line.pieces) {
-        if (p.entity === null) continue;
+        if (p.entity === null || seen.has(p)) continue;
+        seen.add(p);
         const d = D.hypot(p.x - x, p.z - z);
         if (d > reach) continue;
         p.hp -= damageThrough(damage * (d <= STEP * 0.5 ? 1 : 0.5), TRACK_ARMOR);
@@ -217,7 +243,7 @@ export function railheadSystem(ctx: SimContext): System {
   };
 }
 
-/** Plan a yard's lines: the main one toward the nearest enemy base, and branches to outposts its side doesn't hold that lie other ways. */
+/** Plan a yard's lines: the main one toward the nearest enemy base, and branches to outposts its side doesn't hold that it doesn't pass already. */
 function plan(world: World, ctx: SimContext, yard: Entity): Line[] {
   const faction = world.req(yard, Faction).id;
   const yt = world.req(yard, Transform);
@@ -245,10 +271,9 @@ function plan(world: World, ctx: SimContext, yard: Entity): Line[] {
         x: yt.x + ((goal.x - yt.x) / best) * r,
         z: yt.z + ((goal.z - yt.z) / best) * r,
       };
-  const main = route(ctx, faction, yard, start, goal, REACH);
+  const main = track(ctx, start, goal);
   if (!main) return [];
-  const lines = [main];
-  const ways = [D.atan2(goal.z - start.z, goal.x - start.x)];
+  const lines = [lineOf(faction, yard, main, REACH)];
   const posts = ctx.outposts
     .filter((o) => o.owner !== faction && !(o.owner >= 0 && ctx.sides.allied(o.owner, faction)))
     .map((o) => ({ o, d: D.hypot(o.x - start.x, o.z - start.z) }))
@@ -256,59 +281,121 @@ function plan(world: World, ctx: SimContext, yard: Entity): Line[] {
     .sort((a, b) => a.d - b.d);
   for (const { o } of posts) {
     if (lines.length >= LINES) break;
-    const way = D.atan2(o.z - start.z, o.x - start.x);
-    if (ways.some((w) => Math.abs(wrapAngle(way - w)) < SPREAD)) continue;
-    // Branches leave the yard a little to one side of the main line, so their first lengths don't lie on it.
-    const side = lines.length % 2 === 1 ? 1 : -1;
-    const off = {
-      x: start.x - D.sin(yt.heading) * side * 2.2,
-      z: start.z - D.cos(yt.heading) * side * 2.2,
-    };
-    const from = nav.fitsAt(off.x, off.z, 1) ? off : start;
-    const line = route(ctx, faction, yard, from, o, 1);
-    if (!line) continue;
-    lines.push(line);
-    ways.push(way);
+    // A line that runs past the outpost already serves it: no need for another.
+    if (lines.some((l) => l.pieces.slice(0, l.most).some((p) => D.hypot(p.x - o.x, p.z - o.z) <= SERVED))) continue;
+    const direct = track(ctx, start, o);
+    if (!direct) continue;
+    // Where the way there runs along a line already planned, share that line's track and fork off it where they part.
+    let from: Line | null = null;
+    let shared = 0;
+    for (const l of lines) {
+      let k = 0;
+      while (k < l.most && k < direct.length && direct.some((p) => D.hypot(p.x - l.pieces[k].x, p.z - l.pieces[k].z) <= NEAR)) k++;
+      if (k > shared) {
+        shared = k;
+        from = l;
+      }
+    }
+    let pieces: Piece[] | null;
+    if (from && shared >= 2) {
+      const last = from.pieces[shared - 1];
+      const fork = {
+        x: last.x + (D.cos(last.heading) * last.len) / 2,
+        z: last.z - (D.sin(last.heading) * last.len) / 2,
+      };
+      const own = track(ctx, fork, o);
+      pieces = own && own.length >= 4 ? [...from.pieces.slice(0, shared), ...own] : null;
+    } else {
+      // A way of its own from the start: it leaves the yard a little to one side of the main line, so its first lengths don't lie on it.
+      const side = lines.length % 2 === 1 ? 1 : -1;
+      const off = {
+        x: start.x - D.sin(yt.heading) * side * 2.2,
+        z: start.z - D.cos(yt.heading) * side * 2.2,
+      };
+      pieces = nav.fitsAt(off.x, off.z, 1) ? track(ctx, off, o) : direct;
+    }
+    if (pieces) lines.push(lineOf(faction, yard, pieces, 1));
+  }
+  // How much track each pair of the yard's lines share from the start.
+  for (const a of lines) {
+    for (const b of lines) {
+      if (a === b) continue;
+      let k = 0;
+      while (k < a.pieces.length && k < b.pieces.length && a.pieces[k] === b.pieces[k]) k++;
+      if (k > 0) a.shares.set(b, k * STEP);
+    }
   }
   return lines;
 }
 
-/** A line along the tracked route from `start` to `goal`, in even pieces, going `reach` of the way. */
-function route(ctx: SimContext, faction: number, yard: Entity, start: { x: number; z: number }, goal: { x: number; z: number }, reach: number): Line | null {
-  const path = ctx.navs.for('tracked').findPath(start, goal, 1.2);
-  if (!path || path.length < 2) return null;
-  const pieces: Piece[] = [];
-  let left = 0;
-  const way = [start, ...path];
-  for (let k = 1; k < way.length; k++) {
-    const ax = way[k - 1].x;
-    const az = way[k - 1].z;
-    const bx = way[k].x;
-    const bz = way[k].z;
-    const len = D.hypot(bx - ax, bz - az);
-    if (len < 1e-6) continue;
-    const heading = D.atan2(-(bz - az), bx - ax);
-    let along = left;
-    while (along + STEP <= len + 1e-6) {
-      const f = (along + STEP / 2) / len;
-      pieces.push({
-        x: ax + (bx - ax) * f,
-        z: az + (bz - az) * f,
-        heading,
-        entity: null,
-        hp: TRACK_HP,
-      });
-      along += STEP;
-    }
-    left = along - len;
-  }
-  if (pieces.length < 4) return null;
+function lineOf(faction: number, yard: Entity, pieces: Piece[], reach: number): Line {
   return {
     faction,
     yard,
     pieces,
     most: Math.max(4, Math.floor(pieces.length * reach)),
+    shares: new Map(),
   };
+}
+
+/**
+ * Track along the tracked route from `start` to `goal`: the route's corners
+ * rounded off, then cut into pieces STEP along it, each one running straight
+ * from where the last one ends, so the lengths join end to end.
+ */
+function track(ctx: SimContext, start: { x: number; z: number }, goal: { x: number; z: number }): Piece[] | null {
+  const path = ctx.navs.for('tracked').findPath(start, goal, 1.2);
+  if (!path || path.length < 1) return null;
+  let way: { x: number; z: number }[] = [start, ...path];
+  for (const cut of ROUND) way = round(way, cut);
+  const pieces: Piece[] = [];
+  let ax = way[0].x;
+  let az = way[0].z;
+  // Walk the rounded route, dropping a joint every STEP along it.
+  let k = 1;
+  let px = ax;
+  let pz = az;
+  let left = STEP;
+  while (k < way.length) {
+    const len = D.hypot(way[k].x - px, way[k].z - pz);
+    if (len < left) {
+      left -= len;
+      px = way[k].x;
+      pz = way[k].z;
+      k++;
+      continue;
+    }
+    px += ((way[k].x - px) * left) / len;
+    pz += ((way[k].z - pz) * left) / len;
+    left = STEP;
+    pieces.push({
+      x: (ax + px) / 2,
+      z: (az + pz) / 2,
+      heading: D.atan2(-(pz - az), px - ax),
+      len: D.hypot(px - ax, pz - az),
+      entity: null,
+      hp: TRACK_HP,
+    });
+    ax = px;
+    az = pz;
+  }
+  return pieces.length < 4 ? null : pieces;
+}
+
+/** A route with each corner cut off `cut` either side of it (or half the way to the next corner), so it bends instead of kinking. */
+function round(way: { x: number; z: number }[], cut: number): { x: number; z: number }[] {
+  if (way.length < 3) return way;
+  const out = [way[0]];
+  for (let k = 1; k < way.length - 1; k++) {
+    const p = way[k];
+    for (const q of [way[k - 1], way[k + 1]]) {
+      const d = D.hypot(q.x - p.x, q.z - p.z);
+      const f = d > 1e-6 ? Math.min(0.5, cut / d) : 0;
+      out.push({ x: p.x + (q.x - p.x) * f, z: p.z + (q.z - p.z) * f });
+    }
+  }
+  out.push(way[way.length - 1]);
+  return out;
 }
 
 /** The first piece along a line that isn't laid (a break, or the end of the track), or null if the line's done. */
@@ -317,7 +404,7 @@ function firstGap(line: Line): number | null {
   return null;
 }
 
-/** Keep a yard's layers going: replace lost ones, and send each to lay the next piece of a line it safely can. */
+/** Keep a yard's layers going: replace lost ones, and send each to lay a piece of a line it safely can, no two on the same piece. */
 function layers(world: World, ctx: SimContext, yard: Yard, trains: Train[], dt: number): void {
   yard.layers = yard.layers.filter((e) => world.isAlive(e) && (world.get(e, Health)?.hp ?? 0) > 0);
   if (!world.isAlive(yard.entity) || (world.get(yard.entity, Health)?.hp ?? 0) <= 0) return;
@@ -337,28 +424,46 @@ function layers(world: World, ctx: SimContext, yard: Yard, trains: Train[], dt: 
     const p = line.pieces[gap];
     if (!enemyNear(world, ctx, line.faction, p.x, p.z) || trainNear(world, trains, line.faction, p.x, p.z)) open.set(line, gap);
   }
-  const crew = (line: Line) => [...yard.job.values()].filter((l) => l === line).length;
+  // A layer keeps its piece while it's still to lay and near the end of an open line; lines that share track share its pieces too, so a piece is anyone's only once.
+  const taken = new Set<Piece>();
+  const fits = (job: Job) => {
+    const gap = open.get(job.line);
+    const p = job.line.pieces[job.k];
+    return gap !== undefined && job.k >= gap && job.k < gap + AHEAD && p.entity === null && !taken.has(p);
+  };
+  for (const e of yard.layers) {
+    const job = yard.job.get(e);
+    if (job && fits(job)) taken.add(job.line.pieces[job.k]);
+    else yard.job.delete(e);
+  }
   for (const e of yard.layers) {
     const m = world.req(e, Mover);
     const t = world.req(e, Transform);
-    let line = yard.job.get(e) ?? null;
-    if (!line || !open.has(line)) {
-      // The open line with least track laid (and fewest layers on it already).
-      yard.job.delete(e);
-      line = null;
+    let job = yard.job.get(e) ?? null;
+    if (!job) {
+      // The open line with least track laid (and fewest layers on it already), at its first piece nobody has.
+      yard.work.delete(e);
       let score = Infinity;
-      for (const [l, gap] of open) {
-        const v = gap + crew(l) * 6;
-        if (v < score) {
-          score = v;
-          line = l;
+      for (const [line, gap] of open) {
+        const crew = [...yard.job.values()].filter((j) => j.line === line).length;
+        for (let k = gap; k < Math.min(line.most, gap + AHEAD); k++) {
+          const p = line.pieces[k];
+          if (p.entity !== null || taken.has(p)) continue;
+          const v = k + crew * 6;
+          if (v < score) {
+            score = v;
+            job = { line, k };
+          }
+          break;
         }
       }
-      yard.work.delete(e);
-      if (line) yard.job.set(e, line);
+      if (job) {
+        yard.job.set(e, job);
+        taken.add(job.line.pieces[job.k]);
+      }
     }
-    if (!line) {
-      // Nothing safe to lay: wait back from the end of the line it was on (or the main line).
+    if (!job) {
+      // Nothing safe to lay: wait back from the end of the main line.
       const l = yard.lines[0];
       const gap = firstGap(l) ?? l.most;
       const back = l.pieces[Math.max(0, gap - 3)];
@@ -366,21 +471,18 @@ function layers(world: World, ctx: SimContext, yard: Yard, trains: Train[], dt: 
       m.targetZ = back.z;
       continue;
     }
-    const gap = open.get(line)!;
-    const p = line.pieces[gap];
+    const p = job.line.pieces[job.k];
     m.targetX = p.x;
     m.targetZ = p.z;
-    if (D.hypot(t.x - p.x, t.z - p.z) > AT) continue;
+    if (p.entity !== null || D.hypot(t.x - p.x, t.z - p.z) > AT) continue;
     const done = (yard.work.get(e) ?? 0) + dt;
     if (done < LAY) {
       yard.work.set(e, done);
       continue;
     }
     yard.work.set(e, 0);
-    lay(world, ctx, line, gap);
-    const next = firstGap(line);
-    if (next === null) open.delete(line);
-    else open.set(line, next);
+    yard.job.delete(e);
+    lay(world, ctx, p, job.line.faction);
   }
 }
 
@@ -403,16 +505,28 @@ function enemyNear(world: World, ctx: SimContext, faction: number, x: number, z:
   return found;
 }
 
-/** Put a piece of track down. */
-function lay(world: World, ctx: SimContext, line: Line, k: number): void {
-  const p = line.pieces[k];
+/** Put a piece of track down, lying along the ground from one end to the other (and across), so it meets the next piece end to end on a slope too. */
+function lay(world: World, ctx: SimContext, p: Piece, faction: number): void {
+  if (p.entity !== null) return;
+  const field = ctx.field;
+  const cx = D.cos(p.heading);
+  const sx = D.sin(p.heading);
+  const half = p.len / 2;
+  const back = field.surfaceAt(p.x - cx * half, p.z + sx * half);
+  const front = field.surfaceAt(p.x + cx * half, p.z - sx * half);
+  // Across: the ground under the left rail against the right (the hull's left is (sin, cos), as in systems/tilt.ts).
+  const left = field.surfaceAt(p.x + sx * 0.6, p.z + cx * 0.6);
+  const right = field.surfaceAt(p.x - sx * 0.6, p.z - cx * 0.6);
+  const pitch = D.atan((front - back) / Math.max(0.5, p.len));
+  const roll = -D.atan((left - right) / 1.2);
   const e = world.create();
-  world.add(e, Transform, makeTransform(p.x, ctx.field.surfaceAt(p.x, p.z), p.z, p.heading));
+  world.add(e, Transform, makeTransform(p.x, (front + back) / 2, p.z, p.heading));
+  world.add(e, Tilt, { pitch, roll, ppitch: pitch, proll: roll, sx: p.x, sz: p.z, sheading: p.heading, wantPitch: pitch, wantRoll: roll, lift: 0 });
   world.add(e, Renderable, { model: 'track', scale: 1 });
-  world.add(e, Faction, { id: line.faction });
+  world.add(e, Faction, { id: faction });
   p.entity = e;
   p.hp = TRACK_HP;
-  ctx.events.emit('trackLaid', { x: p.x, z: p.z, faction: line.faction });
+  ctx.events.emit('trackLaid', { x: p.x, z: p.z, faction });
 }
 
 /** Put a new train on its side's line, at the start, if there's laid track there and room. */
@@ -458,11 +572,16 @@ function board(world: World, ctx: SimContext, e: Entity, trains: Train[]): Train
   };
 }
 
-/** Whether a line (of the side's, its yard standing) has laid track for a whole train and its start clear of other trains. */
+/** Whether a line (of the side's, its yard standing) has laid track for a whole train and its start clear of other trains (its own, or those on track it shares). */
 function roomAtStart(world: World, line: Line, length: number, trains: Train[], self: Train | null = null): boolean {
   if (!world.isAlive(line.yard)) return false;
   if ((firstGap(line) ?? line.most) * STEP < length + STEP) return false;
-  return !trains.some((t) => t !== self && t.line === line && t.s - t.length < length + GAP);
+  return !trains.some((t) => t !== self && t.s - t.length < Math.min(length + GAP, shared(line, t.line)));
+}
+
+/** How far along line `a` its track is also line `b`'s: all of it if they're the same line, up to the fork if `a` forks off `b` (or `b` off `a`), else none. */
+function shared(a: Line, b: Line): number {
+  return a === b ? Infinity : (a.shares.get(b) ?? 0);
 }
 
 /** Stand a train at the start of a line, its cars strung out behind it along the track; returns how far along its front is. */
@@ -518,15 +637,19 @@ function run(world: World, ctx: SimContext, t: Train, trains: Train[], dt: numbe
   const home = t.length + STEP * 0.5;
   const share = health(world, t.entity);
   if (!t.back && share < RETREAT) t.back = true;
-  // The nearest trains ahead and behind on the same line.
+  // The nearest trains ahead and behind on the same track: its line, or the part of another line it shares.
   let ahead: Train | null = null;
-  let behind: Train | null = null;
+  let behind = -Infinity;
   for (const o of trains) {
-    if (o === t || o.line !== t.line) continue;
-    if (o.s > t.s && (!ahead || o.s < ahead.s)) ahead = o;
-    if (o.s <= t.s && (!behind || o.s > behind.s)) behind = o;
+    if (o === t) continue;
+    const c = shared(t.line, o.line);
+    // None of it on this line's track (it's out past where their lines part).
+    if (o.s - o.length >= c) continue;
+    if (o.s > t.s) {
+      if (!ahead || o.s - o.length < ahead.s - ahead.length) ahead = o;
+    } else behind = Math.max(behind, Math.min(o.s, c));
   }
-  const floor = behind ? Math.max(home, behind.s + t.length + GAP) : home;
+  const floor = Math.max(home, behind + t.length + GAP);
   // Make way for a train coming back down the line.
   const yielding = ahead !== null && (ahead.back || ahead.shift) && ahead.s - ahead.length - GAP < t.s + 0.5;
   if (t.back || t.shift || yielding) {

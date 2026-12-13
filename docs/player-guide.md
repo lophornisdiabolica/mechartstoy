@@ -508,17 +508,23 @@ A map style re-roll gives most maps a trait or two (the link key is
     walker breathing out haze over the army that walks with it.
   - *Railhead:* trains on track laid in the battle (`game/railhead.ts`), in
     Copper Combine colours. Its **rail yard** plans up to three lines, on
-    the route tracked vehicles would take: one toward the nearest enemy
-    base (out to 90% of the way) and branches to the nearest outposts its
-    side doesn't hold that lie a different way. It keeps three track
-    layers (free trucks, replaced 25 seconds after one is lost). Nothing is
-    laid at the start: the layers lay the lines a 2.5-unit length at a time
-    (1.6 seconds each), each on the line with least track that it can work
-    on. A line whose next length has enemies within 13 units is left alone
+    the route tracked vehicles would take: one into the nearest enemy
+    base and branches to the nearest outposts its side doesn't hold that
+    no line passes within 8 units of already. A branch whose way runs
+    along a planned line shares that line's track and forks off it where
+    the two part, rather than laying a second track beside it. Track
+    bends round corners, and each length lies along the ground under it,
+    end to end with the next. It keeps three track layers (free trucks,
+    replaced 25 seconds after one is lost). Nothing is laid at the start:
+    the layers lay the lines a 2.5-unit length at a time (1.6 seconds
+    each), each on the line with least track that it can work on, never
+    two on the same length (a second layer on a line lays the next one
+    along). A line whose next length has enemies within 13 units is left alone
     unless one of the side's trains stands within 20 of it to cover the
     layers. The yard turns out **war trains** (a gun locomotive pulling a
     gun car, a troop car and a flak car) and **artillery trains** (a
-    locomotive and two artillery cars), 2.5 vehicle slots each, three
+    locomotive and two artillery cars, whose howitzers lift higher the
+    further they fire), 2.5 vehicle slots each, three
     trains at most (the railway gun aside). A train goes on the line with
     fewest trains once there's track for it and room, then runs out to the
     railhead (the end of the track or the first break) or up behind the
@@ -529,14 +535,15 @@ A map style re-roll gives most maps a trait or two (the link key is
     90%. A train that has stood at the end of its way for 20 seconds with
     nothing to shoot goes back to the yard and out along another line.
     Trains behind one coming back back up to let it by (or, at the yard,
-    move over to another line). A troop car lets off a squad of four
+    move over to another line); trains on lines that share track keep
+    clear of each other on the shared part. A troop car lets off a squad of four
     riflemen every 45 seconds while its train stands at the railhead.
     Shells and blasts bursting on enemy track wear it down, and a length
     that's worn through is gone: trains stop at the break and the layers
     go back to lay it again. When a locomotive is destroyed its cars stay
     where they are and fight on. Tanks, flak tanks and scouts come from the
     factory. Super unit: the railway gun, a great gun (44 range) on the
-    track, pushed by its own locomotive.
+    track, pushed by its own locomotive, its barrel lifting for range.
   - *Myriad:* segmented centipedes (`game/segments.ts`, `game/myriad.ts`),
     in Umber Hegemony colours. A myriad is a head and a line of segments
     that hang one behind another and swing round after it, never bending
