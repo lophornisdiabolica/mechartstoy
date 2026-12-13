@@ -16,7 +16,9 @@ import * as D from '../core/dmath';
  * branches to the nearest outposts its side doesn't hold that no line
  * passes already (SERVED). Where a branch's way runs along a line already
  * planned (NEAR), it shares that line's track and forks off where the two
- * part, so there's never a second track laid beside the first. The routes'
+ * part, so there's no second track laid beside the first near the yard;
+ * it forks by SHARE of the way at the latest, so there's more than one
+ * track where the fighting is. The routes'
  * corners are rounded off (ROUND) and cut into lengths that run end to end.
  * Nothing is laid at the start. The yard keeps LAYERS track layers, and
  * each works on whichever line it can: the end of a line with enemies near
@@ -67,8 +69,9 @@ const LINES = 3;
 const BRANCH_LENGTH = 1.1;
 /** An outpost a line already passes this near needs no line of its own. */
 const SERVED = 8;
-/** A branch shares the track of a line its way runs this near, and forks off where they part. */
+/** A branch shares the track of a line its way runs this near, and forks off where they part, but no further than SHARE of that line: past it they part anyway, so the front isn't one track all the trains queue on. */
 const NEAR = 3;
+const SHARE = 0.4;
 /** How far each pass cuts a route's corners off, so track bends round them. */
 const ROUND = [3, 1.5, 0.75];
 /** A layer may lay this many pieces past the end of the track, so layers on one line work side by side, not on the same piece. */
@@ -292,7 +295,7 @@ function plan(world: World, ctx: SimContext, yard: Entity): Line[] {
     let shared = 0;
     for (const l of lines) {
       let k = 0;
-      while (k < l.most && k < direct.length && direct.some((p) => D.hypot(p.x - l.pieces[k].x, p.z - l.pieces[k].z) <= NEAR)) k++;
+      while (k < Math.floor(l.most * SHARE) && k < direct.length && direct.some((p) => D.hypot(p.x - l.pieces[k].x, p.z - l.pieces[k].z) <= NEAR)) k++;
       if (k > shared) {
         shared = k;
         from = l;

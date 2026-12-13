@@ -528,7 +528,8 @@ A map style re-roll gives most maps a trait or two (the link key is
     base and branches to the nearest outposts its side doesn't hold that
     no line passes within 8 units of already. A branch whose way runs
     along a planned line shares that line's track and forks off it where
-    the two part, rather than laying a second track beside it. Track
+    the two part (by 40% of the way at the latest, so there's more than one
+    track where the fighting is), rather than laying a second track beside it. Track
     bends round corners, and each length lies along the ground under it,
     end to end with the next. It keeps three track layers (free trucks,
     replaced 25 seconds after one is lost). Nothing is laid at the start:
