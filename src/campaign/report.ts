@@ -57,6 +57,7 @@ const FORT_KIND: Record<string, RememberedFort['kind']> = {
   tower: 'pillbox',
   fieldTower: 'pillbox',
   frostTower: 'pillbox',
+  arcPylon: 'pillbox',
   bunker: 'pillbox',
   pillbox: 'pillbox',
 };

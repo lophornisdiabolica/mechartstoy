@@ -15,6 +15,10 @@ import { MOVE_RULES } from '../world/moveClasses';
  * wet ground (at either end of the jump) it reaches much further. It never
  * jumps to its own side, and never back to something it already hit.
  *
+ * Discharge (WeaponDef.discharge). The capacitor spider stores up a charge
+ * and lets it all go at once: a bolt to every enemy on the ground round it,
+ * further out to those stood in the wet.
+ *
  * Wet ground. Water from the hose trucks' cannons (WeaponDef.soaks) and the
  * Thunderhead's rain (UnitDef.rains) soaks the ground: a patch field like
  * frost (see frost.ts), drawn as dark puddles, that dries slowly. Wet ground
@@ -62,6 +66,32 @@ export function chainArcs(world: World, ctx: SimContext, first: Entity, w: Weapo
     applyDamage(world, ctx, best, damage, by, w.pierce ?? 0);
     hit.add(best);
     from = best;
+  }
+}
+
+/**
+ * A capacitor's discharge (WeaponDef.discharge): a bolt from `from` to every
+ * enemy on the ground within the weapon's range of the shooter at `x, z`,
+ * or within `wet` for one stood in the wet, nearest first.
+ */
+export function discharge(world: World, ctx: SimContext, x: number, z: number, from: { x: number; y: number; z: number }, w: WeaponDef, by: Hit): void {
+  const d = w.discharge!;
+  const found: { e: Entity; d2: number }[] = [];
+  ctx.grid.forEachNear(x, z, Math.max(w.range, d.wet), (e, d2) => {
+    if (world.get(e, Targetable)?.kind !== 'unit') return;
+    const f = world.get(e, Faction);
+    if (!f || !ctx.sides.hostile(by.faction, f.id) || (world.get(e, Health)?.hp ?? 0) <= 0) return;
+    const m = world.get(e, Mover);
+    if (m && MOVE_RULES[m.move].flies) return;
+    const t = world.req(e, Transform);
+    const reach = wetAt(ctx, t.x, t.z) ? Math.max(w.range, d.wet) : w.range;
+    if (d2 <= reach * reach) found.push({ e, d2 });
+  });
+  found.sort((a, b) => a.d2 - b.d2 || a.e - b.e);
+  for (const { e } of found.slice(0, d.most)) {
+    const t = world.req(e, Transform);
+    ctx.events.emit('arc', { fx: from.x, fy: from.y, fz: from.z, x: t.x, y: t.y + 0.6, z: t.z, main: true });
+    applyDamage(world, ctx, e, w.damage, by, w.pierce ?? 0);
   }
 }
 

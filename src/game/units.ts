@@ -70,6 +70,13 @@ export interface WeaponDef {
    * it, and that anything shooting at aircraft can shoot down.
    */
   launches?: string;
+  /**
+   * A shock discharge (Tempest's capacitor spider; see tempest.ts): instead
+   * of one shot, it strikes every enemy on the ground within the weapon's
+   * range at once, at most `most` of them, nearest first; an enemy on water
+   * or wet ground is struck out to `wet`.
+   */
+  discharge?: { wet: number; most: number };
   /** Water: leaves this much wet on the ground where it lands (Tempest's hose; see tempest.ts). */
   soaks?: number;
   /** Verdant's vines (see verdant.ts): lays this much tangle where it lands, ground grown over with vines that drags at enemies. */
@@ -289,6 +296,13 @@ export interface UnitDef {
   warhead?: { weapon: WeaponDef; downed: number; life: number; splits?: { unit: string; count: number; at: number } };
   /** Rains on the ground under and round it (Tempest's Thunderhead; see tempest.ts): this much wet every second within the radius. */
   rains?: { radius: number; rate: number };
+  /**
+   * Keeps with its own army (Tempest's Thunderhead; see systems/ai.ts): it
+   * goes after a target only while an allied ground unit of the frontline is
+   * within this of it, and otherwise flies over the nearest one, so a flier
+   * doesn't wander off alone over the enemy base.
+   */
+  keepsUp?: number;
   /** Breathes out haze round itself (Veil; see smoke.ts): this much every second within the radius. */
   smokes?: { radius: number; rate: number };
   /**
@@ -2400,16 +2414,37 @@ export const UNIT_DEFS = {
     move: 'foot',
     role: 'frontline',
     model: 'arcTrooper',
-    hp: 50,
+    hp: 68,
     armor: 1,
     speed: 1.7,
     turnRate: 6,
     radius: 0.3,
-    sight: 13,
+    sight: 14,
     turret: false,
     turretTurnRate: 6,
-    weapon: weapon({ name: 'Arc rifle', range: 9, damage: 10, cooldown: 1.7, projectile: 'beam', speed: 90, spread: 0.04, muzzleHeight: 0.4, arcs: { jumps: 2, reach: 3.5, wet: 7, falloff: 0.65 } }),
+    weapon: weapon({ name: 'Arc rifle', range: 11, damage: 14, cooldown: 1.7, projectile: 'beam', speed: 90, spread: 0.04, muzzleHeight: 0.4, arcs: { jumps: 2, reach: 3.5, wet: 7, falloff: 0.65 } }),
     wreckTime: 0,
+    siege: false,
+  },
+  capacitorSpider: {
+    id: 'capacitorSpider',
+    name: 'Capacitor Spider',
+    class: 'mech',
+    category: 'vehicle',
+    move: 'climber',
+    role: 'frontline',
+    model: 'capacitorSpider',
+    hp: 300,
+    armor: 5,
+    speed: 2.6,
+    turnRate: 2.2,
+    radius: 1.1,
+    sight: 15,
+    turret: true,
+    turretTurnRate: 3,
+    // A walking capacitor bank: it closes in, then lets the whole charge go at every enemy round it at once.
+    weapon: weapon({ name: 'Shock discharge', range: 6.5, damage: 40, cooldown: 6, projectile: 'beam', speed: 120, spread: 0, muzzleHeight: 1.8, discharge: { wet: 9, most: 10 } }),
+    wreckTime: 18,
     siege: false,
   },
   arcTank: {
@@ -2420,7 +2455,7 @@ export const UNIT_DEFS = {
     move: 'tracked',
     role: 'frontline',
     model: 'arcTank',
-    hp: 210,
+    hp: 230,
     armor: 6,
     speed: 2.6,
     turnRate: 1.6,
@@ -2464,7 +2499,7 @@ export const UNIT_DEFS = {
     move: 'air',
     role: 'frontline',
     model: 'thunderhead',
-    hp: 850,
+    hp: 1200,
     armor: 10,
     speed: 1.5,
     turnRate: 0.8,
@@ -2472,9 +2507,10 @@ export const UNIT_DEFS = {
     sight: 22,
     turret: true,
     turretTurnRate: 2,
-    // A storm cloud with a gondola: it rains on the ground below and strikes with lightning that leaps through the wet.
-    weapon: weapon({ name: 'Lightning', range: 14, damage: 40, cooldown: 3.2, projectile: 'beam', speed: 120, spread: 0.02, muzzleHeight: -0.5, arcs: { jumps: 3, reach: 5, wet: 11, falloff: 0.75 } }),
+    // A storm bomber: it rains on the ground below from its spray booms and strikes with lightning that leaps through the wet. Its muzzleHeight sets how tall its body is to shots (lineOfFire.unitHeight).
+    weapon: weapon({ name: 'Lightning', range: 14, damage: 40, cooldown: 3.2, projectile: 'beam', speed: 120, spread: 0.02, muzzleHeight: 1, arcs: { jumps: 3, reach: 5, wet: 11, falloff: 0.75 } }),
     rains: { radius: 7, rate: 1.2 },
+    keepsUp: 14,
     wreckTime: 20,
     siege: true,
   },

@@ -149,7 +149,9 @@ export const MOUNTS: Record<string, Mount> = {
   wormSegment: { turret: [0, 0, 0], muzzles: pair(0.4, 1.16, 0.6), hull: true },
   // Tempest.
   'bld:pylonWorks': { turret: [1.4, 4.0, 1.4], muzzles: [[0.35, 0.2, 0]] },
+  'bld:arcPylon': { turret: [0, 3.55, 0], muzzles: [[0.35, 0.2, 0]] },
   arcTank: { turret: [-0.1, 0.83, 0], pivot: [0.35, 0.22, 0], muzzles: [[0.7, 0, 0]], elev: GUN },
+  capacitorSpider: { turret: [-0.1, 1.25, 0], muzzles: [[0.36, 1.0, 0]] },
   hoseTruck: { turret: [-0.35, 0.9, 0], pivot: [0.2, 0.2, 0], muzzles: [[1.1, 0, 0]], elev: GUN },
   'hoseTruck#hose': { turret: [0.7, 1.25, 0], muzzles: [[0.5, 0.1, 0]] },
   thunderhead: { turret: [0.8, 0.3, 0], muzzles: [[0.55, -0.15, 0]] },

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { Ai, Health } from '../src/game/components';
+import { Ai, Health, Transform } from '../src/game/components';
 import { Game } from '../src/game/game';
 import { defaultSettings } from '../src/game/settings';
 import { spawnUnit } from '../src/game/spawn';
-import { chainArcs } from '../src/game/tempest';
+import { chainArcs, discharge } from '../src/game/tempest';
 import { UNIT_DEFS } from '../src/game/units';
 
 /* Tempest: arcs jump between enemies, further over wet ground; wet ground puts out fire (see tempest.ts). */
@@ -61,5 +61,34 @@ describe('Tempest', () => {
     trooperAt(game, x + 9, 0);
     for (let i = 0; i < 6 / DT; i++) game.step(DT);
     expect(game.ctx.wet.count).toBeGreaterThan(0);
+  });
+
+  it('the Thunderhead keeps over its army rather than going after an enemy the army is nowhere near', () => {
+    const { game, x } = setup();
+    const tank = spawnUnit(game.world, game.ctx, UNIT_DEFS.tank, 0, x - 10, 0);
+    const storm = spawnUnit(game.world, game.ctx, UNIT_DEFS.thunderhead, 0, x, 0);
+    // In the Thunderhead's sight, out of the tank's.
+    const enemy = spawnUnit(game.world, game.ctx, UNIT_DEFS.heavyTank, 1, x + 18, 0);
+    game.world.remove(enemy, Ai);
+    for (let i = 0; i < 10 / DT; i++) game.step(DT);
+    const at = (e: number) => game.world.req(e, Transform);
+    const gap = Math.hypot(at(storm).x - at(tank).x, at(storm).z - at(tank).z);
+    expect(gap).toBeLessThan(7);
+  });
+
+  it("the capacitor spider's discharge strikes every enemy round it, further out over the wet", () => {
+    const { game, x } = setup();
+    const w = UNIT_DEFS.capacitorSpider.weapon;
+    const near = [trooperAt(game, x + 3, 0), trooperAt(game, x - 4, 1), trooperAt(game, x + 1, -5)];
+    const far = trooperAt(game, x + 9, 0);
+    game.step(DT);
+    const hurt = (e: number) => game.world.req(e, Health).max - game.world.req(e, Health).hp;
+    const by = { source: 'capacitorSpider', faction: 0, weapon: w.name };
+    discharge(game.world, game.ctx, x, 0, { x, y: 2, z: 0 }, w, by);
+    for (const e of near) expect(hurt(e)).toBeGreaterThan(0);
+    expect(hurt(far)).toBe(0);
+    game.ctx.wet.add(x + 9, 0, 2, 5, 0);
+    discharge(game.world, game.ctx, x, 0, { x, y: 2, z: 0 }, w, by);
+    expect(hurt(far)).toBeGreaterThan(0);
   });
 });

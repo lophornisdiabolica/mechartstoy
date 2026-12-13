@@ -45,6 +45,8 @@ export interface PatchLook {
   piece?: () => THREE.BufferGeometry;
   /** Turn each cell's piece a different way round, so a patch of them doesn't read as a grid. */
   turns?: boolean;
+  /** The piece already holds its own small lattice (see droplets): no half-cell shift between rows, no stretch. */
+  fine?: boolean;
   /** A small arch drawn between neighbouring cells that are both fully grown over, one cell long along x. */
   link?: () => THREE.BufferGeometry;
 }
@@ -52,6 +54,28 @@ export interface PatchLook {
 /** A flat six-sided slab, flat sides across the rows (along x), points along them (z): one cell wide, as tall as the lattice needs. */
 function plate(thick: number): THREE.BufferGeometry {
   return new THREE.CylinderGeometry(FROST_CELL / Math.sqrt(3), FROST_CELL / Math.sqrt(3), thick, 6).translate(0, thick / 2, 0);
+}
+
+/**
+ * Wet ground's piece: four small six-sided puddles to a cell, on the
+ * opposite lattice to ice's plates, so the two read apart: points along the
+ * rows (x), and every other column a half step along z. Two columns and two
+ * rows to a cell keep the lattice unbroken from cell to cell.
+ */
+function droplets(): THREE.BufferGeometry {
+  const step = FROST_CELL / 2;
+  // Flat sides across z, sized so the columns (a step apart) meet point to point; squashed along z to fit the rows.
+  const r = step / 1.5;
+  const squash = step / (Math.sqrt(3) * r);
+  const parts: [THREE.BufferGeometry, number][] = [];
+  for (const col of [0, 1]) {
+    for (const row of [0, 1]) {
+      const x = (col - 0.5) * step;
+      const z = (row - 0.5) * step + col * step * 0.5;
+      parts.push([new THREE.CylinderGeometry(r, r, THICK * 0.6, 6).rotateY(Math.PI / 6).scale(1, 1, squash).translate(x, THICK * 0.3, z), 1]);
+    }
+  }
+  return merged(parts);
 }
 
 /** Pieces of geometry, each in one (vertex) colour, merged into one. */
@@ -183,6 +207,8 @@ export const WET_LOOK: PatchLook = {
     [5, new THREE.Color(0x2a4a6e)],
   ],
   opacity: 0.45,
+  piece: droplets,
+  fine: true,
 };
 export const TANGLE_LOOK: PatchLook = { name: 'tangle-ground', field: (g) => g.ctx.tangle, shades: TANGLE_SHADES, opacity: 1, piece: bramble, link: brambleLink, turns: true };
 
@@ -293,7 +319,7 @@ export class FrostGround {
       const c = frost.center(k);
       // Every other row a half cell across from the last: a quarter each way, so no plate strays far from its cell.
       const row = (k - (k % cols)) / cols;
-      const x = c.x + (row % 2 === 0 ? -0.25 : 0.25) * FROST_CELL;
+      const x = c.x + (this.look.fine ? 0 : (row % 2 === 0 ? -0.25 : 0.25) * FROST_CELL);
       const z = c.z;
       const lies = field.surfaceAt(x, z) < field.seaLevel;
       _p.set(x, Math.max(field.surfaceAt(x, z), field.seaLevel) + LIFT, z);
@@ -308,6 +334,7 @@ export class FrostGround {
       // Stretched along the rows by 2/√3 so the rows, a cell apart, meet point to point.
       // A tangle's pieces rise as well as spread as it thickens, and keep their shape however they're turned.
       if (this.look.turns) _s.set(size, size, size);
+      else if (this.look.fine) _s.set(size, 1, size);
       else _s.set(size, 1, size * (2 / Math.sqrt(3)));
       _m.compose(_p, _q, _s);
       this.plates.setMatrixAt(q, _m);
