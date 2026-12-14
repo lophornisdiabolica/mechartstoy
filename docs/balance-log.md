@@ -16,6 +16,13 @@ history, not a baseline.
 
 ---
 
+### 2026-12-14 · Batch 4b after the PC balance check (branches `-uztqxr-*`, PRs #161-#164) · cloud · ~180 battles + duels
+
+Question: after the owner's notes on the PC check (Myriad 42%, Railhead 18%), do the changes leave each doctrine watchable? All `npm run sims -- --latin --only 1v1 --involving <doctrine> --workers 4`, seeds 0.
+- Myriad (brood pit makes myriads and Carapaces, factory makes Skitter Tanks; myriad hp 320 armour 9 cannon 70; Skitter Tank 0.7 slot, smaller): brood pit every 22 s: 81% and 88% (Skitter hp 180 then 150, 27 battles each, medium). Every 32 s: medium 56% ±19, rugged 26% ±18 (52 battles), shipped. Duels: myriad vs 2 tanks 90%, vs 3 tanks 0%; 3 Skitter Tanks vs 2 tanks 20% (before the last Skitter cut).
+- Railhead (trains count toward readiness to attack; network grows past beaten sides; up to two flank lines round stalled fronts): 24% ±17 of 25 decided, 2 of 27 undecided (medium; the PC check had 35% undecided over all grounds). Still weak; confirm on the PC over all five grounds.
+- Salvo: launchers' strength now counts their warheads (the PC experiment measured 68% -> 71% with the same change).
+
 ### 2026-12-13 · Myriad: elite myriads only (branch `-uztqxr-myriad`, PR #161) · cloud · 3 × 27 battles
 
 Question: is Myriad still watchable with the Myriadling and the four-segment Myriad gone (the six-segment one is now the Myriad, mortar segments instead of acid spitters, taller models)? `npm run sims -- --latin --only 1v1 --involving myriad --workers 4`, seeds 0. As first built: 73% ±17 (strength 1.46x). Mortar 26 -> 18 and factory myriad weight 1.8 -> 1.3: 77% ±17; `--niche` showed the Carapace (trade 1.57) and Skitter Tank (1.43) carrying it, more of them now the cheap myriads are gone. Carapace hp 380 -> 330, jaws 45 -> 38; Skitter Tank hp 260 -> 235, cannon 28: **54% ±19**, shipped. A full `--latin` for the batch is still owed.
