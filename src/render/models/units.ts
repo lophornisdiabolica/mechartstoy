@@ -1500,7 +1500,7 @@ registerModel('citadel', (faction) => {
 // its legs: a deep armoured body under an overlapping back plate with a raised hump, ridged flanks and spines; the
 // head has mandibles, antennae and a cannon, and each segment a ribbed neck reaching forward into the piece ahead,
 // so the line reads as one creature, and guns of its own on the hump.
-function myriadPiece(faction: number, size: number, head: boolean, extra?: (body: THREE.Group, primary: number, secondary: number) => void) {
+function myriadPiece(faction: number, size: number, head: boolean, extra?: (body: THREE.Group, primary: number, secondary: number) => void, spines = true, face = head) {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   const body = new THREE.Group();
@@ -1513,8 +1513,8 @@ function myriadPiece(faction: number, size: number, head: boolean, extra?: (body
   body.add(box(0.3 * k, 0.1 * k, 0.95 * k, primary, -0.55 * k, 0.32 * k, 0)); // the plate's trailing edge, over the gap behind
   body.add(box(0.1 * k, 0.2 * k, 1.17 * k, secondary, -0.35 * k, 0.3 * k, 0)); // its seam
   for (const side of [-1, 1]) body.add(box(0.7 * k, 0.18 * k, 0.06 * k, secondary, 0, 0.04 * k, side * 0.47 * k)); // ridged flanks
-  for (const x of [-0.12, 0.16]) body.add(cylinder(0, 0.06 * k, 0.2 * k, 5, DARK, x * k, 0.62 * k, 0)); // spines
-  if (head) {
+  if (spines) for (const x of [-0.12, 0.16]) body.add(cylinder(0, 0.06 * k, 0.2 * k, 5, DARK, x * k, 0.62 * k, 0)); // spines
+  if (face) {
     body.add(box(0.2 * k, 0.5 * k, 0.8 * k, secondary, 0.46 * k, 0.05 * k, 0)); // face plate
     for (const side of [-1, 1]) {
       body.add(box(0.5 * k, 0.12 * k, 0.1 * k, METAL, 0.65 * k, -0.15 * k, side * 0.3 * k)); // mandibles
@@ -1544,34 +1544,92 @@ registerModel('myriadHead', (faction) => {
   });
   return setRig(root, { ...spiderLegs(body, 1, 0.7, 0.65, 0.85, 0.1), ...mounted('myriadHead', root, null) });
 });
+// A segment's machine gun turns on the same eight-sided base ring as the mortar segment's tube.
 registerModel('myriadSegment', (faction) => {
-  const { root, body, neck } = myriadPiece(faction, 1, false, (b) => {
-    for (const side of [-1, 1]) b.add(box(0.3, 0.05, 0.05, DARK, 0.2, 0.55, side * 0.2)); // the guns
-  });
-  return setRig(root, { ...spiderLegs(body, 2, 0.55, 0.45, 0.62, 0.07), neck, ...mounted('myriadSegment', root, null) });
+  let turret = new THREE.Group();
+  let gun = new THREE.Group();
+  const { root, body, neck } = myriadPiece(
+    faction,
+    1,
+    false,
+    (b, primary) => {
+      b.add(cylinder(0.2, 0.24, 0.2, 8, METAL, 0, 0.62, 0)); // the base ring
+      turret = new THREE.Group();
+      turret.position.set(0, 0.72, 0);
+      turret.add(box(0.3, 0.14, 0.22, primary, 0, 0.07, 0)); // the gun's housing
+      gun = barrelPivot('myriadSegment', turret);
+      gun.add(box(0.42, 0.06, 0.06, DARK, 0.21, 0, 0)); // the barrel
+      gun.add(box(0.08, 0.1, 0.1, DARK, 0.07, 0, 0)); // its breech
+      b.add(turret);
+    },
+    false,
+  );
+  return setRig(root, { turret, ...spiderLegs(body, 2, 0.55, 0.45, 0.62, 0.07), neck, ...mounted('myriadSegment', root, turret, [gun]) });
 });
 registerModel('myriadMortar', (faction) => {
-  const { root, body, neck } = myriadPiece(faction, 1.05, false, (b) => {
-    b.add(cylinder(0.2, 0.24, 0.2, 8, METAL, 0, 0.62, 0)); // the mortar's base ring
-    const tube = box(0.4, 0.15, 0.15, DARK, 0.08, 0.78, 0); // its short tube, pitched up
-    tube.rotation.z = 0.55;
-    b.add(tube);
-  });
+  const { root, body, neck } = myriadPiece(
+    faction,
+    1.05,
+    false,
+    (b) => {
+      b.add(cylinder(0.2, 0.24, 0.2, 8, METAL, 0, 0.62, 0)); // the mortar's base ring
+      const tube = box(0.4, 0.15, 0.15, DARK, 0.08, 0.78, 0); // its short tube, pitched up
+      tube.rotation.z = 0.55;
+      b.add(tube);
+    },
+    false,
+  );
   return setRig(root, { ...spiderLegs(body, 2, 0.55, 0.48, 0.65, 0.07), neck, ...mounted('myriadMortar', root, null) });
 });
+// The Worm King's head is no insect's: a blunt armoured drum of a face round a gaping maw ringed with teeth, the
+// cannon deep in it, rows of small eyes either side, and a heavy crown swept back into horns.
 registerModel('wormKingHead', (faction) => {
-  const { root, body } = myriadPiece(faction, 2.3, true, (b, primary, secondary) => {
-    b.add(box(1.2, 0.3, 1.4, primary, -0.1, 1.25, 0)); // a heavy crown plate
-    b.add(box(0.2, 0.32, 1.42, secondary, 0.3, 1.25, 0));
-    b.add(box(0.9, 0.2, 0.2, DARK, 1.25, 0.1, 0)); // the maw cannon
-  });
+  const { root, body } = myriadPiece(
+    faction,
+    2.3,
+    true,
+    (b, primary, secondary) => {
+      b.add(box(1.2, 0.3, 1.4, primary, -0.1, 1.25, 0)); // a heavy crown plate
+      b.add(box(0.2, 0.32, 1.42, secondary, 0.3, 1.25, 0));
+      for (const side of [-1, 1]) {
+        const horn = box(1.1, 0.22, 0.22, secondary, -0.75, 1.5, side * 0.55); // horns, swept back and up
+        horn.rotation.z = -0.45;
+        b.add(horn);
+      }
+      const drum = cylinder(0.95, 1.05, 0.5, 8, primary, 1.25, 0.15, 0); // the face: an eight-sided drum
+      drum.rotation.z = Math.PI / 2;
+      b.add(drum);
+      const maw = cylinder(0.55, 0.55, 0.12, 8, DARK, 1.5, 0.15, 0); // the maw
+      maw.rotation.z = Math.PI / 2;
+      b.add(maw);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+        b.add(box(0.18, 0.12, 0.12, 0xe8e0c8, 1.55, 0.15 + Math.sin(a) * 0.62, Math.cos(a) * 0.62)); // teeth
+      }
+      for (const side of [-1, 1]) for (const [y, z] of [[0.55, 0.62], [0.75, 0.42], [0.9, 0.2]] as const) b.add(box(0.1, 0.1, 0.1, 0xffc040, 1.12, y, side * z)); // eyes
+      b.add(box(0.9, 0.2, 0.2, DARK, 1.25, 0.1, 0)); // the maw cannon
+    },
+    true,
+    false,
+  );
   return setRig(root, { ...spiderLegs(body, 2, 1.6, 1.1, 1.45, 0.16), ...mounted('wormKingHead', root, null) });
 });
+// Each Worm King segment carries a twin cannon turret on its hump, turning to fire across its flank as the King circles.
 registerModel('wormSegment', (faction) => {
-  const { root, body, neck } = myriadPiece(faction, 2.0, false, (b) => {
-    for (const side of [-1, 1]) b.add(box(0.5, 0.1, 0.1, DARK, 0.15, 0.6, side * 0.6)); // flank guns
+  let turret = new THREE.Group();
+  let gun = new THREE.Group();
+  const { root, body, neck } = myriadPiece(faction, 2.0, false, (b, primary, secondary) => {
+    turret = new THREE.Group();
+    turret.position.set(0, 1.06, 0);
+    turret.add(cylinder(0.42, 0.48, 0.16, 8, METAL, 0, 0.08, 0)); // its ring
+    turret.add(box(0.8, 0.32, 0.7, primary, 0, 0.32, 0));
+    turret.add(box(0.3, 0.1, 0.72, secondary, -0.2, 0.5, 0));
+    gun = barrelPivot('wormSegment', turret);
+    gun.add(box(0.25, 0.26, 0.5, DARK, 0.05, 0, 0)); // mantlet
+    for (const z of [-0.15, 0.15]) gun.add(box(0.95, 0.12, 0.12, DARK, 0.475, 0, z)); // twin barrels
+    b.add(turret);
   });
-  return setRig(root, { ...spiderLegs(body, 2, 1.0, 0.95, 1.25, 0.14), neck, ...mounted('wormSegment', root, null) });
+  return setRig(root, { turret, ...spiderLegs(body, 2, 1.0, 0.95, 1.25, 0.14), neck, ...mounted('wormSegment', root, turret, [gun]) });
 });
 
 // Myriad's Carapace: a trilobite. A broad, flat shield of a head with a raised middle ridge, eyes on top and swept-back
