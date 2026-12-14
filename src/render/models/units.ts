@@ -1715,12 +1715,16 @@ registerModel('thunderhead', (faction) => {
   return setRig(root, { turret, ...mounted('thunderhead', root, turret), flies: true });
 });
 
+/** The rail line trait's sleeper and rail colours (render/terrainMesh.ts), shared by Railhead's track. */
+const RAIL_SLEEPER = 0x4a3b2e;
+const RAIL_STEEL = 0x7c8086;
 // Railhead: a length of track (see game/railhead.ts), the layer truck, and the trains' locomotives and cars.
 registerModel('track', () => {
   const root = new THREE.Group();
-  for (const x of [-0.85, 0, 0.85]) root.add(box(0.3, 0.08, 1.3, 0x5a4630, x, 0.04, 0)); // sleepers
+  // The same sleepers, rails and gauge as the rail line trait (render/terrainMesh.ts buildTrack), so the two read as one railway where they meet.
+  for (const x of [-0.94, -0.31, 0.31, 0.94]) root.add(box(0.34, 0.12, 1.9, RAIL_SLEEPER, x, 0.06, 0)); // sleepers
   // Rails a touch longer than a length (STEP), so lengths overlap a little where the track bends and never show a gap.
-  for (const z of [-0.45, 0.45]) root.add(box(2.66, 0.1, 0.1, METAL, 0, 0.13, z)); // rails
+  for (const z of [-0.65, 0.65]) root.add(box(2.66, 0.1, 0.09, RAIL_STEEL, 0, 0.17, z)); // rails
   return root;
 });
 registerModel('trackLayer', (faction) => {
@@ -1739,7 +1743,11 @@ registerModel('trackLayer', (faction) => {
 function bogie(root: THREE.Group, x: number, top = 0.42) {
   root.add(box(1.0, top - 0.14, 0.86, DARK, x, 0.14 + (top - 0.14) / 2, 0)); // frame, up to the floor
   for (const ax of [-0.28, 0.28]) {
-    for (const z of [-0.47, 0.47]) {
+    // An axle out through the frame to wheels on the rails' gauge (1.3).
+    const axle = cylinder(0.05, 0.05, 1.36, 6, METAL, x + ax, 0.2, 0);
+    axle.rotation.x = Math.PI / 2;
+    root.add(axle);
+    for (const z of [-0.64, 0.64]) {
       const wheel = cylinder(0.2, 0.2, 0.1, 10, METAL, x + ax, 0.2, z);
       wheel.rotation.x = Math.PI / 2;
       root.add(wheel);
@@ -1790,7 +1798,7 @@ registerModel('locomotive', (faction) => {
   for (const x of [-0.95, 0.95]) bogie(root, x);
   root.add(box(3.0, 0.16, 1.36, DARK, 0, 0.47, 0)); // frame
   buffers(root, 1.5, 0.47);
-  for (const z of [-0.68, 0.68]) root.add(box(2.7, 0.34, 0.06, primary, 0.05, 0.36, z)); // armour skirts
+  for (const z of [-0.715, 0.715]) root.add(box(2.7, 0.34, 0.06, primary, 0.05, 0.36, z)); // armour skirts, outside the wheels
   const boiler = cylinder(0.5, 0.5, 2.0, 12, primary, 0.35, 1.05, 0);
   boiler.rotation.z = Math.PI / 2;
   root.add(boiler);
@@ -1884,7 +1892,7 @@ registerModel('artilleryCar', (faction) => {
   for (const x of [-1.25, 1.25]) {
     for (const z of [-0.78, 0.78]) {
       root.add(box(0.14, 0.1, 0.2, DARK, x, 0.55, z)); // jack arm
-      root.add(box(0.1, 0.5, 0.1, METAL, x, 0.3, z + Math.sign(z) * 0.1)); // jack leg, down to the rail
+      root.add(box(0.1, 0.5, 0.1, METAL, x, 0.3, z + Math.sign(z) * 0.1)); // jack leg, down to the bed
     }
   }
   root.add(box(0.5, 0.35, 1.1, secondary, -1.15, 0.79, 0)); // ammunition locker

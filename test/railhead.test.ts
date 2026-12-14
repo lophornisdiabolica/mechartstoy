@@ -151,3 +151,50 @@ describe('Railhead network', () => {
     expect(mine().filter((l) => l.target === other).length).toBe(2);
   }, 180_000);
 });
+
+describe('Railhead trains moving over', () => {
+  it('never jumps: a train changing lines, or rolling out of the yard, eases over', async () => {
+    const { Transform } = await import('../src/game/components');
+    const s = defaultSettings();
+    s.factions[0].doctrine = 'railhead';
+    s.factions[1].doctrine = 'armour';
+    const game = new Game(3, { settings: s });
+    const last = new Map<number, { x: number; z: number }>();
+    let most = 0;
+    for (let i = 0; i < 420 / DT; i++) {
+      game.step(DT);
+      for (const e of game.world.query(Unit, Transform)) {
+        if (!game.world.req(e, Unit).def.rides) continue;
+        const t = game.world.req(e, Transform);
+        const was = last.get(e);
+        if (was) most = Math.max(most, Math.hypot(t.x - was.x, t.z - was.z));
+        last.set(e, { x: t.x, z: t.z });
+      }
+    }
+    expect(last.size).toBeGreaterThan(0);
+    // Moving along at speed is ~0.1 a tick; a train put straight onto a line used to jump 2 or more.
+    expect(most).toBeLessThan(1.5);
+  }, 180_000);
+});
+
+describe('Railhead and the map railway', () => {
+  it('a line can run along the rail line trait, whose lengths are there from the start', async () => {
+    const { hashSeed } = await import('../src/core/rng');
+    const { Renderable } = await import('../src/game/components');
+    const s = defaultSettings();
+    s.seed = 'r5';
+    s.map.size = 'large';
+    s.map.traits = ['rail'];
+    s.factions[0].doctrine = 'railhead';
+    s.factions[1].doctrine = 'armour';
+    const game = new Game(hashSeed(s.seed), { settings: s });
+    for (let i = 0; i < 2 / DT; i++) game.step(DT);
+    const on = game.ctx.tracks.lines.flatMap((l) => l.pieces.filter((p) => p.rail));
+    expect(on.length).toBeGreaterThan(4);
+    for (const p of on) {
+      expect(p.entity).not.toBeNull();
+      // The map draws it.
+      expect(game.world.get(p.entity!, Renderable)).toBeUndefined();
+    }
+  }, 60_000);
+});

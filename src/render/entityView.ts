@@ -256,7 +256,8 @@ export class EntityView {
         });
         const move = w.get(e, Unit)?.def.move;
         const naval = move === 'naval';
-        const grounded = move !== undefined && move !== 'naval' && move !== 'air';
+        // Railhead's track lies over town roads like the rail line trait's does (and the trains on it with it).
+        const grounded = (move !== undefined && move !== 'naval' && move !== 'air') || model === 'track';
         const bounds = new THREE.Box3().setFromObject(obj);
         const top = naval ? bounds.max.y : 0;
         const radius = 1 + 1.25 * Math.max(bounds.min.length(), bounds.max.length());

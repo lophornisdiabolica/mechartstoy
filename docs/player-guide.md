@@ -143,7 +143,8 @@ there first, and fire slowly knocks them down.
   for it, one train a side, and another a minute after it's lost. The train
   runs only on the track and takes no orders: it heads for the enemy nearest
   the line, stops to fight whatever's in range with its twin gun, and turns
-  back at the ends and short of another train.
+  back at the ends and short of another train (Railhead's trains on it
+  too).
 - *Tidal flats:* a sand bar across narrow water in no-man's land (two on a
   big map), under the sea as the map is made. Fifty seconds in, the tide
   goes out and uncovers it: a way across for foot, tracks and wheels (heavy
@@ -564,7 +565,10 @@ A map style re-roll gives most maps a trait or two (the link key is
     line to the yard and mends there (1.5% a second, not while enemies are
     within 13), and goes out again at
     90%. A train that has stood at the end of its way for 20 seconds with
-    nothing to shoot goes back to the yard and out along another line.
+    nothing to shoot goes back to the yard and out along another line
+    (or changes onto it where the two share track, if it's on that part),
+    easing across at the yard rather than jumping; new trains roll out of
+    the yard onto the line the same way.
     Trains behind one coming back back up to let it by (or, at the yard,
     move over to another line); trains on lines that share track keep
     clear of each other on the shared part. A troop car lets off a squad of four
@@ -582,6 +586,13 @@ A map style re-roll gives most maps a trait or two (the link key is
     planned (nor do its allies'), and a line doesn't round a corner through
     a building; an enemy wall built across the line is a break too, which
     trains stop short of and shoot, and the layers wait till it's down.
+    On a map with a rail line, a line runs onto the railway and along it
+    where that's no more than 1.3 times as long as a way of its own (and
+    rides 15 units of it at least): those lengths are there from the
+    start and can't be broken, and trains on them stop short of any other
+    train there, the railway's own armoured train included. Its track is
+    the same sleepers, rails and gauge as the railway's, and lies over
+    town roads the same way.
     When a locomotive is destroyed its cars stay
     where they are and fight on. Tanks, flak tanks and scouts come from the
     factory. Super unit: the railway gun, a great gun (44 range) on the
@@ -602,7 +613,9 @@ A map style re-roll gives most maps a trait or two (the link key is
     tech, not part of the doctrine.) Its myriads are few and strong: six
     segments, a heavy cannon in the head, 2.5 vehicle slots; they wade any
     water slowly. Myriads and the Worm King circle what they fight instead
-    of stopping at range, so the whole body sweeps round and fires. The **Carapace** is a
+    of stopping at range, so the whole body sweeps round and fires (on
+    gentle ground, and while they have half their segments or more; on a
+    steep slope, or cut short, they stand and fight). The **Carapace** is a
     trilobite: a broad armoured shield of a head that rams in and crushes
     what it meets (melee), and three plates narrowing to the tail, which
     take the head's hits first. The **Skitter Tank** is a battle tank's
