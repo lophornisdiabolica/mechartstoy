@@ -2342,7 +2342,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 3,
     // A walking capacitor bank: it closes in, then lets the whole charge go at every enemy round it at once.
-    weapon: weapon({ name: 'Shock discharge', range: 6.5, damage: 40, cooldown: 6, projectile: 'beam', speed: 120, spread: 0, muzzleHeight: 2.2, discharge: { wet: 9, most: 10 } }),
+    weapon: weapon({ name: 'Shock discharge', range: 6.5, damage: 40, cooldown: 6, projectile: 'beam', speed: 120, spread: 0, muzzleHeight: 2.6, discharge: { wet: 9, most: 10 } }),
     wreckTime: 18,
     siege: false,
   },

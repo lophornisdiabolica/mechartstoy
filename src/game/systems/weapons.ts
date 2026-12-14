@@ -75,7 +75,7 @@ function fire(world: World, ctx: SimContext, e: Entity, armed: Armed, target: En
   // A capacitor lets go at everything round it at once (see tempest.ts).
   if (w.discharge) {
     const t = world.req(e, Transform);
-    discharge(world, ctx, t.x, t.z, muzzle, w, { source: world.get(e, Unit)?.def.id ?? 'unknown', faction, weapon: w.name });
+    discharge(world, ctx, t.x, t.z, muzzle, w, { source: world.get(e, Unit)?.def.id ?? 'unknown', faction, weapon: w.name }, at ? null : target);
     ctx.events.emit('fired', { entity: e, x: sx, y: sy, z: sz, heading: armed.aim, climb: 0, kind: w.projectile });
     return;
   }

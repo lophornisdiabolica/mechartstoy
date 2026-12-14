@@ -76,6 +76,19 @@ describe('Tempest', () => {
     expect(Math.hypot(t.x - x, t.z)).toBeLessThan(25);
   });
 
+  it('a capacitor spider that fires lets its bolts out from its terminals, drawn like any arc', () => {
+    const { game, x } = setup();
+    const spider = spawnUnit(game.world, game.ctx, UNIT_DEFS.capacitorSpider, 0, x, 0);
+    game.world.remove(spider, Ai);
+    trooperAt(game, x + 4, 0);
+    const arcs: { fy: number }[] = [];
+    game.ctx.events.on('arc', (ev) => arcs.push(ev));
+    for (let i = 0; i < 8 / DT && arcs.length === 0; i++) game.step(DT);
+    expect(arcs.length).toBeGreaterThan(0);
+    // From up on the terminals, not the ground.
+    expect(arcs[0].fy).toBeGreaterThan(game.world.req(spider, Transform).y + 1.5);
+  });
+
   it('wet ground puts out fire and dries over time', () => {
     const { game, x } = setup();
     game.ctx.fire.add(x, 0, 2, 3, 1, 'flameTrooper');

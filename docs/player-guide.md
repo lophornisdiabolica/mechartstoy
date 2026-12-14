@@ -524,8 +524,9 @@ A map style re-roll gives most maps a trait or two (the link key is
     light, holding one path, for about half a second, so you can see what
     it struck; it's drawn no brighter than Lumen's beams.
     Capacitor spiders (a big capacitor can on six spider legs) walk into the enemy and every 6 seconds let a shock
-    go at every enemy on the ground within 6.5 units at once (up to 10),
-    out to 9 for one stood on water or wet ground. Its engineers put up
+    go from its two terminals at every enemy on the ground within 6.5 units at once (up to 10),
+    out to 9 for one stood on water or wet ground, and at whatever it was
+    aiming at (a building too). Its engineers put up
     **arc pylons** as its field towers, throwing arcs at anything within
     14. The arcs do little to armour: its AT troopers and the hose
     trucks' light coilguns are its anti-tank. Its **pylon works** turns
