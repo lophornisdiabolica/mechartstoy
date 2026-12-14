@@ -33,14 +33,23 @@ import * as D from '../core/dmath';
  * The network grows as the battle goes (see grow): once no line leads to
  * a side still in the battle, a new line forks off the network where it
  * comes nearest the nearest enemy base left and runs on past whatever has
- * been beaten; and a line whose railhead has been held for STALL seconds
+ * been beaten (tried at a few places along the network, else straight
+ * from the yard, and never held back by MOST_LINES: a side must have a way
+ * to every enemy left); and a line whose railhead has been held for STALL seconds
  * gets a flank line forking off it halfway back and going round to the
  * same goal, so trains can fight at more than one place at the front.
  * Lines to a beaten side's base are laid no further, and trains take them
  * last.
  *
+ * Every line starts with its yard's spur (see spurOf): a straight length
+ * of track there from the start, across the front of the yard and the mech
+ * bay beside it, that is never broken. The lines leave it at its far end,
+ * so all of a yard's lines share it, and trains change lines at the yard on
+ * it, along the track.
+ *
  * Trains (UnitDef.rides) come out of the yard like any unit and are put on
- * the start of the line with fewest trains once it's clear; they have no
+ * the spur in front of the building that made them, on the line with
+ * fewest trains, once it's clear; they have no
  * AI, and it and its cars sit on the rails, lying as the track lies. A train runs out to the railhead (the end of the laid track, or the
  * first break in it), or up behind the train ahead, and stops to fight
  * whatever it meets on the way. Once it's badly hurt (RETREAT of its
@@ -74,7 +83,7 @@ import * as D from '../core/dmath';
  */
 
 /** How far a train's wheels stand above the middle of the track (on the rails' tops). */
-const ON_RAILS = 0.22;
+const ON_RAILS = 0.19;
 /** Length of one piece of track, and how much it takes before it's gone (and its armour). */
 export const STEP = 2.5;
 const TRACK_HP = 160;
@@ -111,6 +120,8 @@ const FLANK_WIDE = 14;
 const FLANK_COST = 6;
 /** Most flank lines a yard lays. */
 const FLANKS = 2;
+/** How many places along its network a yard tries to fork a line to a new enemy off (see grow). */
+const FORK_TRIES = 5;
 const REPLACE = 25;
 /** A train backs to the yard below this share of its health, mends this share of each part's health a second there (only with no enemy within DANGER of it), and goes out again at RETURN. */
 const RETREAT = 0.4;
@@ -126,6 +137,15 @@ const SLIDE_SPEED = 2.5;
 const GAP = 3;
 /** Most trains (not counting a super unit) a side keeps: the yard builds no more till one is lost. */
 const MOST_TRAINS = 3;
+/** How far from buildings a route keeps, tried in turn (see route). */
+const CLEARANCE = [2, 1.2];
+/** A yard's spur (see spurOf): how far out in front of the yard it runs, its least length, and how near a mech bay must stand to the yard (along its facing, and across) for the spur to run past it. */
+const SPUR_OUT = 3.5;
+const SPUR_LEAST = 12;
+const SPUR_BESIDE = 6;
+const SPUR_REACH = 24;
+/** How far a line runs on straight from where it forks before it turns (see track), so it bends off rather than kinking. */
+const LEAD = 3;
 /** How much longer a line may be for running along the map's railway (it's laid already), and the least of the railway worth it. */
 const VIA_RAIL = 1.3;
 const RAIL_RIDE = 15;
@@ -144,6 +164,8 @@ interface Piece {
   hp: number;
   /** On the map's own railway (the rail line trait): there from the start, drawn with the map, and never worn through. */
   rail?: boolean;
+  /** Part of a yard's spur (see spurOf): there from the start and never worn through. */
+  fixed?: boolean;
 }
 
 interface Line {
@@ -157,7 +179,7 @@ interface Line {
   /** Where it's going, and the side whose base that is (-1 for an outpost). */
   goal: { x: number; z: number };
   target: number;
-  /** Its first gap when last looked at, and since when it's been there (see grow). */
+  /** The furthest its first gap has been, and since when it's been no further (see grow). */
   gap: number;
   since: number;
   /** A flank line has gone round it already (or it is one). */
@@ -186,6 +208,10 @@ interface Yard {
   nextLayer: number;
   /** When it next looks at whether its network needs another line (see grow). */
   nextLook: number;
+  /** The spur in front of it (and the mech bay) every line starts with, its far end where they leave it, and which way it runs there. */
+  spur: Piece[];
+  end: { x: number; z: number };
+  dir: { x: number; z: number };
 }
 
 interface Train {
@@ -224,7 +250,7 @@ export class Tracks {
     for (const line of this.lines) {
       if (!ctx.sides.hostile(faction, line.faction)) continue;
       for (const p of line.pieces) {
-        if (p.entity === null || p.rail || seen.has(p)) continue;
+        if (p.entity === null || p.rail || p.fixed || seen.has(p)) continue;
         seen.add(p);
         const d = D.hypot(p.x - x, p.z - z);
         if (d > reach) continue;
@@ -291,14 +317,18 @@ export function railheadSystem(ctx: SimContext): System {
         for (const e of world.query(Building, Transform, Faction)) {
           if (!world.req(e, Building).def.railYard || world.req(e, Faction).id < 0) continue;
           if (tracks.yards.some((y) => y.entity === e)) continue;
-          const lines = plan(world, ctx, e);
-          if (lines.length === 0) continue;
+          const planned = plan(world, ctx, e);
+          if (!planned) continue;
+          const { lines, spur } = planned;
           tracks.lines.push(...lines);
           for (const l of lines) prelay(world, ctx, l);
           tracks.yards.push({
             entity: e,
             faction: world.req(e, Faction).id,
             lines,
+            spur: spur.pieces,
+            end: spur.end,
+            dir: spur.dir,
             layers: [],
             job: new Map(),
             work: new Map(),
@@ -338,7 +368,7 @@ export function railheadSystem(ctx: SimContext): System {
 }
 
 /** Plan a yard's lines: the main one toward the nearest enemy base, and branches to outposts its side doesn't hold that it doesn't pass already. */
-function plan(world: World, ctx: SimContext, yard: Entity): Line[] {
+function plan(world: World, ctx: SimContext, yard: Entity): { lines: Line[]; spur: Spur } | null {
   const faction = world.req(yard, Faction).id;
   const yt = world.req(yard, Transform);
   let goal: { x: number; z: number; faction: number } | null = null;
@@ -351,22 +381,16 @@ function plan(world: World, ctx: SimContext, yard: Entity): Line[] {
       goal = site;
     }
   }
-  if (!goal) return [];
-  // From just out of the yard's door (its front, the way it faces) toward the enemy.
-  const r = (world.req(yard, Building).def.radius ?? 2) + 2.5;
-  const nav = ctx.navs.for('tracked');
-  const out = {
-    x: yt.x + D.cos(yt.heading) * r,
-    z: yt.z - D.sin(yt.heading) * r,
+  if (!goal) return null;
+  const spur = spurOf(world, yard, goal);
+  const start = spur.end;
+  // Every line runs along the spur first, and on from its end.
+  const fromSpur = (to: { x: number; z: number }) => {
+    const own = track(ctx, start, to, spur.dir);
+    return own ? [...spur.pieces, ...own] : null;
   };
-  const start = nav.fitsAt(out.x, out.z, 1)
-    ? out
-    : {
-        x: yt.x + ((goal.x - yt.x) / best) * r,
-        z: yt.z + ((goal.z - yt.z) / best) * r,
-      };
-  const main = track(ctx, start, goal);
-  if (!main) return [];
+  const main = fromSpur(goal);
+  if (!main) return null;
   const lines = [lineOf(faction, yard, main, REACH, goal, goal.faction)];
   const posts = ctx.outposts
     .filter((o) => o.owner !== faction && !(o.owner >= 0 && ctx.sides.allied(o.owner, faction)))
@@ -377,7 +401,7 @@ function plan(world: World, ctx: SimContext, yard: Entity): Line[] {
     if (lines.length >= LINES) break;
     // A line that runs past the outpost already serves it: no need for another.
     if (lines.some((l) => l.pieces.slice(0, l.most).some((p) => D.hypot(p.x - o.x, p.z - o.z) <= SERVED))) continue;
-    const direct = track(ctx, start, o);
+    const direct = fromSpur(o);
     if (!direct) continue;
     // Where the way there runs along a line already planned, share that line's track and fork off it where they part.
     let from: Line | null = null;
@@ -391,27 +415,80 @@ function plan(world: World, ctx: SimContext, yard: Entity): Line[] {
       }
     }
     let pieces: Piece[] | null;
-    if (from && shared >= 2) {
+    if (from && shared >= spur.pieces.length + 2) {
       const last = from.pieces[shared - 1];
-      const fork = {
-        x: last.x + (D.cos(last.heading) * last.len) / 2,
-        z: last.z - (D.sin(last.heading) * last.len) / 2,
-      };
-      const own = track(ctx, fork, o);
+      const own = track(ctx, endOf(last), o, aheadOf(last));
       pieces = own && own.length >= 4 ? [...from.pieces.slice(0, shared), ...own] : null;
-    } else {
-      // A way of its own from the start: it leaves the yard a little to one side of the main line, so its first lengths don't lie on it.
-      const side = lines.length % 2 === 1 ? 1 : -1;
-      const off = {
-        x: start.x - D.sin(yt.heading) * side * 2.2,
-        z: start.z - D.cos(yt.heading) * side * 2.2,
-      };
-      pieces = nav.fitsAt(off.x, off.z, 1) ? track(ctx, off, o) : direct;
-    }
+    } else pieces = direct;
     if (pieces) lines.push(lineOf(faction, yard, pieces, 1, o, -1));
   }
   linkShares(lines);
-  return lines;
+  return { lines, spur };
+}
+
+interface Spur {
+  pieces: Piece[];
+  end: { x: number; z: number };
+  dir: { x: number; z: number };
+}
+
+/**
+ * A yard's spur: a straight length of track across the front of the yard
+ * (SPUR_OUT out from it) and on across the front of the side's mech bay if
+ * it stands beside the yard, at least SPUR_LEAST long, there from the start
+ * and never broken. Every line runs along it first and leaves it at the end
+ * nearer `goal`, so trains come out onto it in front of the building that
+ * made them, and change lines at the yard on it, rolling along the track.
+ */
+function spurOf(world: World, yard: Entity, goal: { x: number; z: number }): Spur {
+  const yt = world.req(yard, Transform);
+  const faction = world.req(yard, Faction).id;
+  const fx = D.cos(yt.heading);
+  const fz = -D.sin(yt.heading);
+  // Across the front: (sx, sz) is a quarter turn from facing.
+  const sx = -fz;
+  const sz = fx;
+  const out = (world.req(yard, Building).def.radius ?? 2) + SPUR_OUT;
+  const toGoal = (goal.x - yt.x) * sx + (goal.z - yt.z) * sz >= 0 ? 1 : -1;
+  // From the yard (0 across) to the mech bay beside it, if there is one; else SPUR_LEAST on toward the goal's side.
+  let lo = 0;
+  let hi = 0;
+  for (const e of world.query(Building, Transform, Faction)) {
+    if (world.req(e, Faction).id !== faction || world.req(e, Building).def.id !== 'mechbay') continue;
+    const t = world.req(e, Transform);
+    const along = (t.x - yt.x) * fx + (t.z - yt.z) * fz;
+    const across = (t.x - yt.x) * sx + (t.z - yt.z) * sz;
+    if (Math.abs(along) > SPUR_BESIDE || Math.abs(across) > SPUR_REACH) continue;
+    lo = Math.min(lo, across);
+    hi = Math.max(hi, across);
+  }
+  if (hi - lo < SPUR_LEAST) {
+    if (toGoal > 0) hi = lo + SPUR_LEAST;
+    else lo = hi - SPUR_LEAST;
+  }
+  // A length past each end, so a train stands clear in front of the building it came out of.
+  lo -= STEP;
+  hi += STEP;
+  const at = (a: number) => ({ x: yt.x + fx * out + sx * a, z: yt.z + fz * out + sz * a });
+  const [a, b] = toGoal > 0 ? [at(lo), at(hi)] : [at(hi), at(lo)];
+  const pieces = lengths([a, b]) ?? [];
+  for (const p of pieces) p.fixed = true;
+  const last = pieces[pieces.length - 1];
+  return { pieces, end: last ? endOf(last) : b, dir: { x: sx * toGoal, z: sz * toGoal } };
+}
+
+/** Where a length of track ends, and which way it runs on from there. */
+function endOf(p: Piece): { x: number; z: number } {
+  return { x: p.x + (D.cos(p.heading) * p.len) / 2, z: p.z - (D.sin(p.heading) * p.len) / 2 };
+}
+function aheadOf(p: Piece): { x: number; z: number } {
+  return { x: D.cos(p.heading), z: -D.sin(p.heading) };
+}
+
+/** A line of a yard's own, from its start to an enemy base. */
+function fromYard(ctx: SimContext, yard: Yard, site: { x: number; z: number; faction: number }): Line | null {
+  const own = track(ctx, yard.end, site, yard.dir);
+  return own ? lineOf(yard.faction, yard.entity, [...yard.spur, ...own], REACH, site, site.faction) : null;
 }
 
 function lineOf(faction: number, yard: Entity, pieces: Piece[], reach: number, goal: { x: number; z: number }, target: number): Line {
@@ -463,7 +540,7 @@ function linkShares(lines: Line[]): void {
 function grow(world: World, ctx: SimContext, yard: Yard): void {
   if (world.time < yard.nextLook) return;
   yard.nextLook = world.time + REPLAN;
-  if (!world.isAlive(yard.entity) || (world.get(yard.entity, Health)?.hp ?? 0) <= 0 || yard.lines.length >= MOST_LINES) return;
+  if (!world.isAlive(yard.entity) || (world.get(yard.entity, Health)?.hp ?? 0) <= 0) return;
   const add = (line: Line | null) => {
     if (!line) return false;
     yard.lines.push(line);
@@ -485,34 +562,40 @@ function grow(world: World, ctx: SimContext, yard: Yard): void {
       }
     }
     if (!site) return;
-    // Out of the network where its planned track comes nearest the base.
-    let from: Line | null = null;
-    let k = 0;
-    best = Infinity;
-    for (const l of yard.lines) {
-      for (let i = 0; i < l.most; i++) {
-        const d = D.hypot(l.pieces[i].x - site.x, l.pieces[i].z - site.z);
-        if (d < best) {
-          best = d;
-          from = l;
-          k = i;
-        }
-      }
+    // Out of the network where its planned track comes nearest the base, or failing a way from there, the next nearest
+    // places along it. (Not held to MOST_LINES: a side must always have a way to every enemy left.)
+    const forks: { l: Line; k: number; d: number }[] = [];
+    for (const l of yard.lines) for (let i = 0; i < l.most; i++) forks.push({ l, k: i, d: D.hypot(l.pieces[i].x - site.x, l.pieces[i].z - site.z) });
+    forks.sort((a, b) => a.d - b.d);
+    const tried: { x: number; z: number }[] = [];
+    for (const f of forks) {
+      if (tried.length >= FORK_TRIES) break;
+      const p = f.l.pieces[f.k];
+      if (tried.some((q) => D.hypot(q.x - p.x, q.z - p.z) < STEP * 3)) continue;
+      tried.push(p);
+      if (add(branch(ctx, f.l, f.k, site, site.faction, null))) return;
     }
-    if (from && add(branch(ctx, from, k, site, site.faction, null))) return;
+    // Nowhere off the network: a line of its own from the yard.
+    if (add(fromYard(ctx, yard, site))) return;
   }
+  // (Lines to a beaten side's base don't count: they lead nowhere now.)
+  if (yard.lines.filter((l) => live(ctx, l)).length >= MOST_LINES) return;
   for (const line of yard.lines) {
     if (!live(ctx, line)) continue;
+    // Held means no further than it has been for a while (track broken and laid again behind the front doesn't count as moving).
     const gap = firstGap(ctx, line) ?? line.most;
-    if (gap !== line.gap) {
+    if (gap > line.gap) {
       line.gap = gap;
       line.since = world.time;
       continue;
     }
-    if (line.flanked || gap >= line.most || gap < 6 || world.time - line.since < STALL) continue;
+    // (Counted from the end of the spur: it never forks off that.)
+    const run = gap - yard.spur.length;
+    if (line.flanked || gap >= line.most || run < 6 || world.time - line.since < STALL) continue;
     line.flanked = true;
-    if (yard.lines.filter((l) => l.flank).length >= FLANKS) continue;
-    const flank = branch(ctx, line, Math.floor(gap * FLANK_BACK), line.goal, line.target, line.pieces[gap]);
+    // (Flank lines toward a beaten side don't count: they lead nowhere now.)
+    if (yard.lines.filter((l) => l.flank && live(ctx, l)).length >= FLANKS) continue;
+    const flank = branch(ctx, line, yard.spur.length + Math.floor(run * FLANK_BACK), line.goal, line.target, line.pieces[gap]);
     if (flank) {
       // A flank line isn't flanked in turn.
       flank.flank = true;
@@ -530,11 +613,8 @@ function grow(world: World, ctx: SimContext, yard: Yard): void {
  */
 function branch(ctx: SimContext, from: Line, k: number, goal: { x: number; z: number }, target: number, avoid: { x: number; z: number } | null): Line | null {
   const last = from.pieces[k];
-  const fork = {
-    x: last.x + (D.cos(last.heading) * last.len) / 2,
-    z: last.z - (D.sin(last.heading) * last.len) / 2,
-  };
-  const own = avoid ? avoiding(ctx, avoid, () => track(ctx, fork, goal)) : track(ctx, fork, goal);
+  const fork = endOf(last);
+  const own = avoid ? avoiding(ctx, avoid, () => track(ctx, fork, goal, aheadOf(last))) : track(ctx, fork, goal, aheadOf(last));
   if (!own || own.length < 4) return null;
   if (avoid && own.some((p) => D.hypot(p.x - avoid.x, p.z - avoid.z) < FLANK_WIDE / 2)) return null;
   return lineOf(from.faction, from.yard, [...from.pieces.slice(0, k + 1), ...own], 1, goal, target);
@@ -567,21 +647,30 @@ function avoiding<T>(ctx: SimContext, at: { x: number; z: number }, plan: () => 
  * rounded off, then cut into pieces STEP along it, each one running straight
  * from where the last one ends, so the lengths join end to end.
  */
-function track(ctx: SimContext, start: { x: number; z: number }, goal: { x: number; z: number }): Piece[] | null {
-  const own = route(ctx, start, goal);
+function track(ctx: SimContext, start: { x: number; z: number }, goal: { x: number; z: number }, dir?: { x: number; z: number }): Piece[] | null {
+  // Leaving track that runs `dir`, it runs on that way a little first, so the rounding turns it off smoothly.
+  const lead = dir ? { x: start.x + dir.x * LEAD, z: start.z + dir.z * LEAD } : null;
+  const from = lead && ctx.navs.for('tracked').fitsAt(lead.x, lead.z, 1) ? [start, lead] : [start];
+  const own = route(ctx, from, goal);
   return alongRail(ctx, start, goal, own) ?? own;
 }
 
 /** A route of its own from `start` to `goal`, cut into lengths. */
-function route(ctx: SimContext, start: { x: number; z: number }, goal: { x: number; z: number }): Piece[] | null {
-  const path = ctx.navs.for('tracked').findPath(start, goal, 1.2);
-  if (!path || path.length < 1) return null;
-  // Rounded off as much as it can be without a corner cut through a building (a wall, a gate's posts).
-  for (let n = ROUND.length; n >= 0; n--) {
-    let way: { x: number; z: number }[] = [start, ...path];
-    for (const cut of ROUND.slice(0, n)) way = round(way, cut);
-    const pieces = lengths(way);
-    if (n === 0 || !pieces || !pieces.some((p) => builtOn(ctx, p))) return pieces;
+function route(ctx: SimContext, from: { x: number; z: number }[], goal: { x: number; z: number }): Piece[] | null {
+  const start = from[from.length - 1];
+  // Well clear of buildings if it can be, else as close by them as a vehicle goes.
+  for (const clear of CLEARANCE) {
+    const path = ctx.navs.for('tracked').findPath(start, goal, clear);
+    if (!path || path.length < 1) continue;
+    // Rounded off as much as it can be without a corner cut through a building (a wall, a gate's posts). A way
+    // whose track would touch one even unrounded is no way at all: the line would wait at it for good, if it's the side's own.
+    for (let n = ROUND.length; n >= 0; n--) {
+      let way: { x: number; z: number }[] = [...from, ...path];
+      for (const cut of ROUND.slice(0, n)) way = round(way, cut);
+      const pieces = lengths(way);
+      if (!pieces) break;
+      if (!pieces.some((p) => builtOn(ctx, p))) return pieces;
+    }
   }
   return null;
 }
@@ -629,7 +718,7 @@ function alongRail(ctx: SimContext, start: { x: number; z: number }, goal: { x: 
 
 /** Lay a new line's lengths on the map's railway: they're there from the start. */
 function prelay(world: World, ctx: SimContext, line: Line): void {
-  for (const p of line.pieces) if (p.rail) lay(world, ctx, p, line.faction);
+  for (const p of line.pieces) if (p.rail || p.fixed) lay(world, ctx, p, line.faction);
 }
 
 /** A route cut into pieces STEP along it, each one running straight from where the last one ends. */
@@ -686,13 +775,19 @@ function round(way: { x: number; z: number }[], cut: number): { x: number; z: nu
 
 /** The first piece along a line that isn't laid (a break, or the end of the track) or has a building on it (an enemy wall across the line), or null if the line's done. */
 function firstGap(ctx: SimContext, line: Line): number | null {
-  for (let k = 0; k < line.most; k++) if (line.pieces[k].entity === null || builtOn(ctx, line.pieces[k])) return k;
+  for (let k = 0; k < line.most; k++) {
+    const p = line.pieces[k];
+    if (p.entity === null || (!p.fixed && !p.rail && builtOn(ctx, p))) return k;
+  }
   return null;
 }
 
 /** Keep a yard's layers going: replace lost ones, and send each to lay a piece of a line it safely can, no two on the same piece. */
 function layers(world: World, ctx: SimContext, yard: Yard, trains: Train[], dt: number): void {
   yard.layers = yard.layers.filter((e) => world.isAlive(e) && (world.get(e, Health)?.hp ?? 0) > 0);
+  // A lost layer's job goes with it (or it would count as crew on its line for good).
+  for (const e of [...yard.job.keys()]) if (!yard.layers.includes(e)) yard.job.delete(e);
+  for (const e of [...yard.work.keys()]) if (!yard.layers.includes(e)) yard.work.delete(e);
   if (!world.isAlive(yard.entity) || (world.get(yard.entity, Health)?.hp ?? 0) <= 0) return;
   if (yard.layers.length < LAYERS && world.time >= yard.nextLayer && !ctx.outcome) {
     const yt = world.req(yard.entity, Transform);
@@ -830,11 +925,22 @@ function board(world: World, ctx: SimContext, e: Entity, trains: Train[]): Train
   m.targetZ = null;
   const c = world.get(e, Chain);
   const length = (c?.segs.length ?? 0) * (c?.spacing ?? 0);
+  // It comes out onto its yard's spur in front of the building it was made in (see spurOf).
+  const here = world.req(e, Transform);
+  const yard = ctx.tracks.yards.filter((y) => y.faction === faction && world.isAlive(y.entity)).sort((a, b) => far(world, a.entity, here) - far(world, b.entity, here))[0];
+  let at = 0;
+  if (yard && yard.spur.length > 0) {
+    let k = 0;
+    yard.spur.forEach((p, i) => {
+      if (D.hypot(p.x - here.x, p.z - here.z) < D.hypot(yard.spur[k].x - here.x, yard.spur[k].z - here.z)) k = i;
+    });
+    at = Math.min(yard.spur.length * STEP, (k + 0.5) * STEP + length / 2);
+  }
   // The line (of the side's) with fewest trains that has enough laid track for the whole train and its start clear.
   let line: Line | null = null;
   let fewest = Infinity;
   for (const l of ctx.tracks.lines) {
-    if (l.faction !== faction || !roomAtStart(world, ctx, l, length, trains)) continue;
+    if (l.faction !== faction || (yard && l.yard !== yard.entity) || !roomAtStart(world, ctx, l, length, trains, null, at)) continue;
     // Lines to a beaten side's base last.
     const n = trains.filter((t) => t.line === l).length + (live(ctx, l) ? 0 : 100);
     if (n < fewest) {
@@ -844,14 +950,14 @@ function board(world: World, ctx: SimContext, e: Entity, trains: Train[]): Train
   }
   if (!line) return null;
   const from = standing(world, e);
-  const s = place(world, line, e, length);
-  const at = pointAt(line, s);
+  const s = place(world, line, e, length, at);
+  const p = pointAt(line, s);
   ctx.events.emit('trainLaunched', {
     entity: e,
     faction,
     outpost: -1,
-    x: at.x,
-    z: at.z,
+    x: p.x,
+    z: p.z,
   });
   return {
     entity: e,
@@ -868,10 +974,17 @@ function board(world: World, ctx: SimContext, e: Entity, trains: Train[]): Train
 }
 
 /** Whether a line (of the side's, its yard standing) has laid track for a whole train and its start clear of other trains (its own, or those on track it shares). */
-function roomAtStart(world: World, ctx: SimContext, line: Line, length: number, trains: Train[], self: Train | null = null): boolean {
+function roomAtStart(world: World, ctx: SimContext, line: Line, length: number, trains: Train[], self: Train | null = null, at = 0): boolean {
   if (!world.isAlive(line.yard)) return false;
-  if ((firstGap(ctx, line) ?? line.most) * STEP < length + STEP) return false;
-  return !trains.some((t) => t !== self && t.s - t.length < Math.min(length + GAP, shared(line, t.line)));
+  const s = Math.max(length + STEP * 0.5, at);
+  if ((firstGap(ctx, line) ?? line.most) * STEP < s + STEP * 0.5) return false;
+  return !trains.some((t) => t !== self && t.s - t.length < Math.min(s + GAP, shared(line, t.line)) && t.s > s - length - GAP);
+}
+
+/** How far an entity stands from a point. */
+function far(world: World, e: Entity, p: { x: number; z: number }): number {
+  const t = world.req(e, Transform);
+  return D.hypot(t.x - p.x, t.z - p.z);
 }
 
 /** How far along line `a` its track is also line `b`'s: all of it if they're the same line, up to the fork if `a` forks off `b` (or `b` off `a`), else none. */
@@ -880,8 +993,8 @@ function shared(a: Line, b: Line): number {
 }
 
 /** Stand a train at the start of a line, its cars strung out behind it along the track; returns how far along its front is. */
-function place(world: World, line: Line, e: Entity, length: number): number {
-  const s = length + STEP * 0.5;
+function place(world: World, line: Line, e: Entity, length: number, from = 0): number {
+  const s = Math.max(length + STEP * 0.5, from);
   const at = pointAt(line, s);
   const t = world.req(e, Transform);
   t.x = at.x;
