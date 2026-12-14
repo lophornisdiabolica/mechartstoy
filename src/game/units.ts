@@ -2423,7 +2423,7 @@ export const UNIT_DEFS = {
     turret: false,
     turretTurnRate: 4,
     weapon: weapon({ name: 'Warhead', range: 0, damage: 0, cooldown: 99, projectile: 'missile' }),
-    warhead: { weapon: weapon({ name: 'Starfall warhead', range: 1, damage: 60, cooldown: 1, projectile: 'missile', splash: 2, pierce: 0.3 }), downed: 0.4, life: 10 },
+    warhead: { weapon: weapon({ name: 'Starfall warhead', range: 1, damage: 50, cooldown: 1, projectile: 'missile', splash: 2, pierce: 0.3 }), downed: 0.4, life: 10 },
     capCost: 0,
     wreckTime: 0,
     siege: false,
