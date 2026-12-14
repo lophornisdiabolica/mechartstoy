@@ -143,7 +143,8 @@ there first, and fire slowly knocks them down.
   for it, one train a side, and another a minute after it's lost. The train
   runs only on the track and takes no orders: it heads for the enemy nearest
   the line, stops to fight whatever's in range with its twin gun, and turns
-  back at the ends and short of another train.
+  back at the ends and short of another train (Railhead's trains on it
+  too).
 - *Tidal flats:* a sand bar across narrow water in no-man's land (two on a
   big map), under the sea as the map is made. Fifty seconds in, the tide
   goes out and uncovers it: a way across for foot, tracks and wheels (heavy
@@ -555,6 +556,13 @@ A map style re-roll gives most maps a trait or two (the link key is
     planned (nor do its allies'), and a line doesn't round a corner through
     a building; an enemy wall built across the line is a break too, which
     trains stop short of and shoot, and the layers wait till it's down.
+    On a map with a rail line, a line runs onto the railway and along it
+    where that's no more than 1.3 times as long as a way of its own (and
+    rides 15 units of it at least): those lengths are there from the
+    start and can't be broken, and trains on them stop short of any other
+    train there, the railway's own armoured train included. Its track is
+    the same sleepers, rails and gauge as the railway's, and lies over
+    town roads the same way.
     When a locomotive is destroyed its cars stay
     where they are and fight on. Tanks, flak tanks and scouts come from the
     factory. Super unit: the railway gun, a great gun (44 range) on the

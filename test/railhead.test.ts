@@ -176,3 +176,25 @@ describe('Railhead trains moving over', () => {
     expect(most).toBeLessThan(1.5);
   }, 180_000);
 });
+
+describe('Railhead and the map railway', () => {
+  it('a line can run along the rail line trait, whose lengths are there from the start', async () => {
+    const { hashSeed } = await import('../src/core/rng');
+    const { Renderable } = await import('../src/game/components');
+    const s = defaultSettings();
+    s.seed = 'r5';
+    s.map.size = 'large';
+    s.map.traits = ['rail'];
+    s.factions[0].doctrine = 'railhead';
+    s.factions[1].doctrine = 'armour';
+    const game = new Game(hashSeed(s.seed), { settings: s });
+    for (let i = 0; i < 2 / DT; i++) game.step(DT);
+    const on = game.ctx.tracks.lines.flatMap((l) => l.pieces.filter((p) => p.rail));
+    expect(on.length).toBeGreaterThan(4);
+    for (const p of on) {
+      expect(p.entity).not.toBeNull();
+      // The map draws it.
+      expect(game.world.get(p.entity!, Renderable)).toBeUndefined();
+    }
+  }, 60_000);
+});
