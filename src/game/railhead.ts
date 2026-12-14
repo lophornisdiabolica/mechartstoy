@@ -1028,8 +1028,11 @@ function pointAt(line: Line, s: number): { x: number; z: number; heading: number
   const u = Math.min(1, f - k);
   const x = a.x + (b.x - a.x) * u;
   const z = a.z + (b.z - a.z) * u;
-  const heading = a === b ? a.heading : D.atan2(-(b.z - a.z), b.x - a.x);
-  return { x, z, heading };
+  // Turning from one length's way to the next's as it goes from the middle of one to the middle of the other.
+  let turn = b.heading - a.heading;
+  while (turn > Math.PI) turn -= 2 * Math.PI;
+  while (turn < -Math.PI) turn += 2 * Math.PI;
+  return { x, z, heading: a.heading + turn * u };
 }
 
 /**
@@ -1215,12 +1218,16 @@ function sit(world: World, ctx: SimContext, line: Line, e: Entity, s: number): v
   const ya = a.entity !== null ? world.req(a.entity, Transform).y : ctx.field.surfaceAt(a.x, a.z);
   const yb = b.entity !== null ? world.req(b.entity, Transform).y : ctx.field.surfaceAt(b.x, b.z);
   t.y = ya + (yb - ya) * u + ON_RAILS;
-  const under = u < 0.5 ? a : b;
-  const lie = under.entity !== null ? world.get(under.entity, Tilt) : undefined;
+  // Lying as the track lies, blended from one length's lie to the next's as it runs from the middle of one to the
+  // middle of the other (rather than tipping over at the joint).
+  const la = a.entity !== null ? world.get(a.entity, Tilt) : undefined;
+  const lb = b.entity !== null ? world.get(b.entity, Tilt) : undefined;
   const tilt = world.get(e, Tilt);
-  if (!lie || !tilt) return;
-  tilt.pitch = tilt.wantPitch = lie.pitch;
-  tilt.roll = tilt.wantRoll = lie.roll;
+  if (!tilt || (!la && !lb)) return;
+  const from = la ?? lb!;
+  const to = lb ?? la!;
+  tilt.pitch = tilt.wantPitch = from.pitch + (to.pitch - from.pitch) * u;
+  tilt.roll = tilt.wantRoll = from.roll + (to.roll - from.roll) * u;
 }
 
 /** A train's health, front and cars together, as a share of what it started with. */
