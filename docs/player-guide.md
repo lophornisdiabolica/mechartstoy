@@ -506,6 +506,39 @@ A map style re-roll gives most maps a trait or two (the link key is
     see-through. Its factory turns out ghost tanks in place of plain ones,
     and strike jets in place of scout copters. Super unit: the Eclipse, a
     walker breathing out haze over the army that walks with it.
+  - *Myriad:* segmented creatures (`game/segments.ts`, `game/myriad.ts`),
+    in Umber Hegemony colours. A myriad is a head and a line of segments
+    that hang one behind another and swing round after it, never bending
+    sharply enough to fold back through themselves, each with its own
+    health and guns that turn on their own (a pair of little guns that
+    shred infantry and barely scratch armour; every third segment carries a
+    mortar instead, lobbing shells over the creature's own line). The neck between two pieces
+    bends toward the one in front. A hit on the head takes off the last
+    segment instead while there are any, so a myriad gets shorter rather
+    than dying. A segment that dies in the middle **splits** it: the
+    segments behind the gap go on as a unit of their own, the first of
+    them leading. (Death throes, where each segment that dies fires one
+    weak lobbed shell at the nearest enemy within 12 units, is a campaign
+    tech, not part of the doctrine.) Its myriads are few and strong: six
+    segments, a heavy cannon in the head, 2.5 vehicle slots; they wade any
+    water slowly. Myriads and the Worm King circle what they fight instead
+    of stopping at range, so the whole body sweeps round and fires (on
+    gentle ground, and while they have half their segments or more; on a
+    steep slope, or cut short, they stand and fight). The **Carapace** is a
+    trilobite: a broad armoured shield of a head that rams in and crushes
+    what it meets (melee), and three plates narrowing to the tail, which
+    take the head's hits first. The **Skitter Tank** is a battle tank's
+    turret on six legs, with no segments, that climbs like a spider. A
+    myriad whose line comes to lie straight across water,
+    head and tail on dry land, stops there for 20 seconds as a **body
+    bridge**: anyone can drive over its back (and anything still on it
+    when it gets up, or when it dies, goes in the water). It gets up early
+    if it loses two segments, waits up to 10 seconds more for its back to
+    clear, and won't lie down again for 40 seconds. A hacked or boarded
+    creature turns whole, segments and all. Its factory builds Skitter
+    Tanks, myriads, Carapaces, flak tanks and scouts, and its **brood pit**
+    turns out myriads and Carapaces. Super unit: the Worm King, eight armoured segments long,
+    with a maw cannon in its head and a twin cannon turret on each segment that also reaches aircraft.
   - *Patchwork:* salvage (`game/salvage.ts`), in Rust Commune colours.
     Salvage trucks look for vehicle hulks within 26 units, anyone's (not
     super units' or aircraft's), drive out, hook one on a tow rope (drawn

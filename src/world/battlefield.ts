@@ -256,6 +256,8 @@ export interface Bridge {
   builtBy?: number;
   /** Frozen water rather than timber (Rime's engineers): it melts away sooner, and fire melts it fast. */
   ice?: boolean;
+  /** A myriad lying across the water (see game/myriad.ts): its back is the deck, so nothing is drawn. */
+  body?: boolean;
   /** Come down (see removeBridge): kept in the list so other bridges keep their indices, but it's no longer there. */
   gone?: boolean;
   /** Gone because it's a drawbridge raised (see game/bridges.ts): drawn lifted up out of the way rather than not at all. */

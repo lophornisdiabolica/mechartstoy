@@ -16,6 +16,21 @@ history, not a baseline.
 
 ---
 
+### 2026-12-14 · Batch 4b after the PC balance check (branches `-uztqxr-*`, PRs #161-#164) · cloud · ~180 battles + duels
+
+Question: after the owner's notes on the PC check (Myriad 42%, Railhead 18%), do the changes leave each doctrine watchable? All `npm run sims -- --latin --only 1v1 --involving <doctrine> --workers 4`, seeds 0.
+- Myriad (brood pit makes myriads and Carapaces, factory makes Skitter Tanks; myriad hp 320 armour 9 cannon 70; Skitter Tank 0.7 slot, smaller): brood pit every 22 s: 81% and 88% (Skitter hp 180 then 150, 27 battles each, medium). Every 32 s: medium 56% ±19, rugged 26% ±18 (52 battles), shipped. Duels: myriad vs 2 tanks 90%, vs 3 tanks 0%; 3 Skitter Tanks vs 2 tanks 20% (before the last Skitter cut).
+- Railhead (trains count toward readiness to attack; network grows past beaten sides; up to two flank lines round stalled fronts): 24% ±17 of 25 decided, 2 of 27 undecided (medium; the PC check had 35% undecided over all grounds). Still weak; confirm on the PC over all five grounds.
+- Salvo: launchers' strength now counts their warheads (the PC experiment measured 68% -> 71% with the same change).
+
+### 2026-12-13 · Myriad: elite myriads only (branch `-uztqxr-myriad`, PR #161) · cloud · 3 × 27 battles
+
+Question: is Myriad still watchable with the Myriadling and the four-segment Myriad gone (the six-segment one is now the Myriad, mortar segments instead of acid spitters, taller models)? `npm run sims -- --latin --only 1v1 --involving myriad --workers 4`, seeds 0. As first built: 73% ±17 (strength 1.46x). Mortar 26 -> 18 and factory myriad weight 1.8 -> 1.3: 77% ±17; `--niche` showed the Carapace (trade 1.57) and Skitter Tank (1.43) carrying it, more of them now the cheap myriads are gone. Carapace hp 380 -> 330, jaws 45 -> 38; Skitter Tank hp 260 -> 235, cannon 28: **54% ±19**, shipped. A full `--latin` for the batch is still owed.
+
+### 2026-12-13 · Myriad rework (branch `-uztqxr-myriad`, PR #161) · cloud · 27 battles + duels
+
+`npm run sims -- --latin --only 1v1 --involving myriad --workers 4 --niche` (seeds 0). After splitting bodies, the Great Myriad and Worm King circling their targets, shorter bodies (myriad 4, Great Myriad 6, Worm King 8 segments), the Carapace (trilobite melee, head 380 hp, armour 12, 45 damage) and the Skitter Tank (no segments, 260 hp, 32-damage cannon) in the factory: Myriad **54%** (26 decided; 63% before). Duels: Carapace×2 vs tank×3 100%, vs trooper×16 100%; Skitter Tank×3 vs tank×3 40%. The Carapace trades best (1.26) and the Worm King worst (0.17: circling keeps it under fire). A PC full-batch `--latin` should confirm.
+
 ### 2026-12-11 · Lumen after the review (branch `-n2lmp1-lumen`) · cloud · 3 × 22-25 battles
 
 `npm run sims -- --latin --involving lumen --only 1v1 --niche`. After the review changes (no beam troopers, walking Sunspire, softer beams) Lumen had fallen to 36% (PC 44% on 12-09). Beam walker damage 14 -> 16, hp 195 -> 215: 36%; damage 18, hp 230: 55% (Strength 1.02x). Patchwork on the same check: 44%, left alone. Owed: PC full `--latin` for both.

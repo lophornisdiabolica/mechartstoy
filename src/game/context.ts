@@ -52,6 +52,8 @@ export type GameEvents = {
   hooked: { x: number; y: number; z: number };
   /** A junkyard welded a towed-in hulk back into a fighting vehicle, `entity` (see salvage.ts). */
   welded: { entity: Entity; x: number; y: number; z: number; faction: number };
+  /** A myriad lay down across the water as a bridge, or got up again (`up`; see myriad.ts). */
+  bodyBridge: { x: number; z: number; faction: number; up: boolean };
   shotDown: { entity: Entity; faction: number; fx: number; fy: number; fz: number; x: number; y: number; z: number; kind: ProjectileKind };
   /**
    * A melee blow landed (see systems/melee.ts): where (the target's edge),

@@ -45,7 +45,7 @@ export const LONG_COAST: CampaignMap = {
     {"id":"hive","name":"Chartreuse Collective","color":8030758,"doctrine":"hive","style":"aggressive"},
     {"id":"lodestar","name":"Ferrous Union","color":9067076,"doctrine":"lodestar","style":"balanced"},
     {"id":"patchwork","name":"Rust Commune","color":10503710,"doctrine":"patchwork","style":"raider"},
-    {"id":"myriad","name":"Umber Hegemony","color":7031342,"doctrine":"hive","style":"aggressive","standIn":"Myriad"},
+    {"id":"myriad","name":"Umber Hegemony","color":7031342,"doctrine":"myriad","style":"aggressive"},
     {"id":"talon","name":"Violet Covenant","color":9067716,"doctrine":"talon","style":"balanced"},
     {"id":"bio","name":"Carnelian Menagerie","color":11546666,"doctrine":"hive","style":"aggressive","standIn":"Serum"},
     {"id":"nomad","name":"Sienna Caravan","color":10506797,"doctrine":"nomad","style":"raider"},

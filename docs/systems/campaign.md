@@ -108,7 +108,7 @@ says what's missing.
 
 | Feature | Status |
 | --- | --- |
-| C1 Continent and provinces | Built: Strait, Marches, Long Coast (stand-in doctrines for unbuilt nations; a nation switches to its own doctrine when that is built, so far the Argent Synod (Lumen), Khaki Commissariat (Quartermaster), Indigo Brethren (Corsair) and Rust Commune (Patchwork)) |
+| C1 Continent and provinces | Built: Strait, Marches, Long Coast (stand-in doctrines for unbuilt nations; a nation switches to its own doctrine when that is built, so far the Argent Synod (Lumen), Khaki Commissariat (Quartermaster), Indigo Brethren (Corsair), Rust Commune (Patchwork) and Umber Hegemony (Myriad)) |
 | C2 Simultaneous turns | Built |
 | C3 Armies on the map | Partly: strength pools; no tracked units (aces, attachments) |
 | C4 Winning and losing | Built: province share by a turn limit, capitulation |

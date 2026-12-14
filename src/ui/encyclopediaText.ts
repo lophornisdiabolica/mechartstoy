@@ -64,6 +64,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'Taking the enemy\'s vehicles. Harpoons pin a vehicle in place and boarding crews climb aboard what is pinned or badly hurt, so a fight against it hands it tanks. It needs enemies to wear down first, and its crews are flimsy until they get aboard.',
   patchwork:
     'Turning the dead into reinforcements. Its trucks tow every vehicle hulk they can reach back to the junkyard to be welded into scrap tanks, so a long, bloody fight feeds it and a quick one doesn\'t. Kill the trucks on the way home and the hulks go nowhere.',
+  myriad:
+    'Creatures that get shorter instead of dying. Every segment shoots, and a hit on the head only takes off the tail, so a myriad wears down slowly; cut one through the middle and it splits in two. Long ones lie across rivers as bridges and circle what they fight. Carapaces ram in behind their shields, and Skitter Tanks are the plain guns among them.',
   bastionSpider:
     'Bastion as usual, with its Siege Spider in place of the Fortress Walker: a giant howitzer that spots for itself and climbs over buildings to find a firing spot.',
 };
@@ -200,6 +202,16 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   harpoonTruck: 'A heavy six-wheeled truck with stabiliser legs that fires a harpoon on a cable into an enemy vehicle and holds it in place while the truck lives, for the boarders to reach.',
   salvageTruck: 'Hooks the hulk of a destroyed vehicle, anyone\'s, and tows it slowly back to the junkyard to be welded into a scrap tank.',
   scrapTank: 'Welded together at a junkyard from a towed-in hulk, out of whatever was to hand: the hulk\'s own hull, wheels, skirt or tracks, a gun on top (often the one it died with), a machine gun, rocket pod or cutting torch on the side, and maybe side plates, smoke pots, salvage jaws or a spotter mast. No two come out alike.',
+  carapace: 'A trilobite of a machine: a broad armoured shield of a head that rams into the enemy and crushes what it meets, and a short body of plates narrowing to the tail. Hits on the head are taken by the tail first.',
+  carapaceSegment: 'A plate of the Carapace\'s body, with a few short spines to shoot with.',
+  carapaceMid: 'A narrower plate of the Carapace\'s body.',
+  carapaceTail: 'The Carapace\'s tail plate, with a spine down the back.',
+  skitterTank: 'A battle tank\'s turret on a low armoured body carried on six jointed legs. It climbs walls and slopes no tank could, and is Myriad\'s plain workhorse among its long creatures.',
+  myriad: 'A centipede war machine six segments long, few but strong: a heavy cannon in the head, a pair of guns on every segment and a mortar on every third. A hit on its head takes off its last segment instead, and one cut through the middle splits in two. In a fight it circles its target so its whole body fires, and it is long enough to lie across a river as a bridge.',
+  myriadSegment: 'One segment of a myriad: a machine gun turning on its back.',
+  myriadMortar: 'A myriad’s mortar segment: a short tube on its back that lobs shells over the creature’s own line.',
+  wormKing: 'Myriad’s super unit: a huge armoured centipede eight segments long, with a maw cannon in its head and guns down its flanks that also reach aircraft. It circles what it fights, so its flanks sweep round.',
+  wormSegment: 'One of the Worm King’s armoured segments, with a twin cannon turret on its back that also reaches aircraft.',
   chimera: 'Patchwork’s super unit: a tank turret with twin guns on two legs and a rocket pod on its back, which eats the hulks it walks past to patch itself up.',
   galleon: 'Corsair’s super unit: a warship’s hull walking on two legs under its stern, with a broadside of deck cannons that puts a boarding party over the rail every so often.',
   pilgrimTruck: 'A rusty pilgrim truck with a gun in the bed.',

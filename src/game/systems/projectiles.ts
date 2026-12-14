@@ -1,3 +1,4 @@
+import { hitTaker } from '../segments';
 import { woodland } from '../doctrines';
 import { Entity, System, World } from '../../core/ecs';
 import { Building, Shield, Collider, Faction, Health, Hit, Projectile, Targetable, Transform, Unit } from '../components';
@@ -30,6 +31,8 @@ export function damageThrough(amount: number, armor: number, pierce = 0): number
 
 /** `pierce`: the share of armour the hit goes through (1 for white-hot fire, see fire.ts; guard towers' AP shells, see WeaponDef.pierce). */
 export function applyDamage(world: World, ctx: SimContext, e: Entity, amount: number, by: Hit | null = null, pierce = 0): void {
+  // A myriad loses segments, not its life (see segments.ts).
+  e = hitTaker(world, e);
   const h = world.get(e, Health);
   if (!h) return;
   const before = h.hp;

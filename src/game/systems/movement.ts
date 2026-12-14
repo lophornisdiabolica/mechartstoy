@@ -3,7 +3,7 @@ import { Entity, System, World } from '../../core/ecs';
 import { Battlefield } from '../../world/battlefield';
 import { MOVE_RULES, MoveClass, MoveRules, STEEP_SLOPE } from '../../world/moveClasses';
 import { BuildingDef } from '../buildings';
-import { Ai, Building, Collider, Faction, GroundFollow, Health, Mover, NavState, Transform, Unit , Pinned, Salvager } from '../components';
+import { Ai, Building, Collider, Faction, GroundFollow, Health, Mover, NavState, Transform, Unit , Pinned, Salvager, Segment } from '../components';
 import { PIN_PACE } from '../corsair';
 import { NavGrid } from '../../world/navGrid';
 import { CellArea } from '../../world/ground';
@@ -578,7 +578,11 @@ export function separationSystem(ctx: SimContext): System {
         const squad = world.get(e, Ai)?.squad;
         if (squad !== undefined ? bracedSquads.has(squad) : alert(world, e)) braced.add(e);
       }
+      // Segments are put in place by their front (see segments.ts): nothing shoves them, and they don't shove their own front.
+      const segs = new Map<Entity, Entity>();
+      for (const e of world.query(Segment)) segs.set(e, world.req(e, Segment).head);
       for (const e of world.query(Unit, Transform, Collider)) {
+        if (segs.size > 0 && segs.has(e)) continue;
         const t = world.req(e, Transform);
         const r = world.req(e, Collider).radius;
         const myFaction = world.req(e, Faction).id;
@@ -590,6 +594,7 @@ export function separationSystem(ctx: SimContext): System {
         const moving = world.get(e, Mover)?.targetX != null;
         ctx.grid.forEachNear(t.x, t.z, r + 4, (other, d2, body) => {
           if (other === e || d2 < 1e-6) return;
+          if (segs.size > 0 && segs.get(other) === e) return;
           // Spiders climb over buildings, and walkers step over walls, instead of being pushed out of them.
           if (body.building && goesOver(over, body.building.def)) return;
           if (air.size > 0 && air.has(other) !== flying) return;
@@ -603,7 +608,9 @@ export function separationSystem(ctx: SimContext): System {
           // moves part of it; enemies push a little harder so lines hold.
           // Between friends, one standing still gives way to one going somewhere, so a unit
           // setting off can work its way out through a crowd parked at the rally point or in a trench.
-          const share = body.building ? 1 : ctx.sides.allied((body.faction ?? world.req(other, Faction)).id, myFaction) ? friendShare(moving, body.mover?.targetX != null) : 0.35;
+          // A segment is put in place by its front and never gives way, so a friend takes most of the overlap at once
+          // rather than sliding through a passing body a little each tick.
+          const share = body.building ? 1 : ctx.sides.allied((body.faction ?? world.req(other, Faction)).id, myFaction) ? (segs.size > 0 && segs.has(other) ? SEGMENT_SHARE : friendShare(moving, body.mover?.targetX != null)) : 0.35;
           const push = ((minDist - d) / d) * share;
           const nx = t.x + (t.x - ot.x) * push;
           const nz = t.z + (t.z - ot.z) * push;
@@ -617,6 +624,9 @@ export function separationSystem(ctx: SimContext): System {
     },
   };
 }
+
+/** How much of an overlap with a friendly segment a unit takes each tick (see segments.ts). */
+const SEGMENT_SHARE = 0.6;
 
 /** How much of an overlap with a friend a unit takes: an even split, unless only one of them is on the move. */
 function friendShare(moving: boolean, otherMoving: boolean): number {

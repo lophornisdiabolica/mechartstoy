@@ -1,5 +1,6 @@
 import { Entity, System, World } from '../core/ecs';
-import { Ai, Armed, Arsenal, Building, Carrier, Construction, Faction, Guard, Hacked, Health, Mover, Transform, Unit } from './components';
+import { bodyOf } from './segments';
+import { Ai, Armed, Arsenal, Building, Carrier, Chain, Construction, Faction, Guard, Hacked, Health, Mover, Transform, Unit } from './components';
 import { SimContext } from './context';
 import * as D from '../core/dmath';
 import type { JamDef } from './units';
@@ -26,7 +27,8 @@ const JAM_HOLD = 0.3;
 export function hackable(world: World, e: Entity): boolean {
   const unit = world.get(e, Unit);
   if (!unit || unit.def.category !== 'vehicle' || unit.def.builds) return false;
-  if (!world.has(e, Ai) || world.has(e, Guard) || world.has(e, Carrier) || world.has(e, Hacked)) return false;
+  // A segmented creature is turned whole, through its front (its segments go with it; see segments.ts); a train can't be.
+  if (!world.has(e, Ai) || world.has(e, Guard) || world.has(e, Carrier) || world.has(e, Hacked) || world.get(e, Chain)?.track) return false;
   return (world.get(e, Health)?.hp ?? 0) > 0;
 }
 
@@ -39,9 +41,11 @@ export function hack(world: World, ctx: SimContext, e: Entity, by: number, secon
   const ai = world.req(e, Ai);
   world.add(e, Hacked, { home, turned: true, until: world.time + seconds, proofUntil: world.time + seconds + HACK_PROOF, ai });
   world.remove(e, Ai);
-  faction.id = by;
-  stop(world, e);
-  forgetAbout(world, e);
+  for (const part of bodyOf(world, e)) {
+    world.req(part, Faction).id = by;
+    stop(world, part);
+    forgetAbout(world, part);
+  }
   const t = world.req(e, Transform);
   ctx.events.emit('hacked', { entity: e, x: t.x, y: t.y, z: t.z, faction: by, home, back: false });
 }
@@ -49,12 +53,14 @@ export function hack(world: World, ctx: SimContext, e: Entity, by: number, secon
 /** Bring a turned vehicle back to its own side. */
 function release(world: World, ctx: SimContext, e: Entity, h: Hacked): void {
   const by = world.req(e, Faction).id;
-  world.req(e, Faction).id = h.home;
   h.turned = false;
   if (h.ai && (world.get(e, Health)?.hp ?? 0) > 0) world.add(e, Ai, h.ai);
   h.ai = null;
-  if (world.has(e, Armed)) stop(world, e);
-  forgetAbout(world, e);
+  for (const part of bodyOf(world, e)) {
+    world.req(part, Faction).id = h.home;
+    if (world.has(part, Armed)) stop(world, part);
+    forgetAbout(world, part);
+  }
   const t = world.req(e, Transform);
   ctx.events.emit('hacked', { entity: e, x: t.x, y: t.y, z: t.z, faction: by, home: h.home, back: true });
 }

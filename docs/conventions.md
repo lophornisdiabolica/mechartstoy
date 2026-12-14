@@ -39,6 +39,24 @@ replays, the page's view of the worker's battle, and who fights whom.
   `readinessOf` in `game/readiness.ts`; if it lives inside a system, post it
   with `ctx.timers.set(e, label, share)` as the system runs and `drop` the
   entity when the system forgets it.
+- **A segmented unit** (`UnitDef.chain`, `game/segments.ts`): the front is
+  an ordinary unit; its segments are units too (each its own def, health and
+  weapon, `capCost: 0`) with no AI, placed behind the front every tick
+  (hanging like a rope with a bend limit, or on the front's exact path with
+  `chain.track`) and never shoved by separation. Give segments that shoot
+  `turret: true`: a turret-less unit turns its whole body to aim, which
+  twists a segment across the line. `spawnUnit` makes the segments, so
+  production, waves and tests need nothing extra. Code that hands out orders
+  should skip `Segment` entities (they have no `Ai` anyway). Code that
+  changes a unit's side must change its whole body (`bodyOf`): hacking and
+  boarding turn a creature through its front, never a segment on its own,
+  and a train (`chain.track`) can't be turned. A creature broken in the
+  middle splits, the piece behind the gap becoming a front with a copy of
+  the old front's `Ai`, so don't keep a front's segment list anywhere else.
+  Friendly units take most of an overlap with a segment at once (it never
+  gives way). A segment model can give its neck as `rig.neck`: it is turned
+  and pitched toward the piece in front from `Segment.bend` and `lift`
+  (mirrored).
 - **Adding a building.** Add an entry to `BUILDING_DEFS` in
   `game/buildings.ts` (give it `production` to make units, or `weapon` to
   defend), register a model, and place it in `world/settlements.ts`.
@@ -144,7 +162,9 @@ replays, the page's view of the worker's battle, and who fights whom.
   legs rather than sinking into it. When a model's height changes, move
   what it carries with it, and check a screenshot (`npm run shot --
   --models ...`). `test/kits.test.ts` checks the kit models this way
-  (every mesh touches the rest, in any aim); its `pieces()` works for any model.
+  (every mesh touches the rest, in any aim), and `test/floating.test.ts`
+  checks every model the same way. Models that already had loose parts are
+  listed in its `KNOWN` (to fix); a new model must pass.
 - **Kits** (`game/kits.ts`): a unit put together from parts, a hull, a
   main gun, side guns and a system, on a base UnitDef (`assemble`). Its
   model key (`kit:<hull>:<guns>:<system>`) says what to draw, so the

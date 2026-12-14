@@ -238,6 +238,12 @@ export interface UnitDef {
    * whatever their role (a boarding buggy behind the harpoon trucks).
    */
   escorts?: { alone?: boolean; trail?: number; follows?: string[] };
+  /**
+   * In a fight it doesn't stop at range but circles what it's fighting, like
+   * an aircraft (Myriad's long broadside creatures; see systems/ai.ts), so
+   * the body sweeps round and every segment's guns bear.
+   */
+  circles?: boolean;
   model: string;
   hp: number;
   /**
@@ -316,6 +322,26 @@ export interface UnitDef {
    * about `below` or under and a fresh vehicle takes two.
    */
   boards?: { time: number; below: number };
+  /**
+   * A segmented unit (see segments.ts): it trails a line of other units that
+   * follow its path, `spacing` apart. `cars` are their unit ids, front to
+   * back, repeated to make `count` (default: one of each). With `shed`, a hit
+   * on the front takes the last segment off instead while there is one, so
+   * the unit gets shorter rather than dying (Myriad); without it the
+   * segments stop where they are once the front is gone (a train's cars).
+   * The segments count nothing against the cap (give them capCost 0): the
+   * front's cost is the whole unit's. With `track`, each one keeps to the
+   * very path the front took (a train's cars on its rails); without it they
+   * hang one behind another like a creature's body.
+   */
+  chain?: { cars: string[]; count?: number; spacing: number; shed?: boolean; bridges?: boolean; track?: boolean };
+  /**
+   * Death throes (a Myriad tech, `DEATH_THROES` in myriad.ts): as it dies it lets go one
+   * last shot, this weapon's, at the nearest enemy in its range. A shot of its
+   * own, so it can be tuned apart from the segment's gun; like any splash it
+   * never hurts the shooter's side.
+   */
+  throes?: WeaponDef;
   /**
    * A salvage truck (Patchwork; see salvage.ts): it hooks onto vehicle hulks
    * lying on the field (anyone's) and tows them back to its side's junkyard,
@@ -420,6 +446,10 @@ export interface EatsDef {
 function weapon(w: Partial<WeaponDef> & Pick<WeaponDef, 'name' | 'range' | 'damage' | 'cooldown' | 'projectile'>): WeaponDef {
   return { minRange: 0, burst: 1, burstGap: 0.1, speed: 40, splash: 0, spread: 0.06, arc: false, muzzleHeight: 1, targets: 'ground', ...w };
 }
+
+/** Myriad's death throes (a tech, not the core doctrine; see myriad.ts): a segment's last shell, and a Worm King segment's. */
+export const THROES_SHELL = weapon({ name: 'Death throes', range: 12, damage: 14, cooldown: 1, projectile: 'shell', speed: 18, splash: 1.1, spread: 0.12, arc: true, muzzleHeight: 0.5 });
+export const THROES_GREAT_SHELL = weapon({ name: 'Death throes', range: 14, damage: 30, cooldown: 1, projectile: 'shell', speed: 18, splash: 1.6, spread: 0.12, arc: true, muzzleHeight: 0.8 });
 
 /** A flamethrower: short, a burst of gouts that lick round corners, and splash. Never aircraft. */
 function flamer(name: string, range: number, damage: number, burst: number, splash: number, muzzleHeight: number, cooldown = 1.6): WeaponDef {
@@ -1999,6 +2029,234 @@ export const UNIT_DEFS = {
     scavenges: { reach: 3, heal: 110 },
     wreckTime: 35,
     siege: true,
+  },
+  // Myriad: segmented centipedes (see segments.ts, myriad.ts). The front takes the whole unit's cap slot;
+  // hits on it take off the last segment while there are any. (Death throes, a last shell from each dying segment, is a tech: see myriad.ts.)
+  // Myriad's trilobite: a broad armoured shield of a head that rams into the enemy and crushes what it meets, and a
+  // short body tapering away behind it. The tail takes the hits first (shed), so the shield goes on till it's all gone.
+  carapace: {
+    id: 'carapace',
+    name: 'Carapace',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'amphibious',
+    role: 'frontline',
+    model: 'carapaceHead',
+    hp: 330,
+    armor: 12,
+    speed: 2.3,
+    turnRate: 1.6,
+    radius: 1.35,
+    sight: 15,
+    turret: false,
+    turretTurnRate: 1.6,
+    weapon: weapon({ name: 'Shield jaws', range: 1.6, damage: 38, cooldown: 2, projectile: 'shell', speed: 1, muzzleHeight: 0.9, pierce: 0.4, melee: { style: 'swing', lunge: 1, knock: 1.4, sweep: 1.6, sweepMost: 3, charge: 1.5 } }),
+    chain: { cars: ['carapaceSegment', 'carapaceMid', 'carapaceTail'], count: 3, spacing: 1.15, shed: true },
+    capCost: 1.2,
+    wreckTime: 20,
+    siege: false,
+  },
+  carapaceSegment: {
+    id: 'carapaceSegment',
+    name: 'Carapace Segment',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'amphibious',
+    role: 'frontline',
+    model: 'carapaceSegment',
+    hp: 130,
+    armor: 9,
+    speed: 2.2,
+    turnRate: 2,
+    radius: 1.05,
+    sight: 12,
+    // It's turned by the piece in front (game/segments.ts): its spines turn on their own.
+    turret: true,
+    turretTurnRate: 3,
+    weapon: weapon({ name: 'Tail spines', range: 6, damage: 6, cooldown: 1.2, projectile: 'bullet', speed: 50, spread: 0.08, muzzleHeight: 0.9 }),
+    capCost: 0,
+    wreckTime: 10,
+    siege: false,
+  },
+  carapaceMid: {
+    id: 'carapaceMid',
+    name: 'Carapace Segment',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'amphibious',
+    role: 'frontline',
+    model: 'carapaceMid',
+    hp: 100,
+    armor: 8,
+    speed: 2.2,
+    turnRate: 2,
+    radius: 0.85,
+    sight: 12,
+    // It's turned by the piece in front (game/segments.ts): its spines turn on their own.
+    turret: true,
+    turretTurnRate: 3,
+    weapon: weapon({ name: 'Tail spines', range: 6, damage: 6, cooldown: 1.2, projectile: 'bullet', speed: 50, spread: 0.08, muzzleHeight: 0.8 }),
+    capCost: 0,
+    wreckTime: 10,
+    siege: false,
+  },
+  carapaceTail: {
+    id: 'carapaceTail',
+    name: 'Carapace Tail',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'amphibious',
+    role: 'frontline',
+    model: 'carapaceTail',
+    hp: 70,
+    armor: 7,
+    speed: 2.2,
+    turnRate: 2,
+    radius: 0.65,
+    sight: 12,
+    // It's turned by the piece in front (game/segments.ts): its spines turn on their own.
+    turret: true,
+    turretTurnRate: 3,
+    weapon: weapon({ name: 'Tail spines', range: 6, damage: 6, cooldown: 1.2, projectile: 'bullet', speed: 50, spread: 0.08, muzzleHeight: 0.4 }),
+    capCost: 0,
+    wreckTime: 10,
+    siege: false,
+  },
+  // Myriad's plain fighting machine: a battle tank's turret on six jointed legs, no segments.
+  skitterTank: {
+    id: 'skitterTank',
+    name: 'Skitter Tank',
+    class: 'mech',
+    category: 'vehicle',
+    move: 'climber',
+    role: 'frontline',
+    model: 'skitterTank',
+    hp: 150,
+    armor: 5,
+    speed: 2.9,
+    turnRate: 2.2,
+    radius: 0.85,
+    sight: 16,
+    turret: true,
+    turretTurnRate: 2,
+    weapon: weapon({ name: 'Cannon', range: 14, damage: 22, cooldown: 2.6, projectile: 'shell', speed: 36, splash: 0.5, spread: 0.05, muzzleHeight: 1.0, pierce: 0.2 }),
+    // Small and cheap: Myriad's plain workhorse, weaker than a battle tank, so its long creatures are the stars.
+    capCost: 0.7,
+    wreckTime: 20,
+    siege: false,
+  },
+  myriad: {
+    id: 'myriad',
+    name: 'Myriad',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'amphibious',
+    role: 'frontline',
+    model: 'myriadHead',
+    hp: 240,
+    armor: 9,
+    speed: 2.5,
+    turnRate: 1.8,
+    radius: 0.9,
+    sight: 18,
+    turret: false,
+    turretTurnRate: 1.8,
+    weapon: weapon({ name: 'Heavy mandible cannon', range: 14, damage: 56, cooldown: 2.8, projectile: 'shell', speed: 36, splash: 0.7, spread: 0.06, muzzleHeight: 0.9, pierce: 0.3 }),
+    circles: true,
+    chain: { cars: ['myriadSegment', 'myriadSegment', 'myriadMortar'], count: 6, spacing: 1.25, shed: true, bridges: true },
+    capCost: 2.5,
+    wreckTime: 14,
+    siege: false,
+  },
+  myriadSegment: {
+    id: 'myriadSegment',
+    name: 'Myriad Segment',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'amphibious',
+    role: 'frontline',
+    model: 'myriadSegment',
+    hp: 64,
+    armor: 6,
+    speed: 2.9,
+    turnRate: 3,
+    radius: 0.65,
+    sight: 14,
+    // It's turned by the piece in front (game/segments.ts): its guns turn on their own.
+    turret: true,
+    turretTurnRate: 3,
+    // A pair of little guns on each segment's back: good against infantry, a scratch on armour.
+    weapon: weapon({ name: 'Segment machine gun', range: 11, damage: 5.6, cooldown: 1.2, burst: 2, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 1.4 }),
+    capCost: 0,
+    wreckTime: 6,
+    siege: false,
+  },
+  myriadMortar: {
+    id: 'myriadMortar',
+    name: 'Mortar Segment',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'amphibious',
+    role: 'frontline',
+    model: 'myriadMortar',
+    hp: 75,
+    armor: 7,
+    speed: 2.9,
+    turnRate: 3,
+    radius: 0.7,
+    sight: 15,
+    // It's turned by the piece in front (game/segments.ts): its guns turn on their own.
+    turret: true,
+    turretTurnRate: 3,
+    // A Myriad's every third segment carries a mortar on its back, lobbing shells over its own line.
+    weapon: weapon({ name: 'Back mortar', range: 13, minRange: 3, damage: 22, cooldown: 3, projectile: 'shell', speed: 24, splash: 0.9, spread: 0.08, arc: true, muzzleHeight: 1.2, pierce: 0.3 }),
+    capCost: 0,
+    wreckTime: 6,
+    siege: false,
+  },
+  wormKing: {
+    id: 'wormKing',
+    name: 'Worm King',
+    class: 'vehicle',
+    category: 'super',
+    move: 'amphibious',
+    role: 'frontline',
+    model: 'wormKingHead',
+    hp: 900,
+    armor: 12,
+    speed: 1.9,
+    turnRate: 1.1,
+    radius: 1.6,
+    sight: 21,
+    turret: false,
+    turretTurnRate: 1.1,
+    weapon: weapon({ name: 'Maw cannon', range: 16, damage: 80, cooldown: 3.6, projectile: 'shell', speed: 34, splash: 1.4, spread: 0.06, muzzleHeight: 1.4, pierce: 0.4 }),
+    circles: true,
+    chain: { cars: ['wormSegment'], count: 8, spacing: 2.2, shed: true, bridges: true },
+    wreckTime: 35,
+    siege: true,
+  },
+  wormSegment: {
+    id: 'wormSegment',
+    name: 'Worm King Segment',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'amphibious',
+    role: 'frontline',
+    model: 'wormSegment',
+    hp: 140,
+    armor: 9,
+    speed: 1.9,
+    turnRate: 2,
+    radius: 1.2,
+    sight: 16,
+    // It's turned by the piece in front (game/segments.ts): its guns turn on their own.
+    turret: true,
+    turretTurnRate: 2,
+    weapon: weapon({ name: 'Twin flank cannons', range: 13, damage: 9, cooldown: 1.4, burst: 3, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 2.6, targets: 'both' }),
+    capCost: 0,
+    wreckTime: 10,
+    siege: false,
   },
   harpoonTruck: {
     id: 'harpoonTruck',

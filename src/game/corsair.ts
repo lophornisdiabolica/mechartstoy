@@ -1,4 +1,5 @@
 import { Entity, System, World } from '../core/ecs';
+import { bodyOf } from './segments';
 import { Ai, Armed, Arsenal, Boarder, BoardFight, Carrier, FallingBack, Faction, Health, Mover, Pinned, Transform, Unit } from './components';
 import { SimContext } from './context';
 import { hackable } from './hacking';
@@ -74,7 +75,8 @@ function boardable(world: World, ctx: SimContext, e: Entity, faction: number): b
 function capture(world: World, ctx: SimContext, e: Entity, faction: number): void {
   const f = world.req(e, Faction);
   const was = f.id;
-  f.id = faction;
+  // A segmented creature is taken whole (see segments.ts).
+  for (const part of bodyOf(world, e)) world.req(part, Faction).id = faction;
   const t = world.req(e, Transform);
   const ai = world.get(e, Ai);
   if (ai) {
@@ -102,10 +104,11 @@ function capture(world: World, ctx: SimContext, e: Entity, faction: number): voi
     a.nextTargetAt = world.time;
     a.burstLeft = 0;
   };
+  const body = new Set(bodyOf(world, e));
   for (const other of world.query(Armed)) {
     const a = world.req(other, Armed);
-    if (a.target === e || other === e) retarget(a);
-    for (const arm of world.get(other, Arsenal)?.arms ?? []) if (arm.target === e || other === e) retarget(arm);
+    if (body.has(a.target as Entity) || body.has(other)) retarget(a);
+    for (const arm of world.get(other, Arsenal)?.arms ?? []) if (body.has(arm.target as Entity) || body.has(other)) retarget(arm);
   }
   ctx.events.emit('boarded', { entity: e, x: t.x, y: t.y, z: t.z, faction, from: was });
 }
