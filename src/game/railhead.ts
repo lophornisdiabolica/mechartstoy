@@ -33,7 +33,9 @@ import * as D from '../core/dmath';
  * The network grows as the battle goes (see grow): once no line leads to
  * a side still in the battle, a new line forks off the network where it
  * comes nearest the nearest enemy base left and runs on past whatever has
- * been beaten; and a line whose railhead has been held for STALL seconds
+ * been beaten (tried at a few places along the network, else straight
+ * from the yard, and never held back by MOST_LINES: a side must have a way
+ * to every enemy left); and a line whose railhead has been held for STALL seconds
  * gets a flank line forking off it halfway back and going round to the
  * same goal, so trains can fight at more than one place at the front.
  * Lines to a beaten side's base are laid no further, and trains take them
@@ -111,6 +113,8 @@ const FLANK_WIDE = 14;
 const FLANK_COST = 6;
 /** Most flank lines a yard lays. */
 const FLANKS = 2;
+/** How many places along its network a yard tries to fork a line to a new enemy off (see grow). */
+const FORK_TRIES = 5;
 const REPLACE = 25;
 /** A train backs to the yard below this share of its health, mends this share of each part's health a second there (only with no enemy within DANGER of it), and goes out again at RETURN. */
 const RETREAT = 0.4;
@@ -126,6 +130,8 @@ const SLIDE_SPEED = 2.5;
 const GAP = 3;
 /** Most trains (not counting a super unit) a side keeps: the yard builds no more till one is lost. */
 const MOST_TRAINS = 3;
+/** How far from buildings a route keeps, tried in turn (see route). */
+const CLEARANCE = [2, 1.2];
 /** How much longer a line may be for running along the map's railway (it's laid already), and the least of the railway worth it. */
 const VIA_RAIL = 1.3;
 const RAIL_RIDE = 15;
@@ -352,19 +358,8 @@ function plan(world: World, ctx: SimContext, yard: Entity): Line[] {
     }
   }
   if (!goal) return [];
-  // From just out of the yard's door (its front, the way it faces) toward the enemy.
-  const r = (world.req(yard, Building).def.radius ?? 2) + 2.5;
   const nav = ctx.navs.for('tracked');
-  const out = {
-    x: yt.x + D.cos(yt.heading) * r,
-    z: yt.z - D.sin(yt.heading) * r,
-  };
-  const start = nav.fitsAt(out.x, out.z, 1)
-    ? out
-    : {
-        x: yt.x + ((goal.x - yt.x) / best) * r,
-        z: yt.z + ((goal.z - yt.z) / best) * r,
-      };
+  const start = yardStart(world, ctx, yard, goal);
   const main = track(ctx, start, goal);
   if (!main) return [];
   const lines = [lineOf(faction, yard, main, REACH, goal, goal.faction)];
@@ -412,6 +407,22 @@ function plan(world: World, ctx: SimContext, yard: Entity): Line[] {
   }
   linkShares(lines);
   return lines;
+}
+
+/** Where a yard's lines start: just out of its door (its front, the way it faces), or failing room there, on its side toward `goal`. */
+function yardStart(world: World, ctx: SimContext, yard: Entity, goal: { x: number; z: number }): { x: number; z: number } {
+  const yt = world.req(yard, Transform);
+  const r = (world.req(yard, Building).def.radius ?? 2) + 2.5;
+  const out = { x: yt.x + D.cos(yt.heading) * r, z: yt.z - D.sin(yt.heading) * r };
+  if (ctx.navs.for('tracked').fitsAt(out.x, out.z, 1)) return out;
+  const d = Math.max(0.1, D.hypot(goal.x - yt.x, goal.z - yt.z));
+  return { x: yt.x + ((goal.x - yt.x) / d) * r, z: yt.z + ((goal.z - yt.z) / d) * r };
+}
+
+/** A line of a yard's own, from its start to an enemy base. */
+function fromYard(world: World, ctx: SimContext, yard: Yard, site: { x: number; z: number; faction: number }): Line | null {
+  const pieces = track(ctx, yardStart(world, ctx, yard.entity, site), site);
+  return pieces ? lineOf(yard.faction, yard.entity, pieces, REACH, site, site.faction) : null;
 }
 
 function lineOf(faction: number, yard: Entity, pieces: Piece[], reach: number, goal: { x: number; z: number }, target: number): Line {
@@ -463,7 +474,7 @@ function linkShares(lines: Line[]): void {
 function grow(world: World, ctx: SimContext, yard: Yard): void {
   if (world.time < yard.nextLook) return;
   yard.nextLook = world.time + REPLAN;
-  if (!world.isAlive(yard.entity) || (world.get(yard.entity, Health)?.hp ?? 0) <= 0 || yard.lines.length >= MOST_LINES) return;
+  if (!world.isAlive(yard.entity) || (world.get(yard.entity, Health)?.hp ?? 0) <= 0) return;
   const add = (line: Line | null) => {
     if (!line) return false;
     yard.lines.push(line);
@@ -485,22 +496,23 @@ function grow(world: World, ctx: SimContext, yard: Yard): void {
       }
     }
     if (!site) return;
-    // Out of the network where its planned track comes nearest the base.
-    let from: Line | null = null;
-    let k = 0;
-    best = Infinity;
-    for (const l of yard.lines) {
-      for (let i = 0; i < l.most; i++) {
-        const d = D.hypot(l.pieces[i].x - site.x, l.pieces[i].z - site.z);
-        if (d < best) {
-          best = d;
-          from = l;
-          k = i;
-        }
-      }
+    // Out of the network where its planned track comes nearest the base, or failing a way from there, the next nearest
+    // places along it. (Not held to MOST_LINES: a side must always have a way to every enemy left.)
+    const forks: { l: Line; k: number; d: number }[] = [];
+    for (const l of yard.lines) for (let i = 0; i < l.most; i++) forks.push({ l, k: i, d: D.hypot(l.pieces[i].x - site.x, l.pieces[i].z - site.z) });
+    forks.sort((a, b) => a.d - b.d);
+    const tried: { x: number; z: number }[] = [];
+    for (const f of forks) {
+      if (tried.length >= FORK_TRIES) break;
+      const p = f.l.pieces[f.k];
+      if (tried.some((q) => D.hypot(q.x - p.x, q.z - p.z) < STEP * 3)) continue;
+      tried.push(p);
+      if (add(branch(ctx, f.l, f.k, site, site.faction, null))) return;
     }
-    if (from && add(branch(ctx, from, k, site, site.faction, null))) return;
+    // Nowhere off the network: a line of its own from the yard.
+    if (add(fromYard(world, ctx, yard, site))) return;
   }
+  if (yard.lines.length >= MOST_LINES) return;
   for (const line of yard.lines) {
     if (!live(ctx, line)) continue;
     const gap = firstGap(ctx, line) ?? line.most;
@@ -574,14 +586,19 @@ function track(ctx: SimContext, start: { x: number; z: number }, goal: { x: numb
 
 /** A route of its own from `start` to `goal`, cut into lengths. */
 function route(ctx: SimContext, start: { x: number; z: number }, goal: { x: number; z: number }): Piece[] | null {
-  const path = ctx.navs.for('tracked').findPath(start, goal, 1.2);
-  if (!path || path.length < 1) return null;
-  // Rounded off as much as it can be without a corner cut through a building (a wall, a gate's posts).
-  for (let n = ROUND.length; n >= 0; n--) {
-    let way: { x: number; z: number }[] = [start, ...path];
-    for (const cut of ROUND.slice(0, n)) way = round(way, cut);
-    const pieces = lengths(way);
-    if (n === 0 || !pieces || !pieces.some((p) => builtOn(ctx, p))) return pieces;
+  // Well clear of buildings if it can be, else as close by them as a vehicle goes.
+  for (const clear of CLEARANCE) {
+    const path = ctx.navs.for('tracked').findPath(start, goal, clear);
+    if (!path || path.length < 1) continue;
+    // Rounded off as much as it can be without a corner cut through a building (a wall, a gate's posts). A way
+    // whose track would touch one even unrounded is no way at all: the line would wait at it for good, if it's the side's own.
+    for (let n = ROUND.length; n >= 0; n--) {
+      let way: { x: number; z: number }[] = [start, ...path];
+      for (const cut of ROUND.slice(0, n)) way = round(way, cut);
+      const pieces = lengths(way);
+      if (!pieces) break;
+      if (!pieces.some((p) => builtOn(ctx, p))) return pieces;
+    }
   }
   return null;
 }
@@ -693,6 +710,9 @@ function firstGap(ctx: SimContext, line: Line): number | null {
 /** Keep a yard's layers going: replace lost ones, and send each to lay a piece of a line it safely can, no two on the same piece. */
 function layers(world: World, ctx: SimContext, yard: Yard, trains: Train[], dt: number): void {
   yard.layers = yard.layers.filter((e) => world.isAlive(e) && (world.get(e, Health)?.hp ?? 0) > 0);
+  // A lost layer's job goes with it (or it would count as crew on its line for good).
+  for (const e of [...yard.job.keys()]) if (!yard.layers.includes(e)) yard.job.delete(e);
+  for (const e of [...yard.work.keys()]) if (!yard.layers.includes(e)) yard.work.delete(e);
   if (!world.isAlive(yard.entity) || (world.get(yard.entity, Health)?.hp ?? 0) <= 0) return;
   if (yard.layers.length < LAYERS && world.time >= yard.nextLayer && !ctx.outcome) {
     const yt = world.req(yard.entity, Transform);
