@@ -269,8 +269,8 @@ export function buildTerrain(field: Battlefield, _rng: Rng): THREE.Group {
   return group;
 }
 
-const SLEEPER = new THREE.BoxGeometry(0.34, 0.12, 1.9);
-const RAIL = new THREE.BoxGeometry(1, 0.1, 0.09);
+const SLEEPER = new THREE.BoxGeometry(0.3, 0.1, 1.55);
+const RAIL = new THREE.BoxGeometry(1, 0.09, 0.08);
 // Drawn over the roads where the line crosses one: after them, and pulled further toward the camera than their
 // paving (see roadMaterial), whose own pull would otherwise win at some zooms and not others.
 const TRACK_OFFSET = -6;
@@ -278,8 +278,8 @@ const TRACK_ORDER = 3;
 const sleeperMaterial = new THREE.MeshStandardMaterial({ color: 0x4a3b2e, flatShading: true, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: TRACK_OFFSET, polygonOffsetUnits: TRACK_OFFSET });
 const railMaterial = new THREE.MeshStandardMaterial({ color: 0x7c8086, flatShading: true, roughness: 0.5, metalness: 0.4, polygonOffset: true, polygonOffsetFactor: TRACK_OFFSET, polygonOffsetUnits: TRACK_OFFSET });
 /** Sleepers' spacing along the track, and the rails' gauge (centre to centre). */
-const SLEEPER_EVERY = 0.75;
-const GAUGE = 1.3;
+const SLEEPER_EVERY = 0.83;
+const GAUGE = 1.1;
 
 /** A rail line's sleepers and rails on its graded bed, as two instanced meshes; over the top of any road it crosses. */
 function buildTrack(field: Battlefield, tops: RoadTops): THREE.Group {
@@ -308,9 +308,9 @@ function buildTrack(field: Battlefield, tops: RoadTops): THREE.Group {
     const p = at(s);
     q.setFromAxisAngle(up, p.a);
     // Its ends too, so one reaching over a road's edge isn't half buried in it.
-    const ex = Math.sin(p.a) * 0.9;
-    const ez = Math.cos(p.a) * 0.9;
-    pos.set(p.x, Math.max(meshHeightAt(field, p.x, p.z), Math.max(tops.at(p.x, p.z), tops.at(p.x + ex, p.z + ez), tops.at(p.x - ex, p.z - ez)) - 0.02) + 0.07, p.z);
+    const ex = Math.sin(p.a) * 0.75;
+    const ez = Math.cos(p.a) * 0.75;
+    pos.set(p.x, Math.max(meshHeightAt(field, p.x, p.z), Math.max(tops.at(p.x, p.z), tops.at(p.x + ex, p.z + ez), tops.at(p.x - ex, p.z - ez)) - 0.02) + 0.06, p.z);
     sleepers.setMatrixAt(n++, m.compose(pos, q, scale));
   }
   sleepers.count = n;
@@ -333,7 +333,7 @@ function buildTrack(field: Battlefield, tops: RoadTops): THREE.Group {
       const y1 = ground(x1, z1);
       // Pitched along the slope, a touch longer than the step so the joins don't gap.
       q.setFromEuler(new THREE.Euler(0, a, Math.atan2(y1 - y0, len), 'YXZ'));
-      pos.set((x0 + x1) / 2, Math.max(y0, y1) * 0.5 + Math.min(y0, y1) * 0.5 + 0.18, (z0 + z1) / 2);
+      pos.set((x0 + x1) / 2, Math.max(y0, y1) * 0.5 + Math.min(y0, y1) * 0.5 + 0.145, (z0 + z1) / 2);
       rails.setMatrixAt(n++, m.compose(pos, q, scale.set(len * 1.04, 1, 1)));
       scale.set(1, 1, 1);
     }

@@ -39,8 +39,9 @@ describe('Railhead track', () => {
     const game = new Game(3, { settings: s });
     for (let i = 0; i < 40 / DT; i++) game.step(DT);
     const line = game.ctx.tracks.lines.find((l) => l.faction === 0)!;
-    const p = line.pieces[2];
-    expect(p.entity).not.toBeNull();
+    // (The spur in front of the yard is never broken: the first length laid past it.)
+    const p = line.pieces.find((q) => !q.fixed && q.entity !== null)!;
+    expect(p).toBeDefined();
     (game.ctx.tracks as InstanceType<typeof Tracks>).blast(game.world, game.ctx, p.x, p.z, 500, 1, 1);
     expect(p.entity).toBeNull();
   }, 60_000);
@@ -133,16 +134,25 @@ describe('Railhead network', () => {
     const main = mine()[0];
     const first = main.target;
     expect(first).toBeGreaterThan(0);
-    // Its main line's side is beaten: a line forks off toward the other.
+    // Its main line's side is beaten: a line forks off toward the other, even with the yard's lines at the most it keeps.
+    const yard = tracks.yards.find((y) => y.faction === 0)!;
+    const fillers: typeof main[] = [];
+    while (yard.lines.length + fillers.length < 6) fillers.push({ ...main, shares: new Map(), flanked: true });
+    yard.lines.push(...fillers);
     (game.ctx.sides.eliminated as boolean[])[first] = true;
     for (let i = 0; i < 12 / DT; i++) game.step(DT);
     const other = first === 1 ? 2 : 1;
     const next = mine().find((l) => l.target === other);
     expect(next).toBeDefined();
-    // It starts on the network's own track.
+    // It starts on the network's own track, and none of it lies on a building (it'd wait there for good if it were its own).
     expect(mine().some((l) => l !== next && l.pieces[0] === next!.pieces[0])).toBe(true);
+    const nav = game.ctx.navs.for('tracked');
+    expect(next!.pieces.some((p) => nav.builtAt(p.x, p.z))).toBe(false);
+    yard.lines = yard.lines.filter((l) => !fillers.includes(l));
+    // (Only this line may be flanked here: the others' fronts stall too, out where the test leaves them.)
+    for (const l of yard.lines) if (l !== next) l.flanked = true;
     // A wall nobody can knock down across that line holds its railhead: after a while a flank line goes round it.
-    const k = Math.min(10, next!.most - 2);
+    const k = Math.min(yard.spur.length + 10, next!.most - 2);
     const p = next!.pieces[k];
     const wall = spawnBuilding(game.world, game.ctx, game.ctx.buildings.wall, other, p.x, p.z, p.heading + Math.PI / 2);
     game.world.req(wall, Health).hp = 1e9;
@@ -182,7 +192,7 @@ describe('Railhead and the map railway', () => {
     const { hashSeed } = await import('../src/core/rng');
     const { Renderable } = await import('../src/game/components');
     const s = defaultSettings();
-    s.seed = 'r5';
+    s.seed = 'r3';
     s.map.size = 'large';
     s.map.traits = ['rail'];
     s.factions[0].doctrine = 'railhead';

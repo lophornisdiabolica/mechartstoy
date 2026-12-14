@@ -539,7 +539,10 @@ A map style re-roll gives most maps a trait or two (the link key is
     sinking slowly, before it crashes.
   - *Railhead:* trains on track laid in the battle (`game/railhead.ts`), in
     Copper Combine colours. Its **rail yard** plans up to three lines, on
-    the route tracked vehicles would take: one into the nearest enemy
+    the route tracked vehicles would take, all starting from its **spur**,
+    a straight track laid from the start across the front of the yard and
+    the mech bay beside it, that can't be broken (trains come out onto it
+    in front of the building that made them, and change lines on it): one into the nearest enemy
     base and branches to the nearest outposts its side doesn't hold that
     no line passes within 8 units of already. A branch whose way runs
     along a planned line shares that line's track and forks off it where
@@ -576,10 +579,16 @@ A map style re-roll gives most maps a trait or two (the link key is
     Its network grows as the battle goes: once no line leads to a side
     still in the battle, a new line forks off its track where it comes
     nearest the nearest enemy base left and runs on there past the beaten
-    side's ground, and a line whose railhead has been held for 90 seconds
+    side's ground, and a line whose railhead has got no further for 90 seconds
     gets a flank line, forking off halfway back and going round (kept 14
     units clear of where it's held) to the same place (two flank lines a
-    yard at most, none round a flank line), at most six lines a yard. Lines to a beaten side's base are laid no further.
+    yard at most, none round a flank line), at most six lines a yard
+    (lines toward beaten sides don't count against either) besides those
+    to enemies still in the battle (a side always gets a
+    line to every enemy left: if no way forks off the network near the
+    base, it tries further along, then straight from the yard). Routes keep
+    2 units clear of buildings where they can, and never lay track touching
+    one. Lines to a beaten side's base are laid no further.
     Shells and blasts bursting on enemy track wear it down, and a length
     that's worn through is gone: trains stop at the break and the layers
     go back to lay it again. Its engineers build nothing on track it has
