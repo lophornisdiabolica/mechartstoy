@@ -111,6 +111,10 @@ const HEAL = 0.015;
 const RETURN = 0.9;
 /** Seconds a train stands at the end of its way with nothing to shoot before it goes back to the yard to take another line. */
 const IDLE = 20;
+/** Seconds a train takes to ease over onto another line at the yard. */
+const SLIDE = 2.5;
+/** And at most this fast, world units per second, over a longer way. */
+const SLIDE_SPEED = 2.5;
 /** Room between trains on a line. */
 const GAP = 3;
 /** Most trains (not counting a super unit) a side keeps: the yard builds no more till one is lost. */
@@ -180,6 +184,8 @@ interface Train {
   /** Backing down to the yard to take another line, and how long it has stood idle. */
   shift: boolean;
   idle: number;
+  /** Easing over onto a new line (see slideFrom): where its front and each car stood, and how far over it is (0 to 1). */
+  slide?: { from: { x: number; z: number; heading: number }[]; k: number; span?: number };
 }
 
 /** The sides' laid track, for blasts to wear down (see projectiles.ts). */
@@ -764,6 +770,7 @@ function board(world: World, ctx: SimContext, e: Entity, trains: Train[]): Train
     }
   }
   if (!line) return null;
+  const from = standing(world, e);
   const s = place(world, line, e, length);
   const at = pointAt(line, s);
   ctx.events.emit('trainLaunched', {
@@ -782,6 +789,8 @@ function board(world: World, ctx: SimContext, e: Entity, trains: Train[]): Train
     back: false,
     shift: false,
     idle: 0,
+    // It rolls out of the yard onto the line rather than appearing on it.
+    slide: { from, k: 0 },
   };
 }
 
@@ -865,6 +874,15 @@ function run(world: World, ctx: SimContext, t: Train, trains: Train[], dt: numbe
   const floor = Math.max(home, behind + t.length + GAP);
   // Make way for a train coming back down the line.
   const yielding = ahead !== null && (ahead.back || ahead.shift) && ahead.s - ahead.length - GAP < t.s + 0.5;
+  // A train going to take another line changes onto it where the two share track, if it's on that part, rather than backing all the way to the yard.
+  if (t.shift && !t.back) {
+    const to = pick(world, ctx, t, trains, (l) => shared(t.line, l) >= t.s + STEP);
+    if (to) {
+      t.shift = false;
+      t.idle = 0;
+      t.line = to;
+    }
+  }
   if (t.back || t.shift || yielding) {
     t.s = Math.max(Math.min(t.s, floor), t.s - speed * dt);
     // Mending needs the yard: it's there, or up behind the trains standing there.
@@ -878,20 +896,13 @@ function run(world: World, ctx: SimContext, t: Train, trains: Train[], dt: numbe
       // Out along the yard's line with fewest trains (not the one it came from), if there's room.
       t.shift = false;
       t.idle = 0;
-      let to: Line | null = null;
-      let fewest = Infinity;
-      for (const l of ctx.tracks.lines) {
-        if (l === t.line || l.yard !== t.line.yard || !roomAtStart(world, ctx, l, t.length, trains, t)) continue;
-        const n = trains.filter((o) => o.line === l).length + (live(ctx, l) ? 0 : 100);
-        if (n < fewest) {
-          fewest = n;
-          to = l;
-        }
-      }
+      const to = pick(world, ctx, t, trains, (l) => roomAtStart(world, ctx, l, t.length, trains, t));
       if (to) {
+        // It eases over from where it stood onto the other line's start (they lie side by side at the yard).
+        const from = standing(world, t.entity);
         t.line = to;
         t.s = place(world, to, t.entity, t.length);
-        return;
+        t.slide = { from, k: 0 };
       }
     }
   } else {
@@ -924,6 +935,60 @@ function run(world: World, ctx: SimContext, t: Train, trains: Train[], dt: numbe
       sit(world, ctx, t.line, car, t.s - (i + 1) * c.spacing);
     });
   }
+  if (t.slide) slideFrom(world, t, dt);
+}
+
+/** Of a train's yard's other lines that `ok` allows, the one with fewest trains (lines to a beaten side's base last). */
+function pick(world: World, ctx: SimContext, t: Train, trains: Train[], ok: (l: Line) => boolean): Line | null {
+  let to: Line | null = null;
+  let fewest = Infinity;
+  for (const l of ctx.tracks.lines) {
+    if (l === t.line || l.yard !== t.line.yard || !world.isAlive(l.yard) || !ok(l)) continue;
+    const n = trains.filter((o) => o.line === l).length + (live(ctx, l) ? 0 : 100);
+    if (n < fewest) {
+      fewest = n;
+      to = l;
+    }
+  }
+  return to;
+}
+
+/** Where a train's front and each car stand now. */
+function standing(world: World, e: Entity): { x: number; z: number; heading: number }[] {
+  const parts = [e, ...(world.get(e, Chain)?.segs ?? [])];
+  return parts.map((p) => {
+    const t = world.req(p, Transform);
+    return { x: t.x, z: t.z, heading: t.heading };
+  });
+}
+
+/**
+ * A train put onto a new line eases over to it across SLIDE seconds
+ * instead of jumping: each part is drawn from where it stood toward where
+ * it now rides, so it reads as the train crossing over at the yard.
+ */
+function slideFrom(world: World, t: Train, dt: number): void {
+  const slide = t.slide!;
+  if (slide.span === undefined) {
+    // Slow enough over a long way (a train rolling out from wherever the yard put it) not to rush.
+    const tr = world.req(t.entity, Transform);
+    slide.span = Math.max(SLIDE, D.hypot(tr.x - slide.from[0].x, tr.z - slide.from[0].z) / SLIDE_SPEED);
+  }
+  slide.k = Math.min(1, slide.k + dt / slide.span);
+  const u = slide.k * slide.k * (3 - 2 * slide.k);
+  const parts = [t.entity, ...(world.get(t.entity, Chain)?.segs ?? [])];
+  parts.forEach((p, i) => {
+    const from = slide.from[i];
+    const tr = world.get(p, Transform);
+    if (!from || !tr) return;
+    tr.x = from.x + (tr.x - from.x) * u;
+    tr.z = from.z + (tr.z - from.z) * u;
+    let turn = tr.heading - from.heading;
+    while (turn > Math.PI) turn -= 2 * Math.PI;
+    while (turn < -Math.PI) turn += 2 * Math.PI;
+    tr.heading = from.heading + turn * u;
+  });
+  if (slide.k >= 1) t.slide = undefined;
 }
 
 /** Put a train's front or car `s` along a line onto the rails there: up at the track's height, pitched and rolled as the length under it is (after the tilt system, which would lay it on the ground instead). */

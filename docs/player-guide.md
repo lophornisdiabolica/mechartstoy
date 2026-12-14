@@ -534,7 +534,10 @@ A map style re-roll gives most maps a trait or two (the link key is
     line to the yard and mends there (1.5% a second, not while enemies are
     within 13), and goes out again at
     90%. A train that has stood at the end of its way for 20 seconds with
-    nothing to shoot goes back to the yard and out along another line.
+    nothing to shoot goes back to the yard and out along another line
+    (or changes onto it where the two share track, if it's on that part),
+    easing across at the yard rather than jumping; new trains roll out of
+    the yard onto the line the same way.
     Trains behind one coming back back up to let it by (or, at the yard,
     move over to another line); trains on lines that share track keep
     clear of each other on the shared part. A troop car lets off a squad of four
