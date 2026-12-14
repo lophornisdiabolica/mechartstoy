@@ -1,5 +1,5 @@
 import { Entity, System, World } from '../core/ecs';
-import { Faction, Health, Hit, Mover, Targetable, Transform, Unit } from './components';
+import { Building, Faction, Health, Hit, Mover, Targetable, Transform, Unit } from './components';
 import { SimContext } from './context';
 import { PatchRules } from './frost';
 import { WeaponDef } from './units';
@@ -88,7 +88,7 @@ export function chainArcs(world: World, ctx: SimContext, first: Entity, w: Weapo
  * enemy on the ground within the weapon's range of the shooter at `x, z`,
  * or within `wet` for one stood in the wet, nearest first.
  */
-export function discharge(world: World, ctx: SimContext, x: number, z: number, from: { x: number; y: number; z: number }, w: WeaponDef, by: Hit): void {
+export function discharge(world: World, ctx: SimContext, x: number, z: number, from: { x: number; y: number; z: number }, w: WeaponDef, by: Hit, aimed: Entity | null = null): void {
   const d = w.discharge!;
   const found: { e: Entity; d2: number }[] = [];
   ctx.grid.forEachNear(x, z, Math.max(w.range, d.wet), (e, d2) => {
@@ -102,9 +102,13 @@ export function discharge(world: World, ctx: SimContext, x: number, z: number, f
     if (d2 <= reach * reach) found.push({ e, d2 });
   });
   found.sort((a, b) => a.d2 - b.d2 || a.e - b.e);
-  for (const { e } of found.slice(0, d.most)) {
+  const struck = found.slice(0, d.most).map((f) => f.e);
+  // And whatever it was let go at, if that's not among them (a building, a tower).
+  if (aimed !== null && world.isAlive(aimed) && !struck.includes(aimed)) struck.push(aimed);
+  for (const e of struck) {
     const t = world.req(e, Transform);
-    ctx.events.emit('arc', { fx: from.x, fy: from.y, fz: from.z, x: t.x, y: t.y + 0.6, z: t.z, main: true });
+    const lift = world.has(e, Building) ? 1 : 0.6;
+    ctx.events.emit('arc', { fx: from.x, fy: from.y, fz: from.z, x: t.x, y: t.y + lift, z: t.z, main: true });
     applyDamage(world, ctx, e, w.damage, by, w.pierce ?? 0);
   }
 }

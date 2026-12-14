@@ -343,6 +343,12 @@ export interface UnitDef {
   /** A plane: it can't hover, so it never stops (see Mover.cruise), and attacks in runs over its target. */
   fixedWing?: boolean;
   /**
+   * Flies like a plane, never hovering (see Mover.cruise): it circles where
+   * it's sent, and banks into its turns; but unlike a fixedWing it makes no
+   * attack runs, circling what it fights instead (the Thunderhead).
+   */
+  cruises?: boolean;
+  /**
    * Shot down, it glides on a long way before it hits the ground, like a
    * stricken plane: forward at this speed, sinking slowly (see
    * systems/death.ts), for an aircraft that flies like a helicopter but is
@@ -2239,7 +2245,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 3,
     // A pair of little guns on each segment's back: good against infantry, a scratch on armour.
-    weapon: weapon({ name: 'Segment guns', range: 11, damage: 7, cooldown: 1.2, burst: 2, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 0.9 }),
+    weapon: weapon({ name: 'Segment machine gun', range: 11, damage: 7, cooldown: 1.2, burst: 2, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 1.4 }),
     capCost: 0,
     wreckTime: 6,
     siege: false,
@@ -2306,7 +2312,7 @@ export const UNIT_DEFS = {
     // It's turned by the piece in front (game/segments.ts): its guns turn on their own.
     turret: true,
     turretTurnRate: 2,
-    weapon: weapon({ name: 'Flank guns', range: 13, damage: 9, cooldown: 1.4, burst: 3, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 1.5, targets: 'both' }),
+    weapon: weapon({ name: 'Twin flank cannons', range: 13, damage: 9, cooldown: 1.4, burst: 3, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 2.6, targets: 'both' }),
     capCost: 0,
     wreckTime: 10,
     siege: false,
@@ -2527,7 +2533,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 3,
     // A walking capacitor bank: it closes in, then lets the whole charge go at every enemy round it at once.
-    weapon: weapon({ name: 'Shock discharge', range: 6.5, damage: 40, cooldown: 6, projectile: 'beam', speed: 120, spread: 0, muzzleHeight: 2.2, discharge: { wet: 9, most: 10 } }),
+    weapon: weapon({ name: 'Shock discharge', range: 6.5, damage: 40, cooldown: 6, projectile: 'beam', speed: 120, spread: 0, muzzleHeight: 2.6, discharge: { wet: 9, most: 10 } }),
     wreckTime: 18,
     siege: false,
   },
@@ -2596,6 +2602,7 @@ export const UNIT_DEFS = {
     rains: { radius: 7, rate: 1.2 },
     keepsUp: 14,
     glides: 3.2,
+    cruises: true,
     wreckTime: 20,
     siege: true,
   },

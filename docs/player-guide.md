@@ -524,8 +524,9 @@ A map style re-roll gives most maps a trait or two (the link key is
     light, holding one path, for about half a second, so you can see what
     it struck; it's drawn no brighter than Lumen's beams.
     Capacitor spiders (a big capacitor can on six spider legs) walk into the enemy and every 6 seconds let a shock
-    go at every enemy on the ground within 6.5 units at once (up to 10),
-    out to 9 for one stood on water or wet ground. Its engineers put up
+    go from its two terminals at every enemy on the ground within 6.5 units at once (up to 10),
+    out to 9 for one stood on water or wet ground, and at whatever it was
+    aiming at (a building too). Its engineers put up
     **arc pylons** as its field towers, throwing arcs at anything within
     14. The arcs do little to armour: its AT troopers and the hose
     trucks' light coilguns are its anti-tank. Its **pylon works** turns
@@ -533,7 +534,8 @@ A map style re-roll gives most maps a trait or two (the link key is
     its pylon at anything within 15. Super unit: the Thunderhead, a heavy
     storm bomber (an aircraft: anti-air and guns that can shoot up, like
     machine-gun trucks, reach it) that strikes with lightning jumping up
-    to 3 times. It keeps with the army: it only goes after a target while
+    to 3 times. It flies like a plane, never hovering: it banks round in
+    circles over where it's going and round what it fights. It keeps with the army: it only goes after a target while
     some of its side's ground army is within 14 of it, and otherwise flies
     over the nearest of them. Shot down, it glides on for about 20 units,
     sinking slowly, before it crashes.
@@ -661,7 +663,7 @@ A map style re-roll gives most maps a trait or two (the link key is
     creature turns whole, segments and all. Its factory builds Skitter
     Tanks, myriads, Carapaces, flak tanks and scouts, and its **brood pit**
     turns out myriads and Carapaces. Super unit: the Worm King, eight armoured segments long,
-    with a maw cannon in its head and flank guns that also reach aircraft.
+    with a maw cannon in its head and a twin cannon turret on each segment that also reaches aircraft.
   - *Patchwork:* salvage (`game/salvage.ts`), in Rust Commune colours.
     Salvage trucks look for vehicle hulks within 26 units, anyone's (not
     super units' or aircraft's), drive out, hook one on a tow rope (drawn
