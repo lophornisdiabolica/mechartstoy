@@ -40,8 +40,8 @@ export function tiltSystem(ctx: SimContext): System {
         const tilt = world.req(e, Tilt);
         tilt.ppitch = tilt.pitch;
         tilt.proll = tilt.roll;
-        // Wrecks lie where they fell, and what isn't a unit (laid track, see railhead.ts) was laid along the ground once.
-        if (world.has(e, Wreck) || !world.has(e, Unit)) continue;
+        // Wrecks lie where they fell, what isn't a unit (laid track, see railhead.ts) was laid along the ground once, and missiles pitch along their own flight (salvo.ts).
+        if (world.has(e, Wreck) || !world.has(e, Unit) || world.req(e, Unit).def.warhead) continue;
         const fresh = tilt.sx !== tilt.sx;
         const moved = fresh || tilt.sx !== t.x || tilt.sz !== t.z || tilt.sheading !== t.heading || (world.tick + e) % RECHECK === 0;
         if (moved) {

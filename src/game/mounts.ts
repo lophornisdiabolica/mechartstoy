@@ -158,7 +158,19 @@ export const MOUNTS: Record<string, Mount> = {
   hoseTruck: { turret: [0.85, 1.25, 0], pivot: [0.15, 0.13, 0], muzzles: [[0.9, 0, 0]], elev: GUN },
   'hoseTruck#hose': { turret: [-0.35, 1.47, 0], muzzles: [[0.575, 0.22, 0]] },
   thunderhead: { turret: [0.8, 0.3, 0], muzzles: [[0.55, -0.15, 0]] },
-  // Railhead: turrets on the train cars (guns fixed in them, see render/models/units.ts), and the layer's cab gun.
+  // Salvo: the launchers' rails pitch up into the sky; missiles carry nothing to aim (a nose for the mount).
+  launcherTruck: { turret: [-0.4, 0.645, 0], pivot: [0, 0.2, 0], muzzles: [[1.0, 0, -0.3], [1.0, 0, 0], [1.0, 0, 0.3]], elev: [0.55, 1.1], rest: 0.75 },
+  starfall: { turret: [-0.3, 1.15, 0], pivot: [0, 0.5, 0], muzzles: [[2.2, 0, 0]], elev: [0.35, 1.1], rest: 0.7 },
+  'starfall#gun': { turret: [1.15, 1.15, 0], pivot: [0.15, 0.25, 0], muzzles: pair(0.85, 0, 0.13), elev: AA, rest: 0.15 },
+  payloadWalker: { turret: [0.35, 2.05, 0], pivot: [0.3, 0.2, 0], muzzles: pair(1.0, 0, 0.15), elev: GUN },
+  'payloadWalker#missile': { turret: [-0.45, 2.05, 0], pivot: [0, 0.2, 0], muzzles: [[1.9, 0, 0]], elev: [0.6, 1.3], rest: 0.95 },
+  // The silo's missile goes up nose first (the muzzle on the nose's side, where the mount test looks for a barrel's end).
+  'bld:missileWorks': { turret: [1.4, 0.3, 1.4], muzzles: [[0.19, 0.94, 0]] },
+  salvoMissile: { turret: [0, 0, 0], muzzles: [[0.55, 0, 0]], hull: true },
+  starfallMissile: { turret: [0, 0, 0], muzzles: [[1.0, 0, 0]], hull: true },
+  payloadMissile: { turret: [0, 0, 0], muzzles: [[0.95, 0, 0]], hull: true },
+  siloMissile: { turret: [0, 0, 0], muzzles: [[1.3, 0, 0]], hull: true },
+  // Railhead: the trains' turrets (rail guns lift for range), and the layer's cab gun.
   trackLayer: { turret: [0, 0, 0], muzzles: [[1.15, 1.25, 0]], hull: true },
   locomotive: { turret: [-1.0, 1.77, 0], pivot: [0.4, 0.2, 0], muzzles: [[0.8, 0, 0]], elev: GUN },
   gunCar: { turret: [0, 1.3, 0], pivot: [0.45, 0.22, 0], muzzles: pair(0.96, 0, 0.17), elev: GUN },

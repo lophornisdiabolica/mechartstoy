@@ -66,6 +66,7 @@ const EVENT_TYPES: Record<keyof GameEvents, true> = {
   bodyBridge: true,
   trackLaid: true,
   arc: true,
+  starfallSplit: true,
   trackBroken: true,
   hooked: true,
   welded: true,

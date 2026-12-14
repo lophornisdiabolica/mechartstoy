@@ -47,6 +47,7 @@ export const FACTIONS: readonly FactionDef[] = [
   { id: 26, name: 'Umber Hegemony', primary: 0x6b4a2e, secondary: 0xc8a060 },
   { id: 27, name: 'Copper Combine', primary: 0xb87333, secondary: 0x3a3430 },
   { id: 28, name: 'Electrum League', primary: 0xd8c860, secondary: 0x3a4a6a },
+  { id: 29, name: 'Vermilion Command', primary: 0xe0442e, secondary: 0xe8e0d0 },
 ];
 
 /** Most sides a battle can have. */

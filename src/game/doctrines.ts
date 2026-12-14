@@ -13,7 +13,7 @@ import type { BuildingDef } from './buildings';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'bastionSpider';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'bastionSpider';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -731,7 +731,32 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     },
     signature: 'pylonWorks',
     waves: [{ unit: 'arcTrooper', weight: 3, count: 4 }, { unit: 'atTrooper', weight: 1, count: 3 }, { unit: 'arcTank', weight: 2, count: 1 }, { unit: 'hoseTruck', weight: 1, count: 1 }],
+  },  salvo: {
+    id: 'salvo',
+    name: 'Salvo',
+    blurb: 'Missiles. Its launcher trucks fire slow missiles from a long way off, spotted for by its scout copters, and payload walkers carry one big missile each for closer in; the missiles fly like small aircraft, so anything that shoots at aircraft can pick them off, and one shot down comes down and bursts weaker where it falls. Its missile works sends a long-range missile from its silo now and then. Battle tanks and infantry hold the line. Its guns don\'t shoot at aircraft, so its anti-air is flak tanks. Super unit: the Starfall, a tracked launcher whose great missile splits into six warheads over the enemy.',
+    caps: { infantry: 1, vehicle: 1.05 },
+    production: {
+      barracks: { table: [rifleSquad(4, 2), { unit: 'atTrooper', weight: 1, count: 3 }] },
+      hq: { table: [rifleSquad(4, 1)] },
+      barracksBlock: { table: [rifleSquad(4, 1)] },
+      factory: {
+        table: [
+          { unit: 'tank', weight: 3, count: 1 },
+          { unit: 'launcherTruck', weight: 1, count: 1 },
+          { unit: 'payloadWalker', weight: 1, count: 1 },
+          { unit: 'flakTank', weight: 1, count: 1 },
+          { unit: 'scout', weight: 1.5, count: 1 },
+        ],
+      },
+      mechbay: { table: [{ unit: 'starfall', weight: 1, count: 1 }] },
+    },
+    signature: 'missileWorks',
+    // Its scout copters spot for the launcher trucks and the silo, so they can use their full range.
+    spotters: { scout: 14 },
+    waves: [rifleSquad(4, 3), { unit: 'tank', weight: 2, count: 1 }, { unit: 'launcherTruck', weight: 1, count: 1 }],
   },
+
 
 
 
@@ -759,7 +784,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

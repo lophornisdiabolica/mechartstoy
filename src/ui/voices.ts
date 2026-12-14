@@ -251,6 +251,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Arc that {unit}.', 'Soak the ground round that {unit}.'],
     lost: ['The {unit} has shorted out.', 'Lost the {unit}. Recharge and go again.'],
   },
+  salvo: {
+    attack: ['Fire for effect on {enemy}.', 'All batteries, target {enemy}.'],
+    regroup: ['Cease fire. Reload and fall back.', 'Back to the works and rearm.'],
+    defend: ['They are at the works! Danger close!', 'Hold the works. Fire on our position if you must.'],
+    took: ['{where} is ours. Set up the batteries.', 'Took {where}. Good firing ground.'],
+    hunt: ['Put a salvo on that {unit}.', 'Missiles on the {unit}.'],
+    lost: ['The {unit} is gone.', 'Lost the {unit}. Bring up another battery.'],
+  },
   lumen: {
     attack: ['Focus on {enemy}.', 'Bring the light to {enemy}.'],
     regroup: ['Dim the beams. Fall back to the array.', 'Withdraw under the halo.'],

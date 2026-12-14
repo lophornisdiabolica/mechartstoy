@@ -1,7 +1,7 @@
 import { System, World } from '../core/ecs';
 import { Armed, Arsenal, Faction, Guard, Health, Mover, Segment, Transform, Unit } from './components';
 import { onRails } from './railhead';
-import { WeaponDef } from './units';
+import { UNIT_DEFS, UnitDef, UnitId, WeaponDef } from './units';
 import { SimContext } from './context';
 import { AttackTiming, MAP_SIZES } from './settings';
 import { Sides } from './sides';
@@ -119,7 +119,20 @@ export function fightingStrength(world: World, e: number): number {
 
 /** A weapon's damage per second, flat out (bursts and cooldowns, not armour or misses). */
 export function weaponDps(w: WeaponDef): number {
-  return (w.damage * w.burst) / Math.max(0.1, w.cooldown);
+  return ((w.launches ? launchedDamage(w.launches) : w.damage) * w.burst) / Math.max(0.1, w.cooldown);
+}
+
+/**
+ * What one missile a weapon launches does when it lands (Salvo; see
+ * salvo.ts): its warhead's damage, or its split warheads' together. The
+ * launcher's own shot does no damage, so without this Commanders would
+ * count launcher trucks as nothing.
+ */
+function launchedDamage(unit: string): number {
+  const warhead = (UNIT_DEFS[unit as UnitId] as UnitDef | undefined)?.warhead;
+  if (!warhead) return 0;
+  const split = warhead.splits ? (UNIT_DEFS[warhead.splits.unit as UnitId] as UnitDef | undefined)?.warhead : undefined;
+  return split ? split.weapon.damage * warhead.splits!.count : warhead.weapon.damage;
 }
 
 /**
@@ -231,10 +244,11 @@ export class Offensive {
       const f = world.req(e, Faction).id;
       if (f < 0) continue;
       army[f] += fightingStrength(world, e);
-      // A segment is part of its front's unit (segments.ts). A train can't go anywhere off its track, so it joins no
-      // attack (see railhead.ts), but it pushes up its line as far as it can anyway, so it counts toward whether the
-      // side is strong enough to attack: its strength, cars and all, and as many units as the cap room it takes.
-      if (world.has(e, Segment)) continue;
+      // A segment is part of its front's unit (segments.ts), and a missile is on its way already (see salvo.ts). A train
+      // can't go anywhere off its track, so it joins no attack (see railhead.ts), but it pushes up its line as far as it
+      // can anyway, so it counts toward whether the side is strong enough to attack: its strength, cars and all, and as
+      // many units as the cap room it takes.
+      if (world.has(e, Segment) || world.req(e, Unit).def.warhead) continue;
       count[f] += onRails(world, e) ? capCost(world.req(e, Unit).def) : 1;
     }
     for (const [team, plan] of this.plans) {
@@ -302,7 +316,7 @@ export class Offensive {
         plan.target = target;
         plan.roster = [];
         for (const e of world.query(Unit, Faction, Armed, Health)) {
-          if (!world.has(e, Guard) && members.includes(world.req(e, Faction).id) && !onRails(world, e)) plan.roster.push(e);
+          if (!world.has(e, Guard) && members.includes(world.req(e, Faction).id) && !onRails(world, e) && !world.req(e, Unit).def.warhead) plan.roster.push(e);
         }
         plan.launch = plan.roster.reduce((s, e) => s + fightingStrength(world, e), 0);
       }

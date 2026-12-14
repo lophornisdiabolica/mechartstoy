@@ -16,6 +16,14 @@ history, not a baseline.
 
 ---
 
+### 2026-12-14 · Batch 4b full PC pass and tuning (branches `-uztqxr-*`, PRs #161-#164) · PC · 145 battles per run
+
+Question: where do the four doctrines land over all five grounds once the design is final, and which cuts bring the outliers into band? Each run `npm run sims -- --latin --only 1v1 --maps medium,wet,dry,hilly,rugged --involving <doctrine> --niche --workers 5`, seeds 0; decided-battle win rates.
+- Before (a7bc0ec, b4b3-*): Myriad 78% ±7, Salvo 70 ±8, Tempest 44 ±8, Railhead 43 ±9 (38% undecided, rugged 18%).
+- Myriad (myriad, myriadSegment, myriadMortar together): hp x0.8 64%; hp x0.75 + damage x0.8 50% ±9 (medium 50, wet 26, dry 62, hilly 54, rugged 55), shipped as 240/56, 64/5.6, 75/22.
+- Salvo: launcherTruck hp x0.8 64%, x0.6 61% (weak lever). Truck hp 192 + missile warhead 60->48: 59% ±8. Plus Starfall split warheads 60->50: 54% ±9 (medium 61, wet 50, dry 62, hilly 57, rugged 35), shipped (4ee0d98).
+- Tempest and Railhead left alone (in band within noise). Still to watch: Myriad wet, Salvo and Railhead rugged. Quick-resolve refit owed.
+
 ### 2026-12-14 · Batch 4b after the PC balance check (branches `-uztqxr-*`, PRs #161-#164) · cloud · ~180 battles + duels
 
 Question: after the owner's notes on the PC check (Myriad 42%, Railhead 18%), do the changes leave each doctrine watchable? All `npm run sims -- --latin --only 1v1 --involving <doctrine> --workers 4`, seeds 0.
@@ -26,6 +34,18 @@ Question: after the owner's notes on the PC check (Myriad 42%, Railhead 18%), do
 ### 2026-12-13 · Myriad: elite myriads only (branch `-uztqxr-myriad`, PR #161) · cloud · 3 × 27 battles
 
 Question: is Myriad still watchable with the Myriadling and the four-segment Myriad gone (the six-segment one is now the Myriad, mortar segments instead of acid spitters, taller models)? `npm run sims -- --latin --only 1v1 --involving myriad --workers 4`, seeds 0. As first built: 73% ±17 (strength 1.46x). Mortar 26 -> 18 and factory myriad weight 1.8 -> 1.3: 77% ±17; `--niche` showed the Carapace (trade 1.57) and Skitter Tank (1.43) carrying it, more of them now the cheap myriads are gone. Carapace hp 380 -> 330, jaws 45 -> 38; Skitter Tank hp 260 -> 235, cannon 28: **54% ±19**, shipped. A full `--latin` for the batch is still owed.
+### 2026-12-13 · Salvo revision (branch `-uztqxr-salvo`, PR #164) · cloud · 54 battles
+
+`npm run sims -- --latin --only 1v1 --involving salvo --workers 4` (27 battles each), after slower diving missiles, three-missile launcher trucks at lower weight, the Payload Walker, more scout copters spotting, the Starfall's autocannon turret and the Missile Works silo:
+
+| Version | Won (of decided) | Undecided |
+| --- | --- | --- |
+| Before (12-09) | 28% | - |
+| Launcher trucks 300 hp, armour 5, warhead 70 | 75% | 1 |
+| Launcher trucks 240 hp, armour 4, warhead 60 (shipped) | 59% | 2 |
+
+Launcher trucks pile up from the middle of a battle on (a sixth of Salvo's army after 30 min), so their toughness is the lever. A PC full-batch `--latin` should confirm.
+
 ### 2026-12-13 · Tempest after the Thunderhead fixes (branch `-uztqxr-tempest`, PR #163) · cloud · 189 battles + duels
 
 `npm run sims -- --latin --only 1v1 --involving tempest --workers 4 --niche` (27 battles; `--offset 10000` for the second seed set). Win rates are of decided battles (1 undecided in each run).

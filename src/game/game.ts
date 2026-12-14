@@ -2,6 +2,7 @@ import { segmentSystem } from './segments';
 import { myriadSystem } from './myriad';
 import { railheadSystem, Tracks } from './railhead';
 import { tempestSystem, WET_RULES } from './tempest';
+import { salvoSystem } from './salvo';
 import { magazineSystem } from './magazines';
 import { corsairSystem } from './corsair';
 import { salvageSystem } from './salvage';
@@ -190,6 +191,7 @@ export class Game {
       towns: new Towns(this.field.townSites, seed, !!this.field.config.citySprawl),
       bridges: new BridgeWear(!!settings.map.bridgesFall),
       tracks: new Tracks(),
+      flights: [],
       tidal: this.field.traits.flats.length > 0 ? new Tide(this.field.traits.flats) : null,
       ice: this.field.traits.ice ? new Ice(this.field.traits.ice, this.field.config.cols, this.field.config.rows) : null,
       flood: this.field.traits.flood ? new Flood(this.field.traits.flood, this.field.config.cols, this.field.config.rows) : null,
@@ -257,6 +259,7 @@ export class Game {
       myriadSystem(ctx),
       railheadSystem(ctx),
       tempestSystem(ctx),
+      salvoSystem(ctx),
       deathSystem(ctx),
       wreckSystem(ctx),
       scrapSystem(ctx),

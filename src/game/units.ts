@@ -65,6 +65,12 @@ export interface WeaponDef {
    */
   arcs?: { jumps: number; reach: number; wet: number; falloff: number };
   /**
+   * Launches a missile instead of firing a shot (Salvo; see salvo.ts): a unit
+   * of this kind, a one-way aircraft that flies at the target and bursts on
+   * it, and that anything shooting at aircraft can shoot down.
+   */
+  launches?: string;
+  /**
    * A shock discharge (Tempest's capacitor spider; see tempest.ts): instead
    * of one shot, it strikes every enemy on the ground within the weapon's
    * range at once, at most `most` of them, nearest first; an enemy on water
@@ -287,6 +293,13 @@ export interface UnitDef {
    * radius they reload at `pace` of their usual rate.
    */
   jam?: JamDef;
+  /**
+   * A missile (Salvo; see salvo.ts): what it does when it bursts on its
+   * target. Shot down, it comes down where it is and bursts at `downed` of
+   * that. With `splits`, it breaks into `count` of `unit` (missiles of their
+   * own) when it's within `at` of the target, each going for an enemy round it.
+   */
+  warhead?: { weapon: WeaponDef; downed: number; life: number; splits?: { unit: string; count: number; at: number } };
   /** Rains on the ground under and round it (Tempest's Thunderhead; see tempest.ts): this much wet every second within the radius. */
   rains?: { radius: number; rate: number };
   /**
@@ -2302,6 +2315,184 @@ export const UNIT_DEFS = {
     weapon: weapon({ name: 'Twin flank cannons', range: 13, damage: 9, cooldown: 1.4, burst: 3, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 2.6, targets: 'both' }),
     capCost: 0,
     wreckTime: 10,
+    siege: false,
+  },
+  // Salvo: missiles that are one-way aircraft (see salvo.ts), launched from trucks.
+  launcherTruck: {
+    id: 'launcherTruck',
+    name: 'Launcher Truck',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'wheeled',
+    role: 'artillery',
+    model: 'launcherTruck',
+    hp: 192,
+    armor: 4,
+    speed: 2.8,
+    turnRate: 2.2,
+    radius: 1.0,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 1.5,
+    // Three slow missiles at a time, a long way, fired up into the sky: they fly like little aircraft, so flak can pick them off.
+    weapon: weapon({ name: 'Missile rails', range: 30, minRange: 6, damage: 0, cooldown: 9, burst: 3, burstGap: 0.6, projectile: 'missile', speed: 6.5, arc: true, muzzleHeight: 1.4, launches: 'salvoMissile' }),
+    wreckTime: 15,
+    siege: true,
+  },
+  salvoMissile: {
+    id: 'salvoMissile',
+    name: 'Salvo Missile',
+    class: 'aircraft',
+    category: 'air',
+    move: 'air',
+    role: 'frontline',
+    model: 'salvoMissile',
+    hp: 28,
+    armor: 1,
+    speed: 6.5,
+    turnRate: 3,
+    radius: 0.4,
+    sight: 8,
+    turret: false,
+    turretTurnRate: 3,
+    weapon: weapon({ name: 'Warhead', range: 0, damage: 0, cooldown: 99, projectile: 'missile' }),
+    warhead: { weapon: weapon({ name: 'Missile warhead', range: 1, damage: 48, cooldown: 1, projectile: 'missile', splash: 2.2, pierce: 0.3 }), downed: 0.4, life: 16 },
+    capCost: 0,
+    wreckTime: 0,
+    siege: false,
+  },
+  starfall: {
+    id: 'starfall',
+    name: 'Starfall',
+    class: 'vehicle',
+    category: 'super',
+    move: 'tracked',
+    role: 'artillery',
+    model: 'starfall',
+    hp: 1300,
+    armor: 12,
+    speed: 1.6,
+    turnRate: 1,
+    radius: 1.8,
+    sight: 22,
+    turret: true,
+    turretTurnRate: 0.8,
+    // One great missile at a time, that splits into six warheads over the enemy.
+    weapon: weapon({ name: 'Starfall rail', range: 40, minRange: 10, damage: 0, cooldown: 14, projectile: 'missile', speed: 6, arc: true, muzzleHeight: 2.6, launches: 'starfallMissile' }),
+    // A twin autocannon turret on the front deck, for whatever comes close (aircraft too).
+    mounts: [{ weapon: weapon({ name: 'Twin autocannon', range: 16, damage: 12, cooldown: 1.4, burst: 2, burstGap: 0.15, projectile: 'shell', speed: 50, splash: 0.4, spread: 0.06, muzzleHeight: 1.9, targets: 'both' }), mount: 'starfall#gun', turnRate: 2.4 }],
+    wreckTime: 35,
+    siege: true,
+  },
+  starfallMissile: {
+    id: 'starfallMissile',
+    name: 'Starfall Missile',
+    class: 'aircraft',
+    category: 'air',
+    move: 'air',
+    role: 'frontline',
+    model: 'starfallMissile',
+    hp: 140,
+    armor: 4,
+    speed: 6,
+    turnRate: 2,
+    radius: 0.7,
+    sight: 8,
+    turret: false,
+    turretTurnRate: 2,
+    weapon: weapon({ name: 'Warhead', range: 0, damage: 0, cooldown: 99, projectile: 'missile' }),
+    warhead: { weapon: weapon({ name: 'Starfall warhead', range: 1, damage: 120, cooldown: 1, projectile: 'missile', splash: 3, pierce: 0.3 }), downed: 0.5, life: 20, splits: { unit: 'starfallWarhead', count: 6, at: 10 } },
+    capCost: 0,
+    wreckTime: 0,
+    siege: false,
+  },
+  starfallWarhead: {
+    id: 'starfallWarhead',
+    name: 'Starfall Warhead',
+    class: 'aircraft',
+    category: 'air',
+    move: 'air',
+    role: 'frontline',
+    model: 'salvoMissile',
+    hp: 20,
+    armor: 1,
+    speed: 8,
+    turnRate: 4,
+    radius: 0.35,
+    sight: 8,
+    turret: false,
+    turretTurnRate: 4,
+    weapon: weapon({ name: 'Warhead', range: 0, damage: 0, cooldown: 99, projectile: 'missile' }),
+    warhead: { weapon: weapon({ name: 'Starfall warhead', range: 1, damage: 50, cooldown: 1, projectile: 'missile', splash: 2, pierce: 0.3 }), downed: 0.4, life: 10 },
+    capCost: 0,
+    wreckTime: 0,
+    siege: false,
+  },
+  // A slow walker with a twin cannon, carrying one big missile on its back for things closer in.
+  payloadWalker: {
+    id: 'payloadWalker',
+    name: 'Payload Walker',
+    class: 'mech',
+    category: 'vehicle',
+    move: 'walker',
+    role: 'frontline',
+    model: 'payloadWalker',
+    hp: 380,
+    armor: 8,
+    speed: 1.6,
+    turnRate: 1.3,
+    radius: 1.2,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 1.8,
+    weapon: weapon({ name: 'Twin cannon', range: 14, damage: 16, cooldown: 2, burst: 2, burstGap: 0.2, projectile: 'shell', speed: 44, splash: 0.5, spread: 0.06, muzzleHeight: 1.9, pierce: 0.2 }),
+    mounts: [{ weapon: weapon({ name: 'Payload missile', range: 22, minRange: 5, damage: 0, cooldown: 20, projectile: 'missile', speed: 5.5, arc: true, muzzleHeight: 2.6, launches: 'payloadMissile' }), mount: 'payloadWalker#missile', turnRate: 1.2 }],
+    wreckTime: 20,
+    siege: false,
+  },
+  payloadMissile: {
+    id: 'payloadMissile',
+    name: 'Payload Missile',
+    class: 'aircraft',
+    category: 'air',
+    move: 'air',
+    role: 'frontline',
+    model: 'payloadMissile',
+    hp: 70,
+    armor: 3,
+    speed: 5.5,
+    turnRate: 2,
+    radius: 0.55,
+    sight: 8,
+    turret: false,
+    turretTurnRate: 2,
+    weapon: weapon({ name: 'Warhead', range: 0, damage: 0, cooldown: 99, projectile: 'missile' }),
+    warhead: { weapon: weapon({ name: 'Payload warhead', range: 1, damage: 150, cooldown: 1, projectile: 'missile', splash: 3.2, pierce: 0.4 }), downed: 0.4, life: 10 },
+    capCost: 0,
+    wreckTime: 0,
+    siege: false,
+  },
+  // What the Missile Works' silo sends up now and then, a long way.
+  siloMissile: {
+    id: 'siloMissile',
+    name: 'Silo Missile',
+    class: 'aircraft',
+    category: 'air',
+    move: 'air',
+    role: 'frontline',
+    model: 'siloMissile',
+    hp: 120,
+    armor: 4,
+    speed: 6,
+    turnRate: 2,
+    radius: 0.7,
+    sight: 8,
+    turret: false,
+    turretTurnRate: 2,
+    weapon: weapon({ name: 'Warhead', range: 0, damage: 0, cooldown: 99, projectile: 'missile' }),
+    warhead: { weapon: weapon({ name: 'Silo warhead', range: 1, damage: 160, cooldown: 1, projectile: 'missile', splash: 3.5, pierce: 0.4 }), downed: 0.4, life: 20 },
+    capCost: 0,
+    wreckTime: 0,
     siege: false,
   },
   // Tempest: arcs that jump between enemies, further over water and wet ground (see tempest.ts).
