@@ -104,7 +104,7 @@ describe('Myriad', () => {
     const tank = spawnUnit(game.world, game.ctx, UNIT_DEFS.tank, 1, p.x + 4, p.z);
     game.world.remove(tank, Ai);
     game.world.req(tank, Health).hp = 1e9;
-    game.world.req(tank, Health).maxHp = 1e9;
+    game.world.req(tank, Health).max = 1e9;
     for (let i = 0; i < 2 / DT; i++) game.step(DT);
     expect(game.world.req(head, Mover).targetX).not.toBeNull();
     // Off the tail, one at a time (so it doesn't split): two of six left.
