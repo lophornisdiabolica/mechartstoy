@@ -533,7 +533,8 @@ A map style re-roll gives most maps a trait or two (the link key is
     its pylon at anything within 15. Super unit: the Thunderhead, a heavy
     storm bomber (an aircraft: anti-air and guns that can shoot up, like
     machine-gun trucks, reach it) that strikes with lightning jumping up
-    to 3 times. It keeps with the army: it only goes after a target while
+    to 3 times. It flies like a plane, never hovering: it banks round in
+    circles over where it's going and round what it fights. It keeps with the army: it only goes after a target while
     some of its side's ground army is within 14 of it, and otherwise flies
     over the nearest of them. Shot down, it glides on for about 20 units,
     sinking slowly, before it crashes.

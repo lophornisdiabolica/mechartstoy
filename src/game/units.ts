@@ -330,6 +330,12 @@ export interface UnitDef {
   /** A plane: it can't hover, so it never stops (see Mover.cruise), and attacks in runs over its target. */
   fixedWing?: boolean;
   /**
+   * Flies like a plane, never hovering (see Mover.cruise): it circles where
+   * it's sent, and banks into its turns; but unlike a fixedWing it makes no
+   * attack runs, circling what it fights instead (the Thunderhead).
+   */
+  cruises?: boolean;
+  /**
    * Shot down, it glides on a long way before it hits the ground, like a
    * stricken plane: forward at this speed, sinking slowly (see
    * systems/death.ts), for an aircraft that flies like a helicopter but is
@@ -2405,6 +2411,7 @@ export const UNIT_DEFS = {
     rains: { radius: 7, rate: 1.2 },
     keepsUp: 14,
     glides: 3.2,
+    cruises: true,
     wreckTime: 20,
     siege: true,
   },

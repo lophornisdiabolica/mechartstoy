@@ -60,6 +60,22 @@ describe('Tempest', () => {
     expect(hurt(wet)).toBe(jumps * 2);
   });
 
+  it('the Thunderhead never hangs in the air: it flies on, circling', () => {
+    const { game, x } = setup();
+    const e = spawnUnit(game.world, game.ctx, UNIT_DEFS.thunderhead, 0, x, 0);
+    const t = game.world.req(e, Transform);
+    let least = Infinity;
+    let last = { x: t.x, z: t.z };
+    for (let i = 0; i < 10 / DT; i++) {
+      game.step(DT);
+      least = Math.min(least, Math.hypot(t.x - last.x, t.z - last.z) / DT);
+      last = { x: t.x, z: t.z };
+    }
+    expect(least).toBeGreaterThan(UNIT_DEFS.thunderhead.speed * 0.5);
+    // Round and round near where it was: not off across the map.
+    expect(Math.hypot(t.x - x, t.z)).toBeLessThan(25);
+  });
+
   it('wet ground puts out fire and dries over time', () => {
     const { game, x } = setup();
     game.ctx.fire.add(x, 0, 2, 3, 1, 'flameTrooper');

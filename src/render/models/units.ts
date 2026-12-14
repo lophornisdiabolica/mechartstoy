@@ -1712,7 +1712,7 @@ registerModel('thunderhead', (faction) => {
   turret.add(box(0.5, 0.3, 0.5, DARK, 0, -0.15, 0));
   turret.add(box(0.4, 0.08, 0.08, 0x9fe0ff, 0.35, -0.15, 0)); // the lightning rod
   root.add(turret);
-  return setRig(root, { turret, ...mounted('thunderhead', root, turret), flies: true });
+  return setRig(root, { turret, ...mounted('thunderhead', root, turret), bank: 0.8, flies: true });
 });
 
 /** The rail line trait's sleeper and rail colours (render/terrainMesh.ts), shared by Railhead's track. */
