@@ -45,7 +45,7 @@ import * as D from '../core/dmath';
  * whatever it meets on the way. Once it's badly hurt (RETREAT of its
  * health, front and cars together) it backs down the line to the yard,
  * mends there while no enemy is near (HEAL) and goes out again; trains behind it on the line back
- * up to let it by. Trains on lines that fork off one another keep clear of
+ * up to let it by. A train changing lines changes where they share track if it can, else at the yard, easing across (SLIDE) rather than jumping. Trains on lines that fork off one another keep clear of
  * each other on the track they share. A troop car (UnitDef.drops) lets off a squad every so
  * often while its train stands at the railhead.
  *
