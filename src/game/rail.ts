@@ -3,6 +3,7 @@ import { Ai, Armed, Building, Faction, Health, Mover, Transform, Unit } from './
 import { SimContext } from './context';
 import { spawnUnit } from './spawn';
 import { railAt, railLength, railNearest, RailLine } from '../world/traits';
+import { onRails } from './railhead';
 import * as D from '../core/dmath';
 
 /*
@@ -13,7 +14,9 @@ import * as D from '../core/dmath';
  * enemy nearest the line, stops to fight whatever's in range, and turns
  * back at the ends and short of another train. It answers to nobody's
  * orders, so the Commander treats it like a tower that moves: something to
- * kill or keep clear of.
+ * kill or keep clear of. Railhead's lines may run along the same track
+ * (game/railhead.ts): the train turns back short of their trains too, as
+ * they stop short of it.
  */
 
 /** Seconds between rail updates (the trains move every step). */
@@ -72,7 +75,10 @@ export function railSystem(ctx: SimContext): System {
         }
         for (const t of trains) t.goal = goalFor(world, ctx, rail, t);
       }
-      for (const t of trains) run(world, rail, trains, t, dt);
+      // Railhead's trains on the track (only where a side has laid some).
+      const others: { x: number; z: number }[] = [];
+      if (ctx.tracks.lines.length > 0) for (const e of world.query(Unit, Transform)) if (onRails(world, e)) others.push(world.req(e, Transform));
+      for (const t of trains) run(world, rail, trains, others, t, dt);
     },
   };
 }
@@ -114,7 +120,7 @@ function goalFor(world: World, ctx: SimContext, rail: RailLine, t: Train): numbe
 }
 
 /** Move a train along the line: it stops to fight what's in range, and turns at the ends and short of another train. */
-function run(world: World, rail: RailLine, trains: Train[], t: Train, dt: number): void {
+function run(world: World, rail: RailLine, trains: Train[], others: { x: number; z: number }[], t: Train, dt: number): void {
   if (!world.isAlive(t.entity)) return;
   const armed = world.get(t.entity, Armed);
   const length = railLength(rail);
@@ -126,7 +132,10 @@ function run(world: World, rail: RailLine, trains: Train[], t: Train, dt: number
     } else if (t.dir === 0) t.dir = t.s < length / 2 ? 1 : -1;
     if (t.dir !== 0) {
       const next = t.s + t.dir * world.req(t.entity, Unit).def.speed * dt;
-      const blocked = trains.some((o) => o !== t && Math.abs(o.s - next) < GAP && Math.sign(o.s - t.s) === t.dir);
+      const there = others.length > 0 ? railAt(rail, next + (t.dir * GAP) / 2) : null;
+      const blocked =
+        trains.some((o) => o !== t && Math.abs(o.s - next) < GAP && Math.sign(o.s - t.s) === t.dir) ||
+        (there !== null && others.some((o) => D.hypot(o.x - there.x, o.z - there.z) < GAP / 2));
       if (blocked) t.dir = t.goal === null ? -t.dir : 0;
       else if (next <= 0 || next >= length) {
         t.s = Math.max(0, Math.min(length, next));

@@ -50,7 +50,10 @@ reads the battle, so its decisions take effect next tick.
   (same squad, so the same orders). A unit with `UnitDef.circles` (the
   Myriad, the Worm King) doesn't stop at range in a fight but
   circles its target like an aircraft, so its body sweeps round and every
-  segment's guns bear.
+  segment's guns bear; but only while it has half its segments or more,
+  and on gentle ground (rise over run 0.5 at most, under it, where it's
+  going round to, and on the way: `sweeps` in `game/systems/ai.ts`).
+  Otherwise it stands and fights like anything else.
   Railhead's trains and track layers have none: `railhead.ts` drives them
   along the line. When the offensive counts whether a team fields enough of
   its army to attack, segments don't count as units (they go with their

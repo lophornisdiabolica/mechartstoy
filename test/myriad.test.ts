@@ -18,6 +18,19 @@ function openGround(game: Game): { x: number; z: number } {
   throw new Error('no open ground');
 }
 
+/** Open ground that's flat for 12 round. */
+function flatGround(game: Game): { x: number; z: number } {
+  const f = game.field;
+  for (let z = -40; z <= 40; z += 4) {
+    for (let x = -40; x <= 40; x += 4) {
+      let flat = game.ctx.nav.fitsAt(x, z, 4) && !f.isWater(x, z);
+      for (let a = 0; a < 8 && flat; a++) for (const r of [4, 8, 12]) if (f.slopeAt(x + Math.cos(a) * r, z + Math.sin(a) * r) > 0.15 || f.isWater(x + Math.cos(a) * r, z + Math.sin(a) * r)) flat = false;
+      if (flat) return { x, z };
+    }
+  }
+  throw new Error('no flat ground');
+}
+
 describe('Myriad', () => {
   it('a dying segment fires one last shell at the nearest enemy', () => {
     const game = new Game(4, { settings: defaultSettings(), populate: false });
@@ -82,6 +95,26 @@ describe('Myriad', () => {
       return;
     }
     throw new Error('no map with a narrow strip of water');
+  });
+
+  it('a myriad sweeps round what it fights, but not once it has lost most of its segments', () => {
+    const game = new Game(4, { settings: defaultSettings(), populate: false });
+    const p = flatGround(game);
+    const head = spawnUnit(game.world, game.ctx, UNIT_DEFS.myriad, 0, p.x - 4, p.z);
+    const tank = spawnUnit(game.world, game.ctx, UNIT_DEFS.tank, 1, p.x + 4, p.z);
+    game.world.remove(tank, Ai);
+    game.world.req(tank, Health).hp = 1e9;
+    game.world.req(tank, Health).maxHp = 1e9;
+    for (let i = 0; i < 2 / DT; i++) game.step(DT);
+    expect(game.world.req(head, Mover).targetX).not.toBeNull();
+    // Off the tail, one at a time (so it doesn't split): two of six left.
+    for (const k of [5, 4, 3, 2]) {
+      applyDamage(game.world, game.ctx, game.world.req(head, Chain).segs[k], 10000);
+      game.step(DT);
+    }
+    expect(game.world.req(head, Chain).segs.length).toBe(2);
+    for (let i = 0; i < 2 / DT; i++) game.step(DT);
+    expect(game.world.req(head, Mover).targetX).toBeNull();
   });
 
   it('a myriad broken in the middle splits into two units', () => {
