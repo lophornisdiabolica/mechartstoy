@@ -16,6 +16,14 @@ history, not a baseline.
 
 ---
 
+### 2026-12-14 · Batch 4b full PC pass and tuning (branches `-uztqxr-*`, PRs #161-#164) · PC · 145 battles per run
+
+Question: where do the four doctrines land over all five grounds once the design is final, and which cuts bring the outliers into band? Each run `npm run sims -- --latin --only 1v1 --maps medium,wet,dry,hilly,rugged --involving <doctrine> --niche --workers 5`, seeds 0; decided-battle win rates.
+- Before (a7bc0ec, b4b3-*): Myriad 78% ±7, Salvo 70 ±8, Tempest 44 ±8, Railhead 43 ±9 (38% undecided, rugged 18%).
+- Myriad (myriad, myriadSegment, myriadMortar together): hp x0.8 64%; hp x0.75 + damage x0.8 50% ±9 (medium 50, wet 26, dry 62, hilly 54, rugged 55), shipped as 240/56, 64/5.6, 75/22.
+- Salvo: launcherTruck hp x0.8 64%, x0.6 61% (weak lever). Truck hp 192 + missile warhead 60->48: 59% ±8. Plus Starfall split warheads 60->50: 54% ±9 (medium 61, wet 50, dry 62, hilly 57, rugged 35), shipped (4ee0d98).
+- Tempest and Railhead left alone (in band within noise). Still to watch: Myriad wet, Salvo and Railhead rugged. Quick-resolve refit owed.
+
 ### 2026-12-14 · Batch 4b after the PC balance check (branches `-uztqxr-*`, PRs #161-#164) · cloud · ~180 battles + duels
 
 Question: after the owner's notes on the PC check (Myriad 42%, Railhead 18%), do the changes leave each doctrine watchable? All `npm run sims -- --latin --only 1v1 --involving <doctrine> --workers 4`, seeds 0.
