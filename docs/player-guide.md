@@ -509,7 +509,10 @@ A map style re-roll gives most maps a trait or two (the link key is
     walker breathing out haze over the army that walks with it.
   - *Railhead:* trains on track laid in the battle (`game/railhead.ts`), in
     Copper Combine colours. Its **rail yard** plans up to three lines, on
-    the route tracked vehicles would take: one into the nearest enemy
+    the route tracked vehicles would take, all starting from its **spur**,
+    a straight track laid from the start across the front of the yard and
+    the mech bay beside it, that can't be broken (trains come out onto it
+    in front of the building that made them, and change lines on it): one into the nearest enemy
     base and branches to the nearest outposts its side doesn't hold that
     no line passes within 8 units of already. A branch whose way runs
     along a planned line shares that line's track and forks off it where

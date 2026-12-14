@@ -1621,13 +1621,15 @@ registerModel('skitterTank', (faction) => {
 /** The rail line trait's sleeper and rail colours (render/terrainMesh.ts), shared by Railhead's track. */
 const RAIL_SLEEPER = 0x4a3b2e;
 const RAIL_STEEL = 0x7c8086;
+/** The rails' gauge (centre to centre), the same as the trait's: the trains' wheels run on it. */
+const RAIL_GAUGE = 1.1;
 // Railhead: a length of track (see game/railhead.ts), the layer truck, and the trains' locomotives and cars.
 registerModel('track', () => {
   const root = new THREE.Group();
   // The same sleepers, rails and gauge as the rail line trait (render/terrainMesh.ts buildTrack), so the two read as one railway where they meet.
-  for (const x of [-0.94, -0.31, 0.31, 0.94]) root.add(box(0.34, 0.12, 1.9, RAIL_SLEEPER, x, 0.06, 0)); // sleepers
+  for (const x of [-0.83, 0, 0.83]) root.add(box(0.3, 0.1, 1.55, RAIL_SLEEPER, x, 0.05, 0)); // sleepers
   // Rails a touch longer than a length (STEP), so lengths overlap a little where the track bends and never show a gap.
-  for (const z of [-0.65, 0.65]) root.add(box(2.66, 0.1, 0.09, RAIL_STEEL, 0, 0.17, z)); // rails
+  for (const z of [-RAIL_GAUGE / 2, RAIL_GAUGE / 2]) root.add(box(2.62, 0.09, 0.08, RAIL_STEEL, 0, 0.145, z)); // rails
   return root;
 });
 registerModel('trackLayer', (faction) => {
@@ -1646,11 +1648,11 @@ registerModel('trackLayer', (faction) => {
 function bogie(root: THREE.Group, x: number, top = 0.42) {
   root.add(box(1.0, top - 0.14, 0.86, DARK, x, 0.14 + (top - 0.14) / 2, 0)); // frame, up to the floor
   for (const ax of [-0.28, 0.28]) {
-    // An axle out through the frame to wheels on the rails' gauge (1.3).
-    const axle = cylinder(0.05, 0.05, 1.36, 6, METAL, x + ax, 0.2, 0);
+    // An axle out through the frame to wheels on the rails' gauge.
+    const axle = cylinder(0.05, 0.05, RAIL_GAUGE + 0.06, 6, METAL, x + ax, 0.2, 0);
     axle.rotation.x = Math.PI / 2;
     root.add(axle);
-    for (const z of [-0.64, 0.64]) {
+    for (const z of [-RAIL_GAUGE / 2, RAIL_GAUGE / 2]) {
       const wheel = cylinder(0.2, 0.2, 0.1, 10, METAL, x + ax, 0.2, z);
       wheel.rotation.x = Math.PI / 2;
       root.add(wheel);
@@ -1701,7 +1703,7 @@ registerModel('locomotive', (faction) => {
   for (const x of [-0.95, 0.95]) bogie(root, x);
   root.add(box(3.0, 0.16, 1.36, DARK, 0, 0.47, 0)); // frame
   buffers(root, 1.5, 0.47);
-  for (const z of [-0.715, 0.715]) root.add(box(2.7, 0.34, 0.06, primary, 0.05, 0.36, z)); // armour skirts, outside the wheels
+  for (const z of [-0.68, 0.68]) root.add(box(2.7, 0.34, 0.06, primary, 0.05, 0.36, z)); // armour skirts
   const boiler = cylinder(0.5, 0.5, 2.0, 12, primary, 0.35, 1.05, 0);
   boiler.rotation.z = Math.PI / 2;
   root.add(boiler);
