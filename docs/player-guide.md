@@ -512,7 +512,9 @@ A map style re-roll gives most maps a trait or two (the link key is
     by (arc tank: up to 3 jumps within 4.5 units, each 70% of the last; arc
     troopers 2 jumps within 3.5), never to its own side, aircraft or
     anything already hit. Over water or wet ground at either end a jump
-    reaches about twice as far. **Wet ground** is a patch field like frost,
+    reaches about twice as far, and a jump with both ends in the wet uses
+    up only half a jump (so a bolt goes twice as far through a crowd stood
+    in a puddle). **Wet ground** is a patch field like frost,
     drawn as small dark six-sided puddles, evenly spaced, each lying on
     the ground under it: hose trucks' water cannons soak the ground round
     what they aim at, and the Thunderhead rains on everything within 7

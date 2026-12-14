@@ -12,7 +12,9 @@ import { MOVE_RULES } from '../world/moveClasses';
  * Arcs (WeaponDef.arcs). A bolt that hits what it was aimed at jumps on to
  * the nearest enemy unit within reach of where it is, and from there to the
  * next, up to its number of jumps, each jump a little weaker. Over water or
- * wet ground (at either end of the jump) it reaches much further. It never
+ * wet ground (at either end of the jump) it reaches much further, and a
+ * jump through the wet (both ends in it) uses up only WET_JUMP of one, so a
+ * bolt goes further through a crowd stood in a puddle. It never
  * jumps to its own side, and never back to something it already hit.
  *
  * Discharge (WeaponDef.discharge). The capacitor spider stores up a charge
@@ -28,6 +30,9 @@ import { MOVE_RULES } from '../world/moveClasses';
 /** Wet ground: it counts from `holds`, lasts most of a minute and a half at its wettest, and slows nobody. */
 export const WET_RULES: PatchRules = { holds: 0.4, most: 12, fades: 0.14, pace: 1, deep: 3 };
 
+/** How much of one of a bolt's jumps a jump with both ends in the wet uses up. */
+export const WET_JUMP = 0.5;
+
 /** Seconds between rain and the fire check. */
 const TICK = 0.5;
 
@@ -42,11 +47,16 @@ export function chainArcs(world: World, ctx: SimContext, first: Entity, w: Weapo
   const arcs = w.arcs!;
   let from = first;
   let damage = w.damage;
-  for (let n = 0; n < arcs.jumps; n++) {
+  // Jumps left: a whole one for a jump, WET_JUMP of one for a jump through the wet.
+  let left = arcs.jumps;
+  while (left >= WET_JUMP) {
     const ft = world.req(from, Transform);
     const fromWet = wetAt(ctx, ft.x, ft.z);
+    // With less than a whole jump left, only a jump through the wet.
+    if (left < 1 && !fromWet) return;
     let best: Entity | null = null;
     let bestD = Infinity;
+    let bestWet = false;
     ctx.grid.forEachNear(ft.x, ft.z, arcs.wet, (e, d2) => {
       if (hit.has(e) || d2 >= bestD || world.get(e, Targetable)?.kind !== 'unit') return;
       const f = world.get(e, Faction);
@@ -54,12 +64,16 @@ export function chainArcs(world: World, ctx: SimContext, first: Entity, w: Weapo
       const m = world.get(e, Mover);
       if (m && MOVE_RULES[m.move].flies) return;
       const t = world.req(e, Transform);
-      const reach = fromWet || wetAt(ctx, t.x, t.z) ? arcs.wet : arcs.reach;
+      const toWet = wetAt(ctx, t.x, t.z);
+      if (left < 1 && !toWet) return;
+      const reach = fromWet || toWet ? arcs.wet : arcs.reach;
       if (d2 > reach * reach) return;
       best = e;
       bestD = d2;
+      bestWet = toWet;
     });
     if (best === null) return;
+    left -= fromWet && bestWet ? WET_JUMP : 1;
     damage *= arcs.falloff;
     const tt = world.req(best, Transform);
     ctx.events.emit('arc', { fx: ft.x, fy: ft.y + 0.8, fz: ft.z, x: tt.x, y: tt.y + 0.8, z: tt.z });

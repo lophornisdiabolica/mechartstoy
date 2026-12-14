@@ -43,6 +43,23 @@ describe('Tempest', () => {
     expect(hurt(c)).toBeGreaterThan(0);
   });
 
+  it('a jump through the wet uses up only half a jump', () => {
+    const { game, x } = setup();
+    const w = UNIT_DEFS.arcTank.weapon;
+    const jumps = w.arcs!.jumps;
+    const row = (z: number) => Array.from({ length: jumps * 2 + 3 }, (_, k) => trooperAt(game, x + k * 0.6, z));
+    const dry = row(-6);
+    const wet = row(6);
+    game.ctx.wet.add(x + 4, 6, 7, 5, 0);
+    game.step(DT);
+    const by = { source: 'arcTank', faction: 0, weapon: w.name };
+    const hurt = (es: number[]) => es.filter((e) => game.world.req(e, Health).hp < game.world.req(e, Health).max).length;
+    chainArcs(game.world, game.ctx, dry[0], w, by, new Set([dry[0]]));
+    chainArcs(game.world, game.ctx, wet[0], w, by, new Set([wet[0]]));
+    expect(hurt(dry)).toBe(jumps);
+    expect(hurt(wet)).toBe(jumps * 2);
+  });
+
   it('wet ground puts out fire and dries over time', () => {
     const { game, x } = setup();
     game.ctx.fire.add(x, 0, 2, 3, 1, 'flameTrooper');
