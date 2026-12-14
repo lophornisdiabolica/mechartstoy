@@ -1092,6 +1092,20 @@ registerModel('bld:junkyard', (faction) => {
   return g;
 });
 
+// Railhead: sidings, a loco shed and a water tower; its line starts at the front.
+registerModel('bld:railYard', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(5.2, 0.25, 5.0, CONCRETE, 0, 0.12, 0));
+  g.add(box(4.0, 2.0, 2.0, WALLS[3], -0.4, 1.25, -1.2)); // loco shed
+  g.add(box(4.2, 0.25, 2.3, primary, -0.4, 2.37, -1.2));
+  g.add(box(0.06, 1.4, 1.4, DARK, 1.61, 0.95, -1.2)); // shed door
+  for (const z of [0.9, 1.9]) g.add(box(4.6, 0.08, 0.08, METAL, 0, 0.29, z)); // siding rails
+  g.add(cylinder(0.6, 0.6, 0.9, 10, secondary, 1.9, 2.3, 1.4)); // water tower
+  g.add(box(0.15, 1.6, 0.15, METAL, 1.9, 1.05, 1.4));
+  return g;
+});
+
 // Myriad: a sunken pit ringed with plates, a half-grown myriad curled in it.
 registerModel('bld:broodPit', (faction) => {
   const { primary, secondary } = factionColors(faction);

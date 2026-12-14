@@ -88,6 +88,8 @@ export interface BuildingDef {
   eats?: EatsDef;
   /** Nomad's crawler yard (see nomad.ts): the crawler it turns out now and then. */
   yard?: UnitId;
+  /** A Railhead rail yard (see railhead.ts): it plans a line of track toward the enemy and keeps track layers laying it. */
+  railYard?: boolean;
   /** A Mirage projector (see mirage.ts). */
   projects?: ProjectsDef;
 }
@@ -416,6 +418,20 @@ export const BUILDING_DEFS = {
     height: 2.8,
     production: { table: [{ unit: 'salvageTruck', weight: 1, count: 1 }], interval: 55 },
     welds: { unit: 'scrapTank', time: 18 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
+  // Railhead: a yard of sidings and a loco shed, where its line starts; it turns out the trains.
+  railYard: {
+    id: 'railYard',
+    name: 'Rail Yard',
+    model: 'bld:railYard',
+    hp: 900,
+    armor: 8,
+    radius: 2.7,
+    height: 2.6,
+    production: { table: [{ unit: 'warTrain', weight: 2, count: 1 }, { unit: 'artilleryTrain', weight: 1, count: 1 }], interval: 50 },
+    railYard: true,
     rebuildDelay: 40,
     buildTime: 10,
   },

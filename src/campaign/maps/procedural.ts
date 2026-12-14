@@ -43,6 +43,7 @@ export const HOME_BAND: Record<DoctrineId, TerrainBand> = {
   corsair: 'coast',
   patchwork: 'scrap',
   myriad: 'highland',
+  railhead: 'temperate',
   bastionSpider: 'highland',
 };
 

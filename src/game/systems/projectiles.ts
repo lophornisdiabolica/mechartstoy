@@ -170,6 +170,8 @@ export function projectileSystem(ctx: SimContext): System {
         ctx.commander.engineers.blast(world, ctx, p.ex, p.ey, p.ez, w.damage, w.splash, by, p.kind === 'flame');
         // So does one of the map's bridges, if they can fall (see bridges.ts).
         if (ctx.bridges.on) ctx.bridges.blast(world, ctx, p.ex, p.ey, p.ez, w.damage, w.splash, by);
+        // Railhead's track (see railhead.ts).
+        if (ctx.tracks.count > 0) ctx.tracks.blast(world, ctx, p.ex, p.ez, w.damage, w.splash, p.faction);
         // And the ice on a frozen lake (see ice.ts).
         if (ctx.ice && p.ey < ctx.field.seaLevel + 2) ctx.ice.blast(ctx, p.ex, p.ez, w.damage, w.splash);
         // Trees in a dense forest take the hit too, whether the shot ran into one or burst among them, except from a side

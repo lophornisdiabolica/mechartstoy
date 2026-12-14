@@ -1676,6 +1676,248 @@ registerModel('skitterTank', (faction) => {
   return setRig(root, { turret, ...spiderLegs(body, 3, 1.05, 0.42, 0.65, 0.1), ...mounted('skitterTank', root, turret, [gun]) });
 });
 
+/** The rail line trait's sleeper and rail colours (render/terrainMesh.ts), shared by Railhead's track. */
+const RAIL_SLEEPER = 0x4a3b2e;
+const RAIL_STEEL = 0x7c8086;
+/** The rails' gauge (centre to centre), the same as the trait's: the trains' wheels run on it. */
+const RAIL_GAUGE = 1.1;
+// Railhead: a length of track (see game/railhead.ts), the layer truck, and the trains' locomotives and cars.
+registerModel('track', () => {
+  const root = new THREE.Group();
+  // The same sleepers, rails and gauge as the rail line trait (render/terrainMesh.ts buildTrack), so the two read as one railway where they meet.
+  for (const x of [-0.83, 0, 0.83]) root.add(box(0.3, 0.1, 1.55, RAIL_SLEEPER, x, 0.05, 0)); // sleepers
+  // Rails a touch longer than a length (STEP), so lengths overlap a little where the track bends and never show a gap.
+  for (const z of [-RAIL_GAUGE / 2, RAIL_GAUGE / 2]) root.add(box(2.62, 0.09, 0.08, RAIL_STEEL, 0, 0.145, z)); // rails
+  return root;
+});
+registerModel('trackLayer', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...wheels([-0.7, 0.7], 0.46, 0.44));
+  root.add(box(2.1, 0.25, 0.9, METAL, 0, 0.5, 0));
+  root.add(box(0.6, 0.6, 0.88, primary, 0.7, 0.92, 0)); // cab
+  root.add(box(0.06, 0.25, 0.6, GLASS, 1.03, 1.0, 0));
+  for (const [y, w] of [[0.675, 1.2], [0.775, 1.16], [0.875, 1.12]] as const) root.add(box(w, 0.1, 0.7, METAL, -0.45, y, 0)); // rails stacked in the bed
+  root.add(box(0.1, 0.9, 0.1, secondary, -0.2, 1.2, 0.36)); // crane post
+  root.add(box(0.4, 0.07, 0.07, DARK, 0.95, 1.25, 0)); // cab gun
+  return setRig(root, { ...mounted('trackLayer', root, null) });
+});
+/** A railway bogie: a frame on two axles, its wheels showing either side, and a spring box over each axle. */
+function bogie(root: THREE.Group, x: number, top = 0.42) {
+  root.add(box(1.0, top - 0.14, 0.86, DARK, x, 0.14 + (top - 0.14) / 2, 0)); // frame, up to the floor
+  for (const ax of [-0.28, 0.28]) {
+    // An axle out through the frame to wheels on the rails' gauge.
+    const axle = cylinder(0.05, 0.05, RAIL_GAUGE + 0.06, 6, METAL, x + ax, 0.2, 0);
+    axle.rotation.x = Math.PI / 2;
+    root.add(axle);
+    for (const z of [-RAIL_GAUGE / 2, RAIL_GAUGE / 2]) {
+      const wheel = cylinder(0.2, 0.2, 0.1, 10, METAL, x + ax, 0.2, z);
+      wheel.rotation.x = Math.PI / 2;
+      root.add(wheel);
+    }
+  }
+  for (const z of [-0.44, 0.44]) root.add(box(0.26, 0.16, 0.08, METAL, x, top - 0.12, z)); // springs
+}
+/** Buffers and a coupling hook at each end of a car's frame, at `x` either side of the middle. */
+function buffers(root: THREE.Group, x: number, y: number) {
+  for (const side of [-1, 1]) {
+    for (const z of [-0.45, 0.45]) {
+      const b = cylinder(0.08, 0.08, 0.24, 8, METAL, side * (x + 0.1), y, z);
+      b.rotation.z = Math.PI / 2;
+      root.add(b);
+      root.add(box(0.04, 0.2, 0.2, DARK, side * (x + 0.23), y, z)); // buffer face
+    }
+    root.add(box(0.26, 0.1, 0.14, DARK, side * (x + 0.11), y, 0)); // coupling
+  }
+}
+/** A train car's running gear and body: bogies, a frame with buffers, an armoured box with a riveted band, and a roof a little narrower. */
+function railCar(root: THREE.Group, color: number, roof: number, length: number, height: number) {
+  for (const x of [-length * 0.32, length * 0.32]) bogie(root, x);
+  root.add(box(length, 0.16, 1.36, DARK, 0, 0.47, 0)); // frame
+  buffers(root, length / 2, 0.47);
+  root.add(box(length - 0.1, height, 1.4, color, 0, 0.5 + height / 2, 0));
+  for (const z of [-0.71, 0.71]) root.add(box(length - 0.3, 0.08, 0.03, DARK, 0, 0.6 + height * 0.55, z)); // riveted band
+  root.add(box(length - 0.3, 0.1, 1.26, roof, 0, 0.55 + height, 0));
+}
+/** A turret with guns fixed in it (no pivot), pointing along +x. */
+function carTurret(at: [number, number, number], size: [number, number, number], color: number) {
+  const turret = new THREE.Group();
+  turret.position.set(...at);
+  turret.add(box(size[0], size[1], size[2], color, 0, size[1] / 2, 0));
+  return turret;
+}
+/** A gun's mantlet and barrel on a pitching pivot: `length` long, `r` thick, with a muzzle brake at the end. */
+function railBarrel(key: string, turret: THREE.Group, length: number, r: number) {
+  const g = barrelPivot(key, turret);
+  g.add(box(0.3, r * 2.6, r * 3.2, DARK, 0.05, 0, 0)); // mantlet
+  g.add(box(length - r, r * 2, r * 2, DARK, (length - r) / 2, 0, 0));
+  g.add(box(r * 4, r * 2.6, r * 2.6, METAL, length - r * 2, 0, 0)); // muzzle brake
+  return g;
+}
+// An armoured steam locomotive: boiler with sand dome and funnel, a cab with windows, armour skirts over the wheels, a headlamp and cowcatcher, and a gun turret on top.
+registerModel('locomotive', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  for (const x of [-0.95, 0.95]) bogie(root, x);
+  root.add(box(3.0, 0.16, 1.36, DARK, 0, 0.47, 0)); // frame
+  buffers(root, 1.5, 0.47);
+  for (const z of [-0.68, 0.68]) root.add(box(2.7, 0.34, 0.06, primary, 0.05, 0.36, z)); // armour skirts
+  const boiler = cylinder(0.5, 0.5, 2.0, 12, primary, 0.35, 1.05, 0);
+  boiler.rotation.z = Math.PI / 2;
+  root.add(boiler);
+  for (const x of [-0.2, 0.55, 1.2]) {
+    const ring = cylinder(0.53, 0.53, 0.08, 12, DARK, x, 1.05, 0); // boiler bands
+    ring.rotation.z = Math.PI / 2;
+    root.add(ring);
+  }
+  const face = cylinder(0.44, 0.44, 0.08, 12, DARK, 1.37, 1.05, 0); // smokebox door
+  face.rotation.z = Math.PI / 2;
+  root.add(face);
+  root.add(glowBox(0.06, 0.16, 0.2, 0xffe9a8).translateX(1.42).translateY(1.6)); // headlamp
+  root.add(box(0.14, 0.14, 0.26, DARK, 1.36, 1.6, 0)); // its housing
+  root.add(cylinder(0.14, 0.18, 0.5, 8, DARK, 1.05, 1.75, 0)); // funnel
+  root.add(cylinder(0.2, 0.2, 0.06, 8, DARK, 1.05, 2.02, 0)); // its lip
+  root.add(cylinder(0.12, 0.16, 0.24, 8, secondary, 0.3, 1.6, 0)); // sand dome
+  root.add(box(1.0, 1.15, 1.34, primary, -0.98, 1.12, 0)); // cab
+  root.add(box(1.1, 0.08, 1.46, secondary, -1.0, 1.73, 0)); // cab roof
+  for (const z of [-0.68, 0.68]) root.add(box(0.36, 0.24, 0.02, GLASS, -0.85, 1.42, z)); // cab windows
+  // Cowcatcher: a wedge of bars at the front.
+  for (const z of [-0.4, -0.13, 0.13, 0.4]) {
+    const bar = box(0.42, 0.06, 0.06, METAL, 1.68, 0.22, z);
+    bar.rotation.z = -0.5;
+    root.add(bar);
+  }
+  root.add(box(0.1, 0.24, 1.1, METAL, 1.54, 0.3, 0)); // its beam, under the buffers
+  const turret = new THREE.Group();
+  turret.position.set(-1.0, 1.77, 0); // on the cab roof, its gun over the boiler
+  turret.add(box(0.8, 0.36, 0.82, secondary, 0, 0.18, 0));
+  turret.add(box(0.5, 0.1, 0.6, primary, -0.1, 0.4, 0)); // hatch
+  const barrel = railBarrel('locomotive', turret, 0.8, 0.065);
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('locomotive', root, turret, [barrel]) });
+});
+// A gun car: an armoured box with a twin-cannon turret, its guns pitching.
+registerModel('gunCar', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  railCar(root, primary, secondary, 3.0, 0.7);
+  for (const x of [-0.9, 0.9]) root.add(box(0.5, 0.18, 0.5, DARK, x, 1.36, 0)); // vents
+  const turret = new THREE.Group();
+  turret.position.set(0, 1.3, 0);
+  turret.add(box(1.1, 0.42, 0.95, secondary, 0, 0.21, 0));
+  turret.add(box(0.3, 0.14, 0.3, primary, -0.25, 0.48, 0.2)); // cupola
+  const barrels = barrelPivot('gunCar', turret);
+  barrels.add(box(0.3, 0.28, 0.6, DARK, 0.05, 0, 0)); // mantlet
+  for (const z of [-0.17, 0.17]) {
+    barrels.add(box(0.85, 0.1, 0.1, DARK, 0.5, 0, z));
+    barrels.add(box(0.16, 0.14, 0.14, METAL, 0.88, 0, z));
+  }
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('gunCar', root, turret, [barrels]) });
+});
+// A flak car: a low open wagon with a quad-cannon mount on a ring, its guns pitching up at aircraft.
+registerModel('flakCar', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  railCar(root, primary, DARK, 3.0, 0.65);
+  root.add(cylinder(0.6, 0.6, 0.08, 12, METAL, 0, 1.24, 0)); // turret ring
+  const turret = new THREE.Group();
+  turret.position.set(0, 1.25, 0);
+  turret.add(box(0.8, 0.3, 0.85, secondary, 0, 0.15, 0));
+  for (const z of [-0.45, 0.45]) turret.add(box(0.5, 0.36, 0.06, secondary, -0.05, 0.4, z)); // gun shields
+  const guns = barrelPivot('flakCar', turret);
+  guns.add(box(0.36, 0.22, 0.5, DARK, 0.05, 0, 0)); // cradle
+  for (const z of [-0.18, 0.18]) for (const y of [-0.06, 0.06]) guns.add(box(0.65, 0.06, 0.06, DARK, 0.5, y, z));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('flakCar', root, turret, [guns]) });
+});
+// A troop car: a long armoured box with firing slits, side doors and a machine-gun cupola.
+registerModel('troopCar', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  railCar(root, primary, secondary, 3.0, 0.75);
+  for (const z of [-0.71, 0.71]) {
+    root.add(box(1.6, 0.12, 0.04, DARK, -0.2, 1.05, z)); // firing slits
+    root.add(box(0.5, 0.55, 0.04, secondary, 0.95, 0.85, z)); // side door
+  }
+  const turret = carTurret([0.9, 1.35, 0], [0.4, 0.3, 0.4], DARK);
+  turret.add(box(0.3, 0.06, 0.06, METAL, 0.3, 0.15, 0));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('troopCar', root, turret) });
+});
+// An artillery car: a flat wagon with stabiliser jacks, an ammunition locker, and a howitzer on a turntable that pitches up for range.
+registerModel('artilleryCar', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  for (const x of [-0.96, 0.96]) bogie(root, x);
+  root.add(box(3.0, 0.25, 1.4, primary, 0, 0.5, 0)); // flat bed
+  buffers(root, 1.5, 0.5);
+  for (const x of [-1.25, 1.25]) {
+    for (const z of [-0.78, 0.78]) {
+      root.add(box(0.14, 0.1, 0.2, DARK, x, 0.55, z)); // jack arm
+      root.add(box(0.1, 0.5, 0.1, METAL, x, 0.3, z + Math.sign(z) * 0.1)); // jack leg, down to the bed
+    }
+  }
+  root.add(box(0.5, 0.35, 1.1, secondary, -1.15, 0.79, 0)); // ammunition locker
+  root.add(cylinder(0.62, 0.62, 0.08, 12, METAL, 0.1, 0.66, 0)); // turntable
+  const turret = new THREE.Group();
+  turret.position.set(0.1, 0.7, 0);
+  turret.add(box(1.1, 0.26, 1.0, secondary, 0, 0.13, 0));
+  for (const z of [-0.42, 0.42]) turret.add(box(0.7, 0.5, 0.08, secondary, 0.1, 0.45, z)); // trunnion cheeks
+  turret.add(box(0.12, 0.12, 0.84, METAL, 0.3, 0.5, 0)); // trunnion axle, between the cheeks
+  const barrel = railBarrel('artilleryCar', turret, 1.5, 0.09);
+  for (const z of [-0.12, 0.12]) barrel.add(box(0.7, 0.08, 0.08, METAL, 0.4, 0.16, z)); // recoil cylinders
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('artilleryCar', root, turret, [barrel]) });
+});
+// The railway gun: a great gun on a long carriage over four bogies, with outrigger legs and a crane, the barrel lifting high for its longest shots.
+registerModel('railwayGun', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  for (const x of [-1.5, -0.5, 0.5, 1.5]) bogie(root, x, 0.4);
+  root.add(box(4.2, 0.5, 1.5, primary, 0, 0.62, 0)); // the gun's carriage
+  buffers(root, 2.1, 0.55);
+  for (const z of [-0.8, 0.8]) root.add(box(3.8, 0.14, 0.12, DARK, 0, 0.79, z)); // girders
+  for (const x of [-1.6, 1.6]) {
+    for (const z of [-1, 1]) {
+      // An arm out from the carriage's corner to a leg on a foot.
+      const arm = box(0.75, 0.12, 0.14, DARK, Math.sign(x) * 1.625, 0.55, z * 0.975);
+      arm.rotation.y = (-Math.sign(x) * z * Math.PI) / 4;
+      root.add(arm);
+      root.add(box(0.3, 0.06, 0.3, METAL, Math.sign(x) * 1.85, 0.05, z * 1.2)); // foot
+      root.add(box(0.08, 0.5, 0.08, METAL, Math.sign(x) * 1.85, 0.3, z * 1.2)); // leg
+    }
+  }
+  const turret = new THREE.Group();
+  turret.position.set(-0.4, 0.87, 0);
+  turret.add(box(1.8, 0.6, 1.36, secondary, 0, 0.3, 0)); // gun house
+  turret.add(box(1.2, 0.12, 1.1, primary, -0.2, 0.66, 0)); // its roof
+  turret.add(box(0.6, 0.5, 0.5, DARK, -1.0, 0.45, 0)); // breech housing at the back
+  for (const z of [-0.5, 0.5]) turret.add(box(0.9, 0.7, 0.1, secondary, 0.95, 0.55, z)); // trunnion cheeks
+  turret.add(box(0.2, 0.2, 1.0, METAL, 1.0, 0.55, 0)); // trunnion axle, between the cheeks
+  const barrel = railBarrel('railwayGun', turret, 3.0, 0.16);
+  for (const z of [-0.2, 0.2]) barrel.add(box(1.2, 0.1, 0.1, METAL, 0.7, 0.2, z)); // recoil cylinders
+  barrel.add(box(0.12, 0.4, 0.4, METAL, 1.5, 0, 0)); // barrel band
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('railwayGun', root, turret, [barrel]) });
+});
+// The tender: the railway gun's coal and crew wagon, with a hopper, a water tank, a funnel and a twin machine gun on the cab.
+registerModel('tender', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  railCar(root, primary, secondary, 3.0, 0.9);
+  root.add(box(0.9, 0.3, 1.2, 0x2a2a2a, 0.55, 1.5, 0)); // coal heaped in the hopper
+  const tank = cylinder(0.3, 0.3, 1.0, 10, secondary, -0.3, 1.75, 0); // water tank
+  tank.rotation.z = Math.PI / 2;
+  root.add(tank);
+  root.add(box(0.8, 0.3, 0.3, DARK, -0.3, 1.5, 0)); // its cradle
+  root.add(cylinder(0.14, 0.18, 0.4, 8, DARK, 1.1, 1.65, 0.4)); // funnel
+  const turret = carTurret([-1.15, 1.45, 0], [0.5, 0.3, 0.5], DARK);
+  for (const z of [-0.12, 0.12]) turret.add(box(0.3, 0.05, 0.05, METAL, 0.25, 0.12, z));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('tender', root, turret) });
+});
+
 // Corsair: a flatbed with a big harpoon gun on a swivel and a cable drum behind it.
 // A heavy six-wheeled truck built to hold what it hits: an armoured cab behind a ram, a big
 // winch drum, stabiliser legs at the back, and the harpoon gun on a shielded mount.

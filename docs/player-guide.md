@@ -143,7 +143,8 @@ there first, and fire slowly knocks them down.
   for it, one train a side, and another a minute after it's lost. The train
   runs only on the track and takes no orders: it heads for the enemy nearest
   the line, stops to fight whatever's in range with its twin gun, and turns
-  back at the ends and short of another train.
+  back at the ends and short of another train (Railhead's trains on it
+  too).
 - *Tidal flats:* a sand bar across narrow water in no-man's land (two on a
   big map), under the sea as the map is made. Fifty seconds in, the tide
   goes out and uncovers it: a way across for foot, tracks and wheels (heavy
@@ -506,6 +507,75 @@ A map style re-roll gives most maps a trait or two (the link key is
     see-through. Its factory turns out ghost tanks in place of plain ones,
     and strike jets in place of scout copters. Super unit: the Eclipse, a
     walker breathing out haze over the army that walks with it.
+  - *Railhead:* trains on track laid in the battle (`game/railhead.ts`), in
+    Copper Combine colours. Its **rail yard** plans up to three lines, on
+    the route tracked vehicles would take, all starting from its **spur**,
+    a straight track laid from the start across the front of the yard and
+    the mech bay beside it, that can't be broken (trains come out onto it
+    in front of the building that made them, and change lines on it): one into the nearest enemy
+    base and branches to the nearest outposts its side doesn't hold that
+    no line passes within 8 units of already. A branch whose way runs
+    along a planned line shares that line's track and forks off it where
+    the two part (by 40% of the way at the latest, so there's more than one
+    track where the fighting is), rather than laying a second track beside it. Track
+    bends round corners, and each length lies along the ground under it,
+    end to end with the next. It keeps three track layers (free trucks,
+    replaced 25 seconds after one is lost). Nothing is laid at the start:
+    the layers lay the lines a 2.5-unit length at a time (1.6 seconds
+    each), each on the line with least track that it can work on, never
+    two on the same length (a second layer on a line lays the next one
+    along). A line whose next length has enemies within 13 units is left alone
+    unless one of the side's trains stands within 20 of it to cover the
+    layers. The yard turns out **war trains** (a gun locomotive pulling a
+    gun car, a troop car and a flak car) and **artillery trains** (a
+    locomotive and two artillery cars, whose howitzers lift higher the
+    further they fire), 2.5 vehicle slots each, three
+    trains at most (the railway gun aside). A train goes on the line with
+    fewest trains once there's track for it and room, then runs out to the
+    railhead (the end of the track or the first break) or up behind the
+    train ahead, stopping to fight whatever any of its cars has in its
+    sights. Below 40% health (front and cars together) it backs down the
+    line to the yard and mends there (1.5% a second, not while enemies are
+    within 13), and goes out again at
+    90%. A train that has stood at the end of its way for 20 seconds with
+    nothing to shoot goes back to the yard and out along another line
+    (or changes onto it where the two share track, if it's on that part),
+    easing across at the yard rather than jumping; new trains roll out of
+    the yard onto the line the same way.
+    Trains behind one coming back back up to let it by (or, at the yard,
+    move over to another line); trains on lines that share track keep
+    clear of each other on the shared part. A troop car lets off a squad of four
+    riflemen every 45 seconds while its train stands at the railhead.
+    Its network grows as the battle goes: once no line leads to a side
+    still in the battle, a new line forks off its track where it comes
+    nearest the nearest enemy base left and runs on there past the beaten
+    side's ground, and a line whose railhead has got no further for 90 seconds
+    gets a flank line, forking off halfway back and going round (kept 14
+    units clear of where it's held) to the same place (two flank lines a
+    yard at most, none round a flank line), at most six lines a yard
+    (lines toward beaten sides don't count against either) besides those
+    to enemies still in the battle (a side always gets a
+    line to every enemy left: if no way forks off the network near the
+    base, it tries further along, then straight from the yard). Routes keep
+    2 units clear of buildings where they can, and never lay track touching
+    one. Lines to a beaten side's base are laid no further.
+    Shells and blasts bursting on enemy track wear it down, and a length
+    that's worn through is gone: trains stop at the break and the layers
+    go back to lay it again. Its engineers build nothing on track it has
+    planned (nor do its allies'), and a line doesn't round a corner through
+    a building; an enemy wall built across the line is a break too, which
+    trains stop short of and shoot, and the layers wait till it's down.
+    On a map with a rail line, a line runs onto the railway and along it
+    where that's no more than 1.3 times as long as a way of its own (and
+    rides 15 units of it at least): those lengths are there from the
+    start and can't be broken, and trains on them stop short of any other
+    train there, the railway's own armoured train included. Its track is
+    the same sleepers, rails and gauge as the railway's, and lies over
+    town roads the same way.
+    When a locomotive is destroyed its cars stay
+    where they are and fight on. Tanks, flak tanks and scouts come from the
+    factory. Super unit: the railway gun, a great gun (44 range) on the
+    track, pushed by its own locomotive, its barrel lifting for range.
   - *Myriad:* segmented creatures (`game/segments.ts`, `game/myriad.ts`),
     in Umber Hegemony colours. A myriad is a head and a line of segments
     that hang one behind another and swing round after it, never bending

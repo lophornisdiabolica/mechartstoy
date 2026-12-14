@@ -1,3 +1,4 @@
+import type { Tracks } from './railhead';
 import type { SideMods } from './overrides';
 import type { AbilityTimers } from './readiness';
 import type { Pools, WithdrawReason } from './pools';
@@ -52,6 +53,9 @@ export type GameEvents = {
   hooked: { x: number; y: number; z: number };
   /** A junkyard welded a towed-in hulk back into a fighting vehicle, `entity` (see salvage.ts). */
   welded: { entity: Entity; x: number; y: number; z: number; faction: number };
+  /** A piece of Railhead track was laid, or worn through (see railhead.ts). */
+  trackLaid: { x: number; z: number; faction: number };
+  trackBroken: { x: number; z: number; faction: number };
   /** A myriad lay down across the water as a bridge, or got up again (`up`; see myriad.ts). */
   bodyBridge: { x: number; z: number; faction: number; up: boolean };
   shotDown: { entity: Entity; faction: number; fx: number; fy: number; fz: number; x: number; y: number; z: number; kind: ProjectileKind };
@@ -268,6 +272,8 @@ export interface SimContext {
   towns: Towns;
   /** The map's own bridges' wear, and those that have fallen (see bridges.ts). */
   bridges: BridgeWear;
+  /** Railhead's laid track (see railhead.ts). */
+  tracks: Tracks;
   /** The tide over the Tidal flats trait's sand bars, or null without them (see tides.ts). */
   tidal: Tide | null;
   /** The Dam trait's valley and its flood, or null without one (see flood.ts). */

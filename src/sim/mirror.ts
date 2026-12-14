@@ -64,6 +64,8 @@ const EVENT_TYPES: Record<keyof GameEvents, true> = {
   cable: true,
   boarded: true,
   bodyBridge: true,
+  trackLaid: true,
+  trackBroken: true,
   hooked: true,
   welded: true,
   struck: true,

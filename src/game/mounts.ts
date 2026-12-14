@@ -150,6 +150,16 @@ export const MOUNTS: Record<string, Mount> = {
   carapaceSegment: { turret: [0, 0, 0], muzzles: [[0.6175, 0.915, 0]], hull: true },
   carapaceMid: { turret: [0, 0, 0], muzzles: [[0.5525, 0.835, 0]], hull: true },
   carapaceTail: { turret: [0, 0, 0], muzzles: [[0.4875, 0.735, 0]], hull: true },
+  // Railhead: turrets on the train cars (guns fixed in them, see render/models/units.ts), and the layer's cab gun.
+  trackLayer: { turret: [0, 0, 0], muzzles: [[1.15, 1.25, 0]], hull: true },
+  locomotive: { turret: [-1.0, 1.77, 0], pivot: [0.4, 0.2, 0], muzzles: [[0.8, 0, 0]], elev: GUN },
+  gunCar: { turret: [0, 1.3, 0], pivot: [0.45, 0.22, 0], muzzles: pair(0.96, 0, 0.17), elev: GUN },
+  flakCar: { turret: [0, 1.25, 0], pivot: [0.3, 0.3, 0], muzzles: [...pair(0.825, 0.06, 0.18), ...pair(0.825, -0.06, 0.18)], elev: AA, rest: 0.45 },
+  troopCar: { turret: [0.9, 1.35, 0], muzzles: [[0.45, 0.15, 0]] },
+  // Rail guns lift their barrels for range, as a howitzer does (see lineOfFire.ts elevationFor).
+  artilleryCar: { turret: [0.1, 0.7, 0], pivot: [0.3, 0.5, 0], muzzles: [[1.5, 0, 0]], elev: [0, 1.0], rest: 0.3 },
+  railwayGun: { turret: [-0.4, 0.87, 0], pivot: [1.0, 0.55, 0], muzzles: [[3.0, 0, 0]], elev: [0, 1.0], rest: 0.2 },
+  tender: { turret: [-1.15, 1.45, 0], muzzles: pair(0.4, 0.12, 0.12) },
   skitterTank: { turret: [-0.075, 0.915, 0], pivot: [0.2625, 0.15, 0], muzzles: [[0.75, 0, 0]], elev: GUN },
   // Corsair.
   harpoonTruck: { turret: [-0.55, 1.2, 0], pivot: [0, 0.32, 0], muzzles: [[1.2, 0, 0]], elev: GUN },

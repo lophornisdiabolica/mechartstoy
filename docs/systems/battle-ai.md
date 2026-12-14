@@ -50,6 +50,15 @@ reads the battle, so its decisions take effect next tick.
   and on gentle ground (rise over run 0.5 at most, under it, where it's
   going round to, and on the way: `sweeps` in `game/systems/ai.ts`).
   Otherwise it stands and fights like anything else.
+  Railhead's trains and track layers have none: `railhead.ts` drives them
+  along the line. When the offensive counts whether a team fields enough of
+  its army to attack, segments don't count as units (they go with their
+  front). Trains are never on an attack's roster (they can't leave their
+  track), but they push up their line anyway, so they count toward
+  whether the team is ready: their strength, and as many units as the cap
+  room they take.
+  Engineers put up nothing on track their side or an ally has planned
+  (`Tracks.crosses`, checked in `engineers.ts` buildAt).
 - **When to attack** (`game/offensive.ts`). With the default *readiness*
   timing, each team masses at home until it fields at least 70% of its unit
   cap and its army outweighs the defence at the enemy base (units and

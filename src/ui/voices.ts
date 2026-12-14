@@ -235,6 +235,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Wrap round that {unit}.', 'Crush the {unit} in the coils.'],
     lost: ['The {unit} has lost its last segment.', 'The {unit} is gone. The pit breeds more.'],
   },
+  railhead: {
+    attack: ['All trains, forward to {enemy}.', 'Lay the line to {enemy}.'],
+    regroup: ['Hold at the railhead.', 'Back to the yard and couple up.'],
+    defend: ['They are at the yard! Stop them!', 'Defend the yard, or the line is lost.'],
+    took: ['{where} is on the line now.', 'Took {where}. Run the track through.'],
+    hunt: ['Shell that {unit} off the track.', 'Bring the guns round on the {unit}.'],
+    lost: ['The {unit} is off the rails.', 'We lost the {unit}. Send another down the line.'],
+  },
   lumen: {
     attack: ['Focus on {enemy}.', 'Bring the light to {enemy}.'],
     regroup: ['Dim the beams. Fall back to the array.', 'Withdraw under the halo.'],
