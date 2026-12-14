@@ -2194,7 +2194,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 3,
     // A pair of little guns on each segment's back: good against infantry, a scratch on armour.
-    weapon: weapon({ name: 'Segment guns', range: 11, damage: 7, cooldown: 1.2, burst: 2, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 0.9 }),
+    weapon: weapon({ name: 'Segment machine gun', range: 11, damage: 7, cooldown: 1.2, burst: 2, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 1.4 }),
     capCost: 0,
     wreckTime: 6,
     siege: false,
@@ -2261,7 +2261,7 @@ export const UNIT_DEFS = {
     // It's turned by the piece in front (game/segments.ts): its guns turn on their own.
     turret: true,
     turretTurnRate: 2,
-    weapon: weapon({ name: 'Flank guns', range: 13, damage: 9, cooldown: 1.4, burst: 3, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 1.5, targets: 'both' }),
+    weapon: weapon({ name: 'Twin flank cannons', range: 13, damage: 9, cooldown: 1.4, burst: 3, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 2.6, targets: 'both' }),
     capCost: 0,
     wreckTime: 10,
     siege: false,
