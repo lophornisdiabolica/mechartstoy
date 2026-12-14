@@ -46,7 +46,10 @@ reads the battle, so its decisions take effect next tick.
   (same squad, so the same orders). A unit with `UnitDef.circles` (the
   Myriad, the Worm King) doesn't stop at range in a fight but
   circles its target like an aircraft, so its body sweeps round and every
-  segment's guns bear.
+  segment's guns bear; but only while it has half its segments or more,
+  and on gentle ground (rise over run 0.5 at most, under it, where it's
+  going round to, and on the way: `sweeps` in `game/systems/ai.ts`).
+  Otherwise it stands and fights like anything else.
 - **When to attack** (`game/offensive.ts`). With the default *readiness*
   timing, each team masses at home until it fields at least 70% of its unit
   cap and its army outweighs the defence at the enemy base (units and

@@ -1,5 +1,5 @@
 import { Entity, System, World } from '../../core/ecs';
-import { Ai, Ammo, Armed, Boarder, Cargo, Salvager, Magazine, Building, Construction, FallingBack, Faction, GroundFollow, Guard, Health, Leaving, Mover, Nomad, Rearguard, Targetable, Transform, Unit } from '../components';
+import { Ai, Ammo, Armed, Boarder, Cargo, Chain, Salvager, Magazine, Building, Construction, FallingBack, Faction, GroundFollow, Guard, Health, Leaving, Mover, Nomad, Rearguard, Targetable, Transform, Unit } from '../components';
 import { SimContext } from '../context';
 import { CAPTURE_RADIUS, Outpost } from '../outposts';
 import { objectiveIn } from '../spawn';
@@ -39,6 +39,8 @@ const SUPPORT_TRAIL = 4;
 const ESCORT_CLEAR = 6;
 /** How far ahead round its circle an aircraft fighting something aims, radians. */
 const ORBIT_STEP = 0.7;
+/** How steep (rise over run) the ground under a long creature, where it's sweeping to, and the way there may be for it to sweep round (see sweeps). */
+const SWEEP_SLOPE = 0.5;
 /** How far a desperate unit looks for an enemy to drive at (see UnitDef.desperate). */
 const CHARGE_RANGE = 30;
 /** Seconds between an artillery or support unit's looks around (see Ai.roleCheckAt). */
@@ -362,8 +364,12 @@ export function aiSystem(ctx: SimContext): System {
               // with guns down its body (UnitDef.circles), sweeping round so every segment's guns bear.
               const a = D.atan2(t.z - tt.z, t.x - tt.x) + ORBIT_STEP;
               const r = Math.max(2, reach * 0.6);
-              mover.targetX = tt.x + D.cos(a) * r;
-              mover.targetZ = tt.z + D.sin(a) * r;
+              const ox = tt.x + D.cos(a) * r;
+              const oz = tt.z + D.sin(a) * r;
+              if (MOVE_RULES[mover.move].flies || sweeps(world, ctx, e, mover.move, t, ox, oz)) {
+                mover.targetX = ox;
+                mover.targetZ = oz;
+              } else mover.targetX = mover.targetZ = null;
             } else {
               mover.targetX = mover.targetZ = null;
             }
@@ -932,4 +938,22 @@ function moveTo(mover: Mover, t: Transform, x: number, z: number, faceX: number,
   const close = D.hypot(x - t.x, z - t.z) < (mover.targetX === null ? slack : 2.5);
   mover.targetX = close ? null : x;
   mover.targetZ = close ? null : z;
+}
+
+/**
+ * Whether a long creature (UnitDef.circles) sweeps round what it's fighting
+ * to the spot (ox, oz) on its circle, or stands and fights like anything
+ * else: only while it has at least half its segments (a short one has few
+ * guns down its body to bring to bear, and only wheels about), and only on
+ * gentle ground it can stand on there, so it doesn't writhe up and down a
+ * slope with its body folding behind it.
+ */
+function sweeps(world: World, ctx: SimContext, e: Entity, move: MoveClass, t: { x: number; z: number }, ox: number, oz: number): boolean {
+  const def = world.get(e, Unit)?.def;
+  const segs = world.get(e, Chain)?.segs.length ?? 0;
+  if (!def?.chain || segs * 2 < (def.chain.count ?? 0)) return false;
+  const f = ctx.field;
+  if (f.slopeAt(t.x, t.z) > SWEEP_SLOPE || f.slopeAt(ox, oz) > SWEEP_SLOPE) return false;
+  if (Math.abs(f.heightAt(ox, oz) - f.heightAt(t.x, t.z)) > SWEEP_SLOPE * D.hypot(ox - t.x, oz - t.z)) return false;
+  return ctx.navs.for(move).fitsAt(ox, oz, 1);
 }

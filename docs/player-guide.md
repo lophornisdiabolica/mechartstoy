@@ -522,7 +522,9 @@ A map style re-roll gives most maps a trait or two (the link key is
     tech, not part of the doctrine.) Its myriads are few and strong: six
     segments, a heavy cannon in the head, 2.5 vehicle slots; they wade any
     water slowly. Myriads and the Worm King circle what they fight instead
-    of stopping at range, so the whole body sweeps round and fires. The **Carapace** is a
+    of stopping at range, so the whole body sweeps round and fires (on
+    gentle ground, and while they have half their segments or more; on a
+    steep slope, or cut short, they stand and fight). The **Carapace** is a
     trilobite: a broad armoured shield of a head that rams in and crushes
     what it meets (melee), and three plates narrowing to the tail, which
     take the head's hits first. The **Skitter Tank** is a battle tank's
