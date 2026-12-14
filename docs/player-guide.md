@@ -538,7 +538,7 @@ A map style re-roll gives most maps a trait or two (the link key is
     creature turns whole, segments and all. Its factory builds Skitter
     Tanks, myriads, Carapaces, flak tanks and scouts, and its **brood pit**
     turns out myriads and Carapaces. Super unit: the Worm King, eight armoured segments long,
-    with a maw cannon in its head and flank guns that also reach aircraft.
+    with a maw cannon in its head and a twin cannon turret on each segment that also reaches aircraft.
   - *Patchwork:* salvage (`game/salvage.ts`), in Rust Commune colours.
     Salvage trucks look for vehicle hulks within 26 units, anyone's (not
     super units' or aircraft's), drive out, hook one on a tow rope (drawn

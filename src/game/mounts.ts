@@ -142,10 +142,10 @@ export const MOUNTS: Record<string, Mount> = {
   'chimera#rockets': { turret: [-0.3, 3.0, -1.45], muzzles: pair(0.61, 0.4, 0.22), salvo: 'alternate' },
   // Myriad: guns on the plates of the head and each segment (the hull: segments don't turn on themselves).
   myriadHead: { turret: [0, 0, 0], muzzles: [[1.05, 0.957, 0]], hull: true },
-  myriadSegment: { turret: [0, 0, 0], muzzles: pair(0.35, 1.17, 0.2), hull: true },
+  myriadSegment: { turret: [0, 1.34, 0], pivot: [0.1, 0.07, 0], muzzles: [[0.42, 0, 0]], elev: GUN },
   myriadMortar: { turret: [0, 0, 0], muzzles: [[0.2505, 1.5355, 0]], hull: true },
   wormKingHead: { turret: [0, 0, 0], muzzles: [[1.7, 1.526, 0]], hull: true },
-  wormSegment: { turret: [0, 0, 0], muzzles: pair(0.4, 1.84, 0.6), hull: true },
+  wormSegment: { turret: [0, 2.3, 0], pivot: [0.3, 0.32, 0], muzzles: pair(0.95, 0, 0.15), elev: GUN },
   carapaceHead: { turret: [0, 0, 0], muzzles: [[1.42, 0.65, 0]], hull: true },
   carapaceSegment: { turret: [0, 0, 0], muzzles: [[0.6175, 0.915, 0]], hull: true },
   carapaceMid: { turret: [0, 0, 0], muzzles: [[0.5525, 0.835, 0]], hull: true },
