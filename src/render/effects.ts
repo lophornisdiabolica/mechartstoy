@@ -201,6 +201,7 @@ export class Effects {
     events.on('struck', (e) => this.blow(e));
     events.on('shatter', (e) => this.shatter(e.x, e.y, e.z));
     events.on('cable', (e) => this.cable(e.fx, e.fy, e.fz, e.x, e.y, e.z));
+    events.on('arc', (e) => this.arc(e.x, e.y, e.z));
     events.on('boarded', (e) => this.hacked(e.x, e.y, e.z, false));
     events.on('hooked', (e) => this.dust(e.x, e.y, e.z, 0.8, 3));
     events.on('welded', (e) => this.welded(e.x, e.y, e.z));
@@ -402,6 +403,11 @@ export class Effects {
       const sag = Math.sin(k * Math.PI) * 0.4;
       this.smoke.spawn({ x: fx + (x - fx) * k, y: fy + (y - fy) * k - sag, z: fz + (z - fz) * k, life: 0.3, size: 0.09, endSize: 0.09, color: 0x2a2620, endColor: 0x2a2620 });
     }
+  }
+
+  /** Where an electric bolt lands (see game/tempest.ts): a flash; the bolt itself is drawn by bolts.ts. */
+  private arc(x: number, y: number, z: number): void {
+    this.flashes.spawn({ x, y, z, life: 0.3, size: 0.6, endSize: 1.1, color: 0xb8e8ff, endColor: 0x000000 });
   }
 
   /** Point defence (see game/pointDefence.ts): a flick of light from the defender to the shell, and a small puff where the shell was. */

@@ -164,7 +164,7 @@ export function spawnUnit(world: World, ctx: SimContext, def: UnitDef, faction: 
     faceZ: null,
     move: def.move,
     nav: makeNavState(),
-    ...(def.fixedWing ? { cruise: true, loiterX: x, loiterZ: z } : {}),
+    ...(def.fixedWing || def.cruises ? { cruise: true, loiterX: x, loiterZ: z } : {}),
   });
   world.add(e, Health, { hp: def.hp, max: def.hp, armor: def.armor, lastHit: null, hurtAt: -Infinity });
   world.add(e, Collider, { radius: def.radius });

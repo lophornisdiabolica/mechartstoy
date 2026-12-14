@@ -1,4 +1,5 @@
 import { hitTaker } from '../segments';
+import { chainArcs } from '../tempest';
 import { woodland } from '../doctrines';
 import { Entity, System, World } from '../../core/ecs';
 import { Building, Shield, Collider, Faction, Health, Hit, Projectile, Targetable, Transform, Unit } from '../components';
@@ -132,6 +133,8 @@ export function projectileSystem(ctx: SimContext): System {
             if (w.hack) hack(world, ctx, p.target, p.faction, w.hack);
             else applyDamage(world, ctx, p.target, (shattered ? w.damage * w.shatter! : w.damage) * frontBlock(world, ctx, p.target, p, tt), by, w.pierce ?? 0);
             hit.add(p.target);
+            // An arc leaps on to the next enemy, and the next (see tempest.ts).
+            if (w.arcs) chainArcs(world, ctx, p.target, w, by, hit);
           }
         }
         // Vines leave a small patch of tangle where they land (see verdant.ts), on land.
@@ -158,6 +161,8 @@ export function projectileSystem(ctx: SimContext): System {
         }
         // Cryo shots lay frost where they land (see frost.ts), on land or water; not in the air.
         if (w.frost && p.ey < ctx.field.surfaceAt(p.ex, p.ez) + 2) ctx.frost.add(p.ex, p.ez, Math.max(1.6, w.splash), w.frost, p.faction);
+        // Water soaks the ground where it lands (see tempest.ts).
+        if (w.soaks && p.ey < ctx.field.surfaceAt(p.ex, p.ez) + 2) ctx.wet.add(p.ex, p.ez, Math.max(1.6, w.splash), w.soaks, p.faction);
         // Smoke shells lay a cloud where they land (see smoke.ts).
         if (w.smoke) ctx.smoke.add(p.ex, p.ez, Math.max(2, w.splash), w.smoke, p.faction);
         // Flame keeps burning where it lands (see fire.ts); not in the air, or on the water.

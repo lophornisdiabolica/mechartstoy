@@ -17,6 +17,7 @@ import { strike } from './melee';
 import { domeOver } from '../shields';
 import { hazeSpread } from '../smoke';
 import { presenting } from '../alternate';
+import { discharge } from '../tempest';
 
 /** How high above its mark an orbital strike starts. */
 const ORBIT_HEIGHT = 70;
@@ -71,6 +72,13 @@ function fire(world: World, ctx: SimContext, e: Entity, armed: Armed, target: En
   const index = armed.shot++;
   const muzzle = weaponMuzzle(world, e, armed, armed.aim, armed.elev, index, ctx);
   const { x: sx, y: sy, z: sz } = muzzle;
+  // A capacitor lets go at everything round it at once (see tempest.ts).
+  if (w.discharge) {
+    const t = world.req(e, Transform);
+    discharge(world, ctx, t.x, t.z, muzzle, w, { source: world.get(e, Unit)?.def.id ?? 'unknown', faction, weapon: w.name }, at ? null : target);
+    ctx.events.emit('fired', { entity: e, x: sx, y: sy, z: sz, heading: armed.aim, climb: 0, kind: w.projectile });
+    return;
+  }
 
   const targetRadius = at ? 0.5 : (world.get(target, Collider)?.radius ?? 0.5);
   const dist = D.hypot(tt.x - sx, tt.z - sz);
@@ -140,6 +148,8 @@ function fire(world: World, ctx: SimContext, e: Entity, armed: Armed, target: En
   // The flash and smoke go the way the barrel points.
   const dir = mount ? barrelDirection(mount, hullPose(world, e), armed.aim, armed.elev) : { heading: armed.aim, climb: 0 };
   ctx.events.emit('fired', { entity: e, x: sx, y: sy, z: sz, heading: dir.heading, climb: dir.climb, kind: w.projectile });
+  // An electric weapon's bolt, drawn whole from the muzzle to where it lands for a moment (see render/bolts.ts).
+  if (w.arcs) ctx.events.emit('arc', { fx: sx, fy: sy, fz: sz, x: ex, y: ey, z: ez, main: true });
 }
 
 /**

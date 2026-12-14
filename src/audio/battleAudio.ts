@@ -172,6 +172,8 @@ export class BattleAudio {
     });
     // Point defence burning a shell out of the air (see game/pointDefence.ts): a zap, not a blast.
     on('shotDown', (e) => this.cue('zap', 'cannons', e.x, e.z, 0.5));
+    // A Tempest arc leaping to the next enemy (see game/tempest.ts): a short crackle.
+    on('arc', (e) => this.cue('zap', 'cannons', e.x, e.z, 0.45));
     on('hacked', (e) => this.cue('glitch', 'cannons', e.x, e.z, e.back ? 0.6 : 1));
     on('shieldHit', (e) => this.cue('shieldHit', 'cannons', e.x, e.z, 1));
     on('shieldDown', (e) => this.cue('collapse', 'explosions', e.x, e.z, 0.7));

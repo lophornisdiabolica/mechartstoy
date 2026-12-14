@@ -125,7 +125,7 @@ const DUMP_OUT = 0.3;
 
 /** A field tower of any doctrine's kind (Rime's frost tower too): they share the tower count. */
 function isFieldTower(id: string): boolean {
-  return id === 'fieldTower' || id === 'frostTower';
+  return id === 'fieldTower' || id === 'frostTower' || id === 'arcPylon';
 }
 
 /**
@@ -774,8 +774,8 @@ export class Engineers {
       if (doctrine === 'legion') out.push(...this.earthworkJobs(world, ctx, side, site));
       // A field tower just behind the middle of the line (further back behind a trench, clear of it).
       const back = doctrine === 'legion' ? LEGION_TOWER_BACK : TOWER_BACK;
-      // Rime's have a frost mortar on the roof.
-      const tower = doctrine === 'rime' ? ctx.buildings.frostTower : ctx.buildings.fieldTower;
+      // Rime's have a frost mortar on the roof; Tempest's are arc pylons.
+      const tower = doctrine === 'rime' ? ctx.buildings.frostTower : doctrine === 'tempest' ? ctx.buildings.arcPylon : ctx.buildings.fieldTower;
       add(this.buildAt(world, ctx, side, tower, site.x - site.dx * back, site.z - site.dz * back, heading, site.dx, site.dz));
       // Bastion: a comms array behind lines out at the front.
       if (doctrine === 'bastion' && site.kind !== 'rally') {

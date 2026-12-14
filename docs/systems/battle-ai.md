@@ -39,6 +39,10 @@ reads the battle, so its decisions take effect next tick.
   boarders are fighting aboard, `targeting.ts`), and a salvage truck with
   a hulk picked out drives to it, then tows it to its junkyard
   (`salvage.ts`).
+  A flier that keeps with its army (`UnitDef.keepsUp`, Tempest's
+  Thunderhead) goes after a target only while some of its team's ground
+  frontline is that near it; otherwise it flies over the nearest of them,
+  so it can't drift off alone to circle the enemy base.
   They fight only what they pass. A myriad lying across water as a body
   bridge has its AI put away until it gets up (`myriad.ts`), and a
   segmented unit's segments never have any (`segments.ts`); one broken
@@ -125,7 +129,8 @@ reads the battle, so its decisions take effect next tick.
   trains engineers (one every 40 seconds, up to the *Engineers* setting
   under Armies, 2 by default; 0 is off) when its Commander has work for
   them. They fortify with lines of wall segments, each with a field tower
-  (a guard tower; at most two per side) just behind it: across a choke
+  (a guard tower, Rime's with a frost mortar, Tempest's an arc pylon; at
+  most two per side) just behind it: across a choke
   point on the enemy's way in that suits the doctrine (a valley between
   steep slopes for Talon, a neck of land between waters for Tidewater;
   other doctrines only wall a choke close to home), in front of outposts

@@ -65,6 +65,7 @@ const EVENT_TYPES: Record<keyof GameEvents, true> = {
   boarded: true,
   bodyBridge: true,
   trackLaid: true,
+  arc: true,
   trackBroken: true,
   hooked: true,
   welded: true,
@@ -294,6 +295,8 @@ export class SimHost {
   private frostSent = 0;
   /** The tangle last sent (its version). */
   private tangleSent = 0;
+  /** The wet ground last sent (its version). */
+  private wetSent = 0;
   /** The wreckage last sent (its version). */
   private wreckageSent = 0;
   /** The smoke last sent (its version). */
@@ -516,6 +519,7 @@ export class SimHost {
         fire: ctx.fire.version !== this.fireSent ? ctx.fire.snapshot() : null,
         frost: ctx.frost.version !== this.frostSent ? ctx.frost.snapshot() : null,
         tangle: ctx.tangle.version !== this.tangleSent ? ctx.tangle.snapshot() : null,
+        wet: ctx.wet.version !== this.wetSent ? ctx.wet.snapshot() : null,
         wreckage: ctx.wreckage.version !== this.wreckageSent ? ctx.wreckage.snapshot() : null,
         smoke: ctx.smoke.version !== this.smokeSent ? ctx.smoke.snapshot() : null,
       }),
@@ -532,6 +536,7 @@ export class SimHost {
     this.fireSent = ctx.fire.version;
     this.frostSent = ctx.frost.version;
     this.tangleSent = ctx.tangle.version;
+    this.wetSent = ctx.wet.version;
     this.wreckageSent = ctx.wreckage.version;
     this.smokeSent = ctx.smoke.version;
     this.destroyed = [];
@@ -558,6 +563,7 @@ interface CtxState {
   fire: number[] | null;
   frost: number[] | null;
   tangle: number[] | null;
+  wet: number[] | null;
   wreckage: number[] | null;
   smoke: number[] | null;
 }
@@ -673,6 +679,7 @@ export class SimView {
     if (s.fire) ctx.fire.apply(s.fire);
     if (s.frost) ctx.frost.apply(s.frost);
     if (s.tangle) ctx.tangle.apply(s.tangle);
+    if (s.wet) ctx.wet.apply(s.wet);
     if (s.wreckage) ctx.wreckage.apply(s.wreckage);
     if (s.smoke) ctx.smoke.apply(s.smoke);
     if (frame.routes) this.routes = frame.routes;

@@ -38,7 +38,7 @@ export const LONG_COAST: CampaignMap = {
     {"id":"overseer","name":"The Silent Archive","color":15263968,"doctrine":"cipher","style":"cautious","standIn":"Overseer (boss)"},
     {"id":"firestorm","name":"Ember Syndicate","color":14711327,"doctrine":"firestorm","style":"aggressive"},
     {"id":"rime","name":"Celeste Dominion","color":11130598,"doctrine":"rime","style":"cautious"},
-    {"id":"tempest","name":"Electrum League","color":14207072,"doctrine":"rime","style":"balanced","standIn":"Tempest"},
+    {"id":"tempest","name":"Electrum League","color":14207072,"doctrine":"tempest","style":"balanced"},
     {"id":"verdant","name":"Moss Wardens","color":5929530,"doctrine":"verdant","style":"cautious"},
     {"id":"veil","name":"Obsidian Choir","color":3813194,"doctrine":"veil","style":"raider"},
     {"id":"maelstrom","name":"The Unbound","color":5925514,"doctrine":"rime","style":"aggressive","standIn":"Maelstrom (boss)"},

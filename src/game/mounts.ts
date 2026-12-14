@@ -150,6 +150,14 @@ export const MOUNTS: Record<string, Mount> = {
   carapaceSegment: { turret: [0, 0, 0], muzzles: [[0.6175, 0.915, 0]], hull: true },
   carapaceMid: { turret: [0, 0, 0], muzzles: [[0.5525, 0.835, 0]], hull: true },
   carapaceTail: { turret: [0, 0, 0], muzzles: [[0.4875, 0.735, 0]], hull: true },
+  // Tempest.
+  'bld:pylonWorks': { turret: [1.4, 4.0, 1.4], muzzles: [[0.35, 0.2, 0]] },
+  'bld:arcPylon': { turret: [0, 3.55, 0], muzzles: [[0.35, 0.2, 0]] },
+  arcTank: { turret: [-0.1, 0.83, 0], pivot: [0.35, 0.22, 0], muzzles: [[0.7, 0, 0]], elev: GUN },
+  capacitorSpider: { turret: [0, 1.95, 0], muzzles: pair(0.11, 0.68, 0.32) },
+  hoseTruck: { turret: [0.85, 1.25, 0], pivot: [0.15, 0.13, 0], muzzles: [[0.9, 0, 0]], elev: GUN },
+  'hoseTruck#hose': { turret: [-0.35, 1.47, 0], muzzles: [[0.575, 0.22, 0]] },
+  thunderhead: { turret: [0.8, 0.3, 0], muzzles: [[0.55, -0.15, 0]] },
   // Railhead: turrets on the train cars (guns fixed in them, see render/models/units.ts), and the layer's cab gun.
   trackLayer: { turret: [0, 0, 0], muzzles: [[1.15, 1.25, 0]], hull: true },
   locomotive: { turret: [-1.0, 1.77, 0], pivot: [0.4, 0.2, 0], muzzles: [[0.8, 0, 0]], elev: GUN },

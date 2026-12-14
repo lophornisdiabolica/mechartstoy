@@ -575,7 +575,7 @@ const TROOPER_H = 12;
 
 /** Pixel-art soldier, two walk frames side by side. Coloured per faction. */
 /** What an infantry sprite carries: a rifle, an AT launcher on the shoulder, a mortar tube, a flamethrower and its fuel tank, or an engineer's wrench (with a hard hat). */
-type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass';
+type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc';
 
 /** Townsfolk's clothes (see game/towns.ts): shirt, hair or hat, and trousers. */
 const TOWN_CLOTHES: Record<string, [string, string, string]> = {
@@ -661,6 +661,10 @@ function trooperSheet(faction: number, kit: Kit): THREE.CanvasTexture {
       px(0, 3, 1, 4, '#b0451c'); // fuel tank on the back
       px(5, 5, 2, 1, '#333'); // flame gun
       px(7, 5, 1, 1, '#ff8a2a');
+    } else if (kit === 'arc') {
+      px(0, 3, 1, 3, '#5a6878'); // capacitor pack on the back
+      px(4, 5, 3, 1, '#333'); // arc rifle
+      px(7, 4, 1, 2, '#9fe0ff'); // its glowing prongs
     } else if (kit === 'cutlass') {
       px(0, 1, 8, 1, hex(secondary)); // headscarf in the side's second colour
       px(6, 3, 1, 4, '#c8ccd0'); // cutlass held up
@@ -1080,6 +1084,32 @@ registerModel('spider', (faction) => {
   return setRig(root, { turret, ...spiderLegs(body, 3, 1.0, 0.35, 0.7, 0.11), ...mounted('spider', root, turret, [guns]) });
 });
 
+// Tempest's capacitor spider: the capacitor itself, a big banded can, walking on six spider legs out of its base.
+// On its lid (the turret: the discharge goes all round, so it only turns to face) two insulated terminals with a
+// charge glowing on each, and a prong between them the discharge leaves from.
+registerModel('capacitorSpider', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 0.9;
+  root.add(body);
+  body.add(cylinder(0.72, 0.72, 1.2, 8, primary, 0, 0.45, 0)); // the can
+  body.add(cylinder(0.8, 0.8, 0.22, 8, METAL, 0, -0.1, 0)); // its foot ring, where the legs come out
+  for (const y of [0.25, 0.55, 0.85]) body.add(cylinder(0.74, 0.74, 0.08, 8, 0xd8e4ea, 0, y, 0)); // insulating bands
+  body.add(box(0.12, 0.5, 0.46, secondary, 0.68, 0.4, 0)); // the rating plate
+  for (const side of [-1, 1]) body.add(glowBox(0.08, 0.08, 0.08, 0x9fe0ff).translateX(0.76).translateY(0.72).translateZ(side * 0.16));
+  const turret = new THREE.Group();
+  turret.position.set(0, 1.05, 0);
+  turret.add(cylinder(0.6, 0.66, 0.12, 8, METAL, 0, 0.06, 0)); // the lid
+  for (const side of [-1, 1]) {
+    turret.add(box(0.12, 0.5, 0.12, DARK, 0, 0.35, side * 0.32)); // a terminal
+    for (const y of [0.22, 0.36, 0.5]) turret.add(box(0.3, 0.07, 0.3, 0xd8e4ea, 0, y, side * 0.32)); // its insulator discs
+    turret.add(glowBox(0.22, 0.22, 0.22, 0x9fe0ff).translateY(0.68).translateZ(side * 0.32)); // its charge, where the discharge leaps from
+  }
+  body.add(turret);
+  return setRig(root, { turret, ...spiderLegs(body, 3, 1.3, 0.55, 0.9, 0.15), ...mounted('capacitorSpider', root, turret) });
+});
+
 // Bastion's test super unit: a howitzer on a giant spider's back.
 registerModel('siegeSpider', (faction) => {
   const { primary, secondary } = factionColors(faction);
@@ -1363,6 +1393,7 @@ registerModel('flameTrooper', (faction) => infantry(faction, 'flamer'));
 registerModel('cryoTrooper', (faction) => infantry(faction, 'cryo'));
 registerModel('gunner', (faction) => infantry(faction, 'hmg'));
 registerModel('boarder', (faction) => infantry(faction, 'cutlass'));
+registerModel('arcTrooper', (faction) => infantry(faction, 'arc'));
 registerModel('droneOperator', (faction) => infantry(faction, 'operator'));
 registerModel('engineer', (faction) => infantry(faction, 'wrench'));
 // Townsfolk (see game/towns.ts): three sets of everyday clothes, and the militia.
@@ -1674,6 +1705,72 @@ registerModel('skitterTank', (faction) => {
   gun.add(box(0.75, 0.09, 0.09, DARK, 0.375, 0, 0));
   body.add(turret);
   return setRig(root, { turret, ...spiderLegs(body, 3, 1.05, 0.42, 0.65, 0.1), ...mounted('skitterTank', root, turret, [gun]) });
+});
+
+// Tempest: an arc tank with coils round its projector, the hose truck, and the Thunderhead.
+registerModel('arcTank', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...tracks(2.3, 0.4, 0.45, 0.6));
+  root.add(box(2.1, 0.45, 1.1, primary, 0, 0.6, 0));
+  root.add(box(0.5, 0.25, 1.16, secondary, 0.85, 0.5, 0));
+  const turret = new THREE.Group();
+  turret.position.set(-0.1, 0.83, 0);
+  turret.add(box(0.9, 0.4, 0.85, primary, 0, 0.2, 0));
+  turret.add(box(0.3, 0.5, 0.3, 0x9fe0ff, -0.25, 0.35, 0)); // the capacitor
+  const gun = barrelPivot('arcTank', turret);
+  gun.add(box(0.7, 0.12, 0.12, DARK, 0.35, 0, 0));
+  for (const x of [0.15, 0.35, 0.55]) gun.add(box(0.06, 0.26, 0.26, 0xc8a040, x, 0, 0)); // coils
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('arcTank', root, turret, [gun]) });
+});
+registerModel('hoseTruck', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...wheels([-0.75, 0.15, 0.85], 0.48, 0.46));
+  root.add(box(2.3, 0.25, 1.0, METAL, 0, 0.52, 0));
+  root.add(box(0.6, 0.6, 0.98, primary, 0.85, 0.95, 0)); // cab
+  root.add(box(0.06, 0.25, 0.7, GLASS, 1.16, 1.05, 0));
+  const tank = cylinder(0.42, 0.42, 1.3, 10, 0x6a8aa8, -0.35, 1.06, 0); // the water tank
+  tank.rotation.z = Math.PI / 2;
+  root.add(tank);
+  // The coilgun turns on the cab roof, its barrel out over the bonnet; the water cannon is a monitor on top of the tank.
+  const turret = new THREE.Group();
+  turret.position.set(0.85, 1.25, 0);
+  turret.add(box(0.5, 0.22, 0.5, secondary, 0, 0.11, 0));
+  const gun = barrelPivot('hoseTruck', turret);
+  gun.add(box(0.9, 0.1, 0.1, DARK, 0.45, 0, 0));
+  for (const x of [0.25, 0.45, 0.65]) gun.add(box(0.06, 0.2, 0.2, 0xc8a040, x, 0, 0)); // coils
+  root.add(turret);
+  const hose = ownMount(root, 'hoseTruck#hose', (t) => {
+    t.add(cylinder(0.16, 0.2, 0.14, 8, METAL, 0, 0.07, 0)); // the monitor's base
+    t.add(box(0.2, 0.18, 0.18, 0x3a5a7a, 0.05, 0.2, 0));
+    t.add(box(0.55, 0.1, 0.1, 0x3a5a7a, 0.3, 0.22, 0)); // the nozzle
+  });
+  return setRig(root, { turret, ...mounted('hoseTruck', root, turret, [gun]), mounts: [hose] });
+});
+registerModel('thunderhead', (faction) => {
+  // A heavy storm bomber: a broad-winged hull on four ducted fans, a tesla coil on its back and
+  // spray booms under the wings that rain on the ground below.
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(box(3.2, 0.6, 0.9, primary, 0, 0.6, 0)); // hull
+  root.add(box(0.6, 0.45, 0.7, secondary, 1.85, 0.6, 0)); // nose
+  root.add(box(0.5, 0.2, 0.5, GLASS, 1.3, 0.98, 0)); // canopy
+  root.add(box(1.4, 0.12, 4.6, primary, -0.1, 0.6, 0)); // wings
+  for (const z of [-1.7, -0.95, 0.95, 1.7]) root.add(box(0.7, 0.35, 0.6, DARK, -0.1, 0.8, z)); // ducted fans
+  root.add(box(0.6, 0.7, 0.08, secondary, -1.4, 1.2, 0)); // tail fin
+  root.add(box(0.5, 0.08, 1.6, secondary, -1.45, 0.75, 0)); // tailplane
+  root.add(cylinder(0.12, 0.18, 0.6, 8, METAL, 0.2, 1.15, 0)); // tesla coil
+  root.add(cylinder(0.3, 0.3, 0.08, 12, 0xc8a040, 0.2, 1.3, 0));
+  root.add(box(0.22, 0.22, 0.22, 0x9fe0ff, 0.2, 1.5, 0));
+  for (const x of [-0.5, 0.3]) root.add(box(0.1, 0.1, 3.6, METAL, x, 0.49, 0)); // spray booms
+  const turret = new THREE.Group();
+  turret.position.set(0.8, 0.3, 0);
+  turret.add(box(0.5, 0.3, 0.5, DARK, 0, -0.15, 0));
+  turret.add(box(0.4, 0.08, 0.08, 0x9fe0ff, 0.35, -0.15, 0)); // the lightning rod
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('thunderhead', root, turret), bank: 0.8, flies: true });
 });
 
 /** The rail line trait's sleeper and rail colours (render/terrainMesh.ts), shared by Railhead's track. */
