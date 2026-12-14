@@ -549,11 +549,12 @@ A map style re-roll gives most maps a trait or two (the link key is
     Its network grows as the battle goes: once no line leads to a side
     still in the battle, a new line forks off its track where it comes
     nearest the nearest enemy base left and runs on there past the beaten
-    side's ground, and a line whose railhead has been held for 90 seconds
+    side's ground, and a line whose railhead has got no further for 90 seconds
     gets a flank line, forking off halfway back and going round (kept 14
     units clear of where it's held) to the same place (two flank lines a
     yard at most, none round a flank line), at most six lines a yard
-    besides those to enemies still in the battle (a side always gets a
+    (lines toward beaten sides don't count against either) besides those
+    to enemies still in the battle (a side always gets a
     line to every enemy left: if no way forks off the network near the
     base, it tries further along, then straight from the yard). Routes keep
     2 units clear of buildings where they can, and never lay track touching

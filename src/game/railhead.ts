@@ -179,7 +179,7 @@ interface Line {
   /** Where it's going, and the side whose base that is (-1 for an outpost). */
   goal: { x: number; z: number };
   target: number;
-  /** Its first gap when last looked at, and since when it's been there (see grow). */
+  /** The furthest its first gap has been, and since when it's been no further (see grow). */
   gap: number;
   since: number;
   /** A flank line has gone round it already (or it is one). */
@@ -578,11 +578,13 @@ function grow(world: World, ctx: SimContext, yard: Yard): void {
     // Nowhere off the network: a line of its own from the yard.
     if (add(fromYard(ctx, yard, site))) return;
   }
-  if (yard.lines.length >= MOST_LINES) return;
+  // (Lines to a beaten side's base don't count: they lead nowhere now.)
+  if (yard.lines.filter((l) => live(ctx, l)).length >= MOST_LINES) return;
   for (const line of yard.lines) {
     if (!live(ctx, line)) continue;
+    // Held means no further than it has been for a while (track broken and laid again behind the front doesn't count as moving).
     const gap = firstGap(ctx, line) ?? line.most;
-    if (gap !== line.gap) {
+    if (gap > line.gap) {
       line.gap = gap;
       line.since = world.time;
       continue;
@@ -591,7 +593,8 @@ function grow(world: World, ctx: SimContext, yard: Yard): void {
     const run = gap - yard.spur.length;
     if (line.flanked || gap >= line.most || run < 6 || world.time - line.since < STALL) continue;
     line.flanked = true;
-    if (yard.lines.filter((l) => l.flank).length >= FLANKS) continue;
+    // (Flank lines toward a beaten side don't count: they lead nowhere now.)
+    if (yard.lines.filter((l) => l.flank && live(ctx, l)).length >= FLANKS) continue;
     const flank = branch(ctx, line, yard.spur.length + Math.floor(run * FLANK_BACK), line.goal, line.target, line.pieces[gap]);
     if (flank) {
       // A flank line isn't flanked in turn.
