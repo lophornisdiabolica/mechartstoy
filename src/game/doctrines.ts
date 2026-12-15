@@ -795,7 +795,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
         table: [
           { unit: 'shotgunTank', weight: 3, count: 1 },
           { unit: 'breacherVan', weight: 1.5, count: 1 },
-          { unit: 'flakTank', weight: 1, count: 1 },
+          { unit: 'flakTank', weight: 0.4, count: 1 },
           { unit: 'scout', weight: 0.6, count: 1 },
         ],
       },

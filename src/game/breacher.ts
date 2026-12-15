@@ -12,13 +12,13 @@ import * as D from '../core/dmath';
  * Breacher: shotguns and breakable shields.
  *
  * A shotgun (WeaponDef.pellets) fires `count` pellets into a cone `cone`
- * radians either side of where it aims. The pattern is centred on the
- * nearest enemy in the cone (the gunner swings onto what's close and in the
- * way). Each pellet flies off at an angle averaged from two random draws,
- * so they bunch toward the middle and thin out to SPREAD times the cone at
- * the edges, and hits the nearest enemy it passes within PELLET of, or
- * nothing. Something big or close covers more of the cone and catches more
- * pellets; a soldier at the edge of range catches a few. That's the
+ * radians either side of where it aims. Each pellet flies off at an angle
+ * averaged from two random draws, so they bunch toward the middle and thin
+ * out to SPREAD times the cone at the edges, and hits the nearest enemy it
+ * passes within PELLET of; one that would just miss bends onto the enemy it
+ * passes closest to, if it passes within BEND of it. So a crowd of infantry catches nearly
+ * every pellet, pellets clump onto a big target, and a lone soldier at the
+ * edge of range still only catches some: that's the
  * falloff, and there's no damage falloff on top. (Jbt picked this over
  * dealing every pellet out, sharing one blast by cover, and real pellet
  * projectiles, 12-15.)
@@ -33,6 +33,10 @@ import * as D from '../core/dmath';
 
 /** How far off a pellet still clips what it passes. */
 const PELLET = 0.15;
+/** How far a pellet bends onto an enemy it would just miss (world units at the enemy): masses of infantry catch nearly every pellet. */
+const BEND = 0.35;
+/** The share of pellets passing through an aircraft that hit it. */
+const AIR_HIT = 0.5;
 /** The pellets go out to this times the cone (the bunching keeps most well inside it). */
 const SPREAD = 1.3;
 /** Seconds at full health without a hit before a broken shield comes back. */
@@ -46,6 +50,7 @@ interface Mark {
   d: number;
   off: number;
   half: number;
+  air: boolean;
   x: number;
   y: number;
   z: number;
@@ -70,17 +75,32 @@ function marks(world: World, ctx: SimContext, e: Entity, armed: Armed, w: Weapon
     const off = wrapAngle(D.atan2(-dz, dx) - armed.aim);
     // A pellet hits what it passes within PELLET of, so the target is that much wider to it.
     const half = d > r + PELLET ? D.atan2(r + PELLET, d) : Math.PI / 2;
-    if (Math.abs(off) - half > cone * SPREAD) return;
-    out.push({ e: other, d, off, half, x: ot.x, y: ot.y + Math.min(1.2, r * 0.7), z: ot.z });
+    if ((Math.abs(off) - half) * d > (cone * SPREAD) * d + BEND) return;
+    out.push({ e: other, d, off, half, air: world.get(other, Unit)?.def.class === 'aircraft', x: ot.x, y: ot.y + Math.min(1.2, r * 0.7), z: ot.z });
   });
   out.sort((a, b) => a.d - b.d || a.e - b.e);
   return out;
 }
 
-/** The nearest mark covering this angle off the aim, if any. */
+/**
+ * What a pellet flying off at this angle hits: the nearest mark covering
+ * the angle, or else the mark it passes closest to, if that's within BEND
+ * (it bends onto it). Aircraft are only hit straight on, never bent onto.
+ */
 function struckAt(list: Mark[], angle: number): Mark | null {
-  for (const m of list) if (Math.abs(angle - m.off) <= m.half) return m;
-  return null;
+  let best: Mark | null = null;
+  let gap = BEND;
+  for (const m of list) {
+    const off = Math.abs(angle - m.off) - m.half;
+    if (off <= 0) return m;
+    // How far the pellet passes from it, across the line, at its distance.
+    const g = off * m.d;
+    if (!m.air && g < gap) {
+      best = m;
+      gap = g;
+    }
+  }
+  return best;
 }
 
 /** Where a pellet that hits nothing ends: out at full range along its angle. */
@@ -101,16 +121,17 @@ export function shotgun(world: World, ctx: SimContext, e: Entity, armed: Armed, 
   const by: Hit = { source: world.get(e, Unit)?.def.id ?? 'unknown', faction: world.req(e, Faction).id, weapon: w.name };
   const list = marks(world, ctx, e, armed, w, muzzle.x, muzzle.z);
   const tracer = (x: number, y: number, z: number) => ctx.events.emit('pellet', { fx: muzzle.x, fy: muzzle.y, fz: muzzle.z, x, y, z });
-  // The gunner swings the pattern onto the nearest enemy in the cone (the turret stays on its target):
-  // what's close up and in the way is what the pellets would hit anyway.
-  const centre = list.length > 0 ? Math.max(-cone, Math.min(cone, list[0].off)) : 0;
   for (let k = 0; k < count; k++) {
     // Two draws averaged: the pellets bunch toward the middle of the cone and thin out at its edges.
-    const angle = centre + ((ctx.rng.range(-cone, cone) + ctx.rng.range(-cone, cone)) / 2) * SPREAD;
-    const m = struckAt(list, angle);
-    if (m && world.isAlive(m.e) && (world.get(m.e, Health)?.hp ?? 0) > 0) {
+    const angle = ((ctx.rng.range(-cone, cone) + ctx.rng.range(-cone, cone)) / 2) * SPREAD;
+    let m = struckAt(list, angle);
+    // Pellets into an aircraft's path only clip it now and then.
+    if (m?.air && ctx.rng.next() >= AIR_HIT) m = null;
+    if (m) {
       applyDamage(world, ctx, m.e, w.damage * shieldShare(world, ctx, m.e, muzzle.x - m.x, muzzle.z - m.z, w.damage, m.y), by, w.pierce ?? 0);
       tracer(m.x, m.y, m.z);
+      // What that pellet killed drops out, so the rest find someone else.
+      if (!world.isAlive(m.e) || (world.get(m.e, Health)?.hp ?? 0) <= 0) list.splice(list.indexOf(m), 1);
     } else {
       const end = missAt(ctx, muzzle.x, muzzle.z, armed.aim, angle, w.range);
       tracer(end.x, end.y, end.z);

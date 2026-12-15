@@ -181,10 +181,10 @@ export const MOUNTS: Record<string, Mount> = {
   breacherVan: { turret: [-0.2, 1.22, 0], pivot: [0, 0.3, 0], muzzles: [[0.72, 0, 0]], elev: GUN },
   shotgunTank: { turret: [-0.1, 0.83, 0], pivot: [0.4, 0.22, 0], muzzles: [[1.0, 0, 0]], elev: GUN },
   'shotgunTank#cannon': { turret: [-0.17, 1.36, 0.28], muzzles: [[1.05, 0, 0]], rides: true },
-  // Walkers' shotgun arms dip steeply: they fire down at infantry right under them.
-  shieldWalker: { turret: [0, 1.8, 0], pivot: [0.45, 0.3, 0.5], muzzles: [[0.7, 0, 0]], elev: [-0.8, 0.4] },
+  // Walkers' shotgun arms dip steeply to fire down at infantry right under them, and lift to fire at aircraft.
+  shieldWalker: { turret: [0, 1.8, 0], pivot: [0.45, 0.3, 0.5], muzzles: [[0.7, 0, 0]], elev: [-0.8, 1.1] },
   'shieldWalker#cannon': { turret: [-0.3, 2.8, -0.35], muzzles: [[1.15, 0.06, 0]], rides: true },
-  magistrate: { turret: [0, 2.95, 0], pivot: [0.6, 0.35, 0.95], muzzles: [[1.8, 0, 0]], elev: [-0.9, 0.4] },
+  magistrate: { turret: [0, 2.95, 0], pivot: [0.6, 0.35, 0.95], muzzles: [[1.8, 0, 0]], elev: [-0.9, 1.1] },
   'magistrate#cannon': { turret: [-0.4, 4.85, -0.6], muzzles: [[1.9, 0.08, 0]], rides: true },
   // Armsmaster: the APC's twin autocannon pitches high enough for aircraft; the dropship's door gun hangs under its nose.
   agravApc: { turret: [0.15, 1.02, 0], pivot: [0.25, 0.16, 0], muzzles: pair(1.05, 0, 0.13), elev: AA },
