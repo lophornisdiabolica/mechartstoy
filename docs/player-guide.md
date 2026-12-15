@@ -526,7 +526,9 @@ A map style re-roll gives most maps a trait or two (the link key is
     and no flak tanks, the APCs and the suits' rockets do both jobs. Its
     **Imperial Armoury** turns out power suits and **dropships**, jet-lift
     transports (at most 2 at once, a door gun) that fly a squad to the
-    fight, drop it, then fly home to set down and take on the next. Super
+    fight, drop it, then fly home to set down and take on the next. While
+    the enemy is close to its base, near enough to walk to, they don't
+    bother taking a squad aboard and fight with their door guns instead. Super
     unit: the Paragon, a giant power suit with a great halberd that charges
     into the enemy, a cannon on one shoulder and a rocket pod on the other.
   - *Tempest:* arcs and wet ground (`game/tempest.ts`), in Electrum League

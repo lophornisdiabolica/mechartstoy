@@ -765,7 +765,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     blurb: 'Power suits. Few soldiers, each in powered armour firing a rifle and a rocket at once and swinging a halberd at any infantry it walks into; they stand off from vehicles, aircraft and buildings and shoot. Hovering agrav APCs bring them up and drop them at the fight, and their twin autocannons are its tank guns and its anti-air: no battle tanks, no flak tanks. Rail skiffs hang back and pick at the enemy from long range. Dropships from its armoury land a squad in the fight now and then. Super unit: the Paragon, a giant power suit with a great halberd that runs in and soaks up the fire.',
     caps: { infantry: 0.9, vehicle: 0.85 },
     production: {
-      barracks: { table: [suitSquad(1)], interval: 30 },
+      barracks: { table: [suitSquad(1)], interval: 26 },
       hq: { table: [suitSquad(1)] },
       barracksBlock: { table: [suitSquad(1)] },
       factory: {
