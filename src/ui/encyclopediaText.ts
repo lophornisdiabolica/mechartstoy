@@ -72,6 +72,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'Bolts that leap through a crowd. Every arc jumps on to the enemies bunched round what it hits, and much further over water and wet ground, so it punishes massed infantry and anything crossing a river. Its arcs barely trouble armour: tanks are for its AT troopers and the hose trucks\' light coilguns.',
   salvo:
     'Missiles from far off. Its launcher trucks hang back and send slow missiles over the fight, and every missile is a little aircraft: an enemy with good anti-air shoots most of them down, and one without takes the full weight. Its tanks and infantry have to keep the enemy off the trucks.',
+  armsmaster:
+    'A few soldiers in powered armour, each worth a squad. They shoot vehicles and aircraft with rifle and rocket from range, and walk straight into enemy infantry to finish it with the halberd. Agrav APCs carry them up and are its only tanks and flak, so wide splash that catches a whole squad is the way to beat it.',
   bastionSpider:
     'Bastion as usual, with its Siege Spider in place of the Fortress Walker: a giant howitzer that spots for itself and climbs over buildings to find a firing spot.',
 };
@@ -240,6 +242,10 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   siloMissile: 'What the Missile Works\' silo sends up now and then: a long way, slowly, so it can be shot down.',
   starfallMissile: 'The Starfall\'s great missile: tough for a missile, and it splits into six warheads near its target.',
   starfallWarhead: 'One of the Starfall\'s six warheads, each going for an enemy of its own.',
+  powerSuit: 'A soldier in powered armour with an assault rifle, a rocket pod on its back and a halberd, using all three at once: it holds off and shoots at vehicles, aircraft and buildings, and walks into infantry to cut it down.',
+  agravApc: 'A hovering armoured carrier: its twin autocannon fights tanks and aircraft alike, and it drops a squad of power suits at the fight.',
+  dropship: 'A jet-lift transport that drops a squad of power suits into the fight, then flies home for the next. Only a couple fly at once.',
+  paragon: 'Armsmaster\'s super unit: a giant power suit with a great halberd, a cannon arm and back rockets, that runs into the enemy line and soaks up the fire.',
   chimera: 'Patchwork’s super unit: a tank turret with twin guns on two legs and a rocket pod on its back, which eats the hulks it walks past to patch itself up.',
   galleon: 'Corsair’s super unit: a warship’s hull walking on two legs under its stern, with a broadside of deck cannons that puts a boarding party over the rail every so often.',
   pilgrimTruck: 'A rusty pilgrim truck with a gun in the bed.',

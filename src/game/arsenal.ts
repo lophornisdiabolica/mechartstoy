@@ -1,5 +1,5 @@
 import { Entity, World } from '../core/ecs';
-import { Armed, Arsenal } from './components';
+import { Armed, Arsenal, Unit } from './components';
 import type { UnitDef, WeaponDef } from './units';
 import type { BuildingDef } from './buildings';
 
@@ -53,9 +53,31 @@ export function hitsAir(weapons: readonly WeaponDef[]): boolean {
   return weapons.some((w) => w.targets !== 'ground');
 }
 
-/** Whether an entity's main weapon is a melee one: it fights by closing to contact (see MeleeDef). */
+/**
+ * On foot, for weapons that steer only against what's on foot
+ * (WeaponDef.steers): infantry, and walkers no bigger than a duelist.
+ */
+export function onFoot(def: Pick<UnitDef, 'class' | 'radius'>): boolean {
+  return def.class === 'infantry' || (def.class === 'mech' && def.radius <= 0.7);
+}
+
+/**
+ * The weapon steering an entity now: its main one, unless one on a mount of
+ * its own steers against what the main one is aimed at (WeaponDef.steers).
+ */
+export function steeringArm(world: World, e: Entity): Armed | undefined {
+  const main = world.get(e, Armed);
+  const arsenal = world.get(e, Arsenal);
+  if (!main || !arsenal || main.target === null) return main;
+  const prey = world.get(main.target, Unit)?.def;
+  if (!prey || !onFoot(prey)) return main;
+  for (const a of arsenal.arms) if (a.weapon.steers === 'foot') return a;
+  return main;
+}
+
+/** Whether an entity fights by closing to contact now (see MeleeDef): its steering weapon is a melee one. */
 export function fightsHandToHand(world: World, e: Entity): boolean {
-  return world.get(e, Armed)?.weapon.melee !== undefined;
+  return steeringArm(world, e)?.weapon.melee !== undefined;
 }
 
 /** Whether any of an entity's weapons can shoot aircraft. */

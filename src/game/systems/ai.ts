@@ -1,5 +1,5 @@
 import { Entity, System, World } from '../../core/ecs';
-import { Ai, Ammo, Armed, Boarder, Cargo, Chain, Salvager, Magazine, Building, Construction, FallingBack, Faction, GroundFollow, Guard, Health, Leaving, Mover, Nomad, Rearguard, Targetable, Transform, Unit } from '../components';
+import { Ai, Ammo, Armed, Boarder, Cargo, Carrier, Chain, Salvager, Magazine, Building, Construction, FallingBack, Faction, GroundFollow, Guard, Health, Leaving, Mover, Nomad, Rearguard, Targetable, Transform, Unit } from '../components';
 import { SimContext } from '../context';
 import { CAPTURE_RADIUS, Outpost } from '../outposts';
 import { objectiveIn } from '../spawn';
@@ -19,6 +19,7 @@ import { campSpot } from '../nomad';
 import { mendingPlace } from '../retreat';
 import { supplyPoint } from '../magazines';
 import { presenting } from '../alternate';
+import { steeringArm } from '../arsenal';
 import { REARM_TIME } from '../readiness';
 
 /** How far an outpost's guards chase from the post before going back. */
@@ -328,10 +329,12 @@ export function aiSystem(ctx: SimContext): System {
             }
           }
         }
-        const melee = armed.weapon.melee;
+        // Usually the main weapon steers; a halberd on a mount of its own takes over against infantry (WeaponDef.steers).
+        const steer = steeringArm(world, e) ?? armed;
+        const melee = steer.weapon.melee;
         if (armed.target !== null && world.isAlive(armed.target) && (!post || near(world, armed.target, post, GUARD_LEASH))) {
           const tt = world.req(armed.target, Transform);
-          const reach = effectiveRange(world, e, armed, armed.target);
+          const reach = effectiveRange(world, e, steer, armed.target);
           // A unit whose weapons point different ways (see alternate.ts): it closes until the one it's bringing
           // to bear reaches, then stops and swings round to face its target with it (the weapons system turns it).
           const turning = def?.alternates ? presenting(world, e) : null;
@@ -708,6 +711,9 @@ function rearm(world: World, ctx: SimContext, e: Entity, ammo: Ammo, mover: Move
   if (world.time < ammo.readyAt) return;
   ammo.left = ammo.max;
   ammo.rearming = false;
+  // A dropship takes its next squad aboard here (UnitDef.carries.home).
+  const carrier = world.get(e, Carrier);
+  if (carrier && world.get(e, Unit)?.def.carries?.home) carrier.loaded = true;
   ammo.readyAt = null;
   if (g) g.landing = false;
 }

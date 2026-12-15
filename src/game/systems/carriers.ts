@@ -1,5 +1,5 @@
 import { Entity, System, World } from '../../core/ecs';
-import { Ai, Armed, Boarder, BoardFight, Carrier, Faction, Transform, Unit } from '../components';
+import { Ai, Ammo, Armed, Boarder, BoardFight, Carrier, Faction, Transform, Unit } from '../components';
 import { SimContext } from '../context';
 import { canBuild, countByCategory, capCost } from '../caps';
 import { newSquad, spawnUnit } from '../spawn';
@@ -40,7 +40,7 @@ export function carrierSystem(ctx: SimContext): System {
         const c = world.req(e, Carrier);
         const carries = world.req(e, Unit).def.carries!;
         if (!c.loaded) {
-          if (carries.every > 0 && world.time >= c.reloadAt) c.loaded = true;
+          if (carries.every > 0 && !carries.home && world.time >= c.reloadAt) c.loaded = true;
           continue;
         }
         const t = world.req(e, Transform);
@@ -110,6 +110,9 @@ export function dropSquad(world: World, ctx: SimContext, e: Entity, counts = cou
   ctx.events.emit('squadDropped', { carrier: e, x: t.x, y: t.y, z: t.z, count: dropped });
   c.loaded = false;
   c.reloadAt = world.time + carries.every;
+  // A dropship goes home for the next squad (see UnitDef.carries.home and rearm in ai.ts).
+  const ammo = carries.home ? world.get(e, Ammo) : undefined;
+  if (ammo) ammo.rearming = true;
   return true;
 }
 

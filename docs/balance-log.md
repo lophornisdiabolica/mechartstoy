@@ -16,6 +16,14 @@ history, not a baseline.
 
 ---
 
+### 2026-12-15 · Armsmaster first tuning (branch `-mdu9x0-armsmaster`) · cloud · 90 battles + duels
+
+Question: is the new doctrine fair enough to watch? `npm run sims -- --latin --involving armsmaster --only 1v1 --workers 4`, seeds 0, medium, 30 battles each.
+- First cut (suits 80 hp armour 3 capCost 2, rockets at anything, APC 300 hp 16 dmg): 90% ±12, strength 1.30x. Rockets 69% of suit damage, halberd 2%.
+- Rockets off infantry (`notFoot`), suit 70 hp armour 1: 96% ±9.
+- Suit 2.5 slots, APC 220 hp 11 dmg, Paragon 1150 hp, caps infantry 0.9 vehicle 0.85, barracks every 30 s: 45% ±18, strength 1.00x, median 26.5 min, 1 undecided. Shipped. Halberd still only 3% of suit damage (rifles kill most infantry on the walk in).
+- Owed: a PC `--latin --involving armsmaster --maps medium,wet,dry,hilly,rugged --niche` pass and the quick-resolve refit.
+
 ### 2026-12-14 · Batch 4b full PC pass and tuning (branches `-uztqxr-*`, PRs #161-#164) · PC · 145 battles per run
 
 Question: where do the four doctrines land over all five grounds once the design is final, and which cuts bring the outliers into band? Each run `npm run sims -- --latin --only 1v1 --maps medium,wet,dry,hilly,rugged --involving <doctrine> --niche --workers 5`, seeds 0; decided-battle win rates.

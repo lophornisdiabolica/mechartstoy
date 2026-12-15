@@ -60,6 +60,12 @@ replays, the page's view of the worker's battle, and who fights whom.
   Railhead's track lengths are plain entities (a Transform, a model and a
   faction, no Building or Health), so nothing targets or routes round them;
   their wear lives in `ctx.tracks` and only blasts reach it.
+- **Dropships** (`UnitDef.carries.home`, `systems/carriers.ts`): an
+  aircraft carrier with `home` drops its squad, then goes home to rearm
+  like any aircraft out of ammunition (it needs `UnitDef.ammo`), and is
+  loaded again when it has set down (`rearm` in `systems/ai.ts`), not after
+  `carries.every`. Carriers only run with the production systems
+  (`autoSpawn`), so a test of one needs `new Game(seed, { populate: false })`.
 - **Missiles** (`UnitDef.warhead`, `WeaponDef.launches`, `game/salvo.ts`):
   a weapon with `launches` spawns that unit (an `air` unit with a `warhead`,
   no `Ai`) instead of firing a projectile, and `salvoSystem` flies it. That
@@ -284,6 +290,16 @@ squad, at a run, rather than waiting for it to walk into reach. The
 `struck` event draws the blow: the body jabs forward, the model swings
 (`rig.strike`), sparks fly the way it swung and a stomp kicks up dust.
 Sabre's mechs use both.
+
+A weapon on a mount of its own can **steer against some targets**
+(`WeaponDef.steers: 'foot'`, `steeringArm` in `game/arsenal.ts`): while
+the main weapon is aimed at something on foot (`onFoot`: infantry, or a
+walker no bigger than a duelist), that weapon decides where the unit
+stands instead, so Armsmaster's power suits walk into infantry with the
+halberd and stand off from tanks with the rifle. Ask `steeringArm` or
+`fightsHandToHand`, not `Armed.weapon.melee`, when the question is "is
+this unit closing to contact". A weapon with `notFoot` never aims at
+anything on foot (the suits' rocket pods).
 
 ### Changing the map mid-battle
 

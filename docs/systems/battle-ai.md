@@ -307,6 +307,13 @@ reads the battle, so its decisions take effect next tick.
   enemy group just past its reach, and outweighs it, charges as a squad at
   a run rather than arriving one by one. See "More than one weapon, and
   melee" in [conventions.md](../conventions.md).
+- **Steering by target** (`WeaponDef.steers`, `steeringArm` in
+  `game/arsenal.ts`). Usually only the main weapon decides where a unit
+  stands. A weapon on a mount of its own with `steers: 'foot'` takes over
+  while the main weapon's target is on foot (infantry, or a walker no
+  bigger than a duelist): Armsmaster's power suits hold at rifle range
+  from vehicles and buildings but walk into infantry to use the halberd,
+  and go straight at it rather than round it, like melee units.
 - **Keeping a way across** (`game/commander/crossings.ts`). If craters,
   quakes or the god powers' brush leave no way across wide enough for the
   biggest land units, engineers of any side fill the gap (or bridge it

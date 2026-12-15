@@ -160,6 +160,16 @@ export interface WeaponDef {
    * turns its body to bring it to bear (see alternate.ts).
    */
   faces?: number;
+  /**
+   * On a mount of its own: this weapon steers the unit instead of its main
+   * one while the main weapon's target is on foot (`'foot'`: infantry and
+   * small walkers, see onFoot in arsenal.ts). Armsmaster's power suits fire
+   * their rifles and rockets from range at vehicles, aircraft and buildings,
+   * but walk into enemy infantry to finish it with the halberd.
+   */
+  steers?: 'foot';
+  /** Never aims at what's on foot (see onFoot in arsenal.ts): rockets kept for vehicles, aircraft and buildings (Armsmaster's rocket pods). */
+  notFoot?: boolean;
 }
 
 /** A jamming field round a unit or building (Cipher; see hacking.ts). */
@@ -329,8 +339,11 @@ export interface UnitDef {
    * the carrier runs it to a vehicle the crew can take and drops it alongside,
    * not at the fight in general, and the crew jumps clear if the carrier is
    * wrecked with them still aboard (see corsair.ts).
+   * `home`: an aircraft (Armsmaster's dropship) that, once it has dropped its
+   * squad, flies home to rearm (see UnitDef.ammo, which it needs) and is
+   * loaded again there, instead of after `every` seconds wherever it is.
    */
-  carries?: { squad: { unit: string; count: number }[]; every: number; boarding?: boolean };
+  carries?: { squad: { unit: string; count: number }[]; every: number; boarding?: boolean; home?: boolean };
   /** Spots for allies' long-range weapons, like a sensor mast (see BuildingDef.spots). */
   spots?: number;
   /** A builder (see commander/engineers.ts): it isn't part of the army, takes no cap and never joins an attack. */
@@ -2556,6 +2569,108 @@ export const UNIT_DEFS = {
     // Bolts that leap from one enemy to the next: deadly to a crowd, weak against armour.
     weapon: weapon({ name: 'Arc projector', range: 13, damage: 20, cooldown: 2.4, projectile: 'beam', speed: 90, spread: 0.03, muzzleHeight: 1.3, arcs: { jumps: 3, reach: 4.5, wet: 9, falloff: 0.7 } }),
     wreckTime: 20,
+    siege: false,
+  },
+  // Armsmaster: power-suit infantry, few and strong, each firing every weapon it carries at once.
+  powerSuit: {
+    id: 'powerSuit',
+    name: 'Power Suit',
+    class: 'infantry',
+    category: 'infantry',
+    // Each suit is worth a few soldiers: two and a half infantry slots, so Armsmaster fields few of them.
+    capCost: 2.5,
+    move: 'foot',
+    role: 'frontline',
+    model: 'powerSuit',
+    hp: 70,
+    armor: 1,
+    speed: 1.55,
+    turnRate: 5,
+    radius: 0.38,
+    sight: 15,
+    turret: false,
+    turretTurnRate: 5,
+    weapon: weapon({ name: 'Assault rifle', range: 10, damage: 6, cooldown: 1.3, burst: 3, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.07, muzzleHeight: 0.55 }),
+    mounts: [
+      // A rocket off the back pod, for vehicles, aircraft and buildings: it leaves infantry to the rifle and halberd.
+      { weapon: weapon({ name: 'Rocket pod', range: 11, damage: 36, cooldown: 7, projectile: 'missile', speed: 24, splash: 0.5, spread: 0.06, muzzleHeight: 0.75, targets: 'both', notFoot: true }) },
+      // The halberd steers against anything on foot: the suit walks into enemy infantry and cuts it down.
+      { weapon: weapon({ name: 'Halberd', range: 0.8, damage: 16, cooldown: 1.3, projectile: 'shell', speed: 1, muzzleHeight: 0.6, steers: 'foot', melee: { style: 'swing', lunge: 0.8, knock: 0.5, sweep: 0.9, sweepMost: 2, charge: 1.3 } }), turnRate: 6 },
+    ],
+    wreckTime: 0,
+    siege: false,
+  },
+  // A hovering armoured carrier: its twin autocannon is Armsmaster's tank gun and its flak, and it drops a squad of power suits.
+  agravApc: {
+    id: 'agravApc',
+    name: 'Agrav APC',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'hover',
+    role: 'frontline',
+    model: 'agravApc',
+    hp: 220,
+    armor: 7,
+    speed: 3.6,
+    turnRate: 2,
+    radius: 1.15,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 2.6,
+    weapon: weapon({ name: 'Twin autocannon', range: 14, damage: 11, cooldown: 1.6, burst: 2, burstGap: 0.12, projectile: 'shell', speed: 50, splash: 0.6, spread: 0.06, muzzleHeight: 1.0, targets: 'both', pierce: 0.2 }),
+    wreckTime: 20,
+    siege: false,
+    carries: { squad: [{ unit: 'powerSuit', count: 3 }], every: 60 },
+  },
+  // Drops a squad of power suits into the fight from the air, then flies home for the next.
+  dropship: {
+    id: 'dropship',
+    name: 'Dropship',
+    class: 'aircraft',
+    category: 'air',
+    // A small fleet of its own, so drops stay a small part of the army.
+    fleet: 2,
+    move: 'air',
+    role: 'frontline',
+    model: 'dropship',
+    hp: 260,
+    armor: 4,
+    speed: 4.4,
+    turnRate: 1.6,
+    radius: 1.3,
+    sight: 20,
+    turret: true,
+    turretTurnRate: 3,
+    weapon: weapon({ name: 'Door gun', range: 12, damage: 5, cooldown: 1.2, burst: 4, burstGap: 0.08, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 0, targets: 'both' }),
+    wreckTime: 10,
+    siege: false,
+    ammo: 10,
+    carries: { squad: [{ unit: 'powerSuit', count: 3 }], every: 0, home: true },
+  },
+  // Armsmaster's super unit: a giant power suit that runs into the enemy and soaks the fire,
+  // cutting with a great halberd, a cannon at its hip and rockets on its back.
+  paragon: {
+    id: 'paragon',
+    name: 'Paragon',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'frontline',
+    model: 'paragon',
+    hp: 1150,
+    armor: 14,
+    speed: 1.8,
+    turnRate: 1.1,
+    radius: 1.6,
+    sight: 22,
+    turret: true,
+    turretTurnRate: 1.4,
+    weapon: weapon({ name: 'Great halberd', range: 1.4, damage: 70, cooldown: 2.4, projectile: 'shell', speed: 1, muzzleHeight: 3, pierce: 0.35, melee: { style: 'swing', lunge: 1.4, knock: 1.6, sweep: 1.4, sweepMost: 4, charge: 1.4 } }),
+    mounts: [
+      { weapon: weapon({ name: 'Hip cannon', range: 15, damage: 34, cooldown: 2.4, burst: 2, burstGap: 0.2, projectile: 'shell', speed: 40, splash: 1, spread: 0.05, muzzleHeight: 2.5 }), mount: 'paragon#cannon', turnRate: 1.6 },
+      { weapon: weapon({ name: 'Rocket pod', range: 16, damage: 28, cooldown: 4.5, burst: 3, burstGap: 0.15, projectile: 'missile', speed: 26, splash: 1, spread: 0.08, muzzleHeight: 4, targets: 'both' }), mount: 'paragon#rockets', turnRate: 1.6 },
+    ],
+    wreckTime: 35,
     siege: false,
   },
   hoseTruck: {

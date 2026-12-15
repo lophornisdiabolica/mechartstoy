@@ -13,7 +13,7 @@ import type { BuildingDef } from './buildings';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'bastionSpider';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'bastionSpider';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -67,6 +67,9 @@ const rifleSquad = (riflemen: number, weight = 1, at = 1): ProductionEntry => ({
 /** Veil's squads: shades (riflemen who vanish when they stand still and hold fire) with an AT trooper. */
 /** Veil's infantry: shades, AT troopers that hide, and nobody else (squads of 3 and 2 by turns at the barracks). */
 const shadeSquad = (shades: number, weight = 1): ProductionEntry => ({ unit: 'shadeTrooper', weight, count: shades });
+
+/** Armsmaster's squads: three power suits. */
+const suitSquad = (weight = 1): ProductionEntry => ({ unit: 'powerSuit', weight, count: 3 });
 
 const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
   armour: {
@@ -756,6 +759,26 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     spotters: { scout: 14 },
     waves: [rifleSquad(4, 3), { unit: 'tank', weight: 2, count: 1 }, { unit: 'launcherTruck', weight: 1, count: 1 }],
   },
+  armsmaster: {
+    id: 'armsmaster',
+    name: 'Armsmaster',
+    blurb: 'Power suits. Few soldiers, each in powered armour firing a rifle and a rocket at once and swinging a halberd at any infantry it walks into; they stand off from vehicles, aircraft and buildings and shoot. Hovering agrav APCs bring them up and drop them at the fight, and their twin autocannons are its tank guns and its anti-air: no battle tanks, no flak tanks. Dropships from its armoury land a squad in the fight now and then. Super unit: the Paragon, a giant power suit with a great halberd that runs in and soaks up the fire.',
+    caps: { infantry: 0.9, vehicle: 0.85 },
+    production: {
+      barracks: { table: [suitSquad(1)], interval: 30 },
+      hq: { table: [suitSquad(1)] },
+      barracksBlock: { table: [suitSquad(1)] },
+      factory: {
+        table: [
+          { unit: 'agravApc', weight: 3, count: 1 },
+          { unit: 'scout', weight: 0.6, count: 1 },
+        ],
+      },
+      mechbay: { table: [{ unit: 'paragon', weight: 1, count: 1 }] },
+    },
+    signature: 'armoury',
+    waves: [suitSquad(3), { unit: 'agravApc', weight: 2, count: 1 }],
+  },
 
 
 
@@ -784,7 +807,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

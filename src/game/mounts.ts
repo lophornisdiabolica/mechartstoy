@@ -170,6 +170,13 @@ export const MOUNTS: Record<string, Mount> = {
   starfallMissile: { turret: [0, 0, 0], muzzles: [[1.0, 0, 0]], hull: true },
   payloadMissile: { turret: [0, 0, 0], muzzles: [[0.95, 0, 0]], hull: true },
   siloMissile: { turret: [0, 0, 0], muzzles: [[1.3, 0, 0]], hull: true },
+  // Armsmaster: the APC's twin autocannon pitches high enough for aircraft; the dropship's door gun hangs under its nose.
+  agravApc: { turret: [0.15, 1.02, 0], pivot: [0.25, 0.16, 0], muzzles: pair(1.05, 0, 0.13), elev: AA },
+  dropship: { turret: [1.25, -0.05, 0], muzzles: [[1.65, -0.05, 0]], hull: true },
+  // The Paragon's main weapon is the great halberd (its "muzzle" the blade's tip); hip cannon and back rockets turn on their own.
+  paragon: { turret: [0, 2.75, 0], muzzles: [[3.075, 0.25, -1.0]] },
+  'paragon#cannon': { turret: [0.1, 2.5, 0.9], muzzles: [[1.1, 0, 0]] },
+  'paragon#rockets': { turret: [-0.4, 4.3, 0], muzzles: pair(0.38, 0.05, 0.2), salvo: 'alternate' },
   // Railhead: the trains' turrets (rail guns lift for range), and the layer's cab gun.
   trackLayer: { turret: [0, 0, 0], muzzles: [[1.15, 1.25, 0]], hull: true },
   locomotive: { turret: [-1.0, 1.77, 0], pivot: [0.4, 0.2, 0], muzzles: [[0.8, 0, 0]], elev: GUN },
