@@ -520,10 +520,10 @@ A map style re-roll gives most maps a trait or two (the link key is
     the squad walks into the enemy firing and cuts down what's left. Its
     factory makes **agrav APCs** (hovering, 220 hp, a twin autocannon that
     hits aircraft too, carrying a squad of power suits that it drops at the
-    fight and reloads every 60 seconds) and scout copters: no battle tanks
+    fight and reloads every 60 seconds), **rail skiffs** (slim hover
+    skiffs with a long rail gun, range 22, that hang back and pick at the
+    enemy from beyond the suits' reach) and scout copters: no battle tanks
     and no flak tanks, the APCs and the suits' rockets do both jobs. Its
-    barracks squads come down in drop pods by its **beacon runners** (from
-    the factory), as Zenith's do. Its
     **Imperial Armoury** turns out power suits and **dropships**, jet-lift
     transports (at most 2 at once, a door gun) that fly a squad to the
     fight, drop it, then fly home to set down and take on the next. Super

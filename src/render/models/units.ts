@@ -2742,6 +2742,40 @@ function ownMount(root: THREE.Object3D, key: string, build: (turret: THREE.Group
   return pivot ? { turret, barrels: [pivot], ...rides } : { turret, ...rides };
 }
 
+// Armsmaster's rail skiff: a slim hover hull on four glowing lift pads, with a long twin-rail gun
+// on a low turret, a glowing coil running down between the rails.
+registerModel('railSkiff', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const hull = new THREE.Group();
+  root.add(hull);
+  for (const x of [-0.55, 0.55]) {
+    for (const z of [-0.4, 0.4]) {
+      hull.add(box(0.45, 0.14, 0.3, METAL, x, 0.27, z)); // lift pad
+      const glow = glowBox(0.36, 0.04, 0.22, 0x7adcff);
+      glow.position.set(x, 0.18, z);
+      hull.add(glow);
+    }
+  }
+  hull.add(box(1.7, 0.32, 0.8, primary, 0, 0.5, 0)); // hull
+  hull.add(box(0.4, 0.22, 0.7, primary, 1.0, 0.45, 0)); // nose
+  hull.add(box(1.2, 0.08, 0.5, secondary, -0.2, 0.69, 0)); // spine plate
+  const turret = new THREE.Group();
+  turret.position.set(-0.2, 0.68, 0);
+  turret.add(box(0.6, 0.24, 0.54, secondary, 0, 0.09, 0));
+  const gun = barrelPivot('railSkiff', turret);
+  gun.add(box(0.4, 0.2, 0.26, METAL, 0.15, 0, 0)); // coil housing
+  gun.add(box(0.12, 0.08, 0.24, METAL, 1.74, 0, 0)); // muzzle bridge across the rails
+  for (const z of [-0.08, 0.08]) gun.add(box(1.78, 0.05, 0.06, DARK, 0.89, 0, z)); // rails
+  {
+    const coil = glowBox(0.9, 0.03, 0.07, 0x7adcff);
+    coil.position.set(0.75, 0, 0);
+    gun.add(coil);
+  }
+  hull.add(turret);
+  return setRig(root, { turret, ...mounted('railSkiff', root, turret, [gun]), animate: bob(hull, 0.05, 0.02) });
+});
+
 // Armsmaster's agrav APC: a long armoured hover hull on four glowing lift pads, a troop door
 // at the back, and a twin autocannon turret up front.
 registerModel('agravApc', (faction) => {
