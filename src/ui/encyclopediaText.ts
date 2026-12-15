@@ -251,6 +251,7 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   magistrate: 'Breacher\'s super unit: a broad walker with one great shotgun down its arm and a long cannon on its back.',
   powerSuit: 'A soldier in powered armour with an assault rifle, a rocket pod on its back and a halberd, using all three at once: it holds off and shoots at vehicles, aircraft and buildings, and walks into infantry to cut it down.',
   agravApc: 'A hovering armoured carrier: its twin autocannon fights tanks and aircraft alike, and it drops a squad of power suits at the fight.',
+  railSkiff: 'A slim hover skiff with a long rail gun. It hangs back behind the suits and picks at the enemy from beyond their reach.',
   dropship: 'A jet-lift transport that drops a squad of power suits into the fight, then flies home for the next. Only a couple fly at once.',
   paragon: 'Armsmaster\'s super unit: a giant power suit with a great halberd, a cannon arm and back rockets, that runs into the enemy line and soaks up the fire.',
   chimera: 'Patchwork’s super unit: a tank turret with twin guns on two legs and a rocket pod on its back, which eats the hulks it walks past to patch itself up.',

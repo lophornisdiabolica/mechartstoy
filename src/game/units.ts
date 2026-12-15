@@ -2754,6 +2754,27 @@ export const UNIT_DEFS = {
     siege: false,
     carries: { squad: [{ unit: 'powerSuit', count: 3 }], every: 60 },
   },
+  // Armsmaster's back line: a slim hover skiff with a long rail gun that hangs back and picks at the enemy from range.
+  railSkiff: {
+    id: 'railSkiff',
+    name: 'Rail Skiff',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'hover',
+    role: 'artillery',
+    model: 'railSkiff',
+    hp: 140,
+    armor: 3,
+    speed: 3.2,
+    turnRate: 2.2,
+    radius: 0.85,
+    sight: 20,
+    turret: true,
+    turretTurnRate: 1.8,
+    weapon: weapon({ name: 'Rail gun', range: 22, damage: 30, cooldown: 4.5, projectile: 'bullet', speed: 120, spread: 0.02, muzzleHeight: 0.8, pierce: 0.4 }),
+    wreckTime: 15,
+    siege: false,
+  },
   // Drops a squad of power suits into the fight from the air, then flies home for the next.
   dropship: {
     id: 'dropship',

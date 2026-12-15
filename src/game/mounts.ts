@@ -187,6 +187,7 @@ export const MOUNTS: Record<string, Mount> = {
   magistrate: { turret: [0, 2.95, 0], pivot: [0.6, 0.35, 0.95], muzzles: [[1.8, 0, 0]], elev: [-0.9, 1.1] },
   'magistrate#cannon': { turret: [-0.4, 4.85, -0.6], muzzles: [[1.9, 0.08, 0]], rides: true },
   // Armsmaster: the APC's twin autocannon pitches high enough for aircraft; the dropship's door gun hangs under its nose.
+  railSkiff: { turret: [-0.2, 0.68, 0], pivot: [0.1, 0.12, 0], muzzles: [[1.8, 0, 0]], elev: GUN },
   agravApc: { turret: [0.15, 1.02, 0], pivot: [0.25, 0.16, 0], muzzles: pair(1.05, 0, 0.13), elev: AA },
   dropship: { turret: [1.25, -0.05, 0], muzzles: [[1.65, -0.05, 0]], hull: true },
   // The Paragon's main weapon is the great halberd (its "muzzle" the blade's tip); hip cannon and back rockets turn on their own.
