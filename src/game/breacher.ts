@@ -50,6 +50,9 @@ interface Mark {
   d: number;
   off: number;
   half: number;
+  /** Its own radius, and how wide it looks without the pellet's clip: where on it a pellet's streak ends. */
+  r: number;
+  body: number;
   air: boolean;
   x: number;
   y: number;
@@ -76,7 +79,7 @@ function marks(world: World, ctx: SimContext, e: Entity, armed: Armed, w: Weapon
     // A pellet hits what it passes within PELLET of, so the target is that much wider to it.
     const half = d > r + PELLET ? D.atan2(r + PELLET, d) : Math.PI / 2;
     if ((Math.abs(off) - half) * d > (cone * SPREAD) * d + BEND) return;
-    out.push({ e: other, d, off, half, air: world.get(other, Unit)?.def.class === 'aircraft', x: ot.x, y: ot.y + Math.min(1.2, r * 0.7), z: ot.z });
+    out.push({ e: other, d, off, half, r, body: d > r ? D.atan2(r, d) : Math.PI / 2, air: world.get(other, Unit)?.def.class === 'aircraft', x: ot.x, y: ot.y + Math.min(1.2, r * 0.7), z: ot.z });
   });
   out.sort((a, b) => a.d - b.d || a.e - b.e);
   return out;
@@ -129,7 +132,10 @@ export function shotgun(world: World, ctx: SimContext, e: Entity, armed: Armed, 
     if (m?.air && ctx.rng.next() >= AIR_HIT) m = null;
     if (m) {
       applyDamage(world, ctx, m.e, w.damage * shieldShare(world, ctx, m.e, muzzle.x - m.x, muzzle.z - m.z, w.damage, m.y), by, w.pierce ?? 0);
-      tracer(m.x, m.y, m.z);
+      // The streak ends where the pellet struck it, on the side it came in on (a bent one at its edge), not its middle.
+      const at = armed.aim + Math.max(m.off - m.body, Math.min(m.off + m.body, angle));
+      const reach = Math.max(0, m.d - m.r * 0.5);
+      tracer(muzzle.x + D.cos(at) * reach, m.y + (((k * 7) % 5) - 2) * 0.12 * Math.min(1, m.r * 2), muzzle.z - D.sin(at) * reach);
       // What that pellet killed drops out, so the rest find someone else.
       if (!world.isAlive(m.e) || (world.get(m.e, Health)?.hp ?? 0) <= 0) list.splice(list.indexOf(m), 1);
     } else {
