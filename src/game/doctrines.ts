@@ -762,7 +762,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
   armsmaster: {
     id: 'armsmaster',
     name: 'Armsmaster',
-    blurb: 'Power suits. Few soldiers, each in powered armour firing a rifle and a rocket at once and swinging a halberd at any infantry it walks into; they stand off from vehicles, aircraft and buildings and shoot. Hovering agrav APCs bring them up and drop them at the fight, and their twin autocannons are its tank guns and its anti-air: no battle tanks, no flak tanks. Dropships from its armoury land a squad in the fight now and then. Super unit: the Paragon, a giant power suit with a great halberd that runs in and soaks up the fire.',
+    blurb: 'Power suits. Few soldiers, each in powered armour firing a rifle and a rocket at once and swinging a halberd at any infantry it walks into; they stand off from vehicles, aircraft and buildings and shoot. Hovering agrav APCs bring them up and drop them at the fight, and their twin autocannons are its tank guns and its anti-air: no battle tanks, no flak tanks. Its barracks squads come down in drop pods by its beacon runners (fast scouts that keep with the army), and dropships from its armoury land a squad in the fight now and then. Super unit: the Paragon, a giant power suit with a great halberd that runs in and soaks up the fire.',
     caps: { infantry: 0.9, vehicle: 0.85 },
     production: {
       barracks: { table: [suitSquad(1)], interval: 30 },
@@ -771,13 +771,16 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
       factory: {
         table: [
           { unit: 'agravApc', weight: 3, count: 1 },
+          { unit: 'beaconRunner', weight: 0.8, count: 1 },
           { unit: 'scout', weight: 0.6, count: 1 },
         ],
       },
       mechbay: { table: [{ unit: 'paragon', weight: 1, count: 1 }] },
     },
     signature: 'armoury',
-    waves: [suitSquad(3), { unit: 'agravApc', weight: 2, count: 1 }],
+    // Its barracks squads come down in drop pods by its beacon runners, as Zenith's do (see zenith.ts).
+    drops: ['barracks'],
+    waves: [suitSquad(3), { unit: 'agravApc', weight: 2, count: 1 }, { unit: 'beaconRunner', weight: 1, count: 1 }],
   },
   breacher: {
     id: 'breacher',
@@ -801,16 +804,6 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     signature: 'precinct',
     waves: [rifleSquad(4, 2), { unit: 'breacher', weight: 2, count: 4 }, { unit: 'shotgunTank', weight: 2, count: 1 }, { unit: 'shieldWalker', weight: 1, count: 1 }],
   },
-
-
-
-
-
-
-
-
-
-
 
 };
 
