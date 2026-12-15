@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Entity, World } from '../core/ecs';
-import { Armed, Arsenal, Building, Collider, Construction, Faction, Nomad, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment } from '../game/components';
+import { Armed, Arsenal, Building, Collider, Construction, Faction, Nomad, Plate, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment } from '../game/components';
 import { UNIT_DEFS, UnitDef } from '../game/units';
 import { hullMatrix, mountOf, turretYaw } from '../game/mounts';
 import { Batcher } from './batcher';
@@ -384,6 +384,9 @@ export class EntityView {
       }
       entry.lastX = x;
       entry.lastZ = z;
+      // A breakable shield shows its cracks, and is gone once broken (see game/breacher.ts).
+      const plate = rig?.plate ? w.get(e, Plate) : undefined;
+      if (plate) rig!.plate!(plate.broken ? 0 : plate.hp / plate.max);
       const veiled = w.get(e, Veiled)?.hidden === true;
       entry.hiddenFor = veiled ? entry.hiddenFor + dt : 0;
       entry.fade = veiled ? (entry.hiddenFor >= HIDE_HOLD ? Math.min(1, entry.fade + dt / FADE_OUT) : entry.fade) : Math.max(0, entry.fade - dt / FADE_IN);

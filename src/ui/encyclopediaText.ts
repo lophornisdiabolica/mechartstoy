@@ -74,6 +74,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'Missiles from far off. Its launcher trucks hang back and send slow missiles over the fight, and every missile is a little aircraft: an enemy with good anti-air shoots most of them down, and one without takes the full weight. Its tanks and infantry have to keep the enemy off the trucks.',
   armsmaster:
     'A few soldiers in powered armour, each worth a squad. They shoot vehicles and aircraft with rifle and rocket from range, and walk straight into enemy infantry to finish it with the halberd. Agrav APCs carry them up and are its only tanks and flak, so wide splash that catches a whole squad is the way to beat it.',
+  breacher:
+    'Close-range guns. Everything it fields fires a cone of pellets that tears through infantry bunched up near it and still chips at armour, but it has to get close: its shield walkers go first and soak up the fire until their shields break. Hold it off at range, or break the shields early, and its push stalls.',
   bastionSpider:
     'Bastion as usual, with its Siege Spider in place of the Fortress Walker: a giant howitzer that spots for itself and climbs over buildings to find a firing spot.',
 };
@@ -242,6 +244,11 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   siloMissile: 'What the Missile Works\' silo sends up now and then: a long way, slowly, so it can be shot down.',
   starfallMissile: 'The Starfall\'s great missile: tough for a missile, and it splits into six warheads near its target.',
   starfallWarhead: 'One of the Starfall\'s six warheads, each going for an enemy of its own.',
+  breacher: 'A soldier with a pump shotgun, deadly up close to anything bunched together, and demolition charges for walls and buildings.',
+  breacherVan: 'An armoured van with a roof shotgun that drops a squad of breachers at the fight.',
+  shotgunTank: 'A tank with a short, wide scattergun for close work and a long, thin cannon on its roof for what it can\'t reach.',
+  shieldWalker: 'A heavy walker behind a riot shield as tall as itself, which soaks up fire from in front until it breaks; mended to full at home, it gets a new one. A shotgun arm and a long cannon.',
+  magistrate: 'Breacher\'s super unit: a broad walker with one great shotgun down its arm and a long cannon on its back.',
   powerSuit: 'A soldier in powered armour with an assault rifle, a rocket pod on its back and a halberd, using all three at once: it holds off and shoots at vehicles, aircraft and buildings, and walks into infantry to cut it down.',
   agravApc: 'A hovering armoured carrier: its twin autocannon fights tanks and aircraft alike, and it drops a squad of power suits at the fight.',
   dropship: 'A jet-lift transport that drops a squad of power suits into the fight, then flies home for the next. Only a couple fly at once.',

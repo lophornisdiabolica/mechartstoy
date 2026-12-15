@@ -168,6 +168,14 @@ export interface WeaponDef {
    * but walk into enemy infantry to finish it with the halberd.
    */
   steers?: 'foot';
+  /**
+   * A shotgun (Breacher; see breacher.ts): each pull fires `count` pellets,
+   * each doing `damage`, into a cone `cone` radians either side of the aim.
+   * How they find their targets is a battle setting (armies.shotgun).
+   */
+  pellets?: { count: number; cone: number };
+  /** Only ever aims at buildings (Breacher's demolition charges). */
+  buildingsOnly?: boolean;
   /** Never aims at what's on foot (see onFoot in arsenal.ts): rockets kept for vehicles, aircraft and buildings (Armsmaster's rocket pods). */
   notFoot?: boolean;
 }
@@ -453,9 +461,12 @@ export interface UnitDef {
   /**
    * A shield held up in front (Antiquity's shield walls): direct fire that
    * comes at it within `arc` radians of straight ahead loses `block` of its
-   * damage. Lobbed shots, splash and blows land as usual.
+   * damage. Lobbed shots, splash and blows land as usual. With `hp`, the
+   * shield soaks up what it blocks and breaks once that's spent, and comes
+   * back only once the unit has mended to full (Breacher's shield walkers;
+   * see breacher.ts).
    */
-  frontShield?: { arc: number; block: number };
+  frontShield?: { arc: number; block: number; hp?: number };
   /**
    * A clockwork toy (Tin Soldiers; see windup.ts): after `run` seconds of
    * marching and shooting it stops to wind itself up for `rewind` seconds,
@@ -2570,6 +2581,121 @@ export const UNIT_DEFS = {
     weapon: weapon({ name: 'Arc projector', range: 13, damage: 20, cooldown: 2.4, projectile: 'beam', speed: 90, spread: 0.03, muzzleHeight: 1.3, arcs: { jumps: 3, reach: 4.5, wet: 9, falloff: 0.7 } }),
     wreckTime: 20,
     siege: false,
+  },
+  // Breacher: shotguns. Every gun here fires a cone of pellets (see breacher.ts), and the vehicles
+  // and walkers carry a long, weak cannon on a mount of their own for what they can't reach.
+  breacher: {
+    id: 'breacher',
+    name: 'Breacher',
+    class: 'infantry',
+    category: 'infantry',
+    move: 'foot',
+    role: 'frontline',
+    model: 'breacher',
+    hp: 30,
+    armor: 0,
+    speed: 1.7,
+    turnRate: 6,
+    radius: 0.3,
+    sight: 13,
+    turret: false,
+    turretTurnRate: 6,
+    weapon: weapon({ name: 'Shotgun', range: 7, damage: 6, cooldown: 1.6, projectile: 'bullet', speed: 60, muzzleHeight: 0.4, pierce: 0.5, pellets: { count: 6, cone: 0.22 } }),
+    // A charge thrown at what's in the way: walls and buildings only.
+    mounts: [{ weapon: weapon({ name: 'Demolition charge', range: 3, damage: 80, cooldown: 16, projectile: 'shell', speed: 10, splash: 1.2, arc: true, muzzleHeight: 0.4, buildingsOnly: true }) }],
+    wreckTime: 0,
+    siege: false,
+  },
+  // A boxy armoured van with a roof shotgun that drops a squad of breachers at the fight.
+  breacherVan: {
+    id: 'breacherVan',
+    name: 'Breacher Van',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'wheeled',
+    role: 'frontline',
+    model: 'breacherVan',
+    hp: 180,
+    armor: 5,
+    speed: 3.8,
+    turnRate: 2.2,
+    radius: 0.95,
+    sight: 16,
+    turret: true,
+    turretTurnRate: 3,
+    weapon: weapon({ name: 'Roof shotgun', range: 7, damage: 6, cooldown: 1.8, projectile: 'bullet', speed: 60, muzzleHeight: 1.2, pierce: 0.5, pellets: { count: 6, cone: 0.26 } }),
+    wreckTime: 18,
+    siege: false,
+    carries: { squad: [{ unit: 'breacher', count: 4 }], every: 55 },
+  },
+  shotgunTank: {
+    id: 'shotgunTank',
+    name: 'Shotgun Tank',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'shotgunTank',
+    hp: 230,
+    armor: 6,
+    speed: 2.8,
+    turnRate: 1.7,
+    radius: 1.1,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 2,
+    weapon: weapon({ name: 'Scattergun', range: 9, damage: 8, cooldown: 2.5, projectile: 'shell', speed: 50, muzzleHeight: 1.05, pierce: 0.5, pellets: { count: 8, cone: 0.24 } }),
+    mounts: [{ weapon: weapon({ name: 'Long cannon', range: 18, damage: 16, cooldown: 4, projectile: 'shell', speed: 45, splash: 0.4, spread: 0.04, muzzleHeight: 1.4 }), mount: 'shotgunTank#cannon', turnRate: 1.8 }],
+    wreckTime: 25,
+    siege: false,
+  },
+  // A heavy walker behind a great riot shield that soaks up fire from in front until it breaks.
+  shieldWalker: {
+    id: 'shieldWalker',
+    name: 'Shield Walker',
+    class: 'mech',
+    category: 'vehicle',
+    capCost: 1.5,
+    move: 'walker',
+    role: 'frontline',
+    model: 'shieldWalker',
+    hp: 240,
+    armor: 5,
+    speed: 2.6,
+    turnRate: 1.8,
+    radius: 1.0,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 2.4,
+    weapon: weapon({ name: 'Shotgun arm', range: 8, damage: 8, cooldown: 2, projectile: 'shell', speed: 50, muzzleHeight: 2.1, pierce: 0.5, pellets: { count: 7, cone: 0.26 } }),
+    mounts: [{ weapon: weapon({ name: 'Long cannon', range: 18, damage: 14, cooldown: 4, projectile: 'shell', speed: 45, splash: 0.4, spread: 0.04, muzzleHeight: 2.75 }), mount: 'shieldWalker#cannon', turnRate: 1.8 }],
+    frontShield: { arc: 1.0, block: 0.65, hp: 240 },
+    // It goes home to mend, and only mended to full does a broken shield come back (see breacher.ts).
+    retreats: { below: 0.35, until: 1, mends: 0.025 },
+    wreckTime: 22,
+    siege: false,
+  },
+  // Breacher's super unit: a giant walker with one great shotgun and a long cannon on its back.
+  magistrate: {
+    id: 'magistrate',
+    name: 'Magistrate',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'frontline',
+    model: 'magistrate',
+    hp: 1500,
+    armor: 15,
+    speed: 1.5,
+    turnRate: 1,
+    radius: 1.7,
+    sight: 22,
+    turret: true,
+    turretTurnRate: 1.3,
+    weapon: weapon({ name: 'Great shotgun', range: 11, damage: 20, cooldown: 2.8, projectile: 'shell', speed: 50, muzzleHeight: 3.3, pierce: 0.5, pellets: { count: 12, cone: 0.3 } }),
+    mounts: [{ weapon: weapon({ name: 'Long cannon', range: 20, damage: 40, cooldown: 4, projectile: 'shell', speed: 45, splash: 1, spread: 0.04, muzzleHeight: 4.6 }), mount: 'magistrate#cannon', turnRate: 1.4 }],
+    wreckTime: 35,
+    siege: true,
   },
   // Armsmaster: power-suit infantry, few and strong, each firing every weapon it carries at once.
   powerSuit: {

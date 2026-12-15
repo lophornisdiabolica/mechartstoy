@@ -170,6 +170,15 @@ export const MOUNTS: Record<string, Mount> = {
   starfallMissile: { turret: [0, 0, 0], muzzles: [[1.0, 0, 0]], hull: true },
   payloadMissile: { turret: [0, 0, 0], muzzles: [[0.95, 0, 0]], hull: true },
   siloMissile: { turret: [0, 0, 0], muzzles: [[1.3, 0, 0]], hull: true },
+  // Breacher: shotguns. The van's is on a roof pintle; the tank's wide short barrel pitches, and its
+  // long cannon turns on its own on the turret roof; the walkers' shotguns are fixed in their arms.
+  breacherVan: { turret: [-0.2, 1.22, 0], pivot: [0, 0.3, 0], muzzles: [[0.7, 0, 0]], elev: GUN },
+  shotgunTank: { turret: [-0.1, 0.83, 0], pivot: [0.4, 0.22, 0], muzzles: [[1.0, 0, 0]], elev: GUN },
+  'shotgunTank#cannon': { turret: [-0.1, 1.36, 0], muzzles: [[1.55, 0, 0]] },
+  shieldWalker: { turret: [0, 1.8, 0], muzzles: [[1.15, 0.3, 0.5]] },
+  'shieldWalker#cannon': { turret: [-0.15, 2.7, 0], muzzles: [[1.75, 0.05, 0]] },
+  magistrate: { turret: [0, 2.95, 0], muzzles: [[2.4, 0.35, 0.95]] },
+  'magistrate#cannon': { turret: [-0.3, 4.55, 0], muzzles: [[2.7, 0.08, 0]] },
   // Armsmaster: the APC's twin autocannon pitches high enough for aircraft; the dropship's door gun hangs under its nose.
   agravApc: { turret: [0.15, 1.02, 0], pivot: [0.25, 0.16, 0], muzzles: pair(1.05, 0, 0.13), elev: AA },
   dropship: { turret: [1.25, -0.05, 0], muzzles: [[1.65, -0.05, 0]], hull: true },

@@ -193,6 +193,15 @@ A map style re-roll gives most maps a trait or two (the link key is
   hunts, home guard, reserve, shortcuts, shore guard, not sitting under fire, high ground
   and opportunism, all on by default), and a URL key; [systems/battle-ai.md](systems/battle-ai.md)
   says what each does.
+- **Shotgun pellets** (Armies section, URL key `shotgun`): how Breacher's
+  shotguns decide what their pellets hit, so the versions can be compared
+  while one is chosen. *Spread* (default): each pellet flies at its own
+  angle in the cone and hits the nearest enemy that covers it, so big or
+  close targets catch more pellets and fewer land at long range. *Aimed*:
+  every pellet lands, dealt to the nearest enemies in the cone in turn.
+  *Cone*: one blast, shared out by how much of the cone each enemy fills.
+  *Pellets*: real pellets in flight that can miss. Only Breacher's units
+  are affected.
 - **Tide ramp** and **siege ramp** (both modes, their own values for each):
   how fast a battle escalates. On by default in Conquest so long battles
   build to a finish, off by default in Eternal (both off gives the steadier,
@@ -527,6 +536,23 @@ A map style re-roll gives most maps a trait or two (the link key is
     fight, drop it, then fly home to set down and take on the next. Super
     unit: the Paragon, a giant power suit with a great halberd that charges
     into the enemy, a hip cannon and a rocket pod on its back.
+  - *Breacher:* shotguns and breakable shields (`game/breacher.ts`), in
+    Slate Constabulary colours. Every shotgun fires a handful of pellets
+    in a cone, each pellet taking armour on its own but piercing half of
+    it, so shotguns still hurt tanks; they never hurt their own side (see
+    **Shotgun pellets** above for how the pellets pick their targets).
+    Its barracks adds **breachers** to the rifle squads: shotgun troopers
+    with a demolition charge they throw at buildings only (80 damage,
+    every 16 seconds). Its factory makes **shotgun tanks** (a scattergun
+    in the turret, a long, weak cannon on top for range), **breacher
+    vans** (a roof shotgun, dropping a squad of four breachers at the
+    fight every 55 seconds), flak tanks and scout copters. Its **Precinct
+    House** turns out **shield walkers**: walkers with a shotgun arm, a
+    long cannon and a riot plate in front that soaks 65% of what hits it
+    from the front until it has taken 240 damage and breaks. A broken plate
+    comes back only once the walker is fully mended and hasn't been hit
+    for 8 seconds. Super unit: the Magistrate, a huge walker with a great
+    shotgun and a long cannon.
   - *Tempest:* arcs and wet ground (`game/tempest.ts`), in Electrum League
     colours. Its arc troopers, arc tanks, pylon and the Thunderhead fire
     bolts that, after a direct hit, jump on to the nearest enemy unit close

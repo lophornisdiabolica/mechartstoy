@@ -161,6 +161,10 @@ export type GameEvents = {
   camp: { x: number; y: number; z: number; up: boolean };
   /** A shot glancing off a front shield (see UnitDef.frontShield). */
   blocked: { x: number; y: number; z: number };
+  /** A breakable front shield giving way (see breacher.ts). */
+  shieldBroke: { x: number; y: number; z: number };
+  /** One shotgun pellet's flight, from the muzzle to what it hit or where it gave out (see breacher.ts). */
+  pellet: { fx: number; fy: number; fz: number; x: number; y: number; z: number };
   /** A clockwork toy tipped over by a hit (see windup.ts). */
   toppled: { x: number; y: number; z: number };
   /** A Mirage hologram flickering up or fizzling out (see mirage.ts). */

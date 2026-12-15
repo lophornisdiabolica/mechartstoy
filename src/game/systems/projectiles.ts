@@ -10,6 +10,7 @@ import { heatPerShot } from '../fire';
 import { hitDome } from '../shields';
 import { hack } from '../hacking';
 import { pin } from '../corsair';
+import { shieldShare } from '../breacher';
 import { plantGrove, TANGLE_RADIUS } from '../verdant';
 
 /** Whether an infantryman is crouched in ancient ruins (paving, see world/traits.ts), and the burst at (x, z) is outside them. */
@@ -66,19 +67,9 @@ export function applyDamage(world: World, ctx: SimContext, e: Entity, amount: nu
  * UnitDef.frontShield): a straight shot coming at it from in front loses
  * the shield's share. Sparks off the shield when it does.
  */
-function frontBlock(world: World, ctx: SimContext, target: Entity, p: Projectile, tt: Transform): number {
-  const shield = world.get(target, Unit)?.def.frontShield;
-  if (!shield || p.weapon.arc) return 1;
-  // The way back along the shot, against the way the target faces.
-  const bx = p.sx - p.ex;
-  const bz = p.sz - p.ez;
-  const len = D.hypot(bx, bz);
-  if (len < 0.01) return 1;
-  const fx = D.cos(tt.heading);
-  const fz = -D.sin(tt.heading);
-  if ((bx * fx + bz * fz) / len < D.cos(shield.arc)) return 1;
-  ctx.events.emit('blocked', { x: tt.x + fx * 0.3, y: p.ey, z: tt.z + fz * 0.3 });
-  return 1 - shield.block;
+function frontBlock(world: World, ctx: SimContext, target: Entity, p: Projectile, damage: number): number {
+  if (p.weapon.arc) return 1;
+  return shieldShare(world, ctx, target, p.sx - p.ex, p.sz - p.ez, damage, p.ey);
 }
 
 /** Share of an orbital strike's delay it waits overhead before the beam comes down. */
@@ -131,7 +122,7 @@ export function projectileSystem(ctx: SimContext): System {
             // A harpoon pins the vehicle it lands in, as well as hurting it (see corsair.ts).
             if (w.harpoon) pin(world, ctx, p.target, p.from, p.faction, w.harpoon);
             if (w.hack) hack(world, ctx, p.target, p.faction, w.hack);
-            else applyDamage(world, ctx, p.target, (shattered ? w.damage * w.shatter! : w.damage) * frontBlock(world, ctx, p.target, p, tt), by, w.pierce ?? 0);
+            else applyDamage(world, ctx, p.target, (shattered ? w.damage * w.shatter! : w.damage) * frontBlock(world, ctx, p.target, p, shattered ? w.damage * w.shatter! : w.damage), by, w.pierce ?? 0);
             hit.add(p.target);
             // An arc leaps on to the next enemy, and the next (see tempest.ts).
             if (w.arcs) chainArcs(world, ctx, p.target, w, by, hit);

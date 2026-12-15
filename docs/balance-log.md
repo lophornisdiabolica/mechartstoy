@@ -16,6 +16,16 @@ history, not a baseline.
 
 ---
 
+### 2026-12-15 · Breacher first tuning, four pellet models (branch `-mdu9x0-breacher`) · cloud · 124 battles + duels
+
+Question: which shotgun pellet model plays fair, and is the doctrine watchable? `npm run sims -- --latin --involving breacher --only 1v1 --workers 4 --set shotgun=<model>`, seeds 0, medium, 31 battles each.
+- Duels first: shotgun tank damage 8, cooldown 2.5 (`shotgunTank*4 vs tank*4` 65%); shield plate hp 240, block 0.65 (`shieldWalker*3 vs tank*3` 80%, vs 2 lancers 5%).
+- *spread* (default): 48% ±18, strength 0.80x, median 13.3 min, 0 undecided. Breacher infantry weak (0.20 kills per slot-minute, firing 7% of the time).
+- *aimed*: 71% ±16, strength 0.95x, median 8.4 min.
+- *cone*: 77% ±15, strength 0.96x, median 12.0 min.
+- *pellets* (real projectiles): 55% ±18, strength 0.90x, median 10.4 min.
+- Shipped with *spread*. Aimed and cone land every pellet and need a damage cut if picked. Owed: a PC `--latin --involving breacher --maps medium,wet,dry,hilly,rugged --niche` pass for the chosen model, and the quick-resolve refit.
+
 ### 2026-12-15 · Armsmaster first tuning (branch `-mdu9x0-armsmaster`) · cloud · 90 battles + duels
 
 Question: is the new doctrine fair enough to watch? `npm run sims -- --latin --involving armsmaster --only 1v1 --workers 4`, seeds 0, medium, 30 battles each.
