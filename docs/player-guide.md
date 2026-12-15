@@ -532,10 +532,11 @@ A map style re-roll gives most maps a trait or two (the link key is
   - *Breacher:* shotguns and breakable shields (`game/breacher.ts`), in
     Slate Constabulary colours. Every shotgun fires a handful of pellets
     in a cone, each pellet taking armour on its own but piercing half of
-    it, so shotguns still hurt tanks; they never hurt their own side. Each
-    pellet flies at its own angle in the cone and hits the nearest enemy
-    covering it, so big or close targets catch more pellets and fewer land
-    at long range. Pellets leave streaks of light that hang for a moment.
+    it, so shotguns still hurt tanks; they never hurt their own side. The
+    pattern centres on the nearest enemy in the cone, the pellets bunch
+    toward its middle, and each hits the nearest enemy it passes close to,
+    so big or close targets catch more pellets and fewer land at long
+    range (about four in five land in a typical battle). Pellets leave streaks of light that hang for a moment.
     Its barracks adds **breachers** to the rifle squads: shotgun troopers
     with a demolition charge they throw at buildings only (80 damage,
     every 16 seconds). The charge decides where they stand, so they walk

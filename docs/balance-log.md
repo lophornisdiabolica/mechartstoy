@@ -25,6 +25,7 @@ Question: which shotgun pellet model plays fair, and is the doctrine watchable? 
 - *cone*: 77% ±15, strength 0.96x, median 12.0 min.
 - *pellets* (real projectiles): 55% ±18, strength 0.90x, median 10.4 min.
 - Review round 1 (Jbt picked *spread*; setting removed): breachers steer by the demolition charge, vans drop within shotgun reach, walker/Magistrate shotguns pitch. With the plain gun limits (dip 0.17 rad) the tall walkers couldn't shoot infantry under them: 19% ±14. Dip 0.8/0.9 rad: 48% ±18, strength 0.84x, median 13.3 min (31 battles).
+- Pellets landing (probe counting every pellet, 4 battles vs armour/legion/salvo/leviathan, ~19,000 pellets): 64% landed. Pellets bunched (average of two draws, out to 1.3x the cone), clipping within 0.15, pattern centred on the nearest enemy in the cone: 79%. Win rate unchanged within noise: 45% ±18, strength 0.84x (31 battles).
 - Shipped with *spread*. Aimed and cone land every pellet and need a damage cut if picked. Owed: a PC `--latin --involving breacher --maps medium,wet,dry,hilly,rugged --niche` pass for the chosen model, and the quick-resolve refit.
 
 ### 2026-12-15 · Armsmaster first tuning (branch `-mdu9x0-armsmaster`) · cloud · 90 battles + duels

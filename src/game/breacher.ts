@@ -12,10 +12,13 @@ import * as D from '../core/dmath';
  * Breacher: shotguns and breakable shields.
  *
  * A shotgun (WeaponDef.pellets) fires `count` pellets into a cone `cone`
- * radians either side of where it aims. Each pellet flies off at a random
- * angle in the cone and hits the nearest enemy that covers that angle, or
+ * radians either side of where it aims. The pattern is centred on the
+ * nearest enemy in the cone (the gunner swings onto what's close and in the
+ * way). Each pellet flies off at an angle averaged from two random draws,
+ * so they bunch toward the middle and thin out to SPREAD times the cone at
+ * the edges, and hits the nearest enemy it passes within PELLET of, or
  * nothing. Something big or close covers more of the cone and catches more
- * pellets; a soldier at the edge of range catches one or two. That's the
+ * pellets; a soldier at the edge of range catches a few. That's the
  * falloff, and there's no damage falloff on top. (Jbt picked this over
  * dealing every pellet out, sharing one blast by cover, and real pellet
  * projectiles, 12-15.)
@@ -28,6 +31,10 @@ import * as D from '../core/dmath';
  * unit has mended to full health and gone `REST` seconds without a hit.
  */
 
+/** How far off a pellet still clips what it passes. */
+const PELLET = 0.15;
+/** The pellets go out to this times the cone (the bunching keeps most well inside it). */
+const SPREAD = 1.3;
 /** Seconds at full health without a hit before a broken shield comes back. */
 export const REST = 8;
 /** Seconds between checks on broken shields. */
@@ -61,8 +68,9 @@ function marks(world: World, ctx: SimContext, e: Entity, armed: Armed, w: Weapon
     const d = D.hypot(dx, dz);
     if (d - r > w.range) return;
     const off = wrapAngle(D.atan2(-dz, dx) - armed.aim);
-    const half = d > r ? D.atan2(r, d) : Math.PI / 2;
-    if (Math.abs(off) - half > cone) return;
+    // A pellet hits what it passes within PELLET of, so the target is that much wider to it.
+    const half = d > r + PELLET ? D.atan2(r + PELLET, d) : Math.PI / 2;
+    if (Math.abs(off) - half > cone * SPREAD) return;
     out.push({ e: other, d, off, half, x: ot.x, y: ot.y + Math.min(1.2, r * 0.7), z: ot.z });
   });
   out.sort((a, b) => a.d - b.d || a.e - b.e);
@@ -93,8 +101,12 @@ export function shotgun(world: World, ctx: SimContext, e: Entity, armed: Armed, 
   const by: Hit = { source: world.get(e, Unit)?.def.id ?? 'unknown', faction: world.req(e, Faction).id, weapon: w.name };
   const list = marks(world, ctx, e, armed, w, muzzle.x, muzzle.z);
   const tracer = (x: number, y: number, z: number) => ctx.events.emit('pellet', { fx: muzzle.x, fy: muzzle.y, fz: muzzle.z, x, y, z });
+  // The gunner swings the pattern onto the nearest enemy in the cone (the turret stays on its target):
+  // what's close up and in the way is what the pellets would hit anyway.
+  const centre = list.length > 0 ? Math.max(-cone, Math.min(cone, list[0].off)) : 0;
   for (let k = 0; k < count; k++) {
-    const angle = ctx.rng.range(-cone, cone);
+    // Two draws averaged: the pellets bunch toward the middle of the cone and thin out at its edges.
+    const angle = centre + ((ctx.rng.range(-cone, cone) + ctx.rng.range(-cone, cone)) / 2) * SPREAD;
     const m = struckAt(list, angle);
     if (m && world.isAlive(m.e) && (world.get(m.e, Health)?.hp ?? 0) > 0) {
       applyDamage(world, ctx, m.e, w.damage * shieldShare(world, ctx, m.e, muzzle.x - m.x, muzzle.z - m.z, w.damage, m.y), by, w.pierce ?? 0);
