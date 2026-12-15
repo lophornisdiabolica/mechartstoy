@@ -64,7 +64,9 @@ replays, the page's view of the worker's battle, and who fights whom.
   aircraft carrier with `home` drops its squad, then goes home to rearm
   like any aircraft out of ammunition (it needs `UnitDef.ammo`), and is
   loaded again when it has set down (`rearm` in `systems/ai.ts`), not after
-  `carries.every`. Carriers only run with the production systems
+  `carries.every`. While enemies on the ground are within `FLY_WORTH` of
+  its base it doesn't load (they can walk there) and fights with its gun,
+  going back for a squad once they've gone. Carriers only run with the production systems
   (`autoSpawn`), so a test of one needs `new Game(seed, { populate: false })`.
 - **Missiles** (`UnitDef.warhead`, `WeaponDef.launches`, `game/salvo.ts`):
   a weapon with `launches` spawns that unit (an `air` unit with a `warhead`,

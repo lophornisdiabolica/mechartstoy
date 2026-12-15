@@ -1,3 +1,4 @@
+import { fightNearHome } from './carriers';
 import { Entity, System, World } from '../../core/ecs';
 import { Ai, Ammo, Armed, Boarder, Cargo, Carrier, Chain, Salvager, Magazine, Building, Construction, FallingBack, Faction, GroundFollow, Guard, Health, Leaving, Mover, Nomad, Rearguard, Targetable, Transform, Unit } from '../components';
 import { SimContext } from '../context';
@@ -711,9 +712,10 @@ function rearm(world: World, ctx: SimContext, e: Entity, ammo: Ammo, mover: Move
   if (world.time < ammo.readyAt) return;
   ammo.left = ammo.max;
   ammo.rearming = false;
-  // A dropship takes its next squad aboard here (UnitDef.carries.home).
+  // A dropship takes its next squad aboard here (UnitDef.carries.home), unless the fight is close
+  // enough to walk to: then it goes out empty and fights with its own gun (see carriers.ts).
   const carrier = world.get(e, Carrier);
-  if (carrier && world.get(e, Unit)?.def.carries?.home) carrier.loaded = true;
+  if (carrier && world.get(e, Unit)?.def.carries?.home) carrier.loaded = !fightNearHome(world, ctx, faction, pad.x, pad.z);
   ammo.readyAt = null;
   if (g) g.landing = false;
 }

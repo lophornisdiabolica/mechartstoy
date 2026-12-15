@@ -60,7 +60,8 @@ describe('Armsmaster: power suits', () => {
     const game = new Game(11, { populate: false });
     const base = game.field.baseSites[0];
     const ship = spawnUnit(game.world, game.ctx, UNIT_DEFS.dropship, 0, base.x, base.z);
-    dummy(game, 'tank', base.x + 12, base.z);
+    const tank = dummy(game, 'tank', base.x + 12, base.z);
+    game.world.req(tank, Health).hp = game.world.req(tank, Health).max = 1e6;
     let dropped = 0;
     game.events.on('squadDropped', (d) => d.carrier === ship && (dropped += d.count));
     run(game, 4);
@@ -69,7 +70,12 @@ describe('Armsmaster: power suits', () => {
     expect(game.world.req(ship, Ammo).rearming).toBe(true);
     const suits = [...game.world.query(Unit, Faction)].filter((e) => game.world.req(e, Unit).def.id === 'powerSuit');
     expect(suits.length).toBe(3);
-    // Home, set down, loaded again.
+    // With the enemy still near its base it doesn't bother taking another squad: it fights with its gun.
+    run(game, 40);
+    expect(dropped).toBe(3);
+    expect(game.world.req(ship, Carrier).loaded).toBe(false);
+    // Fight over: home, set down, loaded again.
+    for (const e of [...game.world.query(Unit, Faction)]) if (game.world.req(e, Faction).id !== 0) game.world.destroy(e);
     run(game, 40);
     expect(game.world.req(ship, Carrier).loaded || dropped > 3).toBe(true);
   });
