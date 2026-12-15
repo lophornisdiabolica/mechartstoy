@@ -2648,7 +2648,7 @@ export const UNIT_DEFS = {
     carries: { squad: [{ unit: 'powerSuit', count: 3 }], every: 0, home: true },
   },
   // Armsmaster's super unit: a giant power suit that runs into the enemy and soaks the fire,
-  // cutting with a great halberd, a cannon at its hip and rockets on its back.
+  // cutting with a great halberd, a cannon on one shoulder and rockets on the other.
   paragon: {
     id: 'paragon',
     name: 'Paragon',
@@ -2667,7 +2667,7 @@ export const UNIT_DEFS = {
     turretTurnRate: 1.4,
     weapon: weapon({ name: 'Great halberd', range: 1.4, damage: 70, cooldown: 2.4, projectile: 'shell', speed: 1, muzzleHeight: 3, pierce: 0.35, melee: { style: 'swing', lunge: 1.4, knock: 1.6, sweep: 1.4, sweepMost: 4, charge: 1.4 } }),
     mounts: [
-      { weapon: weapon({ name: 'Hip cannon', range: 15, damage: 34, cooldown: 2.4, burst: 2, burstGap: 0.2, projectile: 'shell', speed: 40, splash: 1, spread: 0.05, muzzleHeight: 2.5 }), mount: 'paragon#cannon', turnRate: 1.6 },
+      { weapon: weapon({ name: 'Shoulder cannon', range: 15, damage: 34, cooldown: 2.4, burst: 2, burstGap: 0.2, projectile: 'shell', speed: 40, splash: 1, spread: 0.05, muzzleHeight: 4.7 }), mount: 'paragon#cannon', turnRate: 1.6 },
       { weapon: weapon({ name: 'Rocket pod', range: 16, damage: 28, cooldown: 4.5, burst: 3, burstGap: 0.15, projectile: 'missile', speed: 26, splash: 1, spread: 0.08, muzzleHeight: 4, targets: 'both' }), mount: 'paragon#rockets', turnRate: 1.6 },
     ],
     wreckTime: 35,

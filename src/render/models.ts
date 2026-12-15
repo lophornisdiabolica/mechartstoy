@@ -38,7 +38,8 @@ export interface ModelRig {
    * each one's turret, turned to its own aim, and barrels, pitched to its
    * own elevation, as for the main weapon above.
    */
-  mounts?: { turret?: THREE.Object3D; barrels?: THREE.Object3D[] }[];
+  /** `rides`: the mount's turret is a child of the main turret (Mount.rides), so its turn is taken off the main turret's. */
+  mounts?: { turret?: THREE.Object3D; barrels?: THREE.Object3D[]; rides?: boolean }[];
   /**
    * Melee units (see MeleeDef): pose a blow `k` of the way through, 0 to 1
    * (the swing of an arm, a claw's snap, a ram's jolt). Called every frame

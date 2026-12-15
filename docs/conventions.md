@@ -271,6 +271,11 @@ tank can shell a tank with its cannon while its machine gun works on the
 infantry round it. Only the main weapon steers the unit: what it chases,
 where it stands and which way a turret-less hull turns. A fixed weapon on
 a mount of its own fires when the hull happens to face its target.
+A mount with `rides` sits on the main turret and is carried round with it
+(the Paragon's shoulder cannon and rocket pod): `weaponMuzzle` turns its
+pivot by the main turret's turn (`ridden` in `game/mounts.ts`), and the
+model makes its turret a child of the main turret, flagged `rides` in
+`rig.mounts`, so the entity view takes the main turret's turn off its own.
 `game/arsenal.ts` goes over all of a unit's weapons for everything that
 asks "is it fighting", "how strong is it" or "can it shoot aircraft"
 (strength, the Commander's threat map and production advice, alertness,

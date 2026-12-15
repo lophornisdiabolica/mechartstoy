@@ -522,11 +522,13 @@ A map style re-roll gives most maps a trait or two (the link key is
     hits aircraft too, carrying a squad of power suits that it drops at the
     fight and reloads every 60 seconds) and scout copters: no battle tanks
     and no flak tanks, the APCs and the suits' rockets do both jobs. Its
+    barracks squads come down in drop pods by its **beacon runners** (from
+    the factory), as Zenith's do. Its
     **Imperial Armoury** turns out power suits and **dropships**, jet-lift
     transports (at most 2 at once, a door gun) that fly a squad to the
     fight, drop it, then fly home to set down and take on the next. Super
     unit: the Paragon, a giant power suit with a great halberd that charges
-    into the enemy, a hip cannon and a rocket pod on its back.
+    into the enemy, a cannon on one shoulder and a rocket pod on the other.
   - *Tempest:* arcs and wet ground (`game/tempest.ts`), in Electrum League
     colours. Its arc troopers, arc tanks, pylon and the Thunderhead fire
     bolts that, after a direct hit, jump on to the nearest enemy unit close

@@ -1,7 +1,7 @@
 import { woodland } from './doctrines';
 import { Entity, World } from '../core/ecs';
 import { Armed, Building, Collider, Faction, Renderable, Targetable, Tilt, Transform, Unit } from './components';
-import { HullPose, Mount, mountOf, muzzleWorld, pivotHeight, scaledMount, toHull, hullMatrix } from './mounts';
+import { HullPose, Mount, mountOf, muzzleWorld, pivotHeight, ridden, scaledMount, toHull, hullMatrix, turretYaw } from './mounts';
 import { SimContext } from './context';
 import { UnitDef } from './units';
 import * as D from '../core/dmath';
@@ -219,12 +219,17 @@ export function mountFor(world: World, e: Entity, armed?: Armed): Mount | undefi
  * weapon's height.
  */
 export function weaponMuzzle(world: World, e: Entity, armed: Armed, aim: number, elev: number, index: number, ctx?: SimContext): Point3 {
-  const mount = mountFor(world, e, armed);
+  let mount = mountFor(world, e, armed);
   if (!mount) return muzzlePoint(world, e, aim, armed.muzzleOffset, armed.weapon.muzzleHeight, ctx);
-  return muzzleWorld(mount, hullPose(world, e), aim, elev, index);
+  const hull = hullPose(world, e);
+  // A gun riding on the main turret (a shoulder gun) is carried round with it.
+  const main = mount.rides ? world.get(e, Armed) : undefined;
+  if (main) mount = ridden(mount, turretYaw(hullMatrix(hull.heading, hull.pitch, hull.roll, _ride), main.aim));
+  return muzzleWorld(mount, hull, aim, elev, index);
 }
 
 const _hull: number[] = new Array(9);
+const _ride: number[] = new Array(9);
 
 /** Barrels within this of their reach still count as on target (rounding, and a hull still settling). */
 const ELEV_SLACK = 0.06;

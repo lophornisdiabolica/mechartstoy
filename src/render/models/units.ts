@@ -577,9 +577,9 @@ const TROOPER_H = 12;
 /** What an infantry sprite carries: a rifle, an AT launcher on the shoulder, a mortar tube, a flamethrower and its fuel tank, or an engineer's wrench (with a hard hat). */
 type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit';
 
-/** A sheet's frame size in pixels: Armsmaster's power suits are bigger than a soldier (3 px taller, 2 wider for the halberd). */
+/** A sheet's frame size in pixels: Armsmaster's power suits are bigger than a soldier (3 px taller, 3 wider for the halberd). */
 function sheetSize(kit: Kit): [number, number] {
-  return kit === 'suit' ? [10, 15] : [TROOPER_W, TROOPER_H];
+  return kit === 'suit' ? [11, 15] : [TROOPER_W, TROOPER_H];
 }
 
 /** Townsfolk's clothes (see game/towns.ts): shirt, hair or hat, and trousers. */
@@ -610,9 +610,9 @@ function trooperSheet(faction: number, kit: Kit): THREE.CanvasTexture {
       // back, a rifle in hand and a halberd held upright beside it, its blade above the head.
       const armour = hex(primary);
       const trim = hex(secondary);
-      px(8, 0, 1, 1, '#c8ccd2'); // halberd spike
-      px(8, 1, 2, 2, '#d8dce0'); // its axe blade
-      px(8, 3, 1, 9, '#6a6f78'); // its shaft
+      px(9, 0, 1, 1, '#c8ccd2'); // halberd spike
+      px(9, 1, 2, 2, '#d8dce0'); // its axe blade
+      px(9, 3, 1, 9, '#6a6f78'); // its shaft
       px(0, 2, 2, 5, '#4a505a'); // rocket pod on the back
       px(0, 2, 1, 1, '#2a2a2a'); // its tube's mouth
       px(3, 0, 4, 3, trim); // helmet
@@ -622,17 +622,18 @@ function trooperSheet(faction: number, kit: Kit): THREE.CanvasTexture {
       px(3, 5, 4, 1, trim); // chest plate
       px(2, 9, 6, 1, '#3a3e44'); // belt
       px(5, 7, 4, 1, '#2a2a2a'); // rifle across the front
-      px(7, 6, 2, 2, armour); // gauntlet on the halberd
-      // Armoured legs alternate between frames.
+      px(8, 6, 2, 2, armour); // gauntlet on the halberd
+      px(8, 5, 1, 1, armour); // the arm out to it
+      // Armoured legs alternate between frames, under the middle of the torso.
       if (frame === 0) {
-        px(2, 10, 2, 4, armour);
-        px(5, 10, 2, 4, armour);
+        px(3, 10, 2, 4, armour);
+        px(6, 10, 2, 4, armour);
       } else {
-        px(1, 10, 2, 4, armour);
-        px(6, 10, 2, 3, armour);
+        px(2, 10, 2, 4, armour);
+        px(7, 10, 2, 3, armour);
       }
-      px(1, 14, 3, 1, '#1d1d1d');
-      px(5, 14, 3, 1, '#1d1d1d');
+      px(2, 14, 3, 1, '#1d1d1d');
+      px(6, 14, 3, 1, '#1d1d1d');
       continue;
     }
     if (kit === 'cultist' || kit === 'zealot') {
@@ -2721,7 +2722,7 @@ registerModel('glacier', (faction) => {
 const BLADE = 0xc8ccd2;
 
 /** A gun on a mount of its own (see UnitDef.mounts): a turret group at the mount's point, for the rig's `mounts`. */
-function ownMount(root: THREE.Object3D, key: string, build: (turret: THREE.Group) => void, barrels?: (pivot: THREE.Group) => void): { turret: THREE.Group; barrels?: THREE.Object3D[] } {
+function ownMount(root: THREE.Object3D, key: string, build: (turret: THREE.Group) => void, barrels?: (pivot: THREE.Group) => void): { turret: THREE.Group; barrels?: THREE.Object3D[]; rides?: boolean } {
   const mount = mountOf(key);
   if (!mount) throw new Error(`No mount for "${key}"`);
   const turret = new THREE.Group();
@@ -2737,7 +2738,8 @@ function ownMount(root: THREE.Object3D, key: string, build: (turret: THREE.Group
     (pivot ?? turret).add(m);
   }
   root.add(turret);
-  return pivot ? { turret, barrels: [pivot] } : { turret };
+  const rides = mount.rides ? { rides: true } : {};
+  return pivot ? { turret, barrels: [pivot], ...rides } : { turret, ...rides };
 }
 
 // Armsmaster's agrav APC: a long armoured hover hull on four glowing lift pads, a troop door
@@ -2799,7 +2801,7 @@ registerModel('dropship', (faction) => {
 });
 
 // Armsmaster's super unit, the Paragon: a giant power suit with a great halberd in its right hand,
-// a cannon slung at its left hip and a rocket pod on its back.
+// a cannon on its left shoulder and a rocket pod on its right, both carried round with the torso.
 registerModel('paragon', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
@@ -2814,14 +2816,15 @@ registerModel('paragon', (faction) => {
   turret.add(box(0.55, 0.5, 0.6, secondary, 0.2, 1.62, 0)); // helmet
   turret.add(box(0.06, 0.12, 0.45, 0x7adcff, 0.49, 1.65, 0)); // visor
   for (const side of [-1, 1]) turret.add(box(0.8, 0.45, 0.6, secondary, 0, 1.3, side * 1.05)); // pauldrons
-  // The halberd arm hangs from the right pauldron; the weapon is held forward, blade up.
+  // The halberd arm hangs from the right pauldron; the weapon is held forward, the axe blade hanging
+  // down off the head of the shaft and running on into the spike.
   const arm = new THREE.Group();
   arm.position.set(0.1, 1.05, -1.0);
   arm.add(box(0.35, 0.95, 0.35, METAL, 0, -0.35, 0));
   arm.add(box(0.45, 0.45, 0.45, primary, 0.2, -0.8, 0)); // gauntlet
   arm.add(box(3.1, 0.1, 0.1, 0x6a6f78, 1.0, -0.8, 0)); // shaft
-  arm.add(box(0.55, 0.6, 0.06, BLADE, 2.2, -0.55, 0)); // axe blade
-  arm.add(box(0.45, 0.06, 0.06, BLADE, 2.75, -0.8, 0)); // spike
+  arm.add(box(0.6, 0.62, 0.06, BLADE, 2.2, -1.04, 0)); // axe blade, hanging down
+  arm.add(box(0.55, 0.08, 0.08, BLADE, 2.7, -0.8, 0)); // spike, out of the blade's top
   turret.add(arm);
   turret.add(box(0.35, 0.95, 0.35, METAL, 0.1, 0.7, 1.1)); // left arm
   body.add(turret);
@@ -2831,18 +2834,20 @@ registerModel('paragon', (faction) => {
     body.add(leg.hip);
     return leg;
   });
+  // The shoulder guns ride on the torso and turn on their own on top of it.
   const cannon = ownMount(root, 'paragon#cannon', (t) => {
+    t.add(box(0.3, 0.32, 0.3, METAL, 0, -0.37, 0)); // its post on the pauldron
     t.add(box(0.5, 0.45, 0.5, primary, 0, 0, 0));
     t.add(box(0.9, 0.16, 0.16, DARK, 0.65, 0, 0));
   });
-  body.add(cannon.turret);
-  cannon.turret.position.y -= body.position.y;
   const rack = ownMount(root, 'paragon#rockets', (t) => {
     t.add(box(0.7, 0.5, 0.9, secondary, 0, 0, 0));
     for (const z of [-0.2, 0.2]) t.add(box(0.05, 0.3, 0.3, DARK, 0.36, 0.05, z));
   });
-  body.add(rack.turret);
-  rack.turret.position.y -= body.position.y;
+  for (const m of [cannon, rack]) {
+    turret.add(m.turret);
+    m.turret.position.y -= body.position.y + turret.position.y;
+  }
   return setRig(root, {
     turret,
     ...walker(legs, body, 1.4, 0.35),
