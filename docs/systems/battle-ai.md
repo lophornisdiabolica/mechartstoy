@@ -313,7 +313,11 @@ reads the battle, so its decisions take effect next tick.
   while the main weapon's target is on foot (infantry, or a walker no
   bigger than a duelist): Armsmaster's power suits hold at rifle range
   from vehicles and buildings but walk into infantry to use the halberd,
-  and go straight at it rather than round it, like melee units.
+  and go straight at it rather than round it, like melee units. With
+  `steers: 'any'` it always decides: Breacher's troopers walk in to
+  demolition-charge range of whatever they fight. A carrier with
+  `carries.dropRange` (Breacher's van) drives in that close to its target
+  before dropping its squad, instead of the usual 16.
 - **Keeping a way across** (`game/commander/crossings.ts`). If craters,
   quakes or the god powers' brush leave no way across wide enough for the
   biggest land units, engineers of any side fill the gap (or bridge it

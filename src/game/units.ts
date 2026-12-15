@@ -165,13 +165,16 @@ export interface WeaponDef {
    * one while the main weapon's target is on foot (`'foot'`: infantry and
    * small walkers, see onFoot in arsenal.ts). Armsmaster's power suits fire
    * their rifles and rockets from range at vehicles, aircraft and buildings,
-   * but walk into enemy infantry to finish it with the halberd.
+   * but walk into enemy infantry to finish it with the halberd. `'any'`:
+   * whatever the main weapon is after (Breacher's demolition charge walks
+   * its troopers in close, shotguns going, even when the charge can't hit
+   * the target).
    */
-  steers?: 'foot';
+  steers?: 'foot' | 'any';
   /**
    * A shotgun (Breacher; see breacher.ts): each pull fires `count` pellets,
    * each doing `damage`, into a cone `cone` radians either side of the aim.
-   * How they find their targets is a battle setting (armies.shotgun).
+   * Each pellet hits the nearest enemy covering the angle it flies at.
    */
   pellets?: { count: number; cone: number };
   /** Only ever aims at buildings (Breacher's demolition charges). */
@@ -350,8 +353,10 @@ export interface UnitDef {
    * `home`: an aircraft (Armsmaster's dropship) that, once it has dropped its
    * squad, flies home to rearm (see UnitDef.ammo, which it needs) and is
    * loaded again there, instead of after `every` seconds wherever it is.
+   * `dropRange`: drops only once this close (edge to edge) to what it's
+   * shooting at, instead of DROP_RANGE (Breacher's van drives right in).
    */
-  carries?: { squad: { unit: string; count: number }[]; every: number; boarding?: boolean; home?: boolean };
+  carries?: { squad: { unit: string; count: number }[]; every: number; boarding?: boolean; home?: boolean; dropRange?: number };
   /** Spots for allies' long-range weapons, like a sensor mast (see BuildingDef.spots). */
   spots?: number;
   /** A builder (see commander/engineers.ts): it isn't part of the army, takes no cap and never joins an attack. */
@@ -2602,7 +2607,7 @@ export const UNIT_DEFS = {
     turretTurnRate: 6,
     weapon: weapon({ name: 'Shotgun', range: 7, damage: 6, cooldown: 1.6, projectile: 'bullet', speed: 60, muzzleHeight: 0.4, pierce: 0.5, pellets: { count: 6, cone: 0.22 } }),
     // A charge thrown at what's in the way: walls and buildings only.
-    mounts: [{ weapon: weapon({ name: 'Demolition charge', range: 3, damage: 80, cooldown: 16, projectile: 'shell', speed: 10, splash: 1.2, arc: true, muzzleHeight: 0.4, buildingsOnly: true }) }],
+    mounts: [{ weapon: weapon({ name: 'Demolition charge', range: 3, damage: 80, cooldown: 16, projectile: 'shell', speed: 10, splash: 1.2, arc: true, muzzleHeight: 0.4, buildingsOnly: true, steers: 'any' }) }],
     wreckTime: 0,
     siege: false,
   },
@@ -2626,7 +2631,8 @@ export const UNIT_DEFS = {
     weapon: weapon({ name: 'Roof shotgun', range: 7, damage: 6, cooldown: 1.8, projectile: 'bullet', speed: 60, muzzleHeight: 1.2, pierce: 0.5, pellets: { count: 6, cone: 0.26 } }),
     wreckTime: 18,
     siege: false,
-    carries: { squad: [{ unit: 'breacher', count: 4 }], every: 55 },
+    // It drives right in before letting its squad out, rather than dropping it at the edge of the fight.
+    carries: { squad: [{ unit: 'breacher', count: 4 }], every: 55, dropRange: 7 },
   },
   shotgunTank: {
     id: 'shotgunTank',

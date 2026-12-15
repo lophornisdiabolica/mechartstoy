@@ -165,12 +165,10 @@ function fire(world: World, ctx: SimContext, e: Entity, armed: Armed, target: En
 function volley(world: World, ctx: SimContext, e: Entity, armed: Armed, target: Entity, mount: Mount | undefined, w: WeaponDef = armed.weapon, at?: Spot): void {
   // A shotgun's pellets (see breacher.ts).
   if (w.pellets) {
-    // Real pellets flash as they're fired; the rest flash once for the whole pull.
-    if (ctx.settings.armies.shotgun !== 'pellets') {
-      const muzzle = weaponMuzzle(world, e, armed, armed.aim, armed.elev, armed.shot, ctx);
-      ctx.events.emit('fired', { entity: e, x: muzzle.x, y: muzzle.y, z: muzzle.z, heading: armed.aim, climb: 0, kind: w.projectile });
-    }
-    shotgun(world, ctx, e, armed, w, (x, z) => fire(world, ctx, e, armed, target, mount, { ...w, pellets: undefined, spread: 0 }, { x, z }));
+    // One flash for the whole pull.
+    const muzzle = weaponMuzzle(world, e, armed, armed.aim, armed.elev, armed.shot, ctx);
+    ctx.events.emit('fired', { entity: e, x: muzzle.x, y: muzzle.y, z: muzzle.z, heading: armed.aim, climb: 0, kind: w.projectile });
+    shotgun(world, ctx, e, armed, w);
     armed.shot++;
     return;
   }

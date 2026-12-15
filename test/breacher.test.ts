@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Ai, Armed, Building, Faction, Health, Plate } from '../src/game/components';
-import { SHOTGUN_MODELS, REST } from '../src/game/breacher';
+import { Ai, Armed, Building, Faction, Health, Plate, Transform } from '../src/game/components';
+import { REST } from '../src/game/breacher';
 import { Game } from '../src/game/game';
 import { defaultSettings } from '../src/game/settings';
 import { spawnUnit } from '../src/game/spawn';
@@ -12,9 +12,8 @@ function run(game: Game, seconds: number): void {
   for (let i = 0; i < seconds / DT; i++) game.step(DT);
 }
 
-function emptyGame(model: (typeof SHOTGUN_MODELS)[number] = 'spread', seed = 11): Game {
+function emptyGame(seed = 11): Game {
   const s = defaultSettings();
-  s.armies.shotgun = model;
   return new Game(seed, { settings: s, populate: false, autoSpawn: false });
 }
 
@@ -34,9 +33,9 @@ function gun(game: Game, x: number, z: number): number {
 }
 
 describe('Breacher: shotguns', () => {
-  for (const model of SHOTGUN_MODELS) {
-    it(`${model}: hurts a bunch of infantry and a tank, never its own side`, () => {
-      const game = emptyGame(model);
+  {
+    it('hurts a bunch of infantry and a tank, never its own side', () => {
+      const game = emptyGame();
       const base = game.field.baseSites[0];
       gun(game, base.x, base.z);
       const foes = [0, 1, 2].map((k) => dummy(game, 'trooper', 1, base.x + 5, base.z + (k - 1) * 0.7));
@@ -46,7 +45,7 @@ describe('Breacher: shotguns', () => {
       expect(hurt).toBeGreaterThanOrEqual(2);
       expect(game.world.req(friend, Health).hp).toBe(UNIT_DEFS.trooper.hp);
 
-      const game2 = emptyGame(model);
+      const game2 = emptyGame();
       gun(game2, base.x, base.z);
       const tank = dummy(game2, 'tank', 1, base.x + 6, base.z);
       run(game2, 6);
@@ -54,9 +53,9 @@ describe('Breacher: shotguns', () => {
     });
   }
 
-  it("'spread' lands fewer pellets at long range than close up", () => {
+  it("lands fewer pellets at long range than close up", () => {
     const hits = (gap: number) => {
-      const game = emptyGame('spread');
+      const game = emptyGame();
       const base = game.field.baseSites[0];
       gun(game, base.x, base.z);
       const t = dummy(game, 'trooper', 1, base.x + gap, base.z);
@@ -65,6 +64,20 @@ describe('Breacher: shotguns', () => {
       return 1e6 - game.world.req(t, Health).hp;
     };
     expect(hits(3)).toBeGreaterThan(hits(8.5) * 1.5);
+  });
+});
+
+describe('Breacher: breachers', () => {
+  it('walk in to demolition-charge range, not just shotgun range', () => {
+    const game = emptyGame();
+    const base = game.field.baseSites[0];
+    const b = spawnUnit(game.world, game.ctx, UNIT_DEFS.breacher, 0, base.x, base.z);
+    const t = dummy(game, 'tank', 1, base.x + 12, base.z);
+    game.world.req(t, Health).hp = game.world.req(t, Health).max = 1e6;
+    run(game, 15);
+    const bt = game.world.req(b, Transform);
+    const tt = game.world.req(t, Transform);
+    expect(Math.hypot(bt.x - tt.x, bt.z - tt.z)).toBeLessThan(UNIT_DEFS.breacher.weapon.range);
   });
 });
 

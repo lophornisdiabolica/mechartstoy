@@ -310,9 +310,9 @@ A weapon with **`pellets: {count, cone}`** is a shotgun
 (`game/breacher.ts`): `weapons.ts` hands each volley to `shotgun()`,
 which deals every pellet as a hit of its own through `applyDamage` (so
 armour is taken per pellet and `pierce` matters a lot), never hits its
-own side, and draws `pellet` tracers. How pellets pick targets is the
-`armies.shotgun` setting while Jbt chooses one. `buildingsOnly` keeps a
-weapon (the breachers' demolition charge) off everything but buildings.
+own side, and draws `pellet` tracers (`render/pelletTrails.ts`). `buildingsOnly`
+keeps a weapon (the breachers' demolition charge) off everything but
+buildings; with `steers: 'any'` it still decides where they stand.
 A `frontShield` with an `hp` is **breakable**: spawn gives the unit a
 `Plate`, `shieldShare` (used by shells and pellets alike) soaks hits from
 the front into it, and at 0 it breaks (`shieldBroke` event) until

@@ -216,7 +216,7 @@ export class Effects {
     events.on('camp', (e) => this.dust(e.x, e.y, e.z, 3, 12));
     // A shot glancing off a shield wall: a spark of struck bronze.
     events.on('blocked', (e) => this.flashes.spawn({ x: e.x, y: e.y, z: e.z, life: 0.18, size: 0.25, endSize: 0.6, color: 0xffd890, endColor: 0x000000 }));
-    events.on('pellet', (e) => this.pellet(e.fx, e.fy, e.fz, e.x, e.y, e.z));
+    events.on('pellet', (e) => this.pellet(e.x, e.y, e.z));
     events.on('shieldBroke', (e) => this.shieldBroke(e.x, e.y, e.z));
     // A toy tipped over: a little puff of dust where it lands.
     events.on('toppled', (e) => this.dust(e.x, e.y, e.z, 0.5, 4));
@@ -412,13 +412,9 @@ export class Effects {
     this.flashes.spawn({ x, y, z, life: 0.3, size: 0.6, endSize: 1.1, color: 0xb8e8ff, endColor: 0x000000 });
   }
 
-  /** A shotgun pellet (see game/breacher.ts): a quick dotted tracer from the muzzle to where it struck or gave out. */
-  private pellet(fx: number, fy: number, fz: number, x: number, y: number, z: number): void {
-    const steps = Math.max(3, Math.min(8, Math.round(Math.hypot(x - fx, z - fz) * 0.7)));
-    for (let i = 1; i <= steps; i++) {
-      const k = i / steps;
-      this.flashes.spawn({ x: fx + (x - fx) * k, y: fy + (y - fy) * k, z: fz + (z - fz) * k, life: 0.09 + 0.05 * k, size: 0.12, endSize: 0.05, color: 0xffe6a0, endColor: 0x000000 });
-    }
+  /** Where a shotgun pellet ends (see game/breacher.ts): a small spark; the streak itself is drawn by pelletTrails.ts. */
+  private pellet(x: number, y: number, z: number): void {
+    this.flashes.spawn({ x, y, z, life: 0.12, size: 0.16, endSize: 0.06, color: 0xffe6a0, endColor: 0x000000 });
   }
 
   /** A breakable shield giving way (see game/breacher.ts): a burst of sparks and grey shards of plate. */

@@ -1,4 +1,3 @@
-import type { ShotgunModel } from '../game/breacher';
 import { BASE_TECH_IDS, TECH_IDS, TECHS } from '../game/techs';
 import { BASE_TIER_IDS, BASE_TIERS, BaseTier, DEFAULT_BASE_TIER, isBaseTier, isMapEdge, MAP_EDGES } from '../game/baseTiers';
 import { AttackTiming, BaseLayout, CityMode, BattleMode, rampMode, SuperGrowth, BattleSettings, cloneSettings, compactTeams, placementsInUse, defaultFaction, defaultSettings, LIMITS, MAP_SIZES, MapSize, MAX_FACTIONS, TOWN_SIZES, TownSize, tunedUnits, UNIT_IDS, UnitTuning } from '../game/settings';
@@ -1090,21 +1089,6 @@ export class SetupScreen {
     row(armies, 'Shore guard', shoreBoxLabel);
     armies.append(el('p', { class: 'hint' }, 'Facing an enemy with boats, each Commander masses its army out of the boats’ reach, has its engineers put shore batteries up early on the water nearest the rally point and the base, and posts a guard of its longest guns on that shore. Only guns that nearly match the boats’ reach go down to the water; shorter ones stay back.'));
     this.sync.push(() => (shoreBox.checked = this.settings.armies.shoreGuard));
-    const shotgun = segmented<ShotgunModel>(
-      [
-        { label: 'Spread', value: 'spread', title: 'Each pellet flies at a random angle and hits what it meets: big or close targets catch more' },
-        { label: 'Aimed', value: 'aimed', title: 'Every pellet lands, dealt to the nearest enemies in the cone in turn' },
-        { label: 'Cone', value: 'cone', title: 'One blast, shared out by how much of the cone each enemy fills' },
-        { label: 'Pellets', value: 'pellets', title: 'Real pellets in flight' },
-      ],
-      (v) => {
-        this.settings.armies.shotgun = v;
-        this.changed();
-      },
-    );
-    row(armies, 'Shotgun pellets', shotgun.row);
-    armies.append(el('p', { class: 'hint' }, 'How Breacher’s shotguns decide what their pellets hit, to compare the versions. Only Breacher’s units are affected.'));
-    this.sync.push(() => shotgun.set(this.settings.armies.shotgun));
     const bleedBox = el('input', { type: 'checkbox', 'aria-label': 'Don’t sit under fire' });
     bleedBox.addEventListener('change', () => {
       this.settings.armies.bleed = bleedBox.checked;

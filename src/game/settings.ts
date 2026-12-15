@@ -14,7 +14,6 @@ import { FACTIONS, FactionDef, MAX_FACTIONS } from './factions';
 import { trimFor } from './identity';
 import { UNIT_DEFS, UnitCategory, UnitDef, UnitId } from './units';
 import { defaultDoctrine, DoctrineId } from './doctrines';
-import type { ShotgunModel } from './breacher';
 import { defaultVariety, VarietySettings } from './variety';
 import * as D from '../core/dmath';
 
@@ -272,14 +271,6 @@ export interface BattleSettings {
     shortcuts: boolean;
     /** Whether Commanders facing boats keep their rally point out of the boats' reach, put shore batteries up early on the water nearest it and the base, and post a guard of long guns on that shore (see commander/watch.ts). */
     shoreGuard: boolean;
-    /**
-     * How Breacher's shotgun pellets find their targets (see breacher.ts):
-     * random angles in the cone hitting what covers them ('spread'), dealt
-     * to the nearest enemies in turn ('aimed'), the cone shared out by how
-     * much of it each enemy fills ('cone'), or real projectiles ('pellets').
-     * Only shotguns read it; it's here so the versions can be compared.
-     */
-    shotgun: ShotgunModel;
     /** Whether a massing army that's losing strength to fire it can't answer (boats, guns beyond reach, aircraft with no flak) moves its rally point out of reach, and if that doesn't stop it, attacks early (see commander/bleed.ts). */
     bleed: boolean;
     /** Whether squads massing at the rally point or holding an outpost form up on the best crest nearby facing the enemy's way in, and home guards hold a bridge or pass on the way to the base (see crest in lanes.ts, crossingOn in commander/watch.ts). */
@@ -424,7 +415,6 @@ export function defaultSettings(): BattleSettings {
       reserve: true,
       shortcuts: true,
       shoreGuard: true,
-      shotgun: 'spread',
       bleed: true,
       highGround: true,
       pounce: true,

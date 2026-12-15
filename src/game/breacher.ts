@@ -12,21 +12,13 @@ import * as D from '../core/dmath';
  * Breacher: shotguns and breakable shields.
  *
  * A shotgun (WeaponDef.pellets) fires `count` pellets into a cone `cone`
- * radians either side of where it aims. How the pellets find what they hit
- * is a battle setting (BattleSettings.armies.shotgun), so the versions can
- * be watched side by side before one is picked:
- * - 'spread' (the default): each pellet flies off at a random angle in the
- *   cone and hits the nearest enemy that covers that angle, or nothing.
- *   Something big or close covers more of the cone and catches more
- *   pellets; a soldier at the edge of range catches one or two. That's the
- *   falloff, and there's no damage falloff on top.
- * - 'aimed': the pellets are dealt out to the nearest enemies in the cone in
- *   turn, so every pellet lands whatever the range.
- * - 'cone': no pellets at all: the cone is cut into slices, each slice
- *   belongs to the nearest enemy covering it, and each enemy takes one hit
- *   of the whole blast's damage times its share of the slices.
- * - 'pellets': real projectiles, `count` of them, each aimed at a random
- *   spot in the cone (the costliest: that many shots in flight per pull).
+ * radians either side of where it aims. Each pellet flies off at a random
+ * angle in the cone and hits the nearest enemy that covers that angle, or
+ * nothing. Something big or close covers more of the cone and catches more
+ * pellets; a soldier at the edge of range catches one or two. That's the
+ * falloff, and there's no damage falloff on top. (Jbt picked this over
+ * dealing every pellet out, sharing one blast by cover, and real pellet
+ * projectiles, 12-15.)
  * Every pellet is a hit of its own, so armour comes off each one: shotguns
  * carry a `pierce` so they stay useful against vehicles. Never friendly fire.
  *
@@ -36,16 +28,10 @@ import * as D from '../core/dmath';
  * unit has mended to full health and gone `REST` seconds without a hit.
  */
 
-/** Slices the 'cone' model cuts a cone into. */
-const SLICES = 24;
 /** Seconds at full health without a hit before a broken shield comes back. */
 export const REST = 8;
 /** Seconds between checks on broken shields. */
 const TICK = 1;
-
-/** How the pellets of a shotgun find what they hit (see the header). */
-export type ShotgunModel = 'spread' | 'aimed' | 'cone' | 'pellets';
-export const SHOTGUN_MODELS: readonly ShotgunModel[] = ['spread', 'aimed', 'cone', 'pellets'];
 
 /** What a pellet can hit: an enemy in reach, where it lies off the aim, and how wide it looks from the gun. */
 interface Mark {
@@ -98,55 +84,20 @@ function missAt(ctx: SimContext, mx: number, mz: number, aim: number, angle: num
 }
 
 /**
- * Fire a shotgun's pull (see the header). `shoot` fires one real projectile
- * at a spot, for the 'pellets' model. Returns nothing; damage and the
- * pellets' tracers ('pellet' events) are dealt here.
+ * Fire a shotgun's pull (see the header): damage and the pellets' tracers
+ * ('pellet' events) are dealt here.
  */
-export function shotgun(world: World, ctx: SimContext, e: Entity, armed: Armed, w: WeaponDef, shoot: (x: number, z: number) => void): void {
+export function shotgun(world: World, ctx: SimContext, e: Entity, armed: Armed, w: WeaponDef): void {
   const { count, cone } = w.pellets!;
   const muzzle = weaponMuzzle(world, e, armed, armed.aim, armed.elev, armed.shot, ctx);
-  const model = ctx.settings.armies.shotgun;
-  if (model === 'pellets') {
-    for (let k = 0; k < count; k++) {
-      const spot = missAt(ctx, muzzle.x, muzzle.z, armed.aim, ctx.rng.range(-cone, cone), w.range);
-      shoot(spot.x, spot.z);
-    }
-    return;
-  }
   const by: Hit = { source: world.get(e, Unit)?.def.id ?? 'unknown', faction: world.req(e, Faction).id, weapon: w.name };
   const list = marks(world, ctx, e, armed, w, muzzle.x, muzzle.z);
   const tracer = (x: number, y: number, z: number) => ctx.events.emit('pellet', { fx: muzzle.x, fy: muzzle.y, fz: muzzle.z, x, y, z });
-  const hit = (m: Mark, damage: number) => {
-    applyDamage(world, ctx, m.e, damage * shieldShare(world, ctx, m.e, muzzle.x - m.x, muzzle.z - m.z, damage, m.y), by, w.pierce ?? 0);
-  };
-  if (model === 'cone') {
-    const slices = new Map<Mark, number>();
-    for (let k = 0; k < SLICES; k++) {
-      const m = struckAt(list, -cone + ((k + 0.5) * 2 * cone) / SLICES);
-      if (m) slices.set(m, (slices.get(m) ?? 0) + 1);
-    }
-    for (const [m, n] of slices) hit(m, (w.damage * count * n) / SLICES);
-    // A few tracers for the look: one per pellet, over the cone.
-    for (let k = 0; k < count; k++) {
-      const angle = ctx.rng.range(-cone, cone);
-      const m = struckAt(list, angle);
-      const end = m ?? missAt(ctx, muzzle.x, muzzle.z, armed.aim, angle, w.range);
-      tracer(end.x, end.y, end.z);
-    }
-    return;
-  }
   for (let k = 0; k < count; k++) {
-    let m: Mark | null;
-    let angle: number;
-    if (model === 'aimed') {
-      m = list.length > 0 ? list[k % list.length] : null;
-      angle = m ? m.off : ctx.rng.range(-cone, cone);
-    } else {
-      angle = ctx.rng.range(-cone, cone);
-      m = struckAt(list, angle);
-    }
+    const angle = ctx.rng.range(-cone, cone);
+    const m = struckAt(list, angle);
     if (m && world.isAlive(m.e) && (world.get(m.e, Health)?.hp ?? 0) > 0) {
-      hit(m, w.damage);
+      applyDamage(world, ctx, m.e, w.damage * shieldShare(world, ctx, m.e, muzzle.x - m.x, muzzle.z - m.z, w.damage, m.y), by, w.pierce ?? 0);
       tracer(m.x, m.y, m.z);
     } else {
       const end = missAt(ctx, muzzle.x, muzzle.z, armed.aim, angle, w.range);
