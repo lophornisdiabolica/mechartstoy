@@ -122,6 +122,7 @@ function findTarget(world: World, ctx: SimContext, e: Entity, armed: Armed, spot
     if (builder && world.get(other, Unit)?.def.builds === true && (crossing || engineers.onCrossing(other))) return;
     if (!canHit(world, armed, other)) return;
     if (armed.weapon.unitsOnly && body.building) return;
+    if (armed.weapon.buildingsOnly && !body.building) return;
     // Rockets meant for armour leave what's on foot to the rifles and blades (see WeaponDef.notFoot).
     if (armed.weapon.notFoot && !body.building && onFootDef(world.get(other, Unit)?.def)) return;
     // A hack weapon only goes for what it can turn (see hacking.ts), and a harpoon for what boarders can take (see corsair.ts).

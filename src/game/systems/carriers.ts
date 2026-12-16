@@ -83,7 +83,8 @@ export function carrierSystem(ctx: SimContext): System {
           const armed = world.get(e, Armed);
           if (armed?.target != null && world.has(armed.target, Transform)) {
             const tt = world.req(armed.target, Transform);
-            drop = D.sq(tt.x - t.x) + D.sq(tt.z - t.z) <= D.sq(DROP_RANGE);
+            const reach = carries.dropRange !== undefined ? carries.dropRange + world.req(e, Unit).def.radius + (world.get(armed.target, Unit)?.def.radius ?? 1) : DROP_RANGE;
+            drop = D.sq(tt.x - t.x) + D.sq(tt.z - t.z) <= D.sq(reach);
           }
           const ai = world.get(e, Ai);
           if (!drop && ai && ai.target >= 0) drop = D.sq(ai.objectiveX - t.x) + D.sq(ai.objectiveZ - t.z) <= D.sq(DROP_AT_OBJECTIVE);

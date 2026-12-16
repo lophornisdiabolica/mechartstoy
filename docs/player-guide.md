@@ -531,6 +531,32 @@ A map style re-roll gives most maps a trait or two (the link key is
     bother taking a squad aboard and fight with their door guns instead. Super
     unit: the Paragon, a giant power suit with a great halberd that charges
     into the enemy, a cannon on one shoulder and a rocket pod on the other.
+  - *Breacher:* shotguns and breakable shields (`game/breacher.ts`), in
+    Slate Constabulary colours. Every shotgun fires a handful of pellets
+    in a cone, each pellet taking armour on its own but piercing half of
+    it, so shotguns still hurt tanks; they never hurt their own side. The
+    pellets bunch toward the middle of the cone, and one that would just
+    miss bends onto an enemy it passes close to, so a crowd of infantry
+    catches nearly every pellet and pellets clump onto big targets, while
+    a lone soldier at the edge of range still only catches some. The shield
+    walkers' and the Magistrate's shotguns lift to fire at aircraft too
+    (only half the pellets through an aircraft hit it, and none bend onto
+    it), so the factory makes fewer flak tanks. Pellets leave streaks of light that hang for a moment.
+    Its barracks adds **breachers** to the rifle squads: shotgun troopers
+    with a demolition charge they throw at buildings only (80 damage,
+    every 16 seconds). The charge decides where they stand, so they walk
+    right in to charge range, shotguns going, whatever they're fighting.
+    Its factory makes **shotgun tanks** (a scattergun in the turret, a
+    short, weak cannon on the roof for range), **breacher vans** (a roof
+    shotgun; each drives right up to the enemy, within shotgun reach,
+    before letting out a squad of four breachers, and has a fresh squad
+    every 55 seconds), a few flak tanks and scout copters. Its **Precinct
+    House** turns out **shield walkers**: walkers with a shotgun arm, a
+    long cannon and a riot plate in front that soaks 65% of what hits it
+    from the front until it has taken 240 damage and breaks. A broken plate
+    comes back only once the walker is fully mended and hasn't been hit
+    for 8 seconds. Super unit: the Magistrate, a huge walker with a great
+    shotgun and a long cannon.
   - *Tempest:* arcs and wet ground (`game/tempest.ts`), in Electrum League
     colours. Its arc troopers, arc tanks, pylon and the Thunderhead fire
     bolts that, after a direct hit, jump on to the nearest enemy unit close

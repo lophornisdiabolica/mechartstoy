@@ -414,6 +414,14 @@ export interface Shield {
 }
 export const Shield = defineComponent<Shield>('Shield');
 
+/** A breakable front shield (UnitDef.frontShield with hp; see breacher.ts): what it can still soak up, and whether it's broken. */
+export interface Plate {
+  hp: number;
+  max: number;
+  broken: boolean;
+}
+export const Plate = defineComponent<Plate>('Plate');
+
 /** Carries an infantry squad and drops it off near the fight (see systems/carriers.ts and UnitDef.carries). */
 export interface Carrier {
   /** Whether a squad is aboard. */

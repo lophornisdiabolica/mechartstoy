@@ -308,6 +308,19 @@ halberd and stand off from tanks with the rifle. Ask `steeringArm` or
 this unit closing to contact". A weapon with `notFoot` never aims at
 anything on foot (the suits' rocket pods).
 
+A weapon with **`pellets: {count, cone}`** is a shotgun
+(`game/breacher.ts`): `weapons.ts` hands each volley to `shotgun()`,
+which deals every pellet as a hit of its own through `applyDamage` (so
+armour is taken per pellet and `pierce` matters a lot), never hits its
+own side, and draws `pellet` tracers (`render/pelletTrails.ts`). `buildingsOnly`
+keeps a weapon (the breachers' demolition charge) off everything but
+buildings; with `steers: 'any'` it still decides where they stand.
+A `frontShield` with an `hp` is **breakable**: spawn gives the unit a
+`Plate`, `shieldShare` (used by shells and pellets alike) soaks hits from
+the front into it, and at 0 it breaks (`shieldBroke` event) until
+`plateSystem` restores it after full repair out of combat. Renderers show
+it through `rig.plate(share)`.
+
 ### Changing the map mid-battle
 
 The map isn't fixed once generated. `Battlefield.paint(x, z, radius,

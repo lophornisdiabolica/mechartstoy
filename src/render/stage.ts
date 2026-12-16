@@ -25,6 +25,7 @@ import { StrikeMarks } from './strikeMarks';
 import { Domes } from './domes';
 import { Beams } from './beams';
 import { Bolts } from './bolts';
+import { PelletTrails } from './pelletTrails';
 import { JamMarks } from './jamMarks';
 import { DEBUG_LAYERS, DebugLayer, DebugOverlay } from './debugOverlay';
 import { setFactionPalette } from './models';
@@ -114,6 +115,7 @@ export class Stage {
   private domes!: Domes;
   private beams!: Beams;
   private bolts!: Bolts;
+  private pelletTrails!: PelletTrails;
   private jamMarks!: JamMarks;
   /** Where a god power will land (see GodPanel). */
   readonly godCursor = new GodCursor();
@@ -291,6 +293,7 @@ export class Stage {
       this.domes.dispose();
       this.beams.dispose();
       this.bolts.dispose();
+      this.pelletTrails.dispose();
       this.jamMarks.dispose();
       this.debugOverlay.dispose();
       disposeTree(this.battle);
@@ -354,6 +357,8 @@ export class Stage {
     battle.add(this.beams.root);
     this.bolts = new Bolts(game.events);
     battle.add(this.bolts.root);
+    this.pelletTrails = new PelletTrails(game.events);
+    battle.add(this.pelletTrails.root);
     this.jamMarks = new JamMarks(game);
     battle.add(this.jamMarks.root);
     const debugShown = this.debugOverlay ? DEBUG_IDS.filter((l) => this.debugOverlay.isShown(l)) : [];
@@ -571,6 +576,7 @@ export class Stage {
     this.domes.update(simSeconds);
     this.beams.update();
     this.bolts.update(simSeconds);
+    this.pelletTrails.update(simSeconds);
     this.jamMarks.update(simSeconds);
     p?.lap('fire, frost, smoke, domes');
     this.wreckage.update(simSeconds);

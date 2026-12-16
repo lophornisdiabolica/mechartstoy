@@ -30,6 +30,7 @@ import {
   Tilt,
   Transform,
   Unit,
+  Plate,
 } from './components';
 import { SimContext } from './context';
 import { MoveClass, MOVE_RULES } from '../world/moveClasses';
@@ -191,6 +192,7 @@ export function spawnUnit(world: World, ctx: SimContext, def: UnitDef, faction: 
   });
   if (def.carries) world.add(e, Carrier, { loaded: true, reloadAt: 0 });
   if (def.shield) world.add(e, Shield, makeShield(def.shield));
+  if (def.frontShield?.hp) world.add(e, Plate, { hp: def.frontShield.hp, max: def.frontShield.hp, broken: false });
   if (def.stealth) world.add(e, Veiled, { hidden: false });
   if (def.ammo) world.add(e, Ammo, { left: def.ammo, max: def.ammo, rearming: false, readyAt: null });
   if (def.magazine) world.add(e, Magazine, { left: def.magazine.rounds, max: def.magazine.rounds, resupplying: false });

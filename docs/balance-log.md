@@ -23,6 +23,19 @@ history, not a baseline.
 - Armsmaster: 32% ±8, strength 0.99x, 12 undecided; medium 42, wet 38, dry 29, hilly 30, rugged 20. Power suits the weak link (cloud rugged probe: trade 0.47, firing 11%).
 - Power suit hp 70 -> 85, armour 1 -> 2: cloud medium+rugged 51% ±13, strength 1.05x (medium 47, rugged 56; 60 battles). PC 5-ground rerun at 3a7acd6 (`chunk1-armsmaster2`): 48% ±8, strength 1.06x, 18 undecided; medium 59, wet 44, dry 61, hilly 34, rugged 39. Shipped. Quick-resolve refit still owed.
 
+### 2026-12-15 · Breacher first tuning, four pellet models (branch `-mdu9x0-breacher`) · cloud · 124 battles + duels
+
+Question: which shotgun pellet model plays fair, and is the doctrine watchable? `npm run sims -- --latin --involving breacher --only 1v1 --workers 4 --set shotgun=<model>`, seeds 0, medium, 31 battles each.
+- Duels first: shotgun tank damage 8, cooldown 2.5 (`shotgunTank*4 vs tank*4` 65%); shield plate hp 240, block 0.65 (`shieldWalker*3 vs tank*3` 80%, vs 2 lancers 5%).
+- *spread* (default): 48% ±18, strength 0.80x, median 13.3 min, 0 undecided. Breacher infantry weak (0.20 kills per slot-minute, firing 7% of the time).
+- *aimed*: 71% ±16, strength 0.95x, median 8.4 min.
+- *cone*: 77% ±15, strength 0.96x, median 12.0 min.
+- *pellets* (real projectiles): 55% ±18, strength 0.90x, median 10.4 min.
+- Review round 1 (Jbt picked *spread*; setting removed): breachers steer by the demolition charge, vans drop within shotgun reach, walker/Magistrate shotguns pitch. With the plain gun limits (dip 0.17 rad) the tall walkers couldn't shoot infantry under them: 19% ±14. Dip 0.8/0.9 rad: 48% ±18, strength 0.84x, median 13.3 min (31 battles).
+- Pellets landing (probe counting every pellet, 4 battles vs armour/legion/salvo/leviathan, ~19,000 pellets): 64% landed. Pellets bunched (average of two draws, out to 1.3x the cone), clipping within 0.15, pattern centred on the nearest enemy in the cone: 79%. Win rate unchanged within noise: 45% ±18, strength 0.84x (31 battles).
+- Bending (Jbt's idea): a pellet that would just miss bends onto an enemy it passes within 0.35 of (pattern centring dropped). An angle bend of 0.09 rad made far pellets land like near ones: 83% ±14. Distance bend 0.35: 61% ±17. Walker and Magistrate shotguns also hit aircraft (half the pellets through one, never bent onto), flak tanks weight 1 -> 0.4: 74% ±16. Pellet damage scattergun/arm 8 -> 7.5, great shotgun 20 -> 18.5: 58% ±17, strength 0.90x (7/7/17 gave 39%). 31 battles each, same seeds.
+- Shipped with *spread*. Aimed and cone land every pellet and need a damage cut if picked. Owed: a PC `--latin --involving breacher --maps medium,wet,dry,hilly,rugged --niche` pass for the chosen model, and the quick-resolve refit.
+
 ### 2026-12-15 · Armsmaster first tuning (branch `-mdu9x0-armsmaster`) · cloud · 90 battles + duels
 
 Question: is the new doctrine fair enough to watch? `npm run sims -- --latin --involving armsmaster --only 1v1 --workers 4`, seeds 0, medium, 30 battles each.

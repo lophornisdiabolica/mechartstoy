@@ -69,6 +69,7 @@ export function steeringArm(world: World, e: Entity): Armed | undefined {
   const main = world.get(e, Armed);
   const arsenal = world.get(e, Arsenal);
   if (!main || !arsenal || main.target === null) return main;
+  for (const a of arsenal.arms) if (a.weapon.steers === 'any') return a;
   const prey = world.get(main.target, Unit)?.def;
   if (!prey || !onFoot(prey)) return main;
   for (const a of arsenal.arms) if (a.weapon.steers === 'foot') return a;

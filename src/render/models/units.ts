@@ -575,7 +575,7 @@ const TROOPER_H = 12;
 
 /** Pixel-art soldier, two walk frames side by side. Coloured per faction. */
 /** What an infantry sprite carries: a rifle, an AT launcher on the shoulder, a mortar tube, a flamethrower and its fuel tank, or an engineer's wrench (with a hard hat). */
-type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit';
+type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit' | 'shotgun';
 
 /** A sheet's frame size in pixels: Armsmaster's power suits are bigger than a soldier (3 px taller, 3 wider for the halberd). */
 function sheetSize(kit: Kit): [number, number] {
@@ -702,6 +702,12 @@ function trooperSheet(faction: number, kit: Kit): THREE.CanvasTexture {
       px(0, 3, 1, 3, '#5a6878'); // capacitor pack on the back
       px(4, 5, 3, 1, '#333'); // arc rifle
       px(7, 4, 1, 2, '#9fe0ff'); // its glowing prongs
+    } else if (kit === 'shotgun') {
+      px(2, 0, 4, 1, '#2a3038'); // riot visor band
+      px(0, 3, 2, 3, '#4a4a4a'); // charge satchel on the back
+      px(0, 4, 2, 1, '#c8a030'); // its warning stripe
+      px(4, 5, 4, 1, '#2a2a2a'); // shotgun
+      px(5, 6, 1, 1, '#6a5030'); // its pump
     } else if (kit === 'cutlass') {
       px(0, 1, 8, 1, hex(secondary)); // headscarf in the side's second colour
       px(6, 3, 1, 4, '#c8ccd0'); // cutlass held up
@@ -1434,6 +1440,7 @@ registerModel('gunner', (faction) => infantry(faction, 'hmg'));
 registerModel('boarder', (faction) => infantry(faction, 'cutlass'));
 registerModel('arcTrooper', (faction) => infantry(faction, 'arc'));
 registerModel('powerSuit', (faction) => infantry(faction, 'suit'));
+registerModel('breacher', (faction) => infantry(faction, 'shotgun'));
 registerModel('droneOperator', (faction) => infantry(faction, 'operator'));
 registerModel('engineer', (faction) => infantry(faction, 'wrench'));
 // Townsfolk (see game/towns.ts): three sets of everyday clothes, and the militia.
@@ -2741,6 +2748,165 @@ function ownMount(root: THREE.Object3D, key: string, build: (turret: THREE.Group
   const rides = mount.rides ? { rides: true } : {};
   return pivot ? { turret, barrels: [pivot], ...rides } : { turret, ...rides };
 }
+
+// Breacher's van: an armoured box van on four wheels, a rear door for its squad, a shotgun on a roof pintle.
+registerModel('breacherVan', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...wheels([-0.6, 0.6], 0.42, 0.46));
+  root.add(box(1.9, 0.25, 0.9, METAL, 0, 0.5, 0)); // chassis
+  root.add(box(1.32, 0.62, 0.92, primary, -0.31, 0.92, 0)); // box body
+  root.add(box(0.55, 0.5, 0.88, primary, 0.62, 0.86, 0)); // cab
+  root.add(box(0.06, 0.2, 0.7, GLASS, 0.9, 0.98, 0));
+  root.add(box(0.06, 0.45, 0.5, DARK, -0.96, 0.88, 0)); // rear door
+  root.add(box(1.28, 0.1, 0.94, secondary, -0.3, 1.0, 0)); // stripe
+  root.add(box(0.4, 0.06, 0.95, secondary, 0.95, 0.62, 0)); // ram bar
+  // A little armoured gun position on the roof: a ring, a gun shield, and the shotgun on its cradle.
+  const turret = new THREE.Group();
+  turret.position.set(-0.2, 1.22, 0);
+  turret.add(cylinder(0.24, 0.26, 0.1, 10, METAL, 0, 0.02, 0)); // ring
+  turret.add(box(0.12, 0.3, 0.12, DARK, -0.02, 0.17, 0)); // cradle post
+  turret.add(box(0.06, 0.4, 0.46, secondary, 0.17, 0.25, 0)); // gun shield
+  for (const side of [-1, 1]) turret.add(box(0.16, 0.34, 0.05, secondary, 0.08, 0.22, side * 0.21)); // its wings
+  const gun = barrelPivot('breacherVan', turret);
+  gun.add(box(0.36, 0.16, 0.14, DARK, 0.0, 0, 0)); // receiver
+  gun.add(box(0.5, 0.1, 0.1, DARK, 0.47, 0, 0)); // barrel
+  gun.add(box(0.12, 0.08, 0.08, METAL, 0.3, -0.09, 0)); // pump
+  gun.add(box(0.12, 0.16, 0.13, METAL, -0.04, -0.14, 0)); // drum
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('breacherVan', root, turret, [gun]) });
+});
+
+// Breacher's shotgun tank: a battle tank's hull with a short, wide scattergun, and a short thin cannon
+// off to one side of the turret roof.
+registerModel('shotgunTank', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...tracks(2.3, 0.4, 0.45, 0.6));
+  root.add(box(2.1, 0.45, 1.1, primary, 0, 0.6, 0));
+  root.add(box(0.5, 0.25, 1.16, secondary, 0.85, 0.5, 0));
+  const turret = new THREE.Group();
+  turret.position.set(-0.1, 0.83, 0);
+  turret.add(box(1.0, 0.42, 0.9, primary, 0, 0.21, 0));
+  turret.add(box(0.5, 0.1, 0.7, secondary, -0.15, 0.46, 0));
+  const gun = barrelPivot('shotgunTank', turret);
+  gun.add(box(0.75, 0.24, 0.3, DARK, 0.625, 0, 0)); // the wide barrel
+  gun.add(box(0.36, 0.3, 0.36, METAL, 0.12, 0, 0)); // its collar
+  root.add(turret);
+  const cannon = ownMount(root, 'shotgunTank#cannon', (t) => {
+    t.add(box(0.3, 0.26, 0.26, METAL, 0, 0, 0));
+    t.add(box(0.9, 0.08, 0.08, DARK, 0.6, 0, 0));
+  });
+  turret.add(cannon.turret);
+  cannon.turret.position.sub(turret.position);
+  return setRig(root, { turret, ...mounted('shotgunTank', root, turret, [gun]), mounts: [cannon] });
+});
+
+// Breacher's shield walker: two legs, a riot shield as tall as itself held out in front on a bracket,
+// a shotgun arm through the shield's gun port, and a short cannon over its left shoulder.
+registerModel('shieldWalker', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 1.5;
+  root.add(body);
+  body.add(box(0.9, 0.6, 1.0, METAL, 0, 0, 0)); // hips
+  body.add(box(0.25, 0.2, 0.3, METAL, 0.5, 0.15, 0)); // the shield's bracket
+  const shield = new THREE.Group();
+  shield.position.set(0.62, 0.3, 0);
+  const whole = new THREE.Group();
+  whole.add(box(0.12, 1.5, 1.5, secondary, 0, 0, 0));
+  whole.add(box(0.14, 0.2, 1.3, primary, 0, 0.55, 0)); // its band
+  whole.add(box(0.14, 0.26, 0.26, DARK, 0, 0.1, 0.5)); // gun port
+  shield.add(whole);
+  // Battered, once it's taken half of what it can: a corner knocked off the top and a crack down from it.
+  const battered = new THREE.Group();
+  battered.add(box(0.11, 1.08, 1.48, secondary, 0, -0.2, 0));
+  battered.add(box(0.1, 0.59, 0.96, secondary, 0, 0.445, -0.25));
+  battered.add(box(0.13, 0.18, 0.86, primary, 0, 0.55, -0.29)); // what's left of the band
+  battered.add(box(0.15, 0.25, 0.25, DARK, 0, 0.1, 0.5)); // gun port
+  battered.add(box(0.135, 0.36, 0.05, DARK, 0, 0.2, 0.2).rotateX(0.5)); // the crack
+  battered.add(box(0.135, 0.32, 0.05, DARK, 0, -0.07, 0.12).rotateX(-0.4));
+  battered.add(box(0.135, 0.3, 0.05, DARK, 0, -0.32, 0.17).rotateX(0.6));
+  battered.visible = false;
+  shield.add(battered);
+  body.add(shield);
+  const turret = new THREE.Group();
+  turret.position.y = 0.3;
+  turret.add(box(1.1, 0.8, 1.1, primary, -0.05, 0.35, 0)); // torso
+  turret.add(box(0.4, 0.3, 0.5, secondary, 0.25, 0.85, 0)); // head
+  turret.add(box(0.06, 0.1, 0.36, GLASS, 0.46, 0.88, 0));
+  turret.add(box(0.5, 0.3, 0.3, METAL, 0.45, 0.3, 0.5)); // shotgun arm
+  const gun = barrelPivot('shieldWalker', turret);
+  gun.add(box(0.7, 0.2, 0.24, DARK, 0.35, 0, 0)); // its barrel
+  body.add(turret);
+  const legs = [-1, 1].map((side) => {
+    const leg = armouredLeg(0.75, 0.75, 0.24, { guard: secondary });
+    leg.hip.position.set(0, 0, side * 0.36);
+    body.add(leg.hip);
+    return leg;
+  });
+  // The cannon rides on the torso, up on a post clear of the head.
+  const cannon = ownMount(root, 'shieldWalker#cannon', (t) => {
+    t.add(box(0.2, 0.3, 0.2, METAL, 0, -0.3, 0)); // post
+    t.add(box(0.36, 0.3, 0.32, METAL, 0, 0, 0));
+    t.add(box(1.0, 0.08, 0.08, DARK, 0.65, 0.06, 0));
+  });
+  turret.add(cannon.turret);
+  cannon.turret.position.y -= body.position.y + turret.position.y;
+  return setRig(root, {
+    turret,
+    ...walker(legs, body, 0.9, 0.45),
+    ...mounted('shieldWalker', root, turret, [gun]),
+    mounts: [cannon],
+    plate(share) {
+      whole.visible = share >= 0.5;
+      battered.visible = share > 0 && share < 0.5;
+    },
+  });
+});
+
+// Breacher's super unit, the Magistrate: a broad walker with one great shotgun down its right arm
+// and a cannon over its left shoulder.
+registerModel('magistrate', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 2.5;
+  root.add(body);
+  body.add(box(1.3, 0.9, 1.7, METAL, 0, 0, 0)); // hips
+  const turret = new THREE.Group();
+  turret.position.y = 0.45;
+  turret.add(box(1.8, 1.4, 1.9, primary, -0.1, 0.65, 0)); // torso
+  turret.add(box(0.2, 1.0, 1.5, secondary, 0.82, 0.65, 0)); // chest plate
+  turret.add(box(0.6, 0.45, 0.7, secondary, 0.35, 1.55, 0)); // head
+  turret.add(box(0.06, 0.12, 0.5, GLASS, 0.66, 1.58, 0));
+  turret.add(box(1.2, 0.6, 0.6, METAL, 0.6, 0.35, 0.95)); // great shotgun's breech, on the right arm
+  const gun = barrelPivot('magistrate', turret);
+  gun.add(box(1.3, 0.38, 0.46, DARK, 1.15, 0, 0)); // its wide barrel
+  turret.add(box(0.7, 0.5, 0.5, METAL, 0.1, 0.3, -1.1)); // left arm
+  body.add(turret);
+  const legs = [-1, 1].map((side) => {
+    const leg = armouredLeg(1.2, 1.2, 0.5, { guard: secondary });
+    leg.hip.position.set(0, 0, side * 0.55);
+    body.add(leg.hip);
+    return leg;
+  });
+  // The cannon rides on the torso, up on a post clear of the head.
+  const cannon = ownMount(root, 'magistrate#cannon', (t) => {
+    t.add(box(0.3, 0.4, 0.3, METAL, 0, -0.4, 0)); // post
+    t.add(box(0.6, 0.5, 0.6, METAL, 0, 0, 0));
+    t.add(box(1.6, 0.16, 0.16, DARK, 1.1, 0.08, 0));
+  });
+  turret.add(cannon.turret);
+  cannon.turret.position.y -= body.position.y + turret.position.y;
+  return setRig(root, {
+    turret,
+    ...walker(legs, body, 1.5, 0.32),
+    ...mounted('magistrate', root, turret, [gun]),
+    mounts: [cannon],
+  });
+});
 
 // Armsmaster's rail skiff: a slim hover hull on four glowing lift pads, with a long twin-rail gun
 // on a low turret, a glowing coil running down between the rails.

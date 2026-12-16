@@ -78,6 +78,7 @@ import { Groves, TANGLE_RULES } from './verdant';
 import { lodestarSystem } from './lodestar';
 import { leviathanSystem } from './leviathan';
 import { retreatSystem } from './retreat';
+import { plateSystem } from './breacher';
 import { dashSystem } from './systems/melee';
 
 export type { GameEvents, Outcome } from './context';
@@ -221,6 +222,7 @@ export class Game {
       ...(autoSpawn ? [productionSystem(ctx), dropPodSystem(ctx), engineerSystem(ctx), reinforcementSystem(ctx), garrisonSystem(ctx), outpostWorksSystem(ctx), territorySystem(ctx), carrierSystem(ctx), hiveSystem(ctx), nomadSystem(ctx), mirageSystem(ctx), lodestarSystem(ctx), leviathanSystem(ctx)] : []),
       targetingSystem(ctx),
       retreatSystem(ctx),
+      plateSystem(),
       aiSystem(ctx),
       windUpSystem(ctx),
       trafficSystem(ctx),

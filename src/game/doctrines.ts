@@ -13,7 +13,7 @@ import type { BuildingDef } from './buildings';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'bastionSpider';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'bastionSpider';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -780,6 +780,28 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     signature: 'armoury',
     waves: [suitSquad(3), { unit: 'agravApc', weight: 2, count: 1 }, { unit: 'railSkiff', weight: 1, count: 1 }],
   },
+  breacher: {
+    id: 'breacher',
+    name: 'Breacher',
+    blurb: 'Shotguns. Its breachers, shotgun tanks, breacher vans and shield walkers fire cones of pellets that shred anything bunched up close, and each pellet pierces some armour, so vehicles feel them too. They have to close to do it: shield walkers lead with great riot shields that soak up fire from in front until they break, and a broken shield only comes back once the walker has mended to full at home. The vans drop squads of breachers, who carry charges for walls and buildings. Walkers and tanks also carry a long, weak cannon for what they can\'t reach. Super unit: the Magistrate, a walker with one great shotgun.',
+    caps: { infantry: 1, vehicle: 1 },
+    production: {
+      barracks: { table: [rifleSquad(4, 2), { unit: 'breacher', weight: 1.5, count: 4 }] },
+      hq: { table: [rifleSquad(4, 1)] },
+      barracksBlock: { table: [rifleSquad(4, 1), { unit: 'breacher', weight: 1, count: 4 }] },
+      factory: {
+        table: [
+          { unit: 'shotgunTank', weight: 3, count: 1 },
+          { unit: 'breacherVan', weight: 1.5, count: 1 },
+          { unit: 'flakTank', weight: 0.4, count: 1 },
+          { unit: 'scout', weight: 0.6, count: 1 },
+        ],
+      },
+      mechbay: { table: [{ unit: 'magistrate', weight: 1, count: 1 }] },
+    },
+    signature: 'precinct',
+    waves: [rifleSquad(4, 2), { unit: 'breacher', weight: 2, count: 4 }, { unit: 'shotgunTank', weight: 2, count: 1 }, { unit: 'shieldWalker', weight: 1, count: 1 }],
+  },
 
 };
 
@@ -798,7 +820,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

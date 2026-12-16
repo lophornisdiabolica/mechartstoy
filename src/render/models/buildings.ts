@@ -1115,6 +1115,26 @@ registerModel('bld:missileWorks', (faction) => {
   return setRig(g, { turret, ...mounted('bld:missileWorks', g, turret) });
 });
 
+// Breacher's Precinct House: a squat slate station house with a barred front, a lamp over the
+// door, and a vehicle bay with its shutter half up.
+registerModel('bld:precinct', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(5.0, 0.25, 5.0, CONCRETE, 0, 0.12, 0));
+  g.add(box(3.0, 1.9, 2.6, WALLS[3], -0.7, 1.2, -0.8)); // station house
+  g.add(box(3.2, 0.25, 2.8, primary, -0.7, 2.27, -0.8)); // roof
+  g.add(box(0.06, 0.9, 0.7, DARK, 0.83, 0.7, -0.8)); // door
+  g.add(box(0.2, 0.2, 0.2, 0xffe6a0, 0.9, 1.35, -0.8)); // lamp over it
+  for (const z of [-1.7, 0.1]) for (const y of [0.9, 1.5]) g.add(box(0.06, 0.3, 0.5, WINDOW, 0.83, y, z));
+  for (const z of [-1.85, -1.75, -1.65, 0.0, 0.1, 0.2]) g.add(box(0.08, 0.36, 0.03, DARK, 0.86, 1.5, z)); // bars
+  // The vehicle bay: a low shed, its shutter half up.
+  g.add(box(2.4, 1.4, 1.8, WALLS[1], 0.9, 0.95, 1.4));
+  g.add(box(2.6, 0.15, 2.0, secondary, 0.9, 1.72, 1.4));
+  g.add(box(0.06, 0.6, 1.4, DARK, 2.12, 0.55, 1.4)); // the bay's dark opening
+  g.add(box(0.08, 0.5, 1.5, METAL, 2.13, 1.1, 1.4)); // shutter
+  return g;
+});
+
 // Armsmaster's Imperial Armoury: a long hall with buttressed walls and a racked-halberd crest over its
 // doors, and a raised landing pad on one end for the dropships.
 registerModel('bld:armoury', (faction) => {

@@ -55,6 +55,8 @@ export interface ModelRig {
   /** Aircraft: shot down, they come down nose first (see render/wrecks.ts). */
   flies?: boolean;
   animate?(state: AnimState): void;
+  /** A breakable front shield (see game/breacher.ts): what's left of it, 0 (broken) to 1, every frame. */
+  plate?(share: number): void;
   /**
    * Walkers: pose the legs and body broken, for a wreck (buckled, keeled
    * over, toppled), and return the part to drop until the wreck rests on the

@@ -15,6 +15,7 @@ import { MOVE_RULES } from '../../world/moveClasses';
 import * as D from '../../core/dmath';
 import { SCRAP_REACH, scrapHeft } from '../lodestar';
 import { strike } from './melee';
+import { shotgun } from '../breacher';
 import { domeOver } from '../shields';
 import { hazeSpread } from '../smoke';
 import { presenting } from '../alternate';
@@ -162,6 +163,15 @@ function fire(world: World, ctx: SimContext, e: Entity, armed: Armed, target: En
  * fire together, one from each of the others too, out of the same burst.
  */
 function volley(world: World, ctx: SimContext, e: Entity, armed: Armed, target: Entity, mount: Mount | undefined, w: WeaponDef = armed.weapon, at?: Spot): void {
+  // A shotgun's pellets (see breacher.ts).
+  if (w.pellets) {
+    // One flash for the whole pull.
+    const muzzle = weaponMuzzle(world, e, armed, armed.aim, armed.elev, armed.shot, ctx);
+    ctx.events.emit('fired', { entity: e, x: muzzle.x, y: muzzle.y, z: muzzle.z, heading: armed.aim, climb: 0, kind: w.projectile });
+    shotgun(world, ctx, e, armed, w);
+    armed.shot++;
+    return;
+  }
   // A ring of shots all round (WeaponDef.nova): the Leviathan's spines, each flying at the nearest enemy its way, if there is one.
   if (w.nova) {
     const t = world.req(e, Transform);

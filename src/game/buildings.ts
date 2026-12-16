@@ -437,6 +437,20 @@ export const BUILDING_DEFS = {
     rebuildDelay: 40,
     buildTime: 10,
   },
+  // Breacher: a station house with a vehicle bay, turning out shield walkers; it mends them too.
+  precinct: {
+    id: 'precinct',
+    name: 'Precinct House',
+    model: 'bld:precinct',
+    hp: 900,
+    armor: 9,
+    radius: 2.6,
+    height: 2.3,
+    production: { table: [{ unit: 'shieldWalker', weight: 1, count: 1 }], interval: 36 },
+    mends: true,
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
   // Armsmaster: an armoury hall with a landing pad on its roof, turning out power-suit squads and dropships.
   armoury: {
     id: 'armoury',
