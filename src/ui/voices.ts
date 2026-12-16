@@ -251,6 +251,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Arc that {unit}.', 'Soak the ground round that {unit}.'],
     lost: ['The {unit} has shorted out.', 'Lost the {unit}. Recharge and go again.'],
   },
+  overwatch: {
+    attack: ['Spotters forward. Mark {enemy}.', 'Drones up. Range on {enemy}.'],
+    regroup: ['Pull the spotters back. Drones hold.', 'Break contact and fall back.'],
+    defend: ['Contact at the loft! All drones home!', 'They are on the base. Mark them close.'],
+    took: ['{where} is under watch.', 'Took {where}. Eyes on the next.'],
+    hunt: ['Mark that {unit}.', 'Spotters on the {unit}. Drones, take it.'],
+    lost: ['The {unit} is down.', 'Lost the {unit}. Find another angle.'],
+  },
   pivot: {
     attack: ['Unfold and advance on {enemy}.', 'All frames forward. Take {enemy}.'],
     regroup: ['Fold up and fall back.', 'Pack up the guns. Back to the line.'],

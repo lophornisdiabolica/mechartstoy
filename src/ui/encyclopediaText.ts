@@ -78,6 +78,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'Close-range guns. Everything it fields fires a cone of pellets that tears through infantry bunched up near it and still chips at armour, but it has to get close: its shield walkers go first and soak up the fire until their shields break. Hold it off at range, or break the shields early, and its push stalls.',
   pivot:
     'Units that change shape. Siege tanks plant to outrange everything around them and walker-jets fly over the fight to land where they\'re needed, but every switch leaves a unit standing still and holding fire for a moment. Catch them mid-switch, or get in close to a planted gun before it folds up.',
+  overwatch:
+    'Shots from far off, on a spotter\'s word. Its sniper drones hang high and well back and fire at what the spotter teams on the ground can see. Kill the spotters, or keep out of their sight, and the drones have to come in close, where flak can reach them.',
   bastionSpider:
     'Bastion as usual, with its Siege Spider in place of the Fortress Walker: a giant howitzer that spots for itself and climbs over buildings to find a firing spot.',
 };
@@ -244,8 +246,6 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   starfall: 'Salvo\'s super unit: a tracked launcher whose great missile splits into six warheads over the enemy, with a twin autocannon turret on its front deck.',
   payloadMissile: 'The Payload Walker\'s big missile: slow and short-ranged, but it hits hard.',
   siloMissile: 'What the Missile Works\' silo sends up now and then: a long way, slowly, so it can be shot down.',
-  starfallMissile: 'The Starfall\'s great missile: tough for a missile, and it splits into six warheads near its target.',
-  starfallWarhead: 'One of the Starfall\'s six warheads, each going for an enemy of its own.',
   mantisTrooper: 'A trooper with a rifle and a pair of mantis blades on the forearms, which flick out at anyone who gets close.',
   shoulderTrooper: 'An AT trooper with a rocket launcher riding on the shoulder.',
   siegeTank: 'A battle tank that can plant itself: spades dig in, the barrel runs out, and it becomes a siege gun with twice the reach that can\'t move until it folds up again.',
@@ -256,6 +256,11 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   pivotApcLegs: 'The APC standing on its legs: slower, steps over low walls and rough ground, and drops its squad where trucks can\'t go.',
   janus: 'Pivot\'s super unit: a great walker with twin cannons and flak pods on its shoulders, which folds down onto the tracks on its feet to drive as a tank.',
   janusTank: 'The Janus folded down as a tank: faster, heavier armoured in front, its cannons reaching a little further.',
+  starfallMissile: 'The Starfall\'s great missile: tough for a missile, and it splits into six warheads near its target.',
+  starfallWarhead: 'One of the Starfall\'s six warheads, each going for an enemy of its own.',
+  spotter: 'A soldier with a rangefinder on a tripod and a radio, who marks targets for the sniper drones: whatever a spotter can see, the drones can shoot. Two of them go with two riflemen.',
+  sniperDrone: 'A small drone hanging high over the field with a long rifle, firing from far off at whatever a spotter marks. On its own it sees only what\'s below it, and has to come in close.',
+  eye: 'Overwatch\'s super unit: a tall walker with a great optic for a head, which sees far enough to aim its own heavy rifle without a spotter.',
   breacher: 'A soldier with a pump shotgun, deadly up close to anything bunched together, and demolition charges for walls and buildings.',
   breacherVan: 'An armoured van with a roof shotgun that drops a squad of breachers at the fight.',
   shotgunTank: 'A tank with a short, wide scattergun for close work and a long, thin cannon on its roof for what it can\'t reach.',

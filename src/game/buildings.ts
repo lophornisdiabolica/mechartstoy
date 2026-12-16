@@ -464,6 +464,19 @@ export const BUILDING_DEFS = {
     rebuildDelay: 40,
     buildTime: 10,
   },
+  // Overwatch: a mast hung with drone cradles over a low control hut, turning out sniper drones.
+  droneLoft: {
+    id: 'droneLoft',
+    name: 'Drone Loft',
+    model: 'bld:droneLoft',
+    hp: 850,
+    armor: 7,
+    radius: 2.4,
+    height: 3.2,
+    production: { table: [{ unit: 'sniperDrone', weight: 1, count: 1 }], interval: 24 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
   // Pivot: a hangar with a folding roof, turning out walker-jets.
   foldWorks: {
     id: 'foldWorks',

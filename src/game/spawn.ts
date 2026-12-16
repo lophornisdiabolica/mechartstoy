@@ -154,7 +154,7 @@ export function spawnUnit(world: World, ctx: SimContext, def: UnitDef, faction: 
   world.add(e, Unit, { def });
   world.add(e, Targetable, { kind: 'unit' });
   world.add(e, Renderable, { model: def.model, scale: 1 });
-  world.add(e, GroundFollow, { offset: MOVE_RULES[def.move].altitude });
+  world.add(e, GroundFollow, { offset: def.altitude ?? MOVE_RULES[def.move].altitude });
   // Vehicles on tracks, wheels or an air cushion lie along the ground; walkers' legs take the slope.
   if (TILTS.has(def.move)) world.add(e, Tilt, { pitch: 0, roll: 0, ppitch: 0, proll: 0, sx: NaN, sz: NaN, sheading: NaN, wantPitch: 0, wantRoll: 0, lift: 0 });
   world.add(e, Mover, {

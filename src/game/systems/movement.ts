@@ -667,7 +667,7 @@ export function groundFollowSystem(field: Battlefield, ctx?: SimContext): System
         const g = world.req(e, GroundFollow);
         // Aircraft come down onto their airpad to rearm, and climb back up after (see Ammo).
         if (rules?.flies) {
-          const want = g.landing ? LANDED : rules.altitude;
+          const want = g.landing ? LANDED : (world.get(e, Unit)?.def.altitude ?? rules.altitude);
           g.offset = g.offset < want ? Math.min(want, g.offset + CLIMB_RATE * dt) : Math.max(want, g.offset - CLIMB_RATE * dt);
         }
         // Only near a building is there anything to climb (the nav grid knows where they stand).

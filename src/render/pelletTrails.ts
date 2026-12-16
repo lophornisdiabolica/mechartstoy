@@ -3,19 +3,22 @@ import { EventBus } from '../core/events';
 import type { GameEvents } from '../game/context';
 
 /*
- * Shotgun pellets (Breacher; see game/breacher.ts), drawn as thin straight
- * streaks of light from the muzzle to what each pellet struck or where it
- * gave out, that hang for a moment and thin away, so the cone of a blast
- * and which pellets landed can be seen. The sim deals pellets in the
- * instant it fires; this listens for its 'pellet' events.
+ * Straight streaks of light that hang for a moment and thin away. Shotgun
+ * pellets (Breacher; see game/breacher.ts) are drawn from the muzzle to what
+ * each pellet struck or where it gave out, so the cone of a blast and which
+ * pellets landed can be seen; the sim deals pellets in the instant it fires
+ * and this listens for its 'pellet' events. Spotting lines (Overwatch; see
+ * game/systems/targeting.ts) run from a spotter's eyes to what a sniper
+ * drone fired at on its word, longer-lived and fainter ('spotted' events).
  */
 
-/** Seconds a streak stays lit. */
-const LIFE = 0.5;
+/** How each kind of streak looks: seconds it stays lit, radius when fresh, colour and opacity. */
+const LOOKS = {
+  pellet: { life: 0.5, width: 0.03, color: 0xffe2a0, opacity: 0.7 },
+  spotted: { life: 1.4, width: 0.025, color: 0x9fdcff, opacity: 0.55 },
+} as const;
 /** Streaks drawn at once, at most. */
 const MOST = 1024;
-/** Streak radius when fresh. */
-const WIDTH = 0.03;
 
 interface Trail {
   fx: number;
@@ -40,15 +43,18 @@ export class PelletTrails {
   private trails: Trail[] = [];
   private time = 0;
 
-  constructor(events: EventBus<GameEvents>) {
-    this.root.name = 'pelletTrails';
+  private look: (typeof LOOKS)[keyof typeof LOOKS];
+
+  constructor(events: EventBus<GameEvents>, kind: keyof typeof LOOKS = 'pellet') {
+    this.look = LOOKS[kind];
+    this.root.name = kind === 'pellet' ? 'pelletTrails' : 'spotLines';
     const tube = new THREE.CylinderGeometry(1, 1, 1, 4, 1, true);
     tube.translate(0, 0.5, 0);
-    this.mesh = new THREE.InstancedMesh(tube, new THREE.MeshBasicMaterial({ color: 0xffe2a0, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false }), MOST);
+    this.mesh = new THREE.InstancedMesh(tube, new THREE.MeshBasicMaterial({ color: this.look.color, transparent: true, opacity: this.look.opacity, blending: THREE.AdditiveBlending, depthWrite: false }), MOST);
     this.mesh.frustumCulled = false;
     this.mesh.count = 0;
     this.root.add(this.mesh);
-    events.on('pellet', (e) => {
+    events.on(kind, (e) => {
       if (this.trails.length >= MOST) this.trails.shift();
       this.trails.push({ fx: e.fx, fy: e.fy, fz: e.fz, x: e.x, y: e.y, z: e.z, born: this.time });
     });
@@ -60,7 +66,7 @@ export class PelletTrails {
     let n = 0;
     for (let i = this.trails.length - 1; i >= 0; i--) {
       const t = this.trails[i];
-      const k = (this.time - t.born) / LIFE;
+      const k = (this.time - t.born) / this.look.life;
       if (k >= 1) {
         this.trails.splice(i, 1);
         continue;
@@ -70,7 +76,7 @@ export class PelletTrails {
       const len = _d.length();
       if (len < 0.05) continue;
       _q.setFromUnitVectors(_up, _d.divideScalar(len));
-      const r = WIDTH * (1 - k);
+      const r = this.look.width * (1 - k);
       _m.compose(_a, _q, _s.set(r, len, r));
       this.mesh.setMatrixAt(n++, _m);
     }

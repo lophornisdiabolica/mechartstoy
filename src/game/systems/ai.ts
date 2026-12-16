@@ -5,7 +5,8 @@ import { SimContext } from '../context';
 import { CAPTURE_RADIUS, Outpost } from '../outposts';
 import { objectiveIn } from '../spawn';
 import { hillOf } from '../hill';
-import { Role } from '../units';
+import { Role, UnitId } from '../units';
+import { doctrineOf } from '../doctrines';
 import { distanceToTarget, effectiveRange } from './targeting';
 import { MOVE_RULES, MoveClass } from '../../world/moveClasses';
 import type { NavGrid } from '../../world/navGrid';
@@ -43,6 +44,8 @@ const ESCORT_CLEAR = 6;
 const ORBIT_STEP = 0.7;
 /** How steep (rise over run) the ground under a long creature, where it's sweeping to, and the way there may be for it to sweep round (see sweeps). */
 const SWEEP_SLOPE = 0.5;
+/** How far behind its army a sniper drone with nothing to shoot waits (see UnitDef.hangs). */
+const HANG_BACK = 12;
 /** How far a desperate unit looks for an enemy to drive at (see UnitDef.desperate). */
 const CHARGE_RANGE = 30;
 /** Seconds between an artillery or support unit's looks around (see Ai.roleCheckAt). */
@@ -325,7 +328,18 @@ export function aiSystem(ctx: SimContext): System {
             }
             if (ai.escort !== null) {
               const lt = world.req(ai.escort, Transform);
-              moveTo(mover, t, lt.x + ai.rallyOffsetX * 0.3, lt.z + ai.rallyOffsetZ * 0.3, lt.x + D.cos(lt.heading) * 10, lt.z - D.sin(lt.heading) * 10, HOLD_SLACK);
+              // A sniper drone (UnitDef.hangs) waits a way behind its army, away from the enemy it's pushing at, out of reach of what that army
+              // is fighting, while a spotter is up there to mark targets for it; with none, it has to go over the army to see for itself.
+              let bx = 0;
+              let bz = 0;
+              if (def.hangs && spotterNear(world, ctx, faction, lt.x, lt.z)) {
+                const away = D.hypot(lt.x - ai.objectiveX, lt.z - ai.objectiveZ);
+                if (away > 1) {
+                  bx = ((lt.x - ai.objectiveX) / away) * HANG_BACK;
+                  bz = ((lt.z - ai.objectiveZ) / away) * HANG_BACK;
+                }
+              }
+              moveTo(mover, t, lt.x + bx + ai.rallyOffsetX * 0.3, lt.z + bz + ai.rallyOffsetZ * 0.3, lt.x + D.cos(lt.heading) * 10, lt.z - D.sin(lt.heading) * 10, HOLD_SLACK);
               continue;
             }
           }
@@ -378,6 +392,9 @@ export function aiSystem(ctx: SimContext): System {
               mover.targetZ = tt.z;
             } else if (def?.fixedWing) {
               attackRun(ai, mover, t, tt, world.time);
+            } else if (def?.hangs) {
+              // A sniper drone holds still where it can shoot (UnitDef.hangs).
+              mover.targetX = mover.targetZ = null;
             } else if (MOVE_RULES[mover.move].flies || def?.circles) {
               // Aircraft don't park over a fight: they circle it, guns on the target. So does a long creature
               // with guns down its body (UnitDef.circles), sweeping round so every segment's guns bear.
@@ -484,7 +501,7 @@ export function aiSystem(ctx: SimContext): System {
             continue;
           }
           // Flak covering something of ours, or artillery waiting on high ground (see commander/roles.ts).
-          if (job && (job.kind === 'cover' || job.kind === 'overwatch')) {
+          if (job && (job.kind === 'cover' || job.kind === 'highGround')) {
             const face = target >= 0 ? ctx.field.baseSites[target] : job;
             moveTo(mover, t, job.x + ai.rallyOffsetX * 0.5, job.z + ai.rallyOffsetZ * 0.5, face.x, face.z);
             continue;
@@ -752,6 +769,22 @@ function armyNear(world: World, ctx: SimContext, faction: number, at: { x: numbe
   let found = false;
   ctx.grid.forEachNear(at.x, at.z, range, (other, d2) => {
     if (!found && d2 < range * range && groundFront(world, ctx, faction, other)) found = true;
+  });
+  return found;
+}
+
+/** How far from the army's lead a spotter keeps a sniper drone hanging back (see UnitDef.hangs). */
+const SPOTTER_NEAR = 16;
+
+/** Whether one of `faction`'s team's spotters (UnitDef.spots, DoctrineDef.spotters) is near a spot. */
+function spotterNear(world: World, ctx: SimContext, faction: number, x: number, z: number): boolean {
+  let found = false;
+  ctx.grid.forEachNear(x, z, SPOTTER_NEAR, (other, d2) => {
+    if (found || d2 > SPOTTER_NEAR * SPOTTER_NEAR) return;
+    const def = world.get(other, Unit)?.def;
+    const f = world.get(other, Faction)?.id;
+    if (!def || f === undefined || f < 0 || !ctx.sides.allied(faction, f)) return;
+    if (def.spots || doctrineOf(ctx, f).spotters?.[def.id as UnitId]) found = true;
   });
   return found;
 }

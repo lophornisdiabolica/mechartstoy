@@ -83,6 +83,14 @@ replays, the page's view of the worker's battle, and who fights whom.
   shape, 1 the other), so the new model starts where the old one ended.
   `doctrineUnits` lists both shapes. Who switches when is the Commander's
   (`commander/modes.ts`), by `modes.kind`.
+- **Spotting for long guns** (`systems/targeting.ts`): a weapon whose
+  range is more than its unit's sight shoots past its sight only at what
+  an allied spotter sees. A spotter is a building with `spots`, a unit with
+  `UnitDef.spots` (spots for anyone's guns), or a unit its own doctrine
+  lists in `DoctrineDef.spotters` (Overwatch's spotters, Bastion's scouts).
+  `Armed.spotter` holds whose eyes the current target came from, and
+  firing on it sends a `spotted` event, drawn as a line. An aircraft can
+  fly at its own `UnitDef.altitude` instead of its class's.
 - **Ground patch fields** (`FrostField` with its `PatchRules`, `game/frost.ts`):
   frost, Verdant's tangle and Tempest's wet ground are the same coarse-grid
   field with different numbers. A new one goes in `SimContext`, in what

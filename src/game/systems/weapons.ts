@@ -51,6 +51,9 @@ function orbitalStrike(world: World, ctx: SimContext, e: Entity, w: WeaponDef, f
   ctx.events.emit('fired', { entity: e, x: from.x, y: from.y, z: from.z, heading: D.atan2(-(z - from.z), x - from.x), climb: 0, kind: 'orbital' });
 }
 
+/** How far above its feet a spotter's eyes are, where a spotting line starts. */
+const SPOTTER_EYE = 0.6;
+
 /** How closely the weapon must point at the target before firing, radians. */
 const AIM_TOLERANCE = 0.12;
 
@@ -154,6 +157,13 @@ function fire(world: World, ctx: SimContext, e: Entity, armed: Armed, target: En
   // The flash and smoke go the way the barrel points.
   const dir = mount ? barrelDirection(mount, hullPose(world, e), armed.aim, armed.elev) : { heading: armed.aim, climb: 0 };
   ctx.events.emit('fired', { entity: e, x: sx, y: sy, z: sz, heading: dir.heading, climb: dir.climb, kind: w.projectile });
+  // Fired on a spotter's word: a line from the spotter's eyes to the target (see targeting.ts).
+  const spotter = armed.spotter;
+  if (spotter != null && !at && world.isAlive(spotter)) {
+    const st = world.req(spotter, Transform);
+    const aim = aimPoint(world, target);
+    ctx.events.emit('spotted', { fx: st.x, fy: st.y + SPOTTER_EYE, fz: st.z, x: aim.x, y: aim.y, z: aim.z, faction });
+  }
   // An electric weapon's bolt, drawn whole from the muzzle to where it lands for a moment (see render/bolts.ts).
   if (w.arcs) ctx.events.emit('arc', { fx: sx, fy: sy, fz: sz, x: ex, y: ey, z: ez, main: true });
 }

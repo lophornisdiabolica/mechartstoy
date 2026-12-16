@@ -13,7 +13,7 @@ import type { BuildingDef } from './buildings';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'pivot' | 'bastionSpider';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -70,6 +70,9 @@ const shadeSquad = (shades: number, weight = 1): ProductionEntry => ({ unit: 'sh
 
 /** Armsmaster's squads: three power suits. */
 const suitSquad = (weight = 1): ProductionEntry => ({ unit: 'powerSuit', weight, count: 3 });
+
+/** Overwatch's spotter teams: two spotters, who spot for the sniper drones, with two riflemen to keep them alive. */
+const spotterTeam = (weight = 1): ProductionEntry => ({ unit: 'spotter', weight, count: 2, with: { unit: 'trooper', count: 2 } });
 
 /** Pivot's squads: mantis troopers and a shoulder rocketeer. */
 const mantisSquad = (troopers: number, weight = 1): ProductionEntry => ({ unit: 'mantisTrooper', weight, count: troopers, with: { unit: 'shoulderTrooper', count: 1 } });
@@ -805,6 +808,28 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     signature: 'precinct',
     waves: [rifleSquad(4, 2), { unit: 'breacher', weight: 2, count: 4 }, { unit: 'shotgunTank', weight: 2, count: 1 }, { unit: 'shieldWalker', weight: 1, count: 1 }],
   },
+  overwatch: {
+    id: 'overwatch',
+    name: 'Overwatch',
+    blurb: 'Sniper drones. They hang high over the field and well back, and fire long rifles at whatever its spotter teams on the ground can see, with a faint line from the spotter to the mark. A drone sees little for itself: kill or outrun the spotters and the drones have to come in close, into the enemy\'s flak. Battle tanks and flak tanks fight on the ground; no scout copters, so its eyes are all on foot. Super unit: the Eye, a tall walker with a great optic for a head that sees far enough for its own heavy rifle.',
+    caps: { infantry: 0.9, vehicle: 0.8, air: 2.5 },
+    production: {
+      barracks: { table: [rifleSquad(4, 2), spotterTeam(1.6)] },
+      hq: { table: [rifleSquad(4, 1), spotterTeam(1)] },
+      barracksBlock: { table: [rifleSquad(4, 1), spotterTeam(1)] },
+      factory: {
+        table: [
+          { unit: 'tank', weight: 3, count: 1 },
+          { unit: 'flakTank', weight: 1, count: 1 },
+        ],
+      },
+      mechbay: { table: [{ unit: 'eye', weight: 1, count: 1 }] },
+    },
+    signature: 'droneLoft',
+    waves: [rifleSquad(4, 2), spotterTeam(2), { unit: 'tank', weight: 2, count: 1 }, { unit: 'sniperDrone', weight: 2, count: 1 }],
+    // Only its spotters on the ground mark targets for the drones.
+    spotters: { spotter: 17 },
+  },
   pivot: {
     id: 'pivot',
     name: 'Pivot',
@@ -846,7 +871,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'pivot'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

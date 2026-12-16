@@ -138,6 +138,12 @@ export interface SideResult {
   supply?: { fed: number; dry: number };
   /** For a side with units that change shape (Pivot; see game/pivot.ts): switches made, by the type switched into. Missing for sides with none. */
   switches?: Record<string, number>;
+  /**
+   * For a side with weapons that outrange their own sight (Overwatch's sniper
+   * drones): their shots, and how many of them were fired on a spotter's
+   * word (see systems/targeting.ts). Missing for sides with none.
+   */
+  spotting?: { shots: number; spotted: number };
 }
 
 export interface BattleResult {
@@ -359,6 +365,11 @@ export function runBattle(scenario: Scenario, battle: number, now: () => number 
   game.events.on('buildingDestroyed', (e) => {
     if (e.faction >= 0 && e.faction < names.length && (e.def.id === 'hq' || e.def.production)) moments.push({ minute: minute(), kind: 'base', side: e.faction, text: `${names[e.faction]} lost its ${e.def.name.toLowerCase()}` });
   });
+  const switches = settings.factions.map(() => ({}) as Record<string, number>);
+  game.events.on('switched', (e) => {
+    const f = game.world.get(e.entity, Faction)?.id ?? -1;
+    if (f >= 0 && f < switches.length) switches[f][e.def.id] = (switches[f][e.def.id] ?? 0) + 1;
+  });
   const boarded = settings.factions.map(() => 0);
   const hacked = settings.factions.map(() => 0);
   game.events.on('boarded', (e) => {
@@ -368,10 +379,14 @@ export function runBattle(scenario: Scenario, battle: number, now: () => number 
     if (!e.back && e.faction >= 0 && e.faction < hacked.length) hacked[e.faction]++;
   });
   const supplySamples = settings.factions.map(() => ({ units: 0, dry: 0, fighting: 0, fed: 0 }));
-  const switches = settings.factions.map(() => ({}) as Record<string, number>);
-  game.events.on('switched', (e) => {
+  const longShots = settings.factions.map(() => ({ shots: 0, spotted: 0 }));
+  game.events.on('fired', (e) => {
+    const def = game.world.get(e.entity, Unit)?.def;
     const f = game.world.get(e.entity, Faction)?.id ?? -1;
-    if (f >= 0 && f < switches.length) switches[f][e.def.id] = (switches[f][e.def.id] ?? 0) + 1;
+    if (def && def.weapon.range > def.sight && f >= 0 && f < longShots.length) longShots[f].shots++;
+  });
+  game.events.on('spotted', (e) => {
+    if (e.faction >= 0 && e.faction < longShots.length) longShots[e.faction].spotted++;
   });
   game.events.on('withdrawal', (e) => moments.push({ minute: minute(), kind: 'out', side: e.faction, text: `${names[e.faction]} withdrew (${e.why})` }));
   game.events.on('sideEliminated', (e) => moments.push({ minute: e.time / 60, kind: 'out', side: e.faction, text: `${names[e.faction]} is out` }));
@@ -462,6 +477,7 @@ export function runBattle(scenario: Scenario, battle: number, now: () => number 
       takeovers: { boarded: boarded[i], hacked: hacked[i] },
       ...(supplySamples[i].units ? { supply: { fed: supplySamples[i].fighting ? supplySamples[i].fed / supplySamples[i].fighting : 1, dry: supplySamples[i].dry / supplySamples[i].units } } : {}),
       ...(pools ? { pool: poolResult(pools[i]) } : {}),
+      ...(longShots[i].shots ? { spotting: longShots[i] } : {}),
       ...(Object.keys(switches[i]).length ? { switches: switches[i] } : {}),
     })),
     msPerTick: (now() - start) / Math.max(1, ticks),
@@ -889,6 +905,24 @@ function takeoverReport(results: BattleResult[]): string[] {
   }
   if (!rows.length) return [];
   return ['', 'Takeovers (enemy units taken per battle; boarders lost per vehicle boarded):', formatGrid(['Doctrine', 'Battles', 'Boarded', 'Hacked', 'Boarders lost each'], rows)];
+}
+
+/**
+ * Spotting for the niche report: for each doctrine whose guns outrange their
+ * own sight, how many shots they fired per battle and the share fired on a
+ * spotter's word rather than at what they saw themselves.
+ */
+function spottingReport(results: BattleResult[]): string[] {
+  const rows: string[][] = [];
+  for (const d of ALL_DOCTRINE_IDS) {
+    const sides = results.flatMap((r) => r.sides.filter((x) => x.doctrine === d && x.spotting));
+    if (!sides.length) continue;
+    const shots = sides.reduce((a, x) => a + x.spotting!.shots, 0);
+    const spotted = sides.reduce((a, x) => a + x.spotting!.spotted, 0);
+    rows.push([d, String(sides.length), (shots / sides.length).toFixed(0), pct(shots ? spotted / shots : 0)]);
+  }
+  if (!rows.length) return [];
+  return ['', 'Spotting (long guns that outrange their own sight; shots per battle, share fired on a spotter\'s word):', formatGrid(['Doctrine', 'Battles', 'Shots', 'Spotted'], rows)];
 }
 
 /**
@@ -1562,6 +1596,7 @@ export function formatNiche(results: BattleResult[]): string {
   out.push(...takeoverReport(results));
   out.push(...supplyReport(results));
   out.push(...switchReport(results));
+  out.push(...spottingReport(results));
   out.push(...lengthSplit(results));
   const scenarios = [...new Set(results.map((r) => r.scenario))];
   if (scenarios.length > 1) {

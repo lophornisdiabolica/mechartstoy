@@ -165,6 +165,8 @@ export type GameEvents = {
   shieldBroke: { x: number; y: number; z: number };
   /** A unit that changed shape (see pivot.ts): it's now `def`. */
   switched: { entity: Entity; def: UnitDef };
+  /** A shot fired on a spotter's word (see targeting.ts): a line from the spotter (fx, fy, fz) to the target. */
+  spotted: { fx: number; fy: number; fz: number; x: number; y: number; z: number; faction: number };
   /** One shotgun pellet's flight, from the muzzle to what it hit or where it gave out (see breacher.ts). */
   pellet: { fx: number; fy: number; fz: number; x: number; y: number; z: number };
   /** A clockwork toy tipped over by a hit (see windup.ts). */

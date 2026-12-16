@@ -81,6 +81,7 @@ export const DOCTRINE_WORDS: Record<Exclude<DoctrineId, 'bastionSpider'>, readon
   armsmaster: ['Imperium', 'Order', 'Panoply', 'Household'],
   breacher: ['Constabulary', 'Watch', 'Precinct', 'Guard'],
   pivot: ['Republic', 'Hinge', 'Works', 'Assembly'],
+  overwatch: ['Vigil', 'Watch', 'Lookout', 'Sentinel'],
 };
 
 /** Generic political and military organisation words, for when a doctrine's own pool runs out (or for variety). */
