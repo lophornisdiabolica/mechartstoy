@@ -440,6 +440,8 @@ export interface Morph {
   t: number;
   time: number;
   since: number;
+  /** A siege tank that packed up for want of a shot doesn't plant again before this (commander/modes.ts). */
+  replantAt?: number;
 }
 export const Morph = defineComponent<Morph>('Morph');
 

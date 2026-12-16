@@ -1,5 +1,5 @@
 import { Entity, World } from '../../core/ecs';
-import { Faction, Mover, Targetable, Transform, Unit } from '../components';
+import { Armed, Faction, Morph, Mover, Targetable, Transform, Unit } from '../components';
 import { SimContext } from '../context';
 import { startSwitch, switching } from '../pivot';
 import { MOVE_RULES } from '../../world/moveClasses';
@@ -12,7 +12,10 @@ import * as D from '../../core/dmath';
  * - siege: a siege tank plants when an enemy is at siege range (past
  *   PLANT_NEAR, within PLANT_FAR) and nothing is close; planted, it packs
  *   up when an enemy gets right up to it, when nothing has been in reach
- *   for a while, or when its army has moved on without it.
+ *   for a while, when its army has moved on without it, or when it has
+ *   sat IDLE seconds without a shot (the enemy behind a ridge, or out of
+ *   sight with no spotter): then it drives on and won't plant again for
+ *   a while.
  * - jet: a walker folds into a jet when it has far to go and nothing near;
  *   a jet lands when the enemy is close below it or it's nearly there, on
  *   ground a walker can stand on.
@@ -30,6 +33,9 @@ const TOO_CLOSE = 7;
 const PLANTED_REACH = 30;
 /** ...or when its army's middle is this far off. */
 const LEFT_BEHIND = 28;
+/** Planted this long without firing, it packs up, and won't plant again for REPLANT seconds. */
+const IDLE = 8;
+const REPLANT = 15;
 /** A walker takes off with this far to go and no enemy within EASY; a jet lands with an enemy within LAND_NEAR or this close to where it's going. */
 const FLY_FAR = 34;
 const EASY = 20;
@@ -81,12 +87,16 @@ export function modeOrders(world: World, ctx: SimContext): void {
     let go = false;
     if (modes.kind === 'siege') {
       const near = nearestEnemy(world, ctx, e, PLANTED_REACH);
-      if (modes.pose === 0) go = near > PLANT_NEAR && near < PLANT_FAR;
+      const morph = world.get(e, Morph);
+      if (modes.pose === 0) go = near > PLANT_NEAR && near < PLANT_FAR && world.time >= (morph?.replantAt ?? 0);
       else {
         const pic = ctx.commander.sides[faction];
         const t = world.req(e, Transform);
         const behind = pic?.armyX != null && pic.armyZ != null && D.hypot(pic.armyX - t.x, pic.armyZ - t.z) > LEFT_BEHIND;
-        go = near < TOO_CLOSE || near === Infinity || behind;
+        const fired = Math.max(world.get(e, Armed)?.firedAt ?? -Infinity, morph?.since ?? -Infinity);
+        const idle = world.time - fired > IDLE;
+        go = near < TOO_CLOSE || near === Infinity || behind || idle;
+        if (idle && morph) morph.replantAt = world.time + IDLE + REPLANT;
       }
     } else if (modes.kind === 'jet') {
       if (modes.pose === 0) go = toGo(world, e) > FLY_FAR && nearestEnemy(world, ctx, e, EASY) === Infinity;

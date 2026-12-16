@@ -28,6 +28,12 @@ Question: is the new doctrine fair enough to watch? `npm run sims -- --latin --i
 - Spotters support units a few steps behind the front; idle drones wait 12 behind it while a spotter is near: 42% ±17, strength 0.96x, 1 undecided, 49% of drone shots on a spotter's word. Shipped for review.
 - Owed: a PC `--latin --involving overwatch --maps medium,wet,dry,hilly,rugged --niche` pass. Quick-resolve refit waits for the end of wave 4 (Jbt).
 
+### 2026-12-16 · Pivot PC pass, then idle siege tanks (branch `-dc541r-pivot`) · PC + cloud · 290 battles
+
+Question: does Pivot hold the band on every ground? PC: `--latin --involving pivot --only 1v1 --maps medium,wet,dry,hilly,rugged --niche` (160 battles, c2-pivot): **39% ±9** (medium 54, wet 38, dry 47, hilly 40, rugged 5 ±13), 36 undecided, strength 1.09x. Mantis troopers trade 0.18; mantis blades 4% of their damage.
+- Cause on rugged: siege tanks planted for an enemy 13-26 away behind a ridge and sat there unable to shoot, packing up only once nothing was within 30. Now a planted tank that goes 8 s without a shot packs up and won't plant again for 15 s more. Cloud rugged (33 battles): 47% ±22 with 14 undecided (mixed code mid-run, not trusted), then **31% ±18 with 7 undecided**.
+- Medium (32 battles, now with Overwatch in the pool): 41% ±17; siege gun 62 -> 66: 31% ±16 (noise; kept 66). Owed: the PC 5-ground pass of this version.
+
 ### 2026-12-16 · Pivot first tuning (branch `-dc541r-pivot`) · cloud · 96 battles
 
 Question: is the new doctrine fair enough to watch? `npm run sims -- --latin --involving pivot --only 1v1 --workers 4 --niche`, seeds 0, medium, 32 battles each.

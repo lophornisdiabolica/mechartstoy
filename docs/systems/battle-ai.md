@@ -311,7 +311,9 @@ reads the battle, so its decisions take effect next tick.
   `UnitDef.modes` never switches by itself: every half second its side's
   Commander checks each one by its mode's `kind`. A siege tank plants for
   an enemy 13 to 26 away with none closer, and packs up for one within 7,
-  for none within 30, or when the army's middle is over 28 away. A
+  for none within 30, when the army's middle is over 28 away, or after 8
+  seconds planted without a shot (a ridge in the way, or nothing seeing
+  for it), after which it won't plant again for 15 seconds more. A
   walker-jet takes off with over 34 to go and no enemy within 20, and
   lands, where a walker can stand, with an enemy on the ground within 15
   or under 10 to go. The APC stands up on legs for an enemy within 20 and

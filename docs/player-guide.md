@@ -567,8 +567,9 @@ A map style re-roll gives most maps a trait or two (the link key is
     nothing close, spades swinging down and the barrel running out, into a
     siege gun (range 28, lobbed, heavier armour, can't move) that fires
     past its own sight at what its scout copters see. They pack up when an
-    enemy gets within 7, when nothing has been in reach for a while, or
-    when the army has moved on. **Strider APCs** roll fast on wheels with a
+    enemy gets within 7, when nothing has been in reach for a while,
+    when the army has moved on, or when they've sat a while without a shot
+    (a ridge in the way), and then drive on a bit before planting again. **Strider APCs** roll fast on wheels with a
     squad of three mantis troopers and a shoulder rocketeer, and stand up
     on four short legs (walking, stepping over low walls) once an enemy is
     within 20; their flak gun is Pivot's only anti-air. Its **Fold Works**
