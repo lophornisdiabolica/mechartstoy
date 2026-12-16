@@ -835,7 +835,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     id: 'pivot',
     name: 'Pivot',
     blurb: 'Units that change shape. Its siege tanks drive up like battle tanks, then plant and unfold into siege guns with twice the reach that can\'t move until they fold up again; its scout copters spot for them. Walker-jets fold into jets to cross the field and land to fight as walkers. Its APCs roll fast on wheels and stand up on short legs near the fight, where they drop a squad, and their flak guns are its anti-air. Its troopers carry mantis blades for whatever gets close, and its AT troopers a rocket on the shoulder. Every switch takes a moment, standing still and holding fire. Super unit: the Janus, a great walker that folds down onto the tracks on its feet to drive as a tank.',
-    caps: { infantry: 0.9, vehicle: 1.25 },
+    caps: { infantry: 0.9, vehicle: 1.4 },
     production: {
       barracks: { table: [mantisSquad(4, 1)] },
       hq: { table: [mantisSquad(4, 1)] },

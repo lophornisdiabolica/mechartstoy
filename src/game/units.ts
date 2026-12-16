@@ -2947,7 +2947,7 @@ export const UNIT_DEFS = {
     move: 'foot',
     role: 'frontline',
     model: 'mantisTrooper',
-    hp: 22,
+    hp: 26,
     armor: 0,
     speed: 1.65,
     turnRate: 6,
@@ -3020,7 +3020,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 1.2,
     // Lobbed, so it reaches over what's between: past its crew's sight, it fires at what a scout copter or an ally sees.
-    weapon: weapon({ name: 'Siege gun', range: 28, minRange: 6, damage: 66, cooldown: 4, projectile: 'shell', speed: 26, splash: 2, spread: 0.04, arc: true, muzzleHeight: 1.4 }),
+    weapon: weapon({ name: 'Siege gun', range: 28, minRange: 6, damage: 72, cooldown: 4, projectile: 'shell', speed: 26, splash: 2, spread: 0.04, arc: true, muzzleHeight: 1.4 }),
     modes: { to: 'siegeTank', time: 2.5, hold: 8, kind: 'siege', pose: 1 },
     wreckTime: 25,
     siege: false,

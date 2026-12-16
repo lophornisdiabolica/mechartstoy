@@ -32,7 +32,8 @@ Question: is the new doctrine fair enough to watch? `npm run sims -- --latin --i
 
 Question: does Pivot hold the band on every ground? PC: `--latin --involving pivot --only 1v1 --maps medium,wet,dry,hilly,rugged --niche` (160 battles, c2-pivot): **39% ±9** (medium 54, wet 38, dry 47, hilly 40, rugged 5 ±13), 36 undecided, strength 1.09x. Mantis troopers trade 0.18; mantis blades 4% of their damage.
 - Cause on rugged: siege tanks planted for an enemy 13-26 away behind a ridge and sat there unable to shoot, packing up only once nothing was within 30. Now a planted tank that goes 8 s without a shot packs up and won't plant again for 15 s more. Cloud rugged (33 battles): 47% ±22 with 14 undecided (mixed code mid-run, not trusted), then **31% ±18 with 7 undecided**.
-- Medium (32 battles, now with Overwatch in the pool): 41% ±17; siege gun 62 -> 66: 31% ±16 (noise; kept 66). Owed: the PC 5-ground pass of this version.
+- Medium (32 battles, now with Overwatch in the pool): 41% ±17; siege gun 62 -> 66: 31% ±16 (noise; kept 66).
+- PC pass of that version (c2b-pivot, 165 battles): **31% ±7** on every ground (medium 31, wet 24, dry 34, hilly 29, rugged 35), 18 undecided; strength 1.02x, so it held its own but packed up too eagerly. Cloud medium: siege gun 72 + mantis hp 26: 38%; vehicle cap 1.4: 38%; idle wait 8 -> 16 s: **50% ±17**, strength 1.12x. Shipped all four. Owed: a PC 5-ground pass.
 
 ### 2026-12-16 · Pivot first tuning (branch `-dc541r-pivot`) · cloud · 96 battles
 

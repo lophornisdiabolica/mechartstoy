@@ -34,7 +34,7 @@ const PLANTED_REACH = 30;
 /** ...or when its army's middle is this far off. */
 const LEFT_BEHIND = 28;
 /** Planted this long without firing, it packs up, and won't plant again for REPLANT seconds. */
-const IDLE = 8;
+const IDLE = 16;
 const REPLANT = 15;
 /** A walker takes off with this far to go and no enemy within EASY; a jet lands with an enemy within LAND_NEAR or this close to where it's going. */
 const FLY_FAR = 34;
