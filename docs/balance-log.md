@@ -21,7 +21,7 @@ history, not a baseline.
 `npm run sims -- --latin --involving <doctrine> --only 1v1 --maps medium,wet,dry,hilly,rugged --niche --workers 5`, 155 battles each (PC reports `chunk1-armsmaster`, `chunk1-breacher`).
 - Breacher (PR #170): 53% ±8, strength 0.86x; medium 58, wet 35, dry 61, hilly 65, rugged 43. In band, no change.
 - Armsmaster: 32% ±8, strength 0.99x, 12 undecided; medium 42, wet 38, dry 29, hilly 30, rugged 20. Power suits the weak link (cloud rugged probe: trade 0.47, firing 11%).
-- Power suit hp 70 -> 85, armour 1 -> 2: cloud medium+rugged 51% ±13, strength 1.05x (medium 47, rugged 56; 60 battles). Shipped; a PC 5-ground rerun confirms it.
+- Power suit hp 70 -> 85, armour 1 -> 2: cloud medium+rugged 51% ±13, strength 1.05x (medium 47, rugged 56; 60 battles). PC 5-ground rerun at 3a7acd6 (`chunk1-armsmaster2`): 48% ±8, strength 1.06x, 18 undecided; medium 59, wet 44, dry 61, hilly 34, rugged 39. Shipped. Quick-resolve refit still owed.
 
 ### 2026-12-15 · Armsmaster first tuning (branch `-mdu9x0-armsmaster`) · cloud · 90 battles + duels
 
