@@ -243,7 +243,7 @@ export class Controls {
         line(`Army, outpost guards and engineers aside: ${total} (${describeMix(side.mix)}). Strength ${Math.round(side.ground)} on the ground, ${Math.round(side.air)} in the air, ${Math.round(side.antiAir)} able to shoot aircraft`);
         const jobs = [
           side.jobs.cover > 0 ? `${side.jobs.cover} flak covering against aircraft` : '',
-          side.jobs.overwatch > 0 ? `${side.jobs.overwatch} artillery on high ground` : '',
+          side.jobs.highGround > 0 ? `${side.jobs.highGround} artillery on high ground` : '',
           side.jobs.escort > 0 ? `${side.jobs.escort} escorting the super unit` : '',
           side.jobs.build > 0 ? `${side.jobs.build} engineer${side.jobs.build === 1 ? '' : 's'} fortifying` : '',
         ].filter(Boolean);

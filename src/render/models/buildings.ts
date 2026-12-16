@@ -1155,6 +1155,32 @@ registerModel('bld:armoury', (faction) => {
   return g;
 });
 
+// Overwatch's drone loft: a control hut beside a tall mast, with three cradle arms out from the mast,
+// a sniper drone resting in each.
+registerModel('bld:droneLoft', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(4.6, 0.25, 4.6, CONCRETE, 0, 0.12, 0));
+  g.add(box(2.0, 1.2, 1.6, WALLS[2], -1.0, 0.85, -1.1)); // control hut
+  g.add(box(2.2, 0.18, 1.8, primary, -1.0, 1.54, -1.1)); // its roof
+  g.add(box(0.06, 0.7, 0.6, DARK, 0.03, 0.6, -1.1)); // door
+  g.add(box(0.6, 0.06, 0.6, 0x9fdcff, -1.4, 1.66, -1.1)); // roof dish (flat)
+  g.add(box(0.36, 3.4, 0.36, METAL, 0.8, 1.95, 0.8)); // mast
+  g.add(box(0.7, 0.2, 0.7, secondary, 0.8, 3.7, 0.8)); // its cap
+  // Three cradle arms off the mast at different heights, each with a parked drone sitting on its end.
+  for (const [a, y] of [[0, 1.4], [2.1, 2.2], [4.2, 3.0]] as const) {
+    const ca = Math.cos(a);
+    const sa = Math.sin(a);
+    const arm = box(1.1, 0.1, 0.12, METAL, 0.8 + ca * 0.7, y, 0.8 - sa * 0.7);
+    arm.rotation.y = a;
+    g.add(arm);
+    const drone = box(0.6, 0.14, 0.3, primary, 0.8 + ca * 1.15, y + 0.11, 0.8 - sa * 1.15);
+    drone.rotation.y = a;
+    g.add(drone);
+  }
+  return g;
+});
+
 // Tempest's arc pylon (its field tower): a tapering four-legged lattice on a pad, an arc ball on top (the turret).
 registerModel('bld:arcPylon', (faction) => {
   const { primary, secondary } = factionColors(faction);

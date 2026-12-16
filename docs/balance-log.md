@@ -16,6 +16,13 @@ history, not a baseline.
 
 ---
 
+### 2026-12-16 · Overwatch first tuning (branch `-dc541r-overwatch`) · cloud · 64 battles
+
+Question: is the new doctrine fair enough to watch? `npm run sims -- --latin --involving overwatch --only 1v1 --workers 4 --niche`, seeds 0, medium, 32 battles each.
+- First cut (spotters frontline, idle drones over the army's front): 36% ±18, strength 0.94x, 4 undecided. Drones mostly shot down by AT troopers' rockets, spotters trade 0.10; the Eye does most of the damage.
+- Spotters support units a few steps behind the front; idle drones wait 12 behind it while a spotter is near: 42% ±17, strength 0.96x, 1 undecided, 49% of drone shots on a spotter's word. Shipped for review.
+- Owed: a PC `--latin --involving overwatch --maps medium,wet,dry,hilly,rugged --niche` pass. Quick-resolve refit waits for the end of wave 4 (Jbt).
+
 ### 2026-12-16 · Chunk 1 PC pass: Armsmaster and Breacher (branch `-mdu9x0-breacher` at a0335b8) · PC + cloud · 310 + 60 battles
 
 `npm run sims -- --latin --involving <doctrine> --only 1v1 --maps medium,wet,dry,hilly,rugged --niche --workers 5`, 155 battles each (PC reports `chunk1-armsmaster`, `chunk1-breacher`).

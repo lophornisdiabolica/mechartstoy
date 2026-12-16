@@ -104,7 +104,7 @@ reads the battle, so its decisions take effect next tick.
   are over (its base, its army, outposts it holds, its task forces), where
   its side has least anti-air for them, and a task force heading where
   there are enemy aircraft takes flak first. Between attacks, artillery
-  waits on high ground near the rally point: up to four hilltops within 30
+  (the `highGround` job) waits on high ground near the rally point: up to four hilltops within 30
   units of it (at least 1.5 higher, not out in front, 9 apart, highest
   first), each a short drive from it by ground (route cost at most 42, so
   never across water or out along a long neck), four guns on each, the
@@ -307,6 +307,17 @@ reads the battle, so its decisions take effect next tick.
   enemy group just past its reach, and outweighs it, charges as a squad at
   a run rather than arriving one by one. See "More than one weapon, and
   melee" in [conventions.md](../conventions.md).
+- **Spotting** (`findTarget` and `spotterFor` in `systems/targeting.ts`).
+  A weapon that outranges its owner's sight can take a target beyond it
+  only while an allied spotter has the target in view (a sensor mast,
+  `UnitDef.spots`, or a unit its doctrine lists in `DoctrineDef.spotters`);
+  `Armed.spotter` remembers whose eyes it used, and each such shot sends a
+  `spotted` event (a line on screen). Overwatch's sniper drones live by it:
+  they hold still while they shoot (`UnitDef.hangs`) instead of circling
+  like other aircraft, and with nothing in reach they keep up with the
+  army (`keepsUp`), about 12 behind its front while one of their spotters
+  is within 16 of it, else over the front, where they see for themselves.
+  Its spotters are support units, a few steps behind a frontline ally each.
 - **Steering by target** (`WeaponDef.steers`, `steeringArm` in
   `game/arsenal.ts`). Usually only the main weapon decides where a unit
   stands. A weapon on a mount of its own with `steers: 'foot'` takes over
