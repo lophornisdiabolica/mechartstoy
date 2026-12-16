@@ -324,15 +324,17 @@ export function aiSystem(ctx: SimContext): System {
           if (!backed) {
             if (world.time >= ai.roleCheckAt || ai.escort === null || !world.isAlive(ai.escort)) {
               ai.roleCheckAt = world.time + ROLE_CHECK;
-              ai.escort = armyLead(world, ctx, e, faction);
+              // A sniper drone (UnitDef.hangs) takes a spotter of its own: the one fewest other drones have, nearest first, so the
+              // drones spread out along the line, one or two over each spotter. With no spotter left it goes with the army's lead.
+              ai.escort = (def.hangs ? claimSpotter(world, ctx, e, faction) : null) ?? armyLead(world, ctx, e, faction);
             }
             if (ai.escort !== null) {
               const lt = world.req(ai.escort, Transform);
-              // A sniper drone (UnitDef.hangs) waits a way behind its army, away from the enemy it's pushing at, out of reach of what that army
-              // is fighting, while a spotter is up there to mark targets for it; with none, it has to go over the army to see for itself.
+              // A sniper drone waits a way behind its spotter, away from the enemy its army is pushing at, out of reach of what the army is
+              // fighting, and fires on what the spotter marks; over a plain frontline unit it has to go right over it to see for itself.
               let bx = 0;
               let bz = 0;
-              if (def.hangs && spotterNear(world, ctx, faction, lt.x, lt.z)) {
+              if (def.hangs && isSpotter(world, ctx, faction, ai.escort)) {
                 const away = D.hypot(lt.x - ai.objectiveX, lt.z - ai.objectiveZ);
                 if (away > 1) {
                   bx = ((lt.x - ai.objectiveX) / away) * HANG_BACK;
@@ -773,20 +775,42 @@ function armyNear(world: World, ctx: SimContext, faction: number, at: { x: numbe
   return found;
 }
 
-/** How far from the army's lead a spotter keeps a sniper drone hanging back (see UnitDef.hangs). */
-const SPOTTER_NEAR = 16;
+/** Whether a unit is a spotter (UnitDef.spots, DoctrineDef.spotters) on `faction`'s team. */
+function isSpotter(world: World, ctx: SimContext, faction: number, other: Entity): boolean {
+  const def = world.get(other, Unit)?.def;
+  const f = world.get(other, Faction)?.id;
+  if (!def || f === undefined || f < 0 || !ctx.sides.allied(faction, f) || def.category === 'air') return false;
+  return !!(def.spots || doctrineOf(ctx, f).spotters?.[def.id as UnitId]);
+}
 
-/** Whether one of `faction`'s team's spotters (UnitDef.spots, DoctrineDef.spotters) is near a spot. */
-function spotterNear(world: World, ctx: SimContext, faction: number, x: number, z: number): boolean {
-  let found = false;
-  ctx.grid.forEachNear(x, z, SPOTTER_NEAR, (other, d2) => {
-    if (found || d2 > SPOTTER_NEAR * SPOTTER_NEAR) return;
-    const def = world.get(other, Unit)?.def;
-    const f = world.get(other, Faction)?.id;
-    if (!def || f === undefined || f < 0 || !ctx.sides.allied(faction, f)) return;
-    if (def.spots || doctrineOf(ctx, f).spotters?.[def.id as UnitId]) found = true;
-  });
-  return found;
+/**
+ * The spotter a sniper drone (UnitDef.hangs) should hang behind: of its team's spotters on the ground, the one
+ * the fewest of its side's other drones have taken, the nearest of those. Null with no spotter alive.
+ */
+function claimSpotter(world: World, ctx: SimContext, e: Entity, faction: number): Entity | null {
+  const t = world.req(e, Transform);
+  const taken = new Map<Entity, number>();
+  const spotters: Entity[] = [];
+  for (const other of world.query(Unit, Ai, Transform)) {
+    if (other === e) continue;
+    if (isSpotter(world, ctx, faction, other)) spotters.push(other);
+    else if (world.get(other, Unit)!.def.hangs && world.get(other, Faction)?.id === faction) {
+      const mark = world.get(other, Ai)!.escort;
+      if (mark !== null) taken.set(mark, (taken.get(mark) ?? 0) + 1);
+    }
+  }
+  let best: Entity | null = null;
+  let bestScore = Infinity;
+  for (const s of spotters) {
+    const st = world.req(s, Transform);
+    // Each drone already over a spotter counts as this much distance against it.
+    const score = (taken.get(s) ?? 0) * 1000 + D.hypot(st.x - t.x, st.z - t.z);
+    if (score < bestScore) {
+      best = s;
+      bestScore = score;
+    }
+  }
+  return best;
 }
 
 /** The nearest of its team's ground frontline to a unit, however far off (see UnitDef.keepsUp). */

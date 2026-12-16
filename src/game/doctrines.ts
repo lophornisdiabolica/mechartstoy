@@ -808,7 +808,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
   overwatch: {
     id: 'overwatch',
     name: 'Overwatch',
-    blurb: 'Sniper drones. They hang high over the field and well back, and fire long rifles at whatever its spotter teams on the ground can see, with a faint line from the spotter to the mark. A drone sees little for itself: kill or outrun the spotters and the drones have to come in close, into the enemy\'s flak. Battle tanks and flak tanks fight on the ground; no scout copters, so its eyes are all on foot. Super unit: the Eye, a tall walker with a great optic for a head that sees far enough for its own heavy rifle.',
+    blurb: 'Sniper drones. They hang high over the field and well back, and fire long rifles at whatever its spotter teams on the ground can see, with a faint line from the spotter to the mark. A drone sees little for itself: kill or outrun the spotters and the drones have to come in close, into the enemy\'s flak. Battle tanks, flak tanks and watch striders (short-gunned striders with a telescope for a cockpit, which walk up with the line and spot too) fight on the ground; no scout copters. Each drone hangs back behind a spotter of its own, so they spread out along the line. Super unit: the Eye, a tall walker with a great optic for a head that sees far enough for its own heavy rifle.',
     caps: { infantry: 0.9, vehicle: 0.8, air: 2.5 },
     production: {
       barracks: { table: [rifleSquad(4, 2), spotterTeam(1.6)] },
@@ -816,7 +816,8 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
       barracksBlock: { table: [rifleSquad(4, 1), spotterTeam(1)] },
       factory: {
         table: [
-          { unit: 'tank', weight: 3, count: 1 },
+          { unit: 'tank', weight: 2.4, count: 1 },
+          { unit: 'watchStrider', weight: 2, count: 1 },
           { unit: 'flakTank', weight: 1, count: 1 },
         ],
       },
@@ -824,8 +825,8 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     },
     signature: 'droneLoft',
     waves: [rifleSquad(4, 2), spotterTeam(2), { unit: 'tank', weight: 2, count: 1 }, { unit: 'sniperDrone', weight: 2, count: 1 }],
-    // Only its spotters on the ground mark targets for the drones.
-    spotters: { spotter: 17 },
+    // Only its spotters and watch striders on the ground mark targets for the drones.
+    spotters: { spotter: 17, watchStrider: 17 },
   },
 
 };

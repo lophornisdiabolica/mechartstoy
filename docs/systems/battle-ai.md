@@ -315,9 +315,13 @@ reads the battle, so its decisions take effect next tick.
   `spotted` event (a line on screen). Overwatch's sniper drones live by it:
   they hold still while they shoot (`UnitDef.hangs`) instead of circling
   like other aircraft, and with nothing in reach they keep up with the
-  army (`keepsUp`), about 12 behind its front while one of their spotters
-  is within 16 of it, else over the front, where they see for themselves.
-  Its spotters are support units, a few steps behind a frontline ally each.
+  army (`keepsUp`). Each takes a spotter of its own (`claimSpotter` in
+  `systems/ai.ts`: of its team's ground spotters, the one fewest of its
+  side's drones have taken, nearest first) and waits 12 behind it, away
+  from the objective, so the drones spread along the line; with no
+  spotter alive it goes over the army's lead to see for itself. Its
+  spotters are support units 2 steps behind a frontline ally each; its
+  watch striders are frontline and spot too.
 - **Steering by target** (`WeaponDef.steers`, `steeringArm` in
   `game/arsenal.ts`). Usually only the main weapon decides where a unit
   stands. A weapon on a mount of its own with `steers: 'foot'` takes over

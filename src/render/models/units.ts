@@ -4514,38 +4514,110 @@ registerModel('leviathan', (faction) => {
 registerModel('cultist', (faction) => infantry(faction, 'cultist'));
 registerModel('zealot', (faction) => infantry(faction, 'zealot'));
 
-// Overwatch's sniper drone: a slim flat body on four ducted fans, a sensor ball in the nose and a long
-// rifle slung under the belly.
+// Overwatch's telescope optic: a tube along +x from 0 to `len`, a glowing lens set at its mouth and a hood of
+// short plates round the rim standing out past it, so the lens sits inside the end of the barrel.
+function telescope(r: number, len: number, tubeColor: number, lensColor = 0x9fdcff): THREE.Group {
+  const g = new THREE.Group();
+  const tube = cylinder(r, r, len, 12, tubeColor);
+  tube.rotation.z = Math.PI / 2;
+  tube.position.x = len / 2;
+  g.add(tube);
+  const lens = cylinder(r * 0.78, r * 0.78, 0.04, 16, lensColor);
+  lens.material = glowMaterial(lensColor);
+  lens.userData.noShadow = true;
+  lens.rotation.z = Math.PI / 2;
+  lens.position.x = len + 0.01;
+  g.add(lens);
+  const hood = r * 0.5;
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    const plate = box(hood, r * 0.82, r * 0.16, DARK, len + hood / 2 - 0.03, Math.cos(a) * r * 0.94, Math.sin(a) * r * 0.94);
+    plate.rotation.x = -a;
+    g.add(plate);
+  }
+  return g;
+}
+
+// A thin mast with crossbars and a lit tip, standing up from y = 0 (Overwatch's radios).
+function radioMast(h: number, w: number, bars: number): THREE.Group {
+  const g = new THREE.Group();
+  g.add(box(w, h, w, METAL, 0, h / 2, 0));
+  for (let k = 1; k <= bars; k++) g.add(box(w * 0.8, w * 0.8, h * 0.28 * (1 - k * 0.2), METAL, 0, h * (0.35 + k * 0.17), 0));
+  const tip = glowBox(w * 1.8, w * 1.8, w * 1.8, 0xff5040);
+  tip.position.y = h + w * 0.6;
+  g.add(tip);
+  return g;
+}
+
+// Overwatch's sniper drone: a slim flat body on four ducted fans, a telescope sight in the nose, a radio mast
+// on its back and a long rifle slung under the belly. Drawn a size up from a scout drone, so it reads from afar.
+const DRONE_K = 1.4;
 registerModel('sniperDrone', (faction) => {
   const { primary, secondary } = factionColors(faction);
+  const k = DRONE_K;
   const root = new THREE.Group();
-  root.add(box(0.9, 0.18, 0.36, primary, 0, 0.02, 0)); // body
-  root.add(box(0.5, 0.06, 0.3, secondary, -0.1, 0.14, 0)); // spine plate
-  root.add(box(0.14, 0.14, 0.14, DARK, 0.5, 0.0, 0)); // sensor housing
+  root.add(box(0.9 * k, 0.18 * k, 0.36 * k, primary, 0, 0.02 * k, 0)); // body
+  root.add(box(0.5 * k, 0.06 * k, 0.3 * k, secondary, -0.1 * k, 0.14 * k, 0)); // spine plate
   {
-    const eye = glowBox(0.04, 0.08, 0.08, 0x9fdcff); // its lens
-    eye.position.set(0.58, 0.0, 0);
-    root.add(eye);
+    const sight = telescope(0.08 * k, 0.16 * k, DARK);
+    sight.position.set(0.42 * k, 0.0, 0);
+    root.add(sight);
+    const mast = radioMast(0.32 * k, 0.025 * k, 2);
+    mast.position.set(-0.25 * k, 0.17 * k, 0);
+    root.add(mast);
   }
   const fans: { group: THREE.Group; spin: number }[] = [];
   for (const [x, z] of [[0.32, 0.42], [0.32, -0.42], [-0.32, 0.42], [-0.32, -0.42]]) {
-    root.add(box(0.06, 0.05, 0.34, METAL, x, 0.05, z / 2 + Math.sign(z) * 0.02)); // arm out to the fan
-    root.add(box(0.32, 0.08, 0.32, DARK, x, 0.08, z)); // duct
+    root.add(box(0.06 * k, 0.05 * k, 0.34 * k, METAL, x * k, 0.05 * k, (z / 2 + Math.sign(z) * 0.02) * k)); // arm out to the fan
+    root.add(box(0.32 * k, 0.08 * k, 0.32 * k, DARK, x * k, 0.08 * k, z * k)); // duct
     const g = new THREE.Group();
-    g.position.set(x, 0.13, z);
-    g.add(box(0.28, 0.02, 0.05, METAL, 0, 0, 0));
+    g.position.set(x * k, 0.13 * k, z * k);
+    g.add(box(0.28 * k, 0.02 * k, 0.05 * k, METAL, 0, 0, 0));
     root.add(g);
     fans.push({ group: g, spin: 40 });
   }
   const turret = new THREE.Group();
-  turret.position.set(0.05, -0.12, 0);
-  turret.add(box(0.2, 0.1, 0.12, METAL, 0, 0.04, 0)); // the gun's hanger under the belly
+  turret.position.set(0.05 * k, -0.12 * k, 0);
+  turret.add(box(0.2 * k, 0.1 * k, 0.12 * k, METAL, 0, 0.04 * k, 0)); // the gun's hanger under the belly
   const gun = barrelPivot('sniperDrone', turret);
-  gun.add(box(0.36, 0.08, 0.08, DARK, 0.1, 0, 0)); // receiver
-  gun.add(box(1.1, 0.035, 0.035, DARK, 0.8, 0, 0)); // long barrel
-  gun.add(box(0.08, 0.06, 0.06, METAL, 1.32, 0, 0)); // muzzle brake
+  gun.add(box(0.36 * k, 0.08 * k, 0.08 * k, DARK, 0.1 * k, 0, 0)); // receiver
+  gun.add(box(1.1 * k, 0.035 * k, 0.035 * k, DARK, 0.8 * k, 0, 0)); // long barrel
+  gun.add(box(0.08 * k, 0.06 * k, 0.06 * k, METAL, 1.32 * k, 0, 0)); // muzzle brake
   root.add(turret);
   return setRig(root, { turret, ...mounted('sniperDrone', root, turret, [gun]), bank: 0.15, flies: true, animate: rotors(fans) });
+});
+
+// Overwatch's watch strider: a strider whose cockpit is a telescope pod, with a short carbine-cannon slung
+// under it. It walks up with the line and spots for the drones.
+registerModel('watchStrider', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 1.55;
+  root.add(body);
+  const turret = new THREE.Group();
+  turret.add(box(0.95, 0.5, 0.7, primary, -0.05, 0.1, 0)); // pod
+  turret.add(box(0.55, 0.14, 0.8, secondary, -0.2, 0.42, 0)); // roof plate
+  {
+    const sight = telescope(0.2, 0.3, DARK);
+    sight.position.set(0.38, 0.14, 0);
+    turret.add(sight);
+    const mast = radioMast(0.5, 0.04, 2);
+    mast.position.set(-0.35, 0.49, 0.22);
+    turret.add(mast);
+  }
+  turret.add(box(0.3, 0.16, 0.2, METAL, 0.2, -0.2, 0)); // the gun's cradle
+  const gun = barrelPivot('watchStrider', turret);
+  gun.add(box(0.3, 0.14, 0.14, DARK, 0.05, 0, 0)); // breech
+  gun.add(box(0.5, 0.07, 0.07, DARK, 0.4, 0, 0)); // short barrel
+  body.add(turret);
+  const legs = [-1, 1].map((side) => {
+    const leg = makeLeg(0.75, 0.8, 0.16, METAL, DARK);
+    leg.hip.position.set(-0.05, -0.05, side * 0.3);
+    body.add(leg.hip);
+    return leg;
+  });
+  return setRig(root, { turret, ...walker(legs, body, 0.9, 0.5), ...mounted('watchStrider', root, turret, [gun]) });
 });
 
 // Overwatch's super unit, the Eye: a tall two-legged walker whose head is one great optic, a heavy
@@ -4562,15 +4634,20 @@ registerModel('eye', (faction) => {
   turret.add(box(0.5, 0.5, 0.5, METAL, 0, 0.1, 0)); // neck
   turret.add(box(1.5, 1.1, 1.3, primary, 0, 0.75, 0)); // head
   turret.add(box(1.1, 0.12, 1.1, secondary, -0.1, 1.36, 0)); // its crown plate
-  turret.add(box(0.2, 0.9, 0.9, secondary, 0.77, 0.75, 0)); // the optic's ring
+  turret.add(box(0.12, 0.9, 0.9, secondary, 0.77, 0.75, 0)); // the optic's collar
   {
-    const lens = cylinder(0.36, 0.36, 0.08, 16, 0x9fdcff);
-    lens.material = glowMaterial(0x9fdcff);
-    lens.rotation.z = Math.PI / 2;
-    lens.position.set(0.9, 0.75, 0);
-    turret.add(lens);
+    const optic = telescope(0.38, 0.45, secondary); // the great lens, set in a short telescope barrel
+    optic.position.set(0.8, 0.75, 0);
+    turret.add(optic);
+    const mast = radioMast(0.9, 0.06, 3); // radio mast at the back
+    mast.position.set(-0.42, 1.42, 0.3);
+    turret.add(mast);
+    turret.add(box(0.3, 0.1, 0.3, METAL, -0.42, 1.45, 0.3)); // its foot
+    const dish = cylinder(0.22, 0.08, 0.08, 10, METAL); // a small dish beside it
+    dish.rotation.z = Math.PI / 2.6;
+    dish.position.set(-0.45, 1.56, -0.3);
+    turret.add(dish);
   }
-  turret.add(box(0.05, 0.6, 0.05, METAL, -0.5, 1.7, 0.4)); // antenna
   body.add(turret);
   // The heavy rifle: a long barrel on a pivot at the side of the head.
   const gun = barrelPivot('eye', turret);
