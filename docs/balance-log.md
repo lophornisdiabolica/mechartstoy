@@ -16,10 +16,11 @@ history, not a baseline.
 
 ---
 
-### 2026-12-16 · Overwatch PC pass, then review changes (branch `-dc541r-overwatch`) · PC + cloud · 192 battles
+### 2026-12-16 · Overwatch PC pass, then review changes (branch `-dc541r-overwatch`) · PC + cloud · 352 battles
 
 Question: does Overwatch hold the band on every ground, and does its spotting matter? PC: `--latin --involving overwatch --only 1v1 --maps medium,wet,dry,hilly,rugged --niche` (160 battles, c2-overwatch): **46% ±8** (medium 42, wet 70, dry 29, hilly 42, rugged 48), 10 undecided; damage: Eye 44%, tanks 24%, drones 22%, spotters 0.2%; 45% of drone shots spotted.
-- Jbt's review: each drone now takes a spotter of its own (fewest drones first) and hangs 12 behind it; spotters trail 2 (was 5), hp 30; new watch strider (short gun, spots 17) in the factory. Cloud, medium, 32 battles: **56% ±17**, strength 1.13x, 72% of drone shots spotted. Owed: a PC 5-ground pass of this version.
+- Jbt's review: each drone now takes a spotter of its own (fewest drones first) and hangs 12 behind it; spotters trail 2 (was 5), hp 30; new watch strider (short gun, spots 17) in the factory. Cloud, medium, 32 battles: **56% ±17**, strength 1.13x, 72% of drone shots spotted.
+- PC pass of that version (c2b-overwatch, 160 battles): **51% ±8** (medium 56, wet 33, dry 39, hilly 61, rugged 65), 13 undecided, strength 1.00x, 73% of drone shots spotted. Damage: Eye 42%, drones 30%, tanks 15%, watch striders 3%. In band; shipped.
 
 ### 2026-12-16 · Overwatch first tuning (branch `-dc541r-overwatch`) · cloud · 64 battles
 
