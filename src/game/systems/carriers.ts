@@ -1,5 +1,5 @@
 import { Entity, System, World } from '../../core/ecs';
-import { Ai, Armed, Boarder, BoardFight, Carrier, Faction, Transform, Unit } from '../components';
+import { Ai, Ammo, Armed, Boarder, BoardFight, Carrier, Faction, Transform, Unit } from '../components';
 import { SimContext } from '../context';
 import { canBuild, countByCategory, capCost } from '../caps';
 import { newSquad, spawnUnit } from '../spawn';
@@ -17,6 +17,26 @@ const DROP_AT_OBJECTIVE = 10;
 const BOARD_DROP = 1;
 /** Seconds between checks. */
 const TICK = 0.5;
+/**
+ * A carrier that loads at home (a dropship) doesn't bother taking a squad
+ * aboard while enemies on the ground are this close to its base: they can
+ * walk there. It fights with its own gun instead, and goes back for a squad
+ * once the fight has moved off.
+ */
+export const FLY_WORTH = 30;
+
+/** Whether enemies on the ground are within FLY_WORTH of (x, z), for `faction`: too near home to fly a squad to. */
+export function fightNearHome(world: World, ctx: SimContext, faction: number, x: number, z: number): boolean {
+  let near = false;
+  ctx.grid.forEachNear(x, z, FLY_WORTH, (other) => {
+    if (near) return;
+    const def = world.get(other, Unit)?.def;
+    if (!def || def.class === 'aircraft') return;
+    const f = world.get(other, Faction);
+    if (f && ctx.sides.hostile(faction, f.id)) near = true;
+  });
+  return near;
+}
 
 /**
  * Carriers (UnitDef.carries) bring a squad with them and drop it off at the
@@ -40,7 +60,13 @@ export function carrierSystem(ctx: SimContext): System {
         const c = world.req(e, Carrier);
         const carries = world.req(e, Unit).def.carries!;
         if (!c.loaded) {
-          if (carries.every > 0 && world.time >= c.reloadAt) c.loaded = true;
+          if (carries.every > 0 && !carries.home && world.time >= c.reloadAt) c.loaded = true;
+          // An empty dropship fighting near home goes back for a squad once the fight has moved off.
+          if (carries.home) {
+            const ammo = world.get(e, Ammo);
+            const home = ctx.field.baseSites[world.req(e, Faction).id];
+            if (ammo && !ammo.rearming && home && !fightNearHome(world, ctx, world.req(e, Faction).id, home.x, home.z)) ammo.rearming = true;
+          }
           continue;
         }
         const t = world.req(e, Transform);
@@ -110,6 +136,9 @@ export function dropSquad(world: World, ctx: SimContext, e: Entity, counts = cou
   ctx.events.emit('squadDropped', { carrier: e, x: t.x, y: t.y, z: t.z, count: dropped });
   c.loaded = false;
   c.reloadAt = world.time + carries.every;
+  // A dropship goes home for the next squad (see UnitDef.carries.home and rearm in ai.ts).
+  const ammo = carries.home ? world.get(e, Ammo) : undefined;
+  if (ammo) ammo.rearming = true;
   return true;
 }
 

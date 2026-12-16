@@ -48,7 +48,7 @@ const ROWS: Row[] = [
   ['zenith', 'Olive Ascendancy', 'zenith', null, 'highland', 860, 190, 'aggressive'],
   ['howl', 'Pewter Assembly', 'legion', 'Howl', 'city', 495, 575, 'balanced', 0x7c8288],
   ['pivot', 'Cyan Republic', 'talon', 'Pivot', 'highland', 800, 250, 'raider', 0x22b8c8],
-  ['armsmaster', 'Platinum Imperium', 'sabre', 'Armsmaster', 'highland', 500, 105, 'aggressive', 0xd8dade],
+  ['armsmaster', 'Platinum Imperium', 'armsmaster', null, 'highland', 500, 105, 'aggressive', 0xd8dade],
   ['sabre', 'Onyx Order', 'sabre', null, 'highland', 580, 125, 'aggressive'],
   ['overwatch', 'Azure Vigil', 'zenith', 'Overwatch', 'highland', 912, 268, 'cautious', 0x2f7fd8],
   ['horologe', 'Brass Chronarchy', 'tin', 'Horologe', 'city', 355, 170, 'balanced', 0xb5933a],

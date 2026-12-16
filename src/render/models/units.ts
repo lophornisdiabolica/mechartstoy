@@ -575,7 +575,12 @@ const TROOPER_H = 12;
 
 /** Pixel-art soldier, two walk frames side by side. Coloured per faction. */
 /** What an infantry sprite carries: a rifle, an AT launcher on the shoulder, a mortar tube, a flamethrower and its fuel tank, or an engineer's wrench (with a hard hat). */
-type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc';
+type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit';
+
+/** A sheet's frame size in pixels: Armsmaster's power suits are bigger than a soldier (3 px taller, 3 wider for the halberd). */
+function sheetSize(kit: Kit): [number, number] {
+  return kit === 'suit' ? [11, 15] : [TROOPER_W, TROOPER_H];
+}
 
 /** Townsfolk's clothes (see game/towns.ts): shirt, hair or hat, and trousers. */
 const TOWN_CLOTHES: Record<string, [string, string, string]> = {
@@ -589,16 +594,48 @@ const TOWN_CLOTHES: Record<string, [string, string, string]> = {
 function trooperSheet(faction: number, kit: Kit): THREE.CanvasTexture {
   const { primary, secondary } = factionColors(faction);
   const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
+  const [w, h] = sheetSize(kit);
   const canvas = document.createElement('canvas');
-  canvas.width = TROOPER_W * 2;
-  canvas.height = TROOPER_H;
+  canvas.width = w * 2;
+  canvas.height = h;
   const g = canvas.getContext('2d')!;
   for (let frame = 0; frame < 2; frame++) {
-    const ox = frame * TROOPER_W;
+    const ox = frame * w;
     const px = (x: number, y: number, w: number, h: number, c: string) => {
       g.fillStyle = c;
       g.fillRect(ox + x, y, w, h);
     };
+    if (kit === 'suit') {
+      // Armsmaster's power suit: a helmet with a glowing visor, broad pauldrons, a rocket pod on the
+      // back, a rifle in hand and a halberd held upright beside it, its blade above the head.
+      const armour = hex(primary);
+      const trim = hex(secondary);
+      px(9, 0, 1, 1, '#c8ccd2'); // halberd spike
+      px(9, 1, 2, 2, '#d8dce0'); // its axe blade
+      px(9, 3, 1, 9, '#6a6f78'); // its shaft
+      px(0, 2, 2, 5, '#4a505a'); // rocket pod on the back
+      px(0, 2, 1, 1, '#2a2a2a'); // its tube's mouth
+      px(3, 0, 4, 3, trim); // helmet
+      px(4, 1, 3, 1, '#7adcff'); // visor
+      px(1, 3, 8, 2, trim); // pauldrons
+      px(2, 4, 6, 5, armour); // torso
+      px(3, 5, 4, 1, trim); // chest plate
+      px(2, 9, 6, 1, '#3a3e44'); // belt
+      px(5, 7, 4, 1, '#2a2a2a'); // rifle across the front
+      px(8, 6, 2, 2, armour); // gauntlet on the halberd
+      px(8, 5, 1, 1, armour); // the arm out to it
+      // Armoured legs alternate between frames, under the middle of the torso.
+      if (frame === 0) {
+        px(3, 10, 2, 4, armour);
+        px(6, 10, 2, 4, armour);
+      } else {
+        px(2, 10, 2, 4, armour);
+        px(7, 10, 2, 3, armour);
+      }
+      px(2, 14, 3, 1, '#1d1d1d');
+      px(6, 14, 3, 1, '#1d1d1d');
+      continue;
+    }
     if (kit === 'cultist' || kit === 'zealot') {
       // Leviathan's cult: dark hooded robes with a sash in the side's colour, faces in shadow.
       const robe = '#3a2a3a';
@@ -730,7 +767,9 @@ function infantry(faction: number, kit: Kit): THREE.Object3D {
   sprite.center.set(0.5, 0);
   // The batcher draws every sprite off one sheet together (see batcher.ts).
   sprite.userData.sheet = sheet;
-  sprite.scale.set(0.5, 0.75, 1);
+  // A soldier's 8 x 12 pixels come out 0.5 x 0.75 wide and tall; bigger sheets at the same pixel size.
+  const [w, h] = sheetSize(kit);
+  sprite.scale.set(w / 16, h / 16, 1);
   const root = new THREE.Group();
   root.add(sprite);
   // A tiny blob shadow, since sprites don't cast real ones.
@@ -1394,6 +1433,7 @@ registerModel('cryoTrooper', (faction) => infantry(faction, 'cryo'));
 registerModel('gunner', (faction) => infantry(faction, 'hmg'));
 registerModel('boarder', (faction) => infantry(faction, 'cutlass'));
 registerModel('arcTrooper', (faction) => infantry(faction, 'arc'));
+registerModel('powerSuit', (faction) => infantry(faction, 'suit'));
 registerModel('droneOperator', (faction) => infantry(faction, 'operator'));
 registerModel('engineer', (faction) => infantry(faction, 'wrench'));
 // Townsfolk (see game/towns.ts): three sets of everyday clothes, and the militia.
@@ -2682,7 +2722,7 @@ registerModel('glacier', (faction) => {
 const BLADE = 0xc8ccd2;
 
 /** A gun on a mount of its own (see UnitDef.mounts): a turret group at the mount's point, for the rig's `mounts`. */
-function ownMount(root: THREE.Object3D, key: string, build: (turret: THREE.Group) => void, barrels?: (pivot: THREE.Group) => void): { turret: THREE.Group; barrels?: THREE.Object3D[] } {
+function ownMount(root: THREE.Object3D, key: string, build: (turret: THREE.Group) => void, barrels?: (pivot: THREE.Group) => void): { turret: THREE.Group; barrels?: THREE.Object3D[]; rides?: boolean } {
   const mount = mountOf(key);
   if (!mount) throw new Error(`No mount for "${key}"`);
   const turret = new THREE.Group();
@@ -2698,8 +2738,161 @@ function ownMount(root: THREE.Object3D, key: string, build: (turret: THREE.Group
     (pivot ?? turret).add(m);
   }
   root.add(turret);
-  return pivot ? { turret, barrels: [pivot] } : { turret };
+  const rides = mount.rides ? { rides: true } : {};
+  return pivot ? { turret, barrels: [pivot], ...rides } : { turret, ...rides };
 }
+
+// Armsmaster's rail skiff: a slim hover hull on four glowing lift pads, with a long twin-rail gun
+// on a low turret, a glowing coil running down between the rails.
+registerModel('railSkiff', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const hull = new THREE.Group();
+  root.add(hull);
+  for (const x of [-0.55, 0.55]) {
+    for (const z of [-0.4, 0.4]) {
+      hull.add(box(0.45, 0.14, 0.3, METAL, x, 0.27, z)); // lift pad
+      const glow = glowBox(0.36, 0.04, 0.22, 0x7adcff);
+      glow.position.set(x, 0.18, z);
+      hull.add(glow);
+    }
+  }
+  hull.add(box(1.7, 0.32, 0.8, primary, 0, 0.5, 0)); // hull
+  hull.add(box(0.4, 0.22, 0.7, primary, 1.0, 0.45, 0)); // nose
+  hull.add(box(1.2, 0.08, 0.5, secondary, -0.2, 0.69, 0)); // spine plate
+  const turret = new THREE.Group();
+  turret.position.set(-0.2, 0.68, 0);
+  turret.add(box(0.6, 0.24, 0.54, secondary, 0, 0.09, 0));
+  const gun = barrelPivot('railSkiff', turret);
+  gun.add(box(0.4, 0.2, 0.26, METAL, 0.15, 0, 0)); // coil housing
+  gun.add(box(0.12, 0.08, 0.24, METAL, 1.74, 0, 0)); // muzzle bridge across the rails
+  for (const z of [-0.08, 0.08]) gun.add(box(1.78, 0.05, 0.06, DARK, 0.89, 0, z)); // rails
+  {
+    const coil = glowBox(0.9, 0.03, 0.07, 0x7adcff);
+    coil.position.set(0.75, 0, 0);
+    gun.add(coil);
+  }
+  hull.add(turret);
+  return setRig(root, { turret, ...mounted('railSkiff', root, turret, [gun]), animate: bob(hull, 0.05, 0.02) });
+});
+
+// Armsmaster's agrav APC: a long armoured hover hull on four glowing lift pads, a troop door
+// at the back, and a twin autocannon turret up front.
+registerModel('agravApc', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const hull = new THREE.Group();
+  root.add(hull);
+  for (const x of [-0.75, 0.75]) {
+    for (const z of [-0.55, 0.55]) {
+      hull.add(box(0.6, 0.18, 0.38, METAL, x, 0.28, z)); // lift pad
+      {
+        const glow = glowBox(0.5, 0.04, 0.3, 0x7adcff);
+        glow.position.set(x, 0.17, z);
+        hull.add(glow);
+      }
+    }
+  }
+  hull.add(box(2.3, 0.5, 1.3, primary, 0, 0.6, 0));
+  hull.add(box(0.5, 0.36, 1.2, primary, 1.25, 0.5, 0)); // sloped nose
+  hull.add(box(1.5, 0.22, 1.1, secondary, -0.25, 0.94, 0)); // roof plate
+  hull.add(box(0.06, 0.4, 0.7, DARK, -1.16, 0.62, 0)); // troop door
+  for (const side of [-1, 1]) hull.add(box(1.6, 0.12, 0.06, secondary, 0, 0.52, side * 0.66)); // side stripe
+  const turret = new THREE.Group();
+  turret.position.set(0.15, 1.02, 0);
+  turret.add(box(0.75, 0.3, 0.6, secondary, 0, 0.12, 0));
+  turret.add(box(0.12, 0.1, 0.36, 0x7adcff, 0.3, 0.2, 0)); // sight
+  const guns = barrelPivot('agravApc', turret);
+  for (const z of [-0.13, 0.13]) guns.add(box(0.85, 0.08, 0.08, DARK, 0.625, 0, z));
+  guns.add(box(0.5, 0.16, 0.4, METAL, 0.15, 0, 0)); // breech
+  hull.add(turret);
+  return setRig(root, { turret, ...mounted('agravApc', root, turret, [guns]), animate: bob(hull, 0.05, 0.02) });
+});
+
+// Armsmaster's dropship: a broad cargo body on two jet pods, a ramp at the back, a door gun under the nose.
+registerModel('dropship', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(box(2.4, 0.7, 1.1, primary, 0, 0.3, 0)); // cargo body
+  root.add(box(0.6, 0.5, 0.9, primary, 1.45, 0.25, 0)); // nose
+  root.add(box(0.3, 0.25, 0.8, GLASS, 1.58, 0.45, 0)); // canopy
+  root.add(box(0.08, 0.5, 0.9, DARK, -1.22, 0.25, 0)); // rear ramp
+  root.add(box(1.4, 0.12, 1.2, secondary, -0.2, 0.72, 0)); // spine
+  root.add(box(0.5, 0.5, 0.08, secondary, -1.0, 0.95, 0)); // tail fin
+  for (const side of [-1, 1]) {
+    root.add(box(0.8, 0.1, 0.5, primary, 0, 0.45, side * 0.8)); // wing stub
+    root.add(box(0.9, 0.36, 0.36, METAL, 0.1, 0.45, side * 1.2)); // jet pod
+    const glow = glowBox(0.3, 0.06, 0.26, 0x7adcff); // its glow
+    glow.position.set(0.05, 0.25, side * 1.2);
+    root.add(glow);
+  }
+  const turret = new THREE.Group();
+  turret.position.set(1.25, -0.05, 0);
+  turret.add(box(0.26, 0.2, 0.26, METAL, 0, 0.1, 0));
+  turret.add(box(0.36, 0.07, 0.07, DARK, 0.22, 0, 0));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('dropship', root, turret), bank: 0.3, flies: true });
+});
+
+// Armsmaster's super unit, the Paragon: a giant power suit with a great halberd in its right hand,
+// a cannon on its left shoulder and a rocket pod on its right, both carried round with the torso.
+registerModel('paragon', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 2.4;
+  root.add(body);
+  body.add(box(1.0, 0.8, 1.4, METAL, 0, 0, 0)); // hips
+  const turret = new THREE.Group();
+  turret.position.y = 0.35;
+  turret.add(box(1.3, 1.35, 1.6, primary, 0, 0.7, 0)); // torso
+  turret.add(box(0.2, 0.8, 1.2, secondary, 0.66, 0.7, 0)); // chest plate
+  turret.add(box(0.55, 0.5, 0.6, secondary, 0.2, 1.62, 0)); // helmet
+  turret.add(box(0.06, 0.12, 0.45, 0x7adcff, 0.49, 1.65, 0)); // visor
+  for (const side of [-1, 1]) turret.add(box(0.8, 0.45, 0.6, secondary, 0, 1.3, side * 1.05)); // pauldrons
+  // The halberd arm hangs from the right pauldron; the weapon is held forward, the axe blade hanging
+  // down off the head of the shaft and running on into the spike.
+  const arm = new THREE.Group();
+  arm.position.set(0.1, 1.05, -1.0);
+  arm.add(box(0.35, 0.95, 0.35, METAL, 0, -0.35, 0));
+  arm.add(box(0.45, 0.45, 0.45, primary, 0.2, -0.8, 0)); // gauntlet
+  arm.add(box(3.1, 0.1, 0.1, 0x6a6f78, 1.0, -0.8, 0)); // shaft
+  arm.add(box(0.6, 0.62, 0.06, BLADE, 2.2, -1.04, 0)); // axe blade, hanging down
+  arm.add(box(0.55, 0.08, 0.08, BLADE, 2.7, -0.8, 0)); // spike, out of the blade's top
+  turret.add(arm);
+  turret.add(box(0.35, 0.95, 0.35, METAL, 0.1, 0.7, 1.1)); // left arm
+  body.add(turret);
+  const legs = [-1, 1].map((side) => {
+    const leg = armouredLeg(1.15, 1.15, 0.4, { guard: secondary });
+    leg.hip.position.set(0, 0, side * 0.45);
+    body.add(leg.hip);
+    return leg;
+  });
+  // The shoulder guns ride on the torso and turn on their own on top of it.
+  const cannon = ownMount(root, 'paragon#cannon', (t) => {
+    t.add(box(0.3, 0.32, 0.3, METAL, 0, -0.37, 0)); // its post on the pauldron
+    t.add(box(0.5, 0.45, 0.5, primary, 0, 0, 0));
+    t.add(box(0.9, 0.16, 0.16, DARK, 0.65, 0, 0));
+  });
+  const rack = ownMount(root, 'paragon#rockets', (t) => {
+    t.add(box(0.7, 0.5, 0.9, secondary, 0, 0, 0));
+    for (const z of [-0.2, 0.2]) t.add(box(0.05, 0.3, 0.3, DARK, 0.36, 0.05, z));
+  });
+  for (const m of [cannon, rack]) {
+    turret.add(m.turret);
+    m.turret.position.y -= body.position.y + turret.position.y;
+  }
+  return setRig(root, {
+    turret,
+    ...walker(legs, body, 1.4, 0.35),
+    ...mounted('paragon', root, turret),
+    mounts: [cannon, rack],
+    // The halberd sweeps across in front of it.
+    strike(k) {
+      arm.rotation.y = Math.sin(Math.PI * k) * 0.9;
+    },
+  });
+});
 
 // Sabre: a light two-legged mech with a blade down its right arm and a cannon on its left.
 registerModel('duelist', (faction) => {

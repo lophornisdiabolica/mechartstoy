@@ -60,6 +60,14 @@ replays, the page's view of the worker's battle, and who fights whom.
   Railhead's track lengths are plain entities (a Transform, a model and a
   faction, no Building or Health), so nothing targets or routes round them;
   their wear lives in `ctx.tracks` and only blasts reach it.
+- **Dropships** (`UnitDef.carries.home`, `systems/carriers.ts`): an
+  aircraft carrier with `home` drops its squad, then goes home to rearm
+  like any aircraft out of ammunition (it needs `UnitDef.ammo`), and is
+  loaded again when it has set down (`rearm` in `systems/ai.ts`), not after
+  `carries.every`. While enemies on the ground are within `FLY_WORTH` of
+  its base it doesn't load (they can walk there) and fights with its gun,
+  going back for a squad once they've gone. Carriers only run with the production systems
+  (`autoSpawn`), so a test of one needs `new Game(seed, { populate: false })`.
 - **Missiles** (`UnitDef.warhead`, `WeaponDef.launches`, `game/salvo.ts`):
   a weapon with `launches` spawns that unit (an `air` unit with a `warhead`,
   no `Ai`) instead of firing a projectile, and `salvoSystem` flies it. That
@@ -265,6 +273,11 @@ tank can shell a tank with its cannon while its machine gun works on the
 infantry round it. Only the main weapon steers the unit: what it chases,
 where it stands and which way a turret-less hull turns. A fixed weapon on
 a mount of its own fires when the hull happens to face its target.
+A mount with `rides` sits on the main turret and is carried round with it
+(the Paragon's shoulder cannon and rocket pod): `weaponMuzzle` turns its
+pivot by the main turret's turn (`ridden` in `game/mounts.ts`), and the
+model makes its turret a child of the main turret, flagged `rides` in
+`rig.mounts`, so the entity view takes the main turret's turn off its own.
 `game/arsenal.ts` goes over all of a unit's weapons for everything that
 asks "is it fighting", "how strong is it" or "can it shoot aircraft"
 (strength, the Commander's threat map and production advice, alertness,
@@ -284,6 +297,16 @@ squad, at a run, rather than waiting for it to walk into reach. The
 `struck` event draws the blow: the body jabs forward, the model swings
 (`rig.strike`), sparks fly the way it swung and a stomp kicks up dust.
 Sabre's mechs use both.
+
+A weapon on a mount of its own can **steer against some targets**
+(`WeaponDef.steers: 'foot'`, `steeringArm` in `game/arsenal.ts`): while
+the main weapon is aimed at something on foot (`onFoot`: infantry, or a
+walker no bigger than a duelist), that weapon decides where the unit
+stands instead, so Armsmaster's power suits walk into infantry with the
+halberd and stand off from tanks with the rifle. Ask `steeringArm` or
+`fightsHandToHand`, not `Armed.weapon.melee`, when the question is "is
+this unit closing to contact". A weapon with `notFoot` never aims at
+anything on foot (the suits' rocket pods).
 
 ### Changing the map mid-battle
 

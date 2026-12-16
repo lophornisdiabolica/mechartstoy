@@ -36,6 +36,12 @@ export interface Mount {
   rest?: number;
   /** How far the turret turns either side of the nose, radians (a neck); without it, all the way round. */
   yaw?: number;
+  /**
+   * A mount of its own that sits on the main turret and is carried round
+   * with it (a gun on a walker's shoulder): `turret` is where it is with the
+   * main turret facing the nose (see `ridden`). It still aims on its own.
+   */
+  rides?: boolean;
 }
 
 /** Most mounts have two barrels side by side. */
@@ -170,6 +176,14 @@ export const MOUNTS: Record<string, Mount> = {
   starfallMissile: { turret: [0, 0, 0], muzzles: [[1.0, 0, 0]], hull: true },
   payloadMissile: { turret: [0, 0, 0], muzzles: [[0.95, 0, 0]], hull: true },
   siloMissile: { turret: [0, 0, 0], muzzles: [[1.3, 0, 0]], hull: true },
+  // Armsmaster: the APC's twin autocannon pitches high enough for aircraft; the dropship's door gun hangs under its nose.
+  railSkiff: { turret: [-0.2, 0.68, 0], pivot: [0.1, 0.12, 0], muzzles: [[1.8, 0, 0]], elev: GUN },
+  agravApc: { turret: [0.15, 1.02, 0], pivot: [0.25, 0.16, 0], muzzles: pair(1.05, 0, 0.13), elev: AA },
+  dropship: { turret: [1.25, -0.05, 0], muzzles: [[1.65, -0.05, 0]], hull: true },
+  // The Paragon's main weapon is the great halberd (its "muzzle" the blade's tip); hip cannon and back rockets turn on their own.
+  paragon: { turret: [0, 2.75, 0], muzzles: [[3.075, 0.25, -1.0]] },
+  'paragon#cannon': { turret: [0.05, 4.72, 1.05], muzzles: [[1.1, 0, 0]], rides: true },
+  'paragon#rockets': { turret: [-0.1, 4.5, -1.05], muzzles: pair(0.38, 0.05, 0.2), salvo: 'alternate', rides: true },
   // Railhead: the trains' turrets (rail guns lift for range), and the layer's cab gun.
   trackLayer: { turret: [0, 0, 0], muzzles: [[1.15, 1.25, 0]], hull: true },
   locomotive: { turret: [-1.0, 1.77, 0], pivot: [0.4, 0.2, 0], muzzles: [[0.8, 0, 0]], elev: GUN },
@@ -351,6 +365,17 @@ export function hullMatrix(heading: number, pitch: number, roll: number, out: nu
 }
 
 const _m: number[] = new Array(9);
+
+/**
+ * A mount that rides on the main turret (`Mount.rides`), with that turret
+ * turned `yaw` on the hull: the same mount, its pivot carried round.
+ */
+export function ridden(mount: Mount, yaw: number): Mount {
+  const c = D.cos(yaw);
+  const s = D.sin(yaw);
+  const [x, y, z] = mount.turret;
+  return { ...mount, turret: [c * x + s * z, y, -s * x + c * z] };
+}
 
 /**
  * The turret's turn on the hull, for a weapon pointing at world heading

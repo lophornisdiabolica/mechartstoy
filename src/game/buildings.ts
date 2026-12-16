@@ -437,6 +437,19 @@ export const BUILDING_DEFS = {
     rebuildDelay: 40,
     buildTime: 10,
   },
+  // Armsmaster: an armoury hall with a landing pad on its roof, turning out power-suit squads and dropships.
+  armoury: {
+    id: 'armoury',
+    name: 'Imperial Armoury',
+    model: 'bld:armoury',
+    hp: 900,
+    armor: 9,
+    radius: 2.6,
+    height: 2.2,
+    production: { table: [{ unit: 'powerSuit', weight: 2, count: 3 }, { unit: 'dropship', weight: 1, count: 1 }], interval: 40 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
   // Tempest: a works under a tall arc pylon that throws bolts at what comes near; it turns out arc tanks, hose trucks and capacitor spiders.
   pylonWorks: {
     id: 'pylonWorks',

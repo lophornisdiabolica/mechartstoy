@@ -9,6 +9,10 @@ import type { WeaponDef } from '../units';
 import * as D from '../../core/dmath';
 import { doctrineOf } from '../doctrines';
 import { hackable } from '../hacking';
+import { onFoot } from '../arsenal';
+import type { UnitDef } from '../units';
+
+const onFootDef = (def: UnitDef | undefined): boolean => def !== undefined && onFoot(def);
 import { canSee } from '../smoke';
 import { UnitId } from '../units';
 
@@ -118,6 +122,8 @@ function findTarget(world: World, ctx: SimContext, e: Entity, armed: Armed, spot
     if (builder && world.get(other, Unit)?.def.builds === true && (crossing || engineers.onCrossing(other))) return;
     if (!canHit(world, armed, other)) return;
     if (armed.weapon.unitsOnly && body.building) return;
+    // Rockets meant for armour leave what's on foot to the rifles and blades (see WeaponDef.notFoot).
+    if (armed.weapon.notFoot && !body.building && onFootDef(world.get(other, Unit)?.def)) return;
     // A hack weapon only goes for what it can turn (see hacking.ts), and a harpoon for what boarders can take (see corsair.ts).
     if ((armed.weapon.hack || armed.weapon.harpoon) && !hackable(world, other)) return;
     const d = Math.sqrt(d2);

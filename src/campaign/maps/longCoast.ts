@@ -29,7 +29,7 @@ export const LONG_COAST: CampaignMap = {
     {"id":"zenith","name":"Olive Ascendancy","color":6056492,"doctrine":"zenith","style":"aggressive"},
     {"id":"howl","name":"Pewter Assembly","color":8159880,"doctrine":"legion","style":"balanced","standIn":"Howl"},
     {"id":"pivot","name":"Cyan Republic","color":2275528,"doctrine":"talon","style":"raider","standIn":"Pivot"},
-    {"id":"armsmaster","name":"Platinum Imperium","color":14211806,"doctrine":"sabre","style":"aggressive","standIn":"Armsmaster"},
+    {"id":"armsmaster","name":"Platinum Imperium","color":14211806,"doctrine":"armsmaster","style":"aggressive"},
     {"id":"sabre","name":"Onyx Order","color":3882822,"doctrine":"sabre","style":"aggressive"},
     {"id":"overwatch","name":"Azure Vigil","color":3112920,"doctrine":"zenith","style":"cautious","standIn":"Overwatch"},
     {"id":"horologe","name":"Brass Chronarchy","color":11899706,"doctrine":"tin","style":"balanced","standIn":"Horologe"},

@@ -1115,6 +1115,26 @@ registerModel('bld:missileWorks', (faction) => {
   return setRig(g, { turret, ...mounted('bld:missileWorks', g, turret) });
 });
 
+// Armsmaster's Imperial Armoury: a long hall with buttressed walls and a racked-halberd crest over its
+// doors, and a raised landing pad on one end for the dropships.
+registerModel('bld:armoury', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(5.0, 0.25, 5.0, CONCRETE, 0, 0.12, 0));
+  g.add(box(3.4, 1.7, 2.4, WALLS[2], -0.6, 1.1, -0.9)); // hall
+  g.add(box(3.6, 0.25, 2.6, primary, -0.6, 2.05, -0.9)); // roof
+  g.add(box(0.06, 1.1, 1.2, DARK, 1.13, 0.8, -0.9)); // doors
+  g.add(box(0.08, 0.5, 1.6, secondary, 1.14, 1.65, -0.9)); // crest over them
+  for (const z of [-0.3, 0.3]) g.add(box(0.06, 0.9, 0.06, 0xc8ccd2, 1.19, 1.65, -0.9 + z)); // crossed halberds
+  for (const x of [-2.0, -0.6, 0.8]) g.add(box(0.3, 1.4, 0.3, WALLS[1], x, 0.95, 0.4)); // buttresses
+  // The landing pad: a deck on four legs, ringed in the side's colour.
+  for (const x of [0.7, 2.1]) for (const z of [0.9, 2.1]) g.add(box(0.2, 0.9, 0.2, METAL, x, 0.7, z));
+  g.add(box(1.9, 0.15, 1.9, CONCRETE, 1.4, 1.2, 1.5));
+  g.add(box(1.5, 0.02, 0.12, secondary, 1.4, 1.285, 1.5));
+  g.add(box(0.12, 0.03, 1.5, secondary, 1.4, 1.29, 1.5));
+  return g;
+});
+
 // Tempest's arc pylon (its field tower): a tapering four-legged lattice on a pad, an arc ball on top (the turret).
 registerModel('bld:arcPylon', (faction) => {
   const { primary, secondary } = factionColors(faction);

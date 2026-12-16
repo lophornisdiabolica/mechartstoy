@@ -363,7 +363,7 @@ export class EntityView {
         rig.mounts.forEach((mount, k) => {
           const a = arsenal.arms[k];
           if (!a) return;
-          if (mount.turret) mount.turret.rotation.y = m ? turretYaw(m, a.aim) : a.aim - obj.rotation.y;
+          if (mount.turret) mount.turret.rotation.y = (m ? turretYaw(m, a.aim) : a.aim - obj.rotation.y) - (mount.rides && rig.turret ? rig.turret.rotation.y : 0);
           if (mount.barrels) for (const b of mount.barrels) b.rotation.z = a.elev;
         });
       }

@@ -235,7 +235,7 @@ The tech tree is where a run gets its character, and AI nations use it too, so t
 - **Keep it light.** No trade screens. Nations are at war, at peace or allied; vassals follow their suzerain into battle.
 - **Coalitions against the leader.** When any nation, including you, gets too big, its neighbours ally against it. This is the AI "ganging up" you asked for, and it keeps a snowballing run tense.
 - **Allies fight in your battles** as extra sides on your team, using the existing teams setting. A battle with your ally's Skyline wing over your Legion trenches is a sight the single-battle mode rarely gives.
-- **Vassals** as you described: Antiquity under Armsmaster (Platinum Imperium), Tin Soldiers under Horologe. A vassal pays part of its production to its suzerain and can be freed by beating the suzerain.
+- **Vassals** as you described: Antiquity under Sabre (moved from Armsmaster on 11-28: Armsmaster adopting infantry weapons plus a free legionary shield was too strong), Tin Soldiers under Horologe. A vassal pays part of its production to its suzerain and can be freed by beating the suzerain.
 
 ### C15. Bosses (Needed)
 

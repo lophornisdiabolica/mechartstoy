@@ -16,6 +16,24 @@ history, not a baseline.
 
 ---
 
+### 2026-12-16 · Chunk 1 PC pass: Armsmaster and Breacher (branch `-mdu9x0-breacher` at a0335b8) · PC + cloud · 310 + 60 battles
+
+`npm run sims -- --latin --involving <doctrine> --only 1v1 --maps medium,wet,dry,hilly,rugged --niche --workers 5`, 155 battles each (PC reports `chunk1-armsmaster`, `chunk1-breacher`).
+- Breacher (PR #170): 53% ±8, strength 0.86x; medium 58, wet 35, dry 61, hilly 65, rugged 43. In band, no change.
+- Armsmaster: 32% ±8, strength 0.99x, 12 undecided; medium 42, wet 38, dry 29, hilly 30, rugged 20. Power suits the weak link (cloud rugged probe: trade 0.47, firing 11%).
+- Power suit hp 70 -> 85, armour 1 -> 2: cloud medium+rugged 51% ±13, strength 1.05x (medium 47, rugged 56; 60 battles). PC 5-ground rerun at 3a7acd6 (`chunk1-armsmaster2`): 48% ±8, strength 1.06x, 18 undecided; medium 59, wet 44, dry 61, hilly 34, rugged 39. Shipped. Quick-resolve refit still owed.
+
+### 2026-12-15 · Armsmaster first tuning (branch `-mdu9x0-armsmaster`) · cloud · 90 battles + duels
+
+Question: is the new doctrine fair enough to watch? `npm run sims -- --latin --involving armsmaster --only 1v1 --workers 4`, seeds 0, medium, 30 battles each.
+- First cut (suits 80 hp armour 3 capCost 2, rockets at anything, APC 300 hp 16 dmg): 90% ±12, strength 1.30x. Rockets 69% of suit damage, halberd 2%.
+- Rockets off infantry (`notFoot`), suit 70 hp armour 1: 96% ±9.
+- Suit 2.5 slots, APC 220 hp 11 dmg, Paragon 1150 hp, caps infantry 0.9 vehicle 0.85, barracks every 30 s: 45% ±18, strength 1.00x, median 26.5 min, 1 undecided. Shipped. Halberd still only 3% of suit damage (rifles kill most infantry on the walk in).
+- Review round 1: barracks squads drop by pod at beacon runners (factory weight 0.8), Paragon guns moved to the shoulders: 39% ±18, strength 1.01x, median 22.5 min, 2 undecided (30 battles). Left as is.
+- Review round 2: Rail Skiff (hover, rail gun range 22, dmg 30 every 4.5 s, 140 hp, factory weight 1.2) replaces the beacon runner, barracks squads walk again: 46% ±18, strength 1.03x, 2 undecided (30 battles). Skiffs trade 1.76.
+- Dropships no longer load while enemy ground units are within 30 of the base (the pick-up/put-down loop there was a free squad every few seconds): 30% ±17. Barracks every 26 s (was 30): 41% ±18, strength 1.00x (30 battles).
+- Owed: a PC `--latin --involving armsmaster --maps medium,wet,dry,hilly,rugged --niche` pass and the quick-resolve refit.
+
 ### 2026-12-14 · Batch 4b full PC pass and tuning (branches `-uztqxr-*`, PRs #161-#164) · PC · 145 battles per run
 
 Question: where do the four doctrines land over all five grounds once the design is final, and which cuts bring the outliers into band? Each run `npm run sims -- --latin --only 1v1 --maps medium,wet,dry,hilly,rugged --involving <doctrine> --niche --workers 5`, seeds 0; decided-battle win rates.

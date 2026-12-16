@@ -251,6 +251,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Arc that {unit}.', 'Soak the ground round that {unit}.'],
     lost: ['The {unit} has shorted out.', 'Lost the {unit}. Recharge and go again.'],
   },
+  armsmaster: {
+    attack: ['Forward, the Imperium. Take {enemy}.', 'Halberds high. On {enemy}.'],
+    regroup: ['Back to the carriers. Re-form.', 'Fall back and re-arm.'],
+    defend: ['They are at the armoury! Stand to!', 'Hold the hall. No step back.'],
+    took: ['{where} is the Imperium\'s.', 'Took {where}. Plant the standard.'],
+    hunt: ['Rockets on that {unit}.', 'Bring down the {unit}.'],
+    lost: ['The {unit} has fallen.', 'Lost the {unit}. Another will take its place.'],
+  },
   salvo: {
     attack: ['Fire for effect on {enemy}.', 'All batteries, target {enemy}.'],
     regroup: ['Cease fire. Reload and fall back.', 'Back to the works and rearm.'],

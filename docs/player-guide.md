@@ -507,6 +507,30 @@ A map style re-roll gives most maps a trait or two (the link key is
     see-through. Its factory turns out ghost tanks in place of plain ones,
     and strike jets in place of scout copters. Super unit: the Eclipse, a
     walker breathing out haze over the army that walks with it.
+  - *Armsmaster:* power suits (no module of its own: `UnitDef.mounts` with
+    `WeaponDef.steers` and `notFoot`), in Platinum Imperium colours. Its
+    only infantry are **power suits**, a head taller than a soldier, in
+    squads of three, each taking two and a half infantry slots (70 hp,
+    armour 1). Each fires an assault rifle, a rocket pod on its back (36
+    damage, every 7 seconds, at vehicles, aircraft and buildings only,
+    never at anything on foot) and a halberd, all at once. Which weapon
+    steers it depends on what it's after: against vehicles, aircraft and
+    buildings it stands off at rifle range, but against anything on foot
+    (infantry, and walkers no bigger than a duelist) the halberd steers, so
+    the squad walks into the enemy firing and cuts down what's left. Its
+    factory makes **agrav APCs** (hovering, 220 hp, a twin autocannon that
+    hits aircraft too, carrying a squad of power suits that it drops at the
+    fight and reloads every 60 seconds), **rail skiffs** (slim hover
+    skiffs with a long rail gun, range 22, that hang back and pick at the
+    enemy from beyond the suits' reach) and scout copters: no battle tanks
+    and no flak tanks, the APCs and the suits' rockets do both jobs. Its
+    **Imperial Armoury** turns out power suits and **dropships**, jet-lift
+    transports (at most 2 at once, a door gun) that fly a squad to the
+    fight, drop it, then fly home to set down and take on the next. While
+    the enemy is close to its base, near enough to walk to, they don't
+    bother taking a squad aboard and fight with their door guns instead. Super
+    unit: the Paragon, a giant power suit with a great halberd that charges
+    into the enemy, a cannon on one shoulder and a rocket pod on the other.
   - *Tempest:* arcs and wet ground (`game/tempest.ts`), in Electrum League
     colours. Its arc troopers, arc tanks, pylon and the Thunderhead fire
     bolts that, after a direct hit, jump on to the nearest enemy unit close
