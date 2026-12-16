@@ -29,12 +29,13 @@ Question: is the new doctrine fair enough to watch? `npm run sims -- --latin --i
 - Spotters support units a few steps behind the front; idle drones wait 12 behind it while a spotter is near: 42% ±17, strength 0.96x, 1 undecided, 49% of drone shots on a spotter's word. Shipped for review.
 - Owed: a PC `--latin --involving overwatch --maps medium,wet,dry,hilly,rugged --niche` pass. Quick-resolve refit waits for the end of wave 4 (Jbt).
 
-### 2026-12-16 · Pivot PC pass, then idle siege tanks (branch `-dc541r-pivot`) · PC + cloud · 290 battles
+### 2026-12-16 · Pivot PC passes and idle siege tanks (branch `-dc541r-pivot`) · PC + cloud · 650 battles
 
 Question: does Pivot hold the band on every ground? PC: `--latin --involving pivot --only 1v1 --maps medium,wet,dry,hilly,rugged --niche` (160 battles, c2-pivot): **39% ±9** (medium 54, wet 38, dry 47, hilly 40, rugged 5 ±13), 36 undecided, strength 1.09x. Mantis troopers trade 0.18; mantis blades 4% of their damage.
 - Cause on rugged: siege tanks planted for an enemy 13-26 away behind a ridge and sat there unable to shoot, packing up only once nothing was within 30. Now a planted tank that goes 8 s without a shot packs up and won't plant again for 15 s more. Cloud rugged (33 battles): 47% ±22 with 14 undecided (mixed code mid-run, not trusted), then **31% ±18 with 7 undecided**.
 - Medium (32 battles, now with Overwatch in the pool): 41% ±17; siege gun 62 -> 66: 31% ±16 (noise; kept 66).
-- PC pass of that version (c2b-pivot, 165 battles): **31% ±7** on every ground (medium 31, wet 24, dry 34, hilly 29, rugged 35), 18 undecided; strength 1.02x, so it held its own but packed up too eagerly. Cloud medium: siege gun 72 + mantis hp 26: 38%; vehicle cap 1.4: 38%; idle wait 8 -> 16 s: **50% ±17**, strength 1.12x. Shipped all four. Owed: a PC 5-ground pass.
+- PC pass of that version (c2b-pivot, 165 battles): **31% ±7** on every ground (medium 31, wet 24, dry 34, hilly 29, rugged 35), 18 undecided; strength 1.02x, so it held its own but packed up too eagerly. Cloud medium: siege gun 72 + mantis hp 26: 38%; vehicle cap 1.4: 38%; idle wait 8 -> 16 s: **50% ±17**, strength 1.12x. Shipped all four.
+- PC pass of that version (c2c-pivot, 165 battles): **43% ±8** (medium 50, wet 25, dry 53, hilly 44, rugged 36), 23 undecided, strength 1.09x. Damage: Janus 37%, walker-jets 20%, siege tanks 20%, shoulder rocketeers 14%, mantis troopers 7%. Wet is the weak ground (±18); left for Jbt's review.
 
 ### 2026-12-16 · Pivot first tuning (branch `-dc541r-pivot`) · cloud · 96 battles
 
