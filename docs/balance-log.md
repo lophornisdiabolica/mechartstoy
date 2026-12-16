@@ -16,6 +16,14 @@ history, not a baseline.
 
 ---
 
+### 2026-12-16 · Pivot first tuning (branch `-dc541r-pivot`) · cloud · 96 battles
+
+Question: is the new doctrine fair enough to watch? `npm run sims -- --latin --involving pivot --only 1v1 --workers 4 --niche`, seeds 0, medium, 32 battles each.
+- First cut (siege gun 58 dmg / 4.5 s, plant past 11, vehicle cap 1.2): 13% ±13, strength 1.00x. Planted guns hit softer than the tank they came from.
+- Siege gun 72 / 4 s, splash 2, plant past 13, vehicle cap 1.35: 70% ±17, strength 1.20x.
+- Siege gun 62 / 4 s, vehicle cap 1.25: 54% ±18, strength 1.13x, 4 undecided. Shipped for review. Siege tanks switch often (about 170 plants and pack-ups a battle); the Janus spends about half its switches as a tank.
+- Owed: a PC `--latin --involving pivot --maps medium,wet,dry,hilly,rugged --niche` pass. Quick-resolve refit waits for the end of wave 4 (Jbt).
+
 ### 2026-12-16 · Chunk 1 PC pass: Armsmaster and Breacher (branch `-mdu9x0-breacher` at a0335b8) · PC + cloud · 310 + 60 battles
 
 `npm run sims -- --latin --involving <doctrine> --only 1v1 --maps medium,wet,dry,hilly,rugged --niche --workers 5`, 155 battles each (PC reports `chunk1-armsmaster`, `chunk1-breacher`).

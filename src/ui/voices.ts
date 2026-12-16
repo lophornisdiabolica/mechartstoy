@@ -251,6 +251,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Arc that {unit}.', 'Soak the ground round that {unit}.'],
     lost: ['The {unit} has shorted out.', 'Lost the {unit}. Recharge and go again.'],
   },
+  pivot: {
+    attack: ['Unfold and advance on {enemy}.', 'All frames forward. Take {enemy}.'],
+    regroup: ['Fold up and fall back.', 'Pack up the guns. Back to the line.'],
+    defend: ['They are at the works! Stand up and hold!', 'Plant the guns at home. Hold the works.'],
+    took: ['{where} is ours.', 'Took {where}. Dig the spades in.'],
+    hunt: ['Siege guns on that {unit}.', 'Bring the jets round on the {unit}.'],
+    lost: ['The {unit} is down.', 'Lost the {unit}. Refit and go again.'],
+  },
   breacher: {
     attack: ['Shields up. Move in on {enemy}.', 'Breach and clear {enemy}.'],
     regroup: ['Fall back behind the shields.', 'Pull back and reload.'],

@@ -575,7 +575,7 @@ const TROOPER_H = 12;
 
 /** Pixel-art soldier, two walk frames side by side. Coloured per faction. */
 /** What an infantry sprite carries: a rifle, an AT launcher on the shoulder, a mortar tube, a flamethrower and its fuel tank, or an engineer's wrench (with a hard hat). */
-type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit' | 'shotgun';
+type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit' | 'shotgun' | 'mantis' | 'shoulder';
 
 /** A sheet's frame size in pixels: Armsmaster's power suits are bigger than a soldier (3 px taller, 3 wider for the halberd). */
 function sheetSize(kit: Kit): [number, number] {
@@ -720,6 +720,15 @@ function trooperSheet(faction: number, kit: Kit): THREE.CanvasTexture {
       px(0, 3, 1, 4, '#bfe9ff'); // coolant tank on the back
       px(5, 5, 2, 1, '#333'); // sprayer
       px(7, 5, 1, 1, '#dff6ff');
+    } else if (kit === 'mantis') {
+      px(5, 4, 3, 1, '#222'); // rifle
+      px(6, 5, 1, 3, '#c8ccd2'); // mantis blade folded along the forearm, its point past the elbow
+      px(0, 3, 1, 4, '#c8ccd2'); // the other, along the back arm
+      px(0, 2, 1, 1, '#e8ecf0');
+    } else if (kit === 'shoulder') {
+      px(1, 1, 6, 2, '#4a5560'); // the rocket riding on the shoulder, beside the helmet
+      px(7, 1, 1, 2, '#c8503a'); // its warhead
+      px(0, 1, 1, 2, '#222'); // its tail
     } else if (kit === 'operator') {
       px(0, 3, 2, 3, '#4a4f58'); // drone rack on the back
       px(0, 0, 1, 3, '#6a6f78'); // antenna
@@ -1442,6 +1451,8 @@ registerModel('arcTrooper', (faction) => infantry(faction, 'arc'));
 registerModel('powerSuit', (faction) => infantry(faction, 'suit'));
 registerModel('breacher', (faction) => infantry(faction, 'shotgun'));
 registerModel('droneOperator', (faction) => infantry(faction, 'operator'));
+registerModel('mantisTrooper', (faction) => infantry(faction, 'mantis'));
+registerModel('shoulderTrooper', (faction) => infantry(faction, 'shoulder'));
 registerModel('engineer', (faction) => infantry(faction, 'wrench'));
 // Townsfolk (see game/towns.ts): three sets of everyday clothes, and the militia.
 registerModel('civilian:0', (faction) => infantry(faction, 'civilian0'));
@@ -4506,3 +4517,241 @@ registerModel('leviathan', (faction) => {
 // Leviathan's cult are sprites, like other infantry: a crowd of them is cheap to draw.
 registerModel('cultist', (faction) => infantry(faction, 'cultist'));
 registerModel('zealot', (faction) => infantry(faction, 'zealot'));
+
+// Pivot: units that change shape (see game/pivot.ts). Each pair of modes is drawn by one builder, posed by
+// `morph(k)` along its fold, from the first mode (0) to the second (1); each mode's model starts at its own pose.
+const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+
+// The siege tank: a battle tank whose four spades swing down and dig in as it plants, its turret rising on a
+// column and a sleeve running out of the barrel.
+function siegeTank(faction: number, planted: boolean): THREE.Object3D {
+  const key = planted ? 'siegeTankPlanted' : 'siegeTank';
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...tracks(2.3, 0.4, 0.45, 0.6));
+  root.add(box(2.1, 0.45, 1.1, primary, 0, 0.6, 0));
+  root.add(box(0.5, 0.25, 1.16, secondary, 0.85, 0.5, 0));
+  const spades = [1, -1].flatMap((end) =>
+    [1, -1].map((side) => {
+      const g = new THREE.Group();
+      g.position.set(end * 0.9, 0.55, side * 0.62);
+      g.add(box(0.2, 0.2, 0.2, METAL, 0, 0, 0)); // hinge
+      g.add(box(0.12, 0.75, 0.12, METAL, 0, -0.375, 0)); // arm
+      g.add(box(0.3, 0.12, 0.34, DARK, 0, -0.75, 0)); // spade
+      root.add(g);
+      return { g, end };
+    }),
+  );
+  const turret = new THREE.Group();
+  turret.add(box(1.0, 0.4, 0.85, primary, 0, 0.2, 0));
+  turret.add(box(0.4, 0.12, 0.6, secondary, -0.2, 0.45, 0));
+  turret.add(box(0.5, 0.7, 0.5, METAL, 0, -0.35, 0)); // the column it rises on, down in the hull until it plants
+  const gun = barrelPivot(key, turret);
+  gun.add(box(1.3, 0.16, 0.16, DARK, 0.65, 0, 0));
+  const sleeve = box(0.86, 0.11, 0.11, METAL, 0.85, 0, 0); // runs out to 2.1 when planted
+  gun.add(sleeve);
+  root.add(turret);
+  const morph = (k: number) => {
+    turret.position.set(-0.1, lerp(0.83, 1.18, k), 0);
+    sleeve.position.x = lerp(0.85, 1.65, k);
+    // Folded flat along the hull, pointing in to the middle; planted, splayed out and down into the ground.
+    for (const s of spades) s.g.rotation.z = s.end * lerp(-Math.PI / 2, 0.5, k);
+  };
+  morph(planted ? 1 : 0);
+  return setRig(root, { turret, ...mounted(key, root, turret, [gun]), morph });
+}
+registerModel('siegeTank', (faction) => siegeTank(faction, false));
+registerModel('siegeTankPlanted', (faction) => siegeTank(faction, true));
+
+// The walker-jet: a slim fuselage on two legs, wings folded up over its back. To fly, the legs swing up behind it,
+// the wings fold down and out and the body drops level; it lands the other way round.
+function walkerJet(faction: number, flying: boolean): THREE.Object3D {
+  const key = flying ? 'walkerJetFlying' : 'walkerJet';
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  root.add(body);
+  body.add(box(1.4, 0.36, 0.56, primary, 0, 0, 0)); // fuselage
+  body.add(box(0.4, 0.22, 0.4, GLASS, 0.55, 0.2, 0)); // canopy
+  body.add(box(0.3, 0.3, 0.06, secondary, -0.6, 0.3, 0)); // tail fin
+  body.add(box(0.3, 0.2, 0.4, METAL, -0.75, 0, 0)); // engine
+  {
+    const glow = glowBox(0.06, 0.14, 0.3, 0x9fe3ff);
+    glow.position.set(-0.93, 0, 0);
+    body.add(glow);
+  }
+  const wings = [1, -1].map((side) => {
+    const g = new THREE.Group();
+    g.position.set(-0.05, 0.1, side * 0.28);
+    g.add(box(0.6, 0.06, 1.0, secondary, 0, 0, side * 0.5));
+    body.add(g);
+    return { g, side };
+  });
+  const legs = [1, -1].map((side) => {
+    const leg = armouredLeg(0.8, 0.75, 0.22, { guard: primary });
+    leg.hip.position.set(-0.1, -0.15, side * 0.22);
+    body.add(leg.hip);
+    return leg;
+  });
+  const turret = new THREE.Group();
+  turret.position.set(0.55, -0.15, 0);
+  turret.add(box(0.2, 0.14, 0.2, METAL, 0, 0.02, 0));
+  const gun = barrelPivot(key, turret);
+  gun.add(box(0.5, 0.07, 0.07, DARK, 0.22, 0, 0));
+  body.add(turret);
+  body.position.y = 1.76;
+  const walk = walker(legs, body, 1.2, 0.35);
+  let pose = flying ? 1 : 0;
+  const morph = (k: number) => {
+    pose = k;
+    if (k > 0) {
+      body.position.y = lerp(1.76, 0.1, k);
+      for (const leg of legs) {
+        leg.hip.rotation.z = lerp(0, -1.42, k);
+        leg.knee.rotation.z = 0;
+      }
+    } else body.position.y = 1.76;
+    // Folded up over the back standing, flat out flying.
+    for (const w of wings) w.g.rotation.x = w.side * lerp(-1.3, 0, k);
+  };
+  morph(pose);
+  const muzzles = mounted(key, root, turret, [gun]);
+  // The walk only while it stands (the fold sets the legs otherwise).
+  const animate = (s: AnimState) => {
+    if (pose === 0) walk.animate(s);
+  };
+  return setRig(root, { turret, ...muzzles, morph, animate, ...(flying ? { bank: 0.35, flies: true } : { wreck: walk.wreck }) });
+}
+registerModel('walkerJet', (faction) => walkerJet(faction, false));
+registerModel('walkerJetFlying', (faction) => walkerJet(faction, true));
+
+// Pivot's APC: a wheeled armoured hull with a flak gun on top. Near the fight four short legs push down
+// out of its belly and stand it up off its wheels.
+function pivotApc(faction: number, legged: boolean): THREE.Object3D {
+  const key = legged ? 'pivotApcLegs' : 'pivotApc';
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const hull = new THREE.Group();
+  root.add(hull);
+  hull.add(...wheels([-0.65, 0.65], 0.5, 0.5));
+  hull.add(box(2.0, 0.5, 1.1, primary, 0, 0.7, 0));
+  hull.add(box(0.4, 0.3, 1.0, primary, 1.1, 0.62, 0)); // nose
+  hull.add(box(1.2, 0.08, 0.9, secondary, -0.2, 0.99, 0)); // roof plate
+  hull.add(box(0.06, 0.36, 0.6, DARK, -1.02, 0.7, 0)); // rear door
+  const legs = [-0.65, 0.65].flatMap((x) =>
+    [-0.3, 0.3].map((z) => {
+      const leg = new THREE.Group();
+      leg.position.set(x, 0.5, z);
+      const strut = box(0.16, 1, 0.16, METAL, 0, -0.5, 0);
+      leg.add(strut);
+      const foot = box(0.3, 0.1, 0.24, DARK, 0, 0, 0);
+      leg.add(foot);
+      hull.add(leg);
+      return { leg, strut, foot };
+    }),
+  );
+  const turret = new THREE.Group();
+  turret.add(box(0.6, 0.28, 0.55, secondary, 0, 0.12, 0));
+  const guns = barrelPivot(key, turret);
+  guns.add(box(0.35, 0.2, 0.36, METAL, 0.1, 0, 0));
+  for (const z of [-0.12, 0.12]) guns.add(box(0.7, 0.07, 0.07, DARK, 0.45, 0, z));
+  hull.add(turret);
+  let pose = legged ? 1 : 0;
+  let phase = 0;
+  const morph = (k: number) => {
+    pose = k;
+    hull.position.y = 0.6 * k;
+    turret.position.set(0.25, 1.02, 0);
+    // The legs run out of the belly to the ground under the lifted hull.
+    const reach = Math.max(0.02, 1.1 * k);
+    for (const l of legs) {
+      l.strut.scale.y = reach;
+      l.strut.position.y = -reach / 2;
+      l.foot.position.y = -reach;
+    }
+  };
+  morph(pose);
+  const animate = (s: AnimState) => {
+    if (pose < 1) return;
+    phase += s.speed * s.dt * 4;
+    legs.forEach((l, i) => (l.leg.rotation.z = Math.sin(phase + (i % 2) * Math.PI) * 0.25 * Math.min(1, s.speed)));
+  };
+  return setRig(root, { turret, ...mounted(key, root, turret, [guns]), morph, animate });
+}
+registerModel('pivotApc', (faction) => pivotApc(faction, false));
+registerModel('pivotApcLegs', (faction) => pivotApc(faction, true));
+
+// Pivot's super unit, the Janus: a great walker with twin cannons and flak pods on its shoulders, whose feet are
+// track units. It folds down onto them, thighs forward and shins back under it, and drives as a tank.
+function janus(faction: number, tank: boolean): THREE.Object3D {
+  const key = tank ? 'janusTank' : 'janus';
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  root.add(body);
+  body.add(box(1.2, 0.7, 1.6, METAL, 0, 0, 0)); // hips
+  const turret = new THREE.Group();
+  turret.position.y = 0.3;
+  turret.add(box(1.6, 1.1, 1.8, primary, 0, 0.55, 0)); // torso
+  turret.add(box(0.2, 0.8, 1.4, secondary, 0.82, 0.55, 0)); // front plate
+  turret.add(box(0.5, 0.35, 0.6, GLASS, 0.6, 1.2, 0)); // cockpit
+  body.add(turret);
+  const guns = barrelPivot(key, turret);
+  for (const z of [-0.45, 0.45]) {
+    guns.add(box(0.5, 0.36, 0.36, METAL, 0, 0, z)); // breech
+    guns.add(box(1.8, 0.16, 0.16, DARK, 1.0, 0, z)); // barrel
+  }
+  const THIGH = 1.3;
+  const SHIN = 1.2;
+  const legs = [1, -1].map((side) => {
+    const hip = new THREE.Group();
+    hip.position.set(0, 0, side * 0.75);
+    hip.add(box(0.45, THIGH, 0.45, METAL, 0, -THIGH / 2, 0));
+    const knee = new THREE.Group();
+    knee.position.y = -THIGH;
+    knee.add(box(0.4, SHIN, 0.4, METAL, 0, -SHIN / 2, 0));
+    knee.add(box(0.25, 0.7, 0.5, secondary, 0.25, -0.3, 0)); // knee guard
+    const ankle = new THREE.Group();
+    ankle.position.y = -SHIN;
+    ankle.add(box(1.5, 0.4, 0.6, DARK, 0, 0, 0)); // track unit, its foot
+    ankle.add(box(1.1, 0.1, 0.62, METAL, 0, 0.2, 0));
+    knee.add(ankle);
+    body.add(hip);
+    hip.add(knee);
+    return { hip, knee, ankle };
+  });
+  // Flak pods ride on the right shoulder (a mount of its own; see game/mounts.ts).
+  const flak = ownMount(root, 'janus#flak', (t) => {
+    t.add(box(0.4, 0.36, 0.4, METAL, 0, -0.27, 0)); // its post on the shoulder
+    t.add(box(0.5, 0.3, 0.5, secondary, 0, -0.05, 0));
+  }, (p) => {
+    for (const z of [-0.1, 0.1]) p.add(box(0.5, 0.07, 0.07, DARK, 0.22, 0, z));
+  });
+  turret.add(flak.turret);
+  // Placed for the standing walker, inside the torso, wherever the torso is.
+  flak.turret.position.y -= 2.7 + 0.3;
+  body.position.y = 2.7;
+  const walk = walker(legs, body, 1.4, 0.3);
+  // Folded: thigh forward, shin raked back, the track unit flat on the ground under the hips.
+  const THIGH_FOLD = Math.PI / 2;
+  const SHIN_FOLD = -0.84;
+  let pose = tank ? 1 : 0;
+  const morph = (k: number) => {
+    pose = k;
+    if (k > 0) {
+      body.position.y = lerp(2.7, 1.0, k);
+      for (const l of legs) {
+        l.hip.rotation.z = THIGH_FOLD * k;
+        l.knee.rotation.z = (SHIN_FOLD - THIGH_FOLD) * k;
+        l.ankle.rotation.z = -SHIN_FOLD * k;
+      }
+    } else body.position.y = 2.7;
+  };
+  morph(pose);
+  const animate = (s: AnimState) => {
+    if (pose === 0) walk.animate(s);
+  };
+  return setRig(root, { turret, ...mounted(key, root, turret, [guns]), mounts: [flak], morph, animate, ...(tank ? {} : { wreck: walk.wreck }) });
+}
+registerModel('janus', (faction) => janus(faction, false));
+registerModel('janusTank', (faction) => janus(faction, true));

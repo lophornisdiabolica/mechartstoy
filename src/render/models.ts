@@ -58,6 +58,13 @@ export interface ModelRig {
   /** A breakable front shield (see game/breacher.ts): what's left of it, 0 (broken) to 1, every frame. */
   plate?(share: number): void;
   /**
+   * A unit that changes shape (Pivot; see game/pivot.ts): pose its fold
+   * `k` of the way from one mode (0) to the other (1), every frame. Both
+   * modes' models take the same k, so the model built for the new mode at
+   * the end of a switch starts where the old one left off.
+   */
+  morph?(k: number): void;
+  /**
    * Walkers: pose the legs and body broken, for a wreck (buckled, keeled
    * over, toppled), and return the part to drop until the wreck rests on the
    * ground. The entity view eases the parts from where they were.

@@ -12,6 +12,7 @@ import {
   Armed,
   Arsenal,
   Carrier,
+  Morph,
   Building,
   Collider,
   Construction,
@@ -94,7 +95,7 @@ export function arsenalFor(ctx: SimContext, mounts: readonly WeaponMountDef[] | 
 }
 
 /** Movement classes whose hulls tilt with the ground (see tiltSystem). */
-const TILTS = new Set<MoveClass>(['tracked', 'wheeled', 'hover', 'amphibious']);
+export const TILTS = new Set<MoveClass>(['tracked', 'wheeled', 'hover', 'amphibious']);
 
 /** A fresh squad id, for a group of units that should move together. */
 export function newSquad(ctx: SimContext): number {
@@ -191,6 +192,7 @@ export function spawnUnit(world: World, ctx: SimContext, def: UnitDef, faction: 
     escort: null,
   });
   if (def.carries) world.add(e, Carrier, { loaded: true, reloadAt: 0 });
+  if (def.modes) world.add(e, Morph, { pose: def.modes.pose, to: null, t: 0, time: 0, since: -Infinity });
   if (def.shield) world.add(e, Shield, makeShield(def.shield));
   if (def.frontShield?.hp) world.add(e, Plate, { hp: def.frontShield.hp, max: def.frontShield.hp, broken: false });
   if (def.stealth) world.add(e, Veiled, { hidden: false });

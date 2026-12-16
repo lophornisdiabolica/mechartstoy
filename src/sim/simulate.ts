@@ -136,6 +136,8 @@ export interface SideResult {
    * back to resupply (`dry`). Missing for sides without magazines.
    */
   supply?: { fed: number; dry: number };
+  /** For a side with units that change shape (Pivot; see game/pivot.ts): switches made, by the type switched into. Missing for sides with none. */
+  switches?: Record<string, number>;
 }
 
 export interface BattleResult {
@@ -366,6 +368,11 @@ export function runBattle(scenario: Scenario, battle: number, now: () => number 
     if (!e.back && e.faction >= 0 && e.faction < hacked.length) hacked[e.faction]++;
   });
   const supplySamples = settings.factions.map(() => ({ units: 0, dry: 0, fighting: 0, fed: 0 }));
+  const switches = settings.factions.map(() => ({}) as Record<string, number>);
+  game.events.on('switched', (e) => {
+    const f = game.world.get(e.entity, Faction)?.id ?? -1;
+    if (f >= 0 && f < switches.length) switches[f][e.def.id] = (switches[f][e.def.id] ?? 0) + 1;
+  });
   game.events.on('withdrawal', (e) => moments.push({ minute: minute(), kind: 'out', side: e.faction, text: `${names[e.faction]} withdrew (${e.why})` }));
   game.events.on('sideEliminated', (e) => moments.push({ minute: e.time / 60, kind: 'out', side: e.faction, text: `${names[e.faction]} is out` }));
   /** Each side's team's share of the armies' strength at every sample, for the closest moment. */
@@ -455,6 +462,7 @@ export function runBattle(scenario: Scenario, battle: number, now: () => number 
       takeovers: { boarded: boarded[i], hacked: hacked[i] },
       ...(supplySamples[i].units ? { supply: { fed: supplySamples[i].fighting ? supplySamples[i].fed / supplySamples[i].fighting : 1, dry: supplySamples[i].dry / supplySamples[i].units } } : {}),
       ...(pools ? { pool: poolResult(pools[i]) } : {}),
+      ...(Object.keys(switches[i]).length ? { switches: switches[i] } : {}),
     })),
     msPerTick: (now() - start) / Math.max(1, ticks),
     worstMs,
@@ -881,6 +889,23 @@ function takeoverReport(results: BattleResult[]): string[] {
   }
   if (!rows.length) return [];
   return ['', 'Takeovers (enemy units taken per battle; boarders lost per vehicle boarded):', formatGrid(['Doctrine', 'Battles', 'Boarded', 'Hacked', 'Boarders lost each'], rows)];
+}
+
+/**
+ * Shape changes for the niche report (Pivot): for each doctrine whose units
+ * switch shape, switches per battle into each type.
+ */
+function switchReport(results: BattleResult[]): string[] {
+  const rows: string[][] = [];
+  for (const d of ALL_DOCTRINE_IDS) {
+    const sides = results.flatMap((r) => r.sides.filter((x) => x.doctrine === d && x.switches));
+    if (!sides.length) continue;
+    const total: Record<string, number> = {};
+    for (const x of sides) for (const [k, n] of Object.entries(x.switches!)) total[k] = (total[k] ?? 0) + n;
+    for (const [k, n] of Object.entries(total).sort()) rows.push([d, String(sides.length), k, (n / sides.length).toFixed(1)]);
+  }
+  if (!rows.length) return [];
+  return ['', 'Shape changes (switches per battle, by the type switched into):', formatGrid(['Doctrine', 'Battles', 'Into', 'Per battle'], rows)];
 }
 
 /**
@@ -1536,6 +1561,7 @@ export function formatNiche(results: BattleResult[]): string {
   if (idle.length > 0) out.push('', `Weapons doing under ${pct(IDLE_WEAPON)} of their unit's damage (may never be firing; split in the units report): ${idle.join('; ')}.`);
   out.push(...takeoverReport(results));
   out.push(...supplyReport(results));
+  out.push(...switchReport(results));
   out.push(...lengthSplit(results));
   const scenarios = [...new Set(results.map((r) => r.scenario))];
   if (scenarios.length > 1) {

@@ -194,6 +194,18 @@ export const MOUNTS: Record<string, Mount> = {
   paragon: { turret: [0, 2.75, 0], muzzles: [[3.075, 0.25, -1.0]] },
   'paragon#cannon': { turret: [0.05, 4.72, 1.05], muzzles: [[1.1, 0, 0]], rides: true },
   'paragon#rockets': { turret: [-0.1, 4.5, -1.05], muzzles: pair(0.38, 0.05, 0.2), salvo: 'alternate', rides: true },
+  // Pivot: each mode its own mount (see game/pivot.ts). The siege tank's turret rises on its column and the barrel
+  // runs out as it plants; the walker-jet's chin gun hangs under its body, standing or flying; the APC's flak gun
+  // rides up with its hull on legs; the Janus's cannons sit lower once it folds down onto its tracks.
+  siegeTank: { turret: [-0.1, 0.83, 0], pivot: [0.4, 0.22, 0], muzzles: [[1.3, 0, 0]], elev: GUN },
+  siegeTankPlanted: { turret: [-0.1, 1.18, 0], pivot: [0.4, 0.22, 0], muzzles: [[2.1, 0, 0]], elev: [0, 0.9], rest: 0.35 },
+  walkerJet: { turret: [0.55, 1.61, 0], pivot: [0, 0, 0], muzzles: [[0.45, 0, 0]], elev: [-0.6, 1.0] },
+  walkerJetFlying: { turret: [0.55, -0.05, 0], pivot: [0, 0, 0], muzzles: [[0.45, 0, 0]], elev: [-1.3, 0.4] },
+  pivotApc: { turret: [0.25, 1.02, 0], pivot: [0.1, 0.18, 0], muzzles: pair(0.8, 0, 0.12), elev: AA },
+  pivotApcLegs: { turret: [0.25, 1.62, 0], pivot: [0.1, 0.18, 0], muzzles: pair(0.8, 0, 0.12), elev: AA },
+  janus: { turret: [0, 3.0, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },
+  janusTank: { turret: [0, 1.3, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },
+  'janus#flak': { turret: [-0.2, 4.25, 1.05], pivot: [0, 0, 0], muzzles: pair(0.45, 0, 0.1), elev: AA, rides: true },
   // Railhead: the trains' turrets (rail guns lift for range), and the layer's cab gun.
   trackLayer: { turret: [0, 0, 0], muzzles: [[1.15, 1.25, 0]], hull: true },
   locomotive: { turret: [-1.0, 1.77, 0], pivot: [0.4, 0.2, 0], muzzles: [[0.8, 0, 0]], elev: GUN },

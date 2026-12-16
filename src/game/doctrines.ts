@@ -1,5 +1,5 @@
 import { BUILDING_DEFS, BuildingId, ProductionEntry } from './buildings';
-import { UnitCategory, UnitId } from './units';
+import { UNIT_DEFS, UnitCategory, UnitDef, UnitId } from './units';
 import type { SimContext } from './context';
 import type { BuildingDef } from './buildings';
 
@@ -13,7 +13,7 @@ import type { BuildingDef } from './buildings';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'bastionSpider';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'pivot' | 'bastionSpider';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -70,6 +70,9 @@ const shadeSquad = (shades: number, weight = 1): ProductionEntry => ({ unit: 'sh
 
 /** Armsmaster's squads: three power suits. */
 const suitSquad = (weight = 1): ProductionEntry => ({ unit: 'powerSuit', weight, count: 3 });
+
+/** Pivot's squads: mantis troopers and a shoulder rocketeer. */
+const mantisSquad = (troopers: number, weight = 1): ProductionEntry => ({ unit: 'mantisTrooper', weight, count: troopers, with: { unit: 'shoulderTrooper', count: 1 } });
 
 const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
   armour: {
@@ -802,6 +805,29 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     signature: 'precinct',
     waves: [rifleSquad(4, 2), { unit: 'breacher', weight: 2, count: 4 }, { unit: 'shotgunTank', weight: 2, count: 1 }, { unit: 'shieldWalker', weight: 1, count: 1 }],
   },
+  pivot: {
+    id: 'pivot',
+    name: 'Pivot',
+    blurb: 'Units that change shape. Its siege tanks drive up like battle tanks, then plant and unfold into siege guns with twice the reach that can\'t move until they fold up again; its scout copters spot for them. Walker-jets fold into jets to cross the field and land to fight as walkers. Its APCs roll fast on wheels and stand up on short legs near the fight, where they drop a squad, and their flak guns are its anti-air. Its troopers carry mantis blades for whatever gets close, and its AT troopers a rocket on the shoulder. Every switch takes a moment, standing still and holding fire. Super unit: the Janus, a great walker that folds down onto the tracks on its feet to drive as a tank.',
+    caps: { infantry: 0.9, vehicle: 1.25 },
+    production: {
+      barracks: { table: [mantisSquad(4, 1)] },
+      hq: { table: [mantisSquad(4, 1)] },
+      barracksBlock: { table: [mantisSquad(4, 1)] },
+      factory: {
+        table: [
+          { unit: 'siegeTank', weight: 3, count: 1 },
+          { unit: 'pivotApc', weight: 1.6, count: 1 },
+          { unit: 'scout', weight: 0.9, count: 1 },
+        ],
+      },
+      mechbay: { table: [{ unit: 'janus', weight: 1, count: 1 }] },
+    },
+    signature: 'foldWorks',
+    waves: [mantisSquad(4, 3), { unit: 'siegeTank', weight: 2, count: 1 }, { unit: 'walkerJet', weight: 1, count: 1 }, { unit: 'pivotApc', weight: 1, count: 1 }],
+    // Its scout copters spot for the planted siege guns.
+    spotters: { scout: 14 },
+  },
 
 };
 
@@ -820,7 +846,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'pivot'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];
@@ -860,6 +886,11 @@ export function doctrineUnits(d: DoctrineDef): UnitId[] {
   // And what its own building turns out (the Quartermaster depot's supply trucks).
   const own: BuildingDef | undefined = d.signature ? BUILDING_DEFS[d.signature] : undefined;
   for (const e of own?.production?.table ?? []) out.add(e.unit);
+  // And the other shape of anything that changes shape (Pivot's planted siege tanks, flying walker-jets).
+  for (const id of [...out]) {
+    const to = (UNIT_DEFS[id] as UnitDef).modes?.to;
+    if (to) out.add(to as UnitId);
+  }
   return [...out];
 }
 

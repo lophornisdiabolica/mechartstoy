@@ -422,6 +422,21 @@ export interface Plate {
 }
 export const Plate = defineComponent<Plate>('Plate');
 
+/**
+ * A unit that changes shape (UnitDef.modes; see pivot.ts). `pose` is where
+ * the model is on its fold, 0 to 1 (the page reads it, so it's copied);
+ * while `to` is set it's switching into that type, `t` of `time` seconds
+ * through. `since` is when it last finished a switch (or was made).
+ */
+export interface Morph {
+  pose: number;
+  to: string | null;
+  t: number;
+  time: number;
+  since: number;
+}
+export const Morph = defineComponent<Morph>('Morph');
+
 /** Carries an infantry squad and drops it off near the fight (see systems/carriers.ts and UnitDef.carries). */
 export interface Carrier {
   /** Whether a squad is aboard. */

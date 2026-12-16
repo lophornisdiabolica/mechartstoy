@@ -1155,6 +1155,27 @@ registerModel('bld:armoury', (faction) => {
   return g;
 });
 
+// Pivot's fold works: a hangar whose roof is two panels hinged open along the ridge, a walker-jet frame
+// standing in the cradle inside, and a test pad in front.
+registerModel('bld:foldWorks', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(5.2, 0.25, 5.2, CONCRETE, 0, 0.12, 0));
+  g.add(box(3.4, 1.5, 0.3, WALLS[3], -0.4, 1.0, -1.5)); // back wall
+  for (const x of [-2.05, 1.25]) g.add(box(0.3, 1.7, 3.2, WALLS[3], x, 1.0, 0)); // side walls
+  g.add(box(3.5, 0.2, 0.3, METAL, -0.4, 1.94, 0)); // ridge beam
+  // The roof panels, hinged at the ridge and swung up open.
+  for (const side of [-1, 1]) {
+    const panel = box(side > 0 ? 3.7 : 3.64, 0.1, 1.7, primary, -0.4, 2.3, side * 0.7);
+    panel.rotation.x = side * 0.5;
+    g.add(panel);
+  }
+  g.add(box(0.8, 1.2, 0.8, METAL, -0.4, 0.85, -0.2)); // the cradle
+  g.add(box(1.2, 0.3, 0.5, secondary, -0.4, 1.6, -0.2)); // a frame in it
+  g.add(box(1.4, 0.02, 1.4, secondary, 1.9, 0.26, 1.6)); // test pad marking
+  return g;
+});
+
 // Tempest's arc pylon (its field tower): a tapering four-legged lattice on a pad, an arc ball on top (the turret).
 registerModel('bld:arcPylon', (faction) => {
   const { primary, secondary } = factionColors(faction);

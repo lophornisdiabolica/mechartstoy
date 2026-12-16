@@ -76,6 +76,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'A few soldiers in powered armour, each worth a squad. They shoot vehicles and aircraft with rifle and rocket from range, and walk straight into enemy infantry to finish it with the halberd. Agrav APCs carry them up and are its only tanks and flak, so wide splash that catches a whole squad is the way to beat it.',
   breacher:
     'Close-range guns. Everything it fields fires a cone of pellets that tears through infantry bunched up near it and still chips at armour, but it has to get close: its shield walkers go first and soak up the fire until their shields break. Hold it off at range, or break the shields early, and its push stalls.',
+  pivot:
+    'Units that change shape. Siege tanks plant to outrange everything around them and walker-jets fly over the fight to land where they\'re needed, but every switch leaves a unit standing still and holding fire for a moment. Catch them mid-switch, or get in close to a planted gun before it folds up.',
   bastionSpider:
     'Bastion as usual, with its Siege Spider in place of the Fortress Walker: a giant howitzer that spots for itself and climbs over buildings to find a firing spot.',
 };
@@ -244,6 +246,16 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   siloMissile: 'What the Missile Works\' silo sends up now and then: a long way, slowly, so it can be shot down.',
   starfallMissile: 'The Starfall\'s great missile: tough for a missile, and it splits into six warheads near its target.',
   starfallWarhead: 'One of the Starfall\'s six warheads, each going for an enemy of its own.',
+  mantisTrooper: 'A trooper with a rifle and a pair of mantis blades on the forearms, which flick out at anyone who gets close.',
+  shoulderTrooper: 'An AT trooper with a rocket launcher riding on the shoulder.',
+  siegeTank: 'A battle tank that can plant itself: spades dig in, the barrel runs out, and it becomes a siege gun with twice the reach that can\'t move until it folds up again.',
+  siegeTankPlanted: 'A siege tank planted as a siege gun: heavier armour, a long lobbing gun that fires at what its scouts can see, and no way to move.',
+  walkerJet: 'A walker with an autocannon that folds its legs up and its wings out to fly over the field as a jet, and lands to fight.',
+  walkerJetFlying: 'A walker-jet in the air: fast, lightly armoured, with small wing guns, and flak can reach it.',
+  pivotApc: 'An APC that rolls fast on wheels with its squad inside, and stands up on short legs near the fight. Its flak gun is Pivot\'s anti-air.',
+  pivotApcLegs: 'The APC standing on its legs: slower, steps over low walls and rough ground, and drops its squad where trucks can\'t go.',
+  janus: 'Pivot\'s super unit: a great walker with twin cannons and flak pods on its shoulders, which folds down onto the tracks on its feet to drive as a tank.',
+  janusTank: 'The Janus folded down as a tank: faster, heavier armoured in front, its cannons reaching a little further.',
   breacher: 'A soldier with a pump shotgun, deadly up close to anything bunched together, and demolition charges for walls and buildings.',
   breacherVan: 'An armoured van with a roof shotgun that drops a squad of breachers at the fight.',
   shotgunTank: 'A tank with a short, wide scattergun for close work and a long, thin cannon on its roof for what it can\'t reach.',

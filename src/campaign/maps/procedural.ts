@@ -48,6 +48,7 @@ export const HOME_BAND: Record<DoctrineId, TerrainBand> = {
   salvo: 'desert',
   armsmaster: 'highland',
   breacher: 'city',
+  pivot: 'highland',
   bastionSpider: 'highland',
 };
 

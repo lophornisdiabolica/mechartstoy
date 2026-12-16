@@ -557,6 +557,29 @@ A map style re-roll gives most maps a trait or two (the link key is
     comes back only once the walker is fully mended and hasn't been hit
     for 8 seconds. Super unit: the Magistrate, a huge walker with a great
     shotgun and a long cannon.
+  - *Pivot:* units that change shape (`game/pivot.ts`), in Cyan Republic
+    colours. Each switch takes a moment (1.5 to 3 seconds), during which
+    the unit stands still and holds fire, and it then keeps its new shape
+    for at least 6 to 8 seconds; health carries across, armour, speed and
+    guns are each shape's own. Its Commander decides when, never the unit.
+    Its factory makes **siege tanks** in place of battle tanks: they drive
+    and fight like one, and plant when an enemy is 13 to 26 away with
+    nothing close, spades swinging down and the barrel running out, into a
+    siege gun (range 28, lobbed, heavier armour, can't move) that fires
+    past its own sight at what its scout copters see. They pack up when an
+    enemy gets within 7, when nothing has been in reach for a while, or
+    when the army has moved on. **Strider APCs** roll fast on wheels with a
+    squad of three mantis troopers and a shoulder rocketeer, and stand up
+    on four short legs (walking, stepping over low walls) once an enemy is
+    within 20; their flak gun is Pivot's only anti-air. Its **Fold Works**
+    turns out **walker-jets**: walkers with an autocannon that fold their
+    legs up and wings out to fly as jets when they have far to go and
+    nothing near, and land to fight when the enemy is close below. Its
+    barracks makes **mantis troopers** (a rifle, and mantis blades for
+    whatever gets right up to them) with a **shoulder rocketeer**. Super
+    unit: the Janus, a great walker with twin cannons and flak pods that
+    folds down onto the track units on its feet to drive as a tank when
+    the enemy is far, and stands up to fight.
   - *Tempest:* arcs and wet ground (`game/tempest.ts`), in Electrum League
     colours. Its arc troopers, arc tanks, pylon and the Thunderhead fire
     bolts that, after a direct hit, jump on to the nearest enemy unit close
