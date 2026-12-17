@@ -558,7 +558,7 @@ A map style re-roll gives most maps a trait or two (the link key is
     for 8 seconds. Super unit: the Magistrate, a huge walker with a great
     shotgun and a long cannon.
   - *Pivot:* units that change shape (`game/pivot.ts`), in Cyan Republic
-    colours. Each switch takes a moment (1.5 to 2.5 seconds), during which
+    colours. Each switch takes a moment (1.2 to 2.5 seconds), during which
     the unit stands still and holds fire, and it then keeps its new shape
     for at least 6 to 14 seconds; health carries across, armour, speed and
     guns are each shape's own. Its Commander decides when, never the unit.

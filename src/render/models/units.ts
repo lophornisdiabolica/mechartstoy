@@ -4793,13 +4793,18 @@ function janus(faction: number, tank: boolean): THREE.Object3D {
   const ARM_FOLD = 2.7;
   const morph = (k: number) => {
     pose = k;
-    arm.rotation.x = ARM_FOLD * k;
+    // Eased, so it settles into either shape rather than stopping dead; the body rides at the height the bent
+    // legs give it, so the tracks stay on the ground the whole way down instead of sinking and popping back up.
+    const e = k * k * (3 - 2 * k);
+    arm.rotation.x = ARM_FOLD * e;
     if (k > 0) {
-      body.position.y = lerp(2.7, 1.0, k);
+      const thigh = THIGH_FOLD * e;
+      const shin = SHIN_FOLD * e;
+      body.position.y = THIGH * Math.cos(thigh) + SHIN * Math.cos(shin) + 0.2;
       for (const l of legs) {
-        l.hip.rotation.z = THIGH_FOLD * k;
-        l.knee.rotation.z = (SHIN_FOLD - THIGH_FOLD) * k;
-        l.ankle.rotation.z = -SHIN_FOLD * k;
+        l.hip.rotation.z = thigh;
+        l.knee.rotation.z = shin - thigh;
+        l.ankle.rotation.z = -shin;
       }
     } else body.position.y = 2.7;
   };
