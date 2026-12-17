@@ -2887,7 +2887,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 2.4,
     // Its muzzleHeight sets how tall its body is to shots (lineOfFire.unitHeight).
-    weapon: weapon({ name: 'Long rifle', range: 27, damage: 26, cooldown: 3.6, projectile: 'bullet', speed: 110, spread: 0.012, muzzleHeight: 0.3, pierce: 0.3 }),
+    weapon: weapon({ name: 'Long rifle', range: 27, damage: 28, cooldown: 3.6, projectile: 'bullet', speed: 110, spread: 0.012, muzzleHeight: 0.3, pierce: 0.3 }),
     keepsUp: 30,
     hangs: true,
     altitude: 9,
@@ -2932,7 +2932,7 @@ export const UNIT_DEFS = {
     sight: 30,
     turret: true,
     turretTurnRate: 1.4,
-    weapon: weapon({ name: 'Heavy rifle', range: 29, damage: 70, cooldown: 3.4, projectile: 'bullet', speed: 120, spread: 0.012, muzzleHeight: 5.2, pierce: 0.5 }),
+    weapon: weapon({ name: 'Heavy rifle', range: 29, damage: 78, cooldown: 3.4, projectile: 'bullet', speed: 120, spread: 0.012, muzzleHeight: 5.2, pierce: 0.5 }),
     mounts: [{ weapon: weapon({ name: 'Point guns', range: 12, damage: 6, cooldown: 1.1, burst: 4, burstGap: 0.08, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 3.2, targets: 'both' }), mount: 'eye#guns', turnRate: 3 }],
     wreckTime: 35,
     siege: false,
