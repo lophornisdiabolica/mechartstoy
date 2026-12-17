@@ -307,6 +307,21 @@ reads the battle, so its decisions take effect next tick.
   enemy group just past its reach, and outweighs it, charges as a squad at
   a run rather than arriving one by one. See "More than one weapon, and
   melee" in [conventions.md](../conventions.md).
+- **Changing shape** (`game/commander/modes.ts`, Pivot). A unit with
+  `UnitDef.modes` never switches by itself: every half second its side's
+  Commander checks each one by its mode's `kind`. A siege tank plants for
+  an enemy 13 to 26 away with none closer, and packs up for one within 7,
+  for none within 30, when the army's middle is over 28 away, or after 16
+  seconds planted without a shot (a ridge in the way, or nothing seeing
+  for it), after which it won't plant again for 15 seconds more. A
+  walker-jet takes off with over 34 to go and no enemy within 20, and
+  lands, where a walker can stand, with an enemy on the ground within 15
+  or under 10 to go. The APC stands up on legs for an enemy within 20 and
+  goes back to wheels with none within 28. The Janus picks its shape by what it's
+  fighting within 22: it folds down into a tank (AP cannons) when enemy
+  vehicles or supers are nearer than infantry and nothing flies within 16,
+  and stands up as a walker (flak up) for aircraft within 16 or infantry
+  nearer than armour.
 - **Spotting** (`findTarget` and `spotterFor` in `systems/targeting.ts`).
   A weapon that outranges its owner's sight can take a target beyond it
   only while an allied spotter has the target in view (a sensor mast,

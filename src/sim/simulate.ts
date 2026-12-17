@@ -136,6 +136,8 @@ export interface SideResult {
    * back to resupply (`dry`). Missing for sides without magazines.
    */
   supply?: { fed: number; dry: number };
+  /** For a side with units that change shape (Pivot; see game/pivot.ts): switches made, by the type switched into. Missing for sides with none. */
+  switches?: Record<string, number>;
   /**
    * For a side with weapons that outrange their own sight (Overwatch's sniper
    * drones): their shots, and how many of them were fired on a spotter's
@@ -363,6 +365,11 @@ export function runBattle(scenario: Scenario, battle: number, now: () => number 
   game.events.on('buildingDestroyed', (e) => {
     if (e.faction >= 0 && e.faction < names.length && (e.def.id === 'hq' || e.def.production)) moments.push({ minute: minute(), kind: 'base', side: e.faction, text: `${names[e.faction]} lost its ${e.def.name.toLowerCase()}` });
   });
+  const switches = settings.factions.map(() => ({}) as Record<string, number>);
+  game.events.on('switched', (e) => {
+    const f = game.world.get(e.entity, Faction)?.id ?? -1;
+    if (f >= 0 && f < switches.length) switches[f][e.def.id] = (switches[f][e.def.id] ?? 0) + 1;
+  });
   const boarded = settings.factions.map(() => 0);
   const hacked = settings.factions.map(() => 0);
   game.events.on('boarded', (e) => {
@@ -471,6 +478,7 @@ export function runBattle(scenario: Scenario, battle: number, now: () => number 
       ...(supplySamples[i].units ? { supply: { fed: supplySamples[i].fighting ? supplySamples[i].fed / supplySamples[i].fighting : 1, dry: supplySamples[i].dry / supplySamples[i].units } } : {}),
       ...(pools ? { pool: poolResult(pools[i]) } : {}),
       ...(longShots[i].shots ? { spotting: longShots[i] } : {}),
+      ...(Object.keys(switches[i]).length ? { switches: switches[i] } : {}),
     })),
     msPerTick: (now() - start) / Math.max(1, ticks),
     worstMs,
@@ -915,6 +923,23 @@ function spottingReport(results: BattleResult[]): string[] {
   }
   if (!rows.length) return [];
   return ['', 'Spotting (long guns that outrange their own sight; shots per battle, share fired on a spotter\'s word):', formatGrid(['Doctrine', 'Battles', 'Shots', 'Spotted'], rows)];
+}
+
+/**
+ * Shape changes for the niche report (Pivot): for each doctrine whose units
+ * switch shape, switches per battle into each type.
+ */
+function switchReport(results: BattleResult[]): string[] {
+  const rows: string[][] = [];
+  for (const d of ALL_DOCTRINE_IDS) {
+    const sides = results.flatMap((r) => r.sides.filter((x) => x.doctrine === d && x.switches));
+    if (!sides.length) continue;
+    const total: Record<string, number> = {};
+    for (const x of sides) for (const [k, n] of Object.entries(x.switches!)) total[k] = (total[k] ?? 0) + n;
+    for (const [k, n] of Object.entries(total).sort()) rows.push([d, String(sides.length), k, (n / sides.length).toFixed(1)]);
+  }
+  if (!rows.length) return [];
+  return ['', 'Shape changes (switches per battle, by the type switched into):', formatGrid(['Doctrine', 'Battles', 'Into', 'Per battle'], rows)];
 }
 
 /**
@@ -1570,6 +1595,7 @@ export function formatNiche(results: BattleResult[]): string {
   if (idle.length > 0) out.push('', `Weapons doing under ${pct(IDLE_WEAPON)} of their unit's damage (may never be firing; split in the units report): ${idle.join('; ')}.`);
   out.push(...takeoverReport(results));
   out.push(...supplyReport(results));
+  out.push(...switchReport(results));
   out.push(...spottingReport(results));
   out.push(...lengthSplit(results));
   const scenarios = [...new Set(results.map((r) => r.scenario))];

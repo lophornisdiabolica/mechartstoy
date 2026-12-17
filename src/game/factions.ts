@@ -51,6 +51,7 @@ export const FACTIONS: readonly FactionDef[] = [
   { id: 30, name: 'Platinum Imperium', primary: 0xd8dade, secondary: 0x5a3a8a },
   { id: 31, name: 'Slate Constabulary', primary: 0x6a7a88, secondary: 0x3a7ae0 },
   { id: 32, name: 'Coral Vigil', primary: 0xe0786a, secondary: 0x2a3038 },
+  { id: 33, name: 'Cyan Republic', primary: 0x22b8c8, secondary: 0x2a3440 },
 ];
 
 /** Most sides a battle can have. */

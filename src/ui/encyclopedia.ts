@@ -36,6 +36,9 @@ export function doctrineRoster(d: DoctrineDef): RosterEntry[] {
     const from = out.get(unit) ?? [];
     if (!from.includes(b)) from.push(b);
     out.set(unit, from);
+    // A unit that changes shape (Pivot) is listed in each shape, from the same building.
+    const other = (UNIT_DEFS[unit] as UnitDef).modes?.to as UnitId | undefined;
+    if (other && !out.get(other)?.includes(b)) add(other, b);
   };
   for (const b of buildings) {
     const own = d.production[b];

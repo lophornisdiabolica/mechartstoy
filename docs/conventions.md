@@ -74,6 +74,15 @@ replays, the page's view of the worker's battle, and who fights whom.
   keeps "shot down by anti-air" free: missiles are ordinary aircraft to
   every targeting rule. Code that counts or orders an army should skip
   units with `def.warhead`, as `offensive.ts` does.
+- **Units that change shape** (`UnitDef.modes`, `game/pivot.ts`): each
+  shape is a unit type of its own (with its own model and mount), the two
+  pointing at each other through `modes.to`, with the same `hp`. A switch
+  keeps the entity and swaps its `Unit.def`, weapons, armour, mover and
+  model in place (`becomes`). `Morph.pose` is copied to the page, and
+  each shape's model takes `rig.morph(k)` along the same fold (0 one
+  shape, 1 the other), so the new model starts where the old one ended.
+  `doctrineUnits` lists both shapes. Who switches when is the Commander's
+  (`commander/modes.ts`), by `modes.kind`.
 - **Spotting for long guns** (`systems/targeting.ts`): a weapon whose
   range is more than its unit's sight shoots past its sight only at what
   an allied spotter sees. A spotter is a building with `spots`, a unit with

@@ -46,6 +46,8 @@ export interface ModelRig {
    * while one is under way, and with 1 when it's over.
    */
   strike?(k: number, style: MeleeDef['style']): void;
+  /** Called each time the unit fires a shot (any of its weapons): sprite troopers flip to a firing pose (Pivot's shoulder pod). */
+  fire?(): void;
   /** Segments (see game/segments.ts): the neck reaching into the piece in front, turned and pitched toward it (Segment.bend, lift). */
   neck?: THREE.Object3D;
   /** Orient the whole model along its velocity (projectiles). Build these facing +z. */
@@ -57,6 +59,13 @@ export interface ModelRig {
   animate?(state: AnimState): void;
   /** A breakable front shield (see game/breacher.ts): what's left of it, 0 (broken) to 1, every frame. */
   plate?(share: number): void;
+  /**
+   * A unit that changes shape (Pivot; see game/pivot.ts): pose its fold
+   * `k` of the way from one mode (0) to the other (1), every frame. Both
+   * modes' models take the same k, so the model built for the new mode at
+   * the end of a switch starts where the old one left off.
+   */
+  morph?(k: number): void;
   /**
    * Walkers: pose the legs and body broken, for a wreck (buckled, keeled
    * over, toppled), and return the part to drop until the wreck rests on the
