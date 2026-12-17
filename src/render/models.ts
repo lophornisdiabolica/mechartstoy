@@ -46,6 +46,8 @@ export interface ModelRig {
    * while one is under way, and with 1 when it's over.
    */
   strike?(k: number, style: MeleeDef['style']): void;
+  /** Called each time the unit fires a shot (any of its weapons): sprite troopers flip to a firing pose (Pivot's shoulder pod). */
+  fire?(): void;
   /** Segments (see game/segments.ts): the neck reaching into the piece in front, turned and pitched toward it (Segment.bend, lift). */
   neck?: THREE.Object3D;
   /** Orient the whole model along its velocity (projectiles). Build these facing +z. */

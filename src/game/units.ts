@@ -2956,11 +2956,12 @@ export const UNIT_DEFS = {
     turret: false,
     turretTurnRate: 6,
     weapon: rifle,
-    mounts: [{ weapon: weapon({ name: 'Mantis blades', range: 0.7, damage: 9, cooldown: 1, projectile: 'shell', speed: 1, muzzleHeight: 0.4, melee: { style: 'swing', lunge: 1.2, sweep: 0.6, sweepMost: 1 } }), turnRate: 8 }],
+    // The blades steer against anything on foot (WeaponDef.steers): the trooper closes with enemy infantry and lunges in.
+    mounts: [{ weapon: weapon({ name: 'Mantis blades', range: 0.7, damage: 9, cooldown: 1, projectile: 'shell', speed: 1, muzzleHeight: 0.4, steers: 'foot', melee: { style: 'swing', lunge: 1.2, sweep: 0.6, sweepMost: 1 } }), turnRate: 8 }],
     wreckTime: 0,
     siege: false,
   },
-  // An AT trooper with a rocket that rides on its shoulder.
+  // An AT trooper with an implanted rocket pod on its shoulder, folded down until it fires.
   shoulderTrooper: {
     id: 'shoulderTrooper',
     name: 'Shoulder Rocketeer',
@@ -2977,7 +2978,8 @@ export const UNIT_DEFS = {
     sight: 14,
     turret: false,
     turretTurnRate: 6,
-    weapon: rocketLauncher,
+    // An implanted pod on the shoulder that folds up and fires three small rockets in a burst, then folds away.
+    weapon: { ...rocketLauncher, name: 'Shoulder pod', damage: 15, cooldown: 4.8, burst: 3, burstGap: 0.25, spread: 0.08 },
     wreckTime: 0,
     siege: false,
   },
@@ -3155,6 +3157,8 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 1.2,
     weapon: weapon({ name: 'Twin cannons', range: 18, damage: 48, cooldown: 2.8, burst: 2, burstGap: 0.2, projectile: 'shell', speed: 36, splash: 1.4, spread: 0.05, muzzleHeight: 1.8 }),
+    // The flak pods keep firing as a tank, from lower down.
+    mounts: [{ weapon: weapon({ name: 'Flak pods', range: 14, damage: 8, cooldown: 1.6, burst: 4, burstGap: 0.1, projectile: 'shell', speed: 42, splash: 1, spread: 0.1, muzzleHeight: 2.2, targets: 'both' }), mount: 'janusTank#flak', turnRate: 2.6 }],
     modes: { to: 'janus', time: 3, hold: 8, kind: 'stance', pose: 1 },
     wreckTime: 35,
     siege: false,

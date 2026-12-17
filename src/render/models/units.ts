@@ -590,17 +590,25 @@ const TOWN_CLOTHES: Record<string, [string, string, string]> = {
   militia: ['#7d7458', '#3a2a1c', '#4a4636'],
 };
 
-/** Two walk frames of an infantry sprite. */
+/** Kits with an action pose (Pivot's blades out, its shoulder pod up): two more walk frames in that pose after the usual two. */
+function sheetFrames(kit: Kit): number {
+  return kit === 'mantis' || kit === 'shoulder' ? 4 : 2;
+}
+
+/** Two walk frames of an infantry sprite, and for some kits (sheetFrames) the same two in an action pose. */
 function trooperSheet(faction: number, kit: Kit): THREE.CanvasTexture {
   const { primary, secondary } = factionColors(faction);
   const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
   const [w, h] = sheetSize(kit);
+  const frames = sheetFrames(kit);
   const canvas = document.createElement('canvas');
-  canvas.width = w * 2;
+  canvas.width = w * frames;
   canvas.height = h;
   const g = canvas.getContext('2d')!;
-  for (let frame = 0; frame < 2; frame++) {
+  for (let frame = 0; frame < frames; frame++) {
     const ox = frame * w;
+    const step = frame % 2;
+    const action = frame >= 2;
     const px = (x: number, y: number, w: number, h: number, c: string) => {
       g.fillStyle = c;
       g.fillRect(ox + x, y, w, h);
@@ -727,14 +735,35 @@ function trooperSheet(faction: number, kit: Kit): THREE.CanvasTexture {
       px(7, 1, 1, 1, '#9fdcff'); // its lens
       px(5, 5, 2, 1, '#333'); // carbine
     } else if (kit === 'mantis') {
-      px(5, 4, 3, 1, '#222'); // rifle
-      px(6, 5, 1, 3, '#c8ccd2'); // mantis blade folded along the forearm, its point past the elbow
-      px(0, 3, 1, 4, '#c8ccd2'); // the other, along the back arm
-      px(0, 2, 1, 1, '#e8ecf0');
+      if (!action) {
+        px(5, 4, 3, 1, '#222'); // rifle
+        px(6, 5, 1, 3, '#c8ccd2'); // mantis blade folded along the forearm, its point past the elbow
+        px(0, 3, 1, 4, '#c8ccd2'); // the other, along the back arm
+        px(0, 2, 1, 1, '#e8ecf0');
+      } else {
+        // Lunging: the rifle slung, both arms out front and the blades snapped open, raised like a mantis's.
+        px(5, 4, 2, 1, hex(primary)); // arm reaching forward
+        px(6, 0, 1, 4, '#c8ccd2'); // front blade, up and out
+        px(7, 0, 1, 2, '#e8ecf0'); // its point hooked forward
+        px(5, 6, 3, 1, '#c8ccd2'); // the low blade, thrust out straight
+        px(7, 6, 1, 1, '#e8ecf0');
+      }
     } else if (kit === 'shoulder') {
-      px(1, 1, 6, 2, '#4a5560'); // the rocket riding on the shoulder, beside the helmet
-      px(7, 1, 1, 2, '#c8503a'); // its warhead
-      px(0, 1, 1, 2, '#222'); // its tail
+      if (!action) {
+        // The implanted pod folded flat down the back, a hinge at the shoulder.
+        px(0, 2, 1, 5, '#4a5560');
+        px(0, 2, 1, 1, '#222'); // its tube mouths, pointing up
+        px(1, 2, 1, 1, '#7a8590'); // hinge
+        px(5, 5, 2, 1, '#333'); // sidearm
+      } else {
+        // Firing: the pod swung up over the shoulder, three tubes pointing forward, smoke at the back.
+        px(1, 2, 1, 1, '#7a8590'); // hinge
+        px(0, 0, 6, 2, '#4a5560'); // the pod
+        px(6, 0, 1, 2, '#222'); // its tube mouths
+        px(6, 0, 1, 1, '#c8503a'); // a rocket's nose in one
+        px(0, 2, 1, 1, '#b8b8b0'); // backblast
+        px(5, 5, 2, 1, '#333'); // sidearm
+      }
     } else if (kit === 'operator') {
       px(0, 3, 2, 3, '#4a4f58'); // drone rack on the back
       px(0, 0, 1, 3, '#6a6f78'); // antenna
@@ -751,7 +780,7 @@ function trooperSheet(faction: number, kit: Kit): THREE.CanvasTexture {
     }
     px(1, 3, 1, 3, hex(primary)); // arm
     // Legs alternate between frames.
-    if (frame === 0) {
+    if (step === 0) {
       px(2, 7, 2, 4, '#3a3a3a');
       px(4, 7, 2, 4, '#3a3a3a');
     } else {
@@ -765,7 +794,7 @@ function trooperSheet(faction: number, kit: Kit): THREE.CanvasTexture {
   tex.magFilter = THREE.NearestFilter;
   tex.minFilter = THREE.NearestFilter;
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.repeat.set(0.5, 1);
+  tex.repeat.set(1 / frames, 1);
   return tex;
 }
 
@@ -800,11 +829,21 @@ function infantry(faction: number, kit: Kit): THREE.Object3D {
   root.add(shadow);
 
   let phase = Math.random() * 2;
+  const frames = sheetFrames(kit);
+  // Seconds left in the action pose (blades out, pod up), for kits that have one.
+  let acting = 0;
   return setRig(root, {
     animate(s) {
       phase += s.dt * (s.speed > 0.05 ? 6 : 0);
-      tex.offset.x = Math.floor(phase) % 2 === 0 ? 0 : 0.5;
+      acting = Math.max(0, acting - s.dt);
+      const frame = (Math.floor(phase) % 2) + (acting > 0 ? 2 : 0);
+      tex.offset.x = frame / frames;
     },
+    ...(frames > 2
+      ? kit === 'mantis'
+        ? { strike: (k: number) => { if (k < 1) acting = Math.max(acting, 0.45); } }
+        : { fire: () => { acting = Math.max(acting, 0.95); } }
+      : {}),
   });
 }
 
@@ -4720,23 +4759,34 @@ function janus(faction: number, tank: boolean): THREE.Object3D {
     knee.add(box(0.25, 0.7, 0.5, secondary, 0.25, -0.3, 0)); // knee guard
     const ankle = new THREE.Group();
     ankle.position.y = -SHIN;
-    ankle.add(box(1.5, 0.4, 0.6, DARK, 0, 0, 0)); // track unit, its foot
-    ankle.add(box(1.1, 0.1, 0.62, METAL, 0, 0.2, 0));
+    const track = new THREE.Group(); // track unit, its foot: stretched out long when it drives
+    track.add(box(1.5, 0.4, 0.6, DARK, 0, 0, 0));
+    track.add(box(1.1, 0.1, 0.62, METAL, 0, 0.2, 0));
+    const fender = box(1.6, 0.08, 0.72, primary, 0, 0.29, 0); // track guard, out only as a tank
+    track.add(fender);
+    ankle.add(track);
     knee.add(ankle);
     body.add(hip);
     hip.add(knee);
-    return { hip, knee, ankle };
+    return { hip, knee, ankle, track, fender };
   });
+  // The belly hull that drops down between the tracks as a tank, with a sloped glacis plate in front.
+  const belly = new THREE.Group();
+  belly.add(box(2.2, 0.5, 1.1, primary, 0, -0.55, 0));
+  const glacis = box(0.7, 0.12, 1.04, secondary, 1.25, -0.42, 0);
+  glacis.rotation.z = -0.5;
+  belly.add(glacis);
+  body.add(belly);
   // Flak pods ride on the right shoulder (a mount of its own; see game/mounts.ts).
-  const flak = ownMount(root, 'janus#flak', (t) => {
+  const flak = ownMount(root, tank ? 'janusTank#flak' : 'janus#flak', (t) => {
     t.add(box(0.4, 0.36, 0.4, METAL, 0, -0.27, 0)); // its post on the shoulder
     t.add(box(0.5, 0.3, 0.5, secondary, 0, -0.05, 0));
   }, (p) => {
     for (const z of [-0.1, 0.1]) p.add(box(0.5, 0.07, 0.07, DARK, 0.22, 0, z));
   });
   turret.add(flak.turret);
-  // Placed for the standing walker, inside the torso, wherever the torso is.
-  flak.turret.position.y -= 2.7 + 0.3;
+  // Placed for this mode's height, inside the torso, wherever the torso is.
+  flak.turret.position.y -= (tank ? 1.0 : 2.7) + 0.3;
   body.position.y = 2.7;
   const walk = walker(legs, body, 1.4, 0.3);
   // Folded: thigh forward, shin raked back, the track unit flat on the ground under the hips.
@@ -4745,14 +4795,18 @@ function janus(faction: number, tank: boolean): THREE.Object3D {
   let pose = tank ? 1 : 0;
   const morph = (k: number) => {
     pose = k;
-    if (k > 0) {
-      body.position.y = lerp(2.7, 1.0, k);
-      for (const l of legs) {
-        l.hip.rotation.z = THIGH_FOLD * k;
-        l.knee.rotation.z = (SHIN_FOLD - THIGH_FOLD) * k;
-        l.ankle.rotation.z = -SHIN_FOLD * k;
-      }
-    } else body.position.y = 2.7;
+    body.position.y = lerp(2.7, 1.0, k);
+    for (const [i, l] of legs.entries()) {
+      l.hip.rotation.z = THIGH_FOLD * k;
+      l.knee.rotation.z = (SHIN_FOLD - THIGH_FOLD) * k;
+      l.ankle.rotation.z = -SHIN_FOLD * k;
+      // The legs spread a little so the tracks run either side of the belly, stretched out long.
+      l.hip.position.z = (i === 0 ? 1 : -1) * lerp(0.75, 0.95, k);
+      l.track.scale.x = lerp(1, 1.6, k);
+      l.fender.visible = k > 0.5;
+    }
+    belly.visible = k > 0.05;
+    belly.scale.y = Math.max(0.05, k);
   };
   morph(pose);
   const animate = (s: AnimState) => {

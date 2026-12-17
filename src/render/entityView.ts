@@ -161,13 +161,20 @@ export class EntityView {
       const radius = world.get(s.entity, Collider)?.radius ?? 0.5;
       entry.strike = { t: 0, style: s.style, jab: s.style === 'stomp' ? 0 : radius * (s.style === 'thrust' ? 0.45 : 0.25) };
     });
+    // A shot fired: models with a firing pose take it (see ModelRig.fire).
+    this.stopFired = events?.on('fired', (f) => {
+      const entry = this.entries.get(f.entity);
+      if (entry) getRig(entry.obj)?.fire?.();
+    });
   }
 
   private readonly stopStruck?: () => void;
+  private readonly stopFired?: () => void;
 
   /** Free the batches' GPU buffers (when the battle is unloaded). */
   dispose(): void {
     this.stopStruck?.();
+    this.stopFired?.();
     this.batcher.dispose();
   }
 
