@@ -16,6 +16,21 @@ history, not a baseline.
 
 ---
 
+### 2026-12-16 · Overwatch PC pass, then review changes (branch `-dc541r-overwatch`) · PC + cloud · 352 battles
+
+Question: does Overwatch hold the band on every ground, and does its spotting matter? PC: `--latin --involving overwatch --only 1v1 --maps medium,wet,dry,hilly,rugged --niche` (160 battles, c2-overwatch): **46% ±8** (medium 42, wet 70, dry 29, hilly 42, rugged 48), 10 undecided; damage: Eye 44%, tanks 24%, drones 22%, spotters 0.2%; 45% of drone shots spotted.
+- Jbt's review: each drone now takes a spotter of its own (fewest drones first) and hangs 12 behind it; spotters trail 2 (was 5), hp 30; new watch strider (short gun, spots 17) in the factory. Cloud, medium, 32 battles: **56% ±17**, strength 1.13x, 72% of drone shots spotted.
+- PC pass of that version (c2b-overwatch, 160 battles): **51% ±8** (medium 56, wet 33, dry 39, hilly 61, rugged 65), 13 undecided, strength 1.00x, 73% of drone shots spotted. Damage: Eye 42%, drones 30%, tanks 15%, watch striders 3%. In band; shipped.
+- Jbt: more drones in the sky, less ground. Drone loft every 16 s (was 24), air cap 3.5 (2.5), vehicle cap 0.7 (0.8), tank weight 1.6 (2.4). Cloud medium 32: 61% ±17; damage drones ~42%, Eye ~38%, tanks ~11%.
+- PC 5-ground passes of the drone-heavy version (160 battles each): Eye heavy rifle 95 / drone 30 (c2d, d5f5829) **69% ±7**; 70 / 26 (c2e) **40% ±8**; shipped 78 / 28 (c2f, 9010225) **54% ±8** (medium 58, wet 46, dry 59, hilly 61, rugged 41), 11 undecided, strength 1.06x, 75% of drone shots spotted. Damage: Eye 38%, drones 38%, tanks 11%. Swept 5-0 by Hive and Leviathan.
+
+### 2026-12-16 · Overwatch first tuning (branch `-dc541r-overwatch`) · cloud · 64 battles
+
+Question: is the new doctrine fair enough to watch? `npm run sims -- --latin --involving overwatch --only 1v1 --workers 4 --niche`, seeds 0, medium, 32 battles each.
+- First cut (spotters frontline, idle drones over the army's front): 36% ±18, strength 0.94x, 4 undecided. Drones mostly shot down by AT troopers' rockets, spotters trade 0.10; the Eye does most of the damage.
+- Spotters support units a few steps behind the front; idle drones wait 12 behind it while a spotter is near: 42% ±17, strength 0.96x, 1 undecided, 49% of drone shots on a spotter's word. Shipped for review.
+- Owed: a PC `--latin --involving overwatch --maps medium,wet,dry,hilly,rugged --niche` pass. Quick-resolve refit waits for the end of wave 4 (Jbt).
+
 ### 2026-12-16 · Chunk 1 PC pass: Armsmaster and Breacher (branch `-mdu9x0-breacher` at a0335b8) · PC + cloud · 310 + 60 battles
 
 `npm run sims -- --latin --involving <doctrine> --only 1v1 --maps medium,wet,dry,hilly,rugged --niche --workers 5`, 155 battles each (PC reports `chunk1-armsmaster`, `chunk1-breacher`).

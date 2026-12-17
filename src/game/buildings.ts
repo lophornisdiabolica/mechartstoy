@@ -464,6 +464,19 @@ export const BUILDING_DEFS = {
     rebuildDelay: 40,
     buildTime: 10,
   },
+  // Overwatch: a mast hung with drone cradles over a low control hut, turning out sniper drones.
+  droneLoft: {
+    id: 'droneLoft',
+    name: 'Drone Loft',
+    model: 'bld:droneLoft',
+    hp: 850,
+    armor: 7,
+    radius: 2.4,
+    height: 3.2,
+    production: { table: [{ unit: 'sniperDrone', weight: 1, count: 1 }], interval: 16 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
   // Tempest: a works under a tall arc pylon that throws bolts at what comes near; it turns out arc tanks, hose trucks and capacitor spiders.
   pylonWorks: {
     id: 'pylonWorks',

@@ -31,7 +31,7 @@ export const LONG_COAST: CampaignMap = {
     {"id":"pivot","name":"Cyan Republic","color":2275528,"doctrine":"talon","style":"raider","standIn":"Pivot"},
     {"id":"armsmaster","name":"Platinum Imperium","color":14211806,"doctrine":"armsmaster","style":"aggressive"},
     {"id":"sabre","name":"Onyx Order","color":3882822,"doctrine":"sabre","style":"aggressive"},
-    {"id":"overwatch","name":"Azure Vigil","color":3112920,"doctrine":"zenith","style":"cautious","standIn":"Overwatch"},
+    {"id":"overwatch","name":"Coral Vigil","color":14710890,"doctrine":"overwatch","style":"cautious"},
     {"id":"horologe","name":"Brass Chronarchy","color":11899706,"doctrine":"tin","style":"balanced","standIn":"Horologe"},
     {"id":"antiquity","name":"Imperial Senate","color":11740718,"doctrine":"antiquity","style":"balanced"},
     {"id":"tin","name":"Tinplate Regiment","color":3100584,"doctrine":"tin","style":"balanced"},

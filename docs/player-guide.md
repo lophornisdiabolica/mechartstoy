@@ -557,6 +557,28 @@ A map style re-roll gives most maps a trait or two (the link key is
     comes back only once the walker is fully mended and hasn't been hit
     for 8 seconds. Super unit: the Magistrate, a huge walker with a great
     shotgun and a long cannon.
+  - *Overwatch:* sniper drones and spotters (no module of its own:
+    `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
+    Coral Vigil colours. Its **drone loft** turns out **sniper drones**:
+    small drones that fly higher than any other aircraft and fire a long
+    rifle (range 27, 30 damage every 3.6 seconds) but see only 11 round
+    themselves. They shoot further than that only at what one of its
+    **spotters** can see (17 round each), and each such shot draws a faint
+    blue line from the spotter to its mark. A drone holds still while it
+    shoots rather than circling. With nothing to shoot it waits about 12
+    behind a spotter of its own (the spotter the fewest drones have taken,
+    so they spread out along the line), and over the front when no spotter
+    is left, where it sees for itself and comes in range of the enemy's
+    flak and rockets. Its barracks makes rifle squads and spotter teams:
+    two spotters (a rangefinder and a radio, a carbine for show) with two
+    riflemen, the spotters a couple of steps behind a frontline unit each.
+    Its factory makes battle tanks, flak tanks and **watch striders**:
+    striders with a telescope for a cockpit and a short gun (range 9), so
+    they walk right up with the line, spotting for the drones as they go.
+    No scout copters. Super unit: the Eye,
+    a tall walker whose head is one great optic: it sees 30 round, far
+    enough for its own heavy rifle (range 29), and twin point guns on the
+    side of its head shoot at aircraft too.
   - *Tempest:* arcs and wet ground (`game/tempest.ts`), in Electrum League
     colours. Its arc troopers, arc tanks, pylon and the Thunderhead fire
     bolts that, after a direct hit, jump on to the nearest enemy unit close

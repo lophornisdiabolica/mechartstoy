@@ -76,6 +76,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'A few soldiers in powered armour, each worth a squad. They shoot vehicles and aircraft with rifle and rocket from range, and walk straight into enemy infantry to finish it with the halberd. Agrav APCs carry them up and are its only tanks and flak, so wide splash that catches a whole squad is the way to beat it.',
   breacher:
     'Close-range guns. Everything it fields fires a cone of pellets that tears through infantry bunched up near it and still chips at armour, but it has to get close: its shield walkers go first and soak up the fire until their shields break. Hold it off at range, or break the shields early, and its push stalls.',
+  overwatch:
+    'Shots from far off, on a spotter\'s word. Its sniper drones hang high and well back and fire at what the spotter teams on the ground can see. Kill the spotters, or keep out of their sight, and the drones have to come in close, where flak can reach them.',
   bastionSpider:
     'Bastion as usual, with its Siege Spider in place of the Fortress Walker: a giant howitzer that spots for itself and climbs over buildings to find a firing spot.',
 };
@@ -244,6 +246,10 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   siloMissile: 'What the Missile Works\' silo sends up now and then: a long way, slowly, so it can be shot down.',
   starfallMissile: 'The Starfall\'s great missile: tough for a missile, and it splits into six warheads near its target.',
   starfallWarhead: 'One of the Starfall\'s six warheads, each going for an enemy of its own.',
+  spotter: 'A soldier with a rangefinder on a tripod and a radio, who marks targets for the sniper drones: whatever a spotter can see, the drones can shoot. Two of them go with two riflemen. Each sniper drone takes a spotter of its own and hangs back behind it.',
+  watchStrider: 'A strider with a telescope for a cockpit and a short gun, so it has to walk right up with the line; whatever it sees, the sniper drones can shoot.',
+  sniperDrone: 'A drone hanging high over the field with a long rifle, firing from far off at whatever a spotter marks. On its own it sees only what\'s below it, and has to come in close.',
+  eye: 'Overwatch\'s super unit: a tall walker with a great optic for a head, which sees far enough to aim its own heavy rifle without a spotter.',
   breacher: 'A soldier with a pump shotgun, deadly up close to anything bunched together, and demolition charges for walls and buildings.',
   breacherVan: 'An armoured van with a roof shotgun that drops a squad of breachers at the fight.',
   shotgunTank: 'A tank with a short, wide scattergun for close work and a long, thin cannon on its roof for what it can\'t reach.',

@@ -194,6 +194,7 @@ export function firingSpot(world: World, ctx: SimContext, e: Entity, armed: Arme
 
 /** Something that spots for its side's long-range weapons (see BuildingDef.spots and UnitDef.spots). */
 interface Spotter {
+  e: Entity;
   x: number;
   z: number;
   radius: number;
@@ -205,14 +206,14 @@ function spotters(world: World, ctx: SimContext): Spotter[] {
   const out: Spotter[] = [];
   for (const e of world.query(Building, Transform, Faction)) {
     const radius = world.req(e, Building).def.spots;
-    if (radius && !world.has(e, Construction)) out.push({ ...xz(world, e), radius, faction: world.req(e, Faction).id });
+    if (radius && !world.has(e, Construction)) out.push({ e, ...xz(world, e), radius, faction: world.req(e, Faction).id });
   }
   for (const e of world.query(Unit, Transform, Faction)) {
     const def = world.req(e, Unit).def;
     const faction = world.req(e, Faction).id;
     // Some doctrines have units spot that don't for anyone else (Bastion's scout copters).
     const radius = def.spots ?? (faction >= 0 ? doctrineOf(ctx, faction).spotters?.[def.id as UnitId] : undefined);
-    if (radius) out.push({ ...xz(world, e), radius, faction });
+    if (radius) out.push({ e, ...xz(world, e), radius, faction });
   }
   return out;
 }
@@ -261,9 +262,32 @@ function retarget(world: World, ctx: SimContext, e: Entity, armed: Armed, spotti
     return;
   }
   armed.target = (armed.weapon.assists ? assisting(world, ctx, e, armed) : null) ?? findTarget(world, ctx, e, armed, spotting);
+  if (armed.weapon.range > armed.sight) armed.spotter = armed.target !== null ? spotterFor(world, ctx, e, armed, armed.target, spotting) : null;
   const spot = main && armed.blocked && armed.target !== null ? firingSpot(world, ctx, e, armed, armed.target) : null;
   armed.spotX = spot?.x ?? null;
   armed.spotZ = spot?.z ?? null;
+}
+
+/**
+ * Whose eyes a long weapon is using on its target: null if it can see the
+ * target itself, otherwise the nearest allied spotter that has it in view.
+ */
+function spotterFor(world: World, ctx: SimContext, e: Entity, armed: Armed, target: Entity, spotting: Spotter[]): Entity | null {
+  const t = world.req(e, Transform);
+  const tt = world.req(target, Transform);
+  if (D.sq(tt.x - t.x) + D.sq(tt.z - t.z) <= armed.sight * armed.sight) return null;
+  const faction = world.req(e, Faction).id;
+  let best: Entity | null = null;
+  let bestD2 = Infinity;
+  for (const s of spotting) {
+    if (s.e === e || !ctx.sides.allied(s.faction, faction)) continue;
+    const d2 = D.sq(s.x - tt.x) + D.sq(s.z - tt.z);
+    if (d2 <= s.radius * s.radius && d2 < bestD2) {
+      best = s.e;
+      bestD2 = d2;
+    }
+  }
+  return best;
 }
 
 /** Frost under a target at which an assisting weapon leaves it be and helps with another: it's frozen for a good while yet. */

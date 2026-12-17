@@ -116,6 +116,7 @@ export class Stage {
   private beams!: Beams;
   private bolts!: Bolts;
   private pelletTrails!: PelletTrails;
+  private spotLines!: PelletTrails;
   private jamMarks!: JamMarks;
   /** Where a god power will land (see GodPanel). */
   readonly godCursor = new GodCursor();
@@ -294,6 +295,7 @@ export class Stage {
       this.beams.dispose();
       this.bolts.dispose();
       this.pelletTrails.dispose();
+      this.spotLines.dispose();
       this.jamMarks.dispose();
       this.debugOverlay.dispose();
       disposeTree(this.battle);
@@ -359,6 +361,8 @@ export class Stage {
     battle.add(this.bolts.root);
     this.pelletTrails = new PelletTrails(game.events);
     battle.add(this.pelletTrails.root);
+    this.spotLines = new PelletTrails(game.events, 'spotted');
+    battle.add(this.spotLines.root);
     this.jamMarks = new JamMarks(game);
     battle.add(this.jamMarks.root);
     const debugShown = this.debugOverlay ? DEBUG_IDS.filter((l) => this.debugOverlay.isShown(l)) : [];
@@ -577,6 +581,7 @@ export class Stage {
     this.beams.update();
     this.bolts.update(simSeconds);
     this.pelletTrails.update(simSeconds);
+    this.spotLines.update(simSeconds);
     this.jamMarks.update(simSeconds);
     p?.lap('fire, frost, smoke, domes');
     this.wreckage.update(simSeconds);

@@ -15,7 +15,7 @@ import * as D from '../../core/dmath';
  * - cover: flak goes to whatever of its side's the enemy's aircraft are
  *   over (its army, its base, an outpost it holds, a task force), where its
  *   side has least anti-air for the aircraft there;
- * - overwatch: between attacks, artillery waits on high ground near the
+ * - highGround: between attacks, artillery waits on high ground near the
  *   rally point instead of on the flat: a few hilltops it can drive to
  *   without a long way round, a few guns on each (the rest wait at the
  *   rally point), so an artillery-heavy army doesn't pile onto one peak;
@@ -40,7 +40,7 @@ const OVERWATCH_STEP = 3;
 /**
  * Longest way round by ground from the rally point to a spot, as cost
  * (distance times ground cost; see NavGrid.costsFrom): high ground across
- * water, or out on a spur reached by a long neck, is no use as overwatch.
+ * water, or out on a spur reached by a long neck, is no use as high ground.
  */
 const OVERWATCH_ROUTE = 42;
 /** Most hilltops a side spreads its artillery over, how far apart they are, and how many guns wait on each. */
@@ -63,7 +63,7 @@ const OUT_PAST = 22;
 const GUARD_RING = 4;
 
 /** 'build' jobs are the engineers' (see engineers.ts); the rest are handed out here. */
-export type JobKind = 'cover' | 'overwatch' | 'escort' | 'build';
+export type JobKind = 'cover' | 'highGround' | 'escort' | 'build';
 
 /** A unit's job: where to be, and for an escort, whom to stay with. */
 export interface Job {
@@ -94,7 +94,7 @@ export class Roles {
 
   /** How many of a side's units have each kind of job, as of the last update (for the panel and tests). */
   counts(side: number): Record<JobKind, number> {
-    return this.tally[side] ?? { cover: 0, overwatch: 0, escort: 0, build: 0 };
+    return this.tally[side] ?? { cover: 0, highGround: 0, escort: 0, build: 0 };
   }
 
   private tally: Record<JobKind, number>[] = [];
@@ -102,7 +102,7 @@ export class Roles {
   /** Hand out jobs afresh. `forces` are the task forces (their squads are busy). */
   update(world: World, ctx: SimContext, strength: StrengthMap, forces: TaskForces): void {
     this.jobs.clear();
-    this.tally = ctx.sides.teams.map(() => ({ cover: 0, overwatch: 0, escort: 0, build: 0 }));
+    this.tally = ctx.sides.teams.map(() => ({ cover: 0, highGround: 0, escort: 0, build: 0 }));
     const time = world.time;
     const sides = ctx.sides;
     // Each side's candidates, in a fixed order (the query's).
@@ -168,7 +168,7 @@ export class Roles {
       // Overwatch: between attacks, artillery to the highest ground near the rally point (not out in front of it).
       if (home && !attacking && target !== null && artillery[side].length > 0) {
         // Each gun to the nearest spot with room; once they're full, the rest wait at the rally point.
-        const spots = this.overwatch(ctx, side, target);
+        const spots = this.highGround(ctx, side, target);
         const room = spots.map(() => OVERWATCH_HOLD);
         for (const e of artillery[side]) {
           let best = -1;
@@ -183,7 +183,7 @@ export class Roles {
           }
           if (best < 0) break;
           room[best]--;
-          this.give(side, e, { kind: 'overwatch', x: spots[best].x, z: spots[best].z, lead: null });
+          this.give(side, e, { kind: 'highGround', x: spots[best].x, z: spots[best].z, lead: null });
         }
       }
 
@@ -231,7 +231,7 @@ export class Roles {
    * (OVERWATCH_ROUTE). Rally points rarely move, so they're remembered per
    * rally point.
    */
-  private overwatch(ctx: SimContext, side: number, target: number): { x: number; z: number }[] {
+  private highGround(ctx: SimContext, side: number, target: number): { x: number; z: number }[] {
     const rally = ctx.lanes.rally(side, target, 0);
     const nav = ctx.navs.land;
     const key = `${side}:${rally.x}:${rally.z}:${nav.passableVersion}`;

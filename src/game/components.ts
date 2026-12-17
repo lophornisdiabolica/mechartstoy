@@ -326,6 +326,12 @@ export interface Armed {
    * mount of its own (see Arsenal); without one, the model's own mount.
    */
   mount?: string;
+  /**
+   * For a weapon that outranges its own sight: the ally whose eyes it's
+   * using on its target (see targeting.ts), or null when it sees the target
+   * itself. A shot it fires then draws a spotting line (the 'spotted' event).
+   */
+  spotter?: Entity | null;
   /** A beam that builds up (WeaponDef.ramps, see beams.ts): what it's been held on, and since when. */
   heldOn?: Entity | null;
   heldSince?: number;

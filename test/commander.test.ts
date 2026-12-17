@@ -141,7 +141,7 @@ describe('jobs that suit the unit', () => {
     const b = game.field.baseSites[1];
     const guns = Array.from({ length: 14 }, (_, i) => spawnUnit(game.world, game.ctx, UNIT_DEFS.rocketTruck, 1, b.x + (i % 5) * 3 - 6, b.z + Math.floor(i / 5) * 3 - 3));
     run(game, PICTURE_INTERVAL + DT);
-    const jobs = guns.map((e) => game.ctx.commander.roles.jobFor(e)).filter((j) => j?.kind === 'overwatch');
+    const jobs = guns.map((e) => game.ctx.commander.roles.jobFor(e)).filter((j) => j?.kind === 'highGround');
     expect(jobs.length).toBeGreaterThan(0);
     const perSpot = new Map<string, number>();
     for (const j of jobs) perSpot.set(`${j!.x},${j!.z}`, (perSpot.get(`${j!.x},${j!.z}`) ?? 0) + 1);
@@ -179,7 +179,7 @@ describe('production advice and styles', () => {
     enemyAir,
     needs: { antiAir: 0, antiArmour: 0 },
     goals: [],
-    jobs: { cover: 0, overwatch: 0, escort: 0, build: 0 },
+    jobs: { cover: 0, highGround: 0, escort: 0, build: 0 },
     detours: 0,
     detourPaths: [],
   });

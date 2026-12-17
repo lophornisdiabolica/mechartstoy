@@ -575,7 +575,7 @@ const TROOPER_H = 12;
 
 /** Pixel-art soldier, two walk frames side by side. Coloured per faction. */
 /** What an infantry sprite carries: a rifle, an AT launcher on the shoulder, a mortar tube, a flamethrower and its fuel tank, or an engineer's wrench (with a hard hat). */
-type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit' | 'shotgun';
+type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit' | 'shotgun' | 'spotter';
 
 /** A sheet's frame size in pixels: Armsmaster's power suits are bigger than a soldier (3 px taller, 3 wider for the halberd). */
 function sheetSize(kit: Kit): [number, number] {
@@ -720,6 +720,12 @@ function trooperSheet(faction: number, kit: Kit): THREE.CanvasTexture {
       px(0, 3, 1, 4, '#bfe9ff'); // coolant tank on the back
       px(5, 5, 2, 1, '#333'); // sprayer
       px(7, 5, 1, 1, '#dff6ff');
+    } else if (kit === 'spotter') {
+      px(0, 0, 1, 3, '#6a6f78'); // radio antenna
+      px(0, 3, 2, 3, '#4a4f58'); // radio on the back
+      px(3, 1, 4, 1, '#2a2a2a'); // rangefinder held to the eyes
+      px(7, 1, 1, 1, '#9fdcff'); // its lens
+      px(5, 5, 2, 1, '#333'); // carbine
     } else if (kit === 'operator') {
       px(0, 3, 2, 3, '#4a4f58'); // drone rack on the back
       px(0, 0, 1, 3, '#6a6f78'); // antenna
@@ -1442,6 +1448,7 @@ registerModel('arcTrooper', (faction) => infantry(faction, 'arc'));
 registerModel('powerSuit', (faction) => infantry(faction, 'suit'));
 registerModel('breacher', (faction) => infantry(faction, 'shotgun'));
 registerModel('droneOperator', (faction) => infantry(faction, 'operator'));
+registerModel('spotter', (faction) => infantry(faction, 'spotter'));
 registerModel('engineer', (faction) => infantry(faction, 'wrench'));
 // Townsfolk (see game/towns.ts): three sets of everyday clothes, and the militia.
 registerModel('civilian:0', (faction) => infantry(faction, 'civilian0'));
@@ -4506,3 +4513,177 @@ registerModel('leviathan', (faction) => {
 // Leviathan's cult are sprites, like other infantry: a crowd of them is cheap to draw.
 registerModel('cultist', (faction) => infantry(faction, 'cultist'));
 registerModel('zealot', (faction) => infantry(faction, 'zealot'));
+
+// Overwatch's telescope optic: a tube along +x from 0 to `len`, a glowing lens set at its mouth and a hood of
+// short plates round the rim standing out past it, so the lens sits inside the end of the barrel.
+function telescope(r: number, len: number, tubeColor: number, lensColor = 0x9fdcff): THREE.Group {
+  const g = new THREE.Group();
+  const tube = cylinder(r, r, len, 12, tubeColor);
+  tube.rotation.z = Math.PI / 2;
+  tube.position.x = len / 2;
+  g.add(tube);
+  const lens = cylinder(r * 0.78, r * 0.78, 0.04, 16, lensColor);
+  lens.material = glowMaterial(lensColor);
+  lens.userData.noShadow = true;
+  lens.rotation.z = Math.PI / 2;
+  lens.position.x = len + 0.01;
+  g.add(lens);
+  const hood = r * 0.5;
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    const plate = box(hood, r * 0.82, r * 0.16, DARK, len + hood / 2 - 0.03, Math.cos(a) * r * 0.94, Math.sin(a) * r * 0.94);
+    plate.rotation.x = -a;
+    g.add(plate);
+  }
+  return g;
+}
+
+// A thin mast with crossbars on a square base, a small dish on one side and a lit tip, standing up from
+// y = 0 (Overwatch's radios). The tip glows in the side's colour, brightened and a touch more saturated.
+const ANTENNA = 0x9aa0a8;
+function radioMast(h: number, w: number, bars: number, faction: number): THREE.Group {
+  const g = new THREE.Group();
+  g.add(box(w * 5, w * 1.6, w * 5, ANTENNA, 0, w * 0.8, 0)); // square base
+  g.add(box(w, h, w, ANTENNA, 0, h / 2, 0));
+  for (let k = 1; k <= bars; k++) g.add(box(w * 0.8, w * 0.8, h * 0.28 * (1 - k * 0.2), ANTENNA, 0, h * (0.35 + k * 0.17), 0));
+  const dish = cylinder(w * 3.6, w * 1.3, w * 1.3, 10, ANTENNA); // the dish, on a short stub off the mast
+  dish.rotation.z = Math.PI / 2.6;
+  dish.position.set(w * 1.1, h * 0.5, 0);
+  g.add(dish);
+  const tip = glowBox(w * 1.8, w * 1.8, w * 1.8, tipColour(factionColors(faction).primary));
+  tip.position.y = h + w * 0.6;
+  g.add(tip);
+  return g;
+}
+
+/** A side's colour as a lamp: more saturated and lit, so coral glows red and blue glows a bright blue. */
+function tipColour(primary: number): number {
+  const c = new THREE.Color(primary);
+  const hsl = { h: 0, s: 0, l: 0 };
+  c.getHSL(hsl);
+  c.setHSL(hsl.h, Math.min(1, hsl.s * 1.35 + 0.1), Math.min(0.62, Math.max(0.5, hsl.l)));
+  return c.getHex();
+}
+
+// Overwatch's sniper drone: a slim flat body on four ducted fans, a telescope sight in the nose, a radio mast
+// on its back and a long rifle slung under the belly. Drawn a size up from a scout drone, so it reads from afar.
+const DRONE_K = 1.4;
+registerModel('sniperDrone', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const k = DRONE_K;
+  const root = new THREE.Group();
+  root.add(box(0.9 * k, 0.18 * k, 0.36 * k, primary, 0, 0.02 * k, 0)); // body
+  root.add(box(0.5 * k, 0.06 * k, 0.3 * k, secondary, -0.1 * k, 0.14 * k, 0)); // spine plate
+  {
+    const sight = telescope(0.08 * k, 0.16 * k, DARK);
+    sight.position.set(0.42 * k, 0.0, 0);
+    root.add(sight);
+    const mast = radioMast(0.32 * k, 0.025 * k, 2, faction);
+    mast.position.set(-0.25 * k, 0.17 * k, 0);
+    root.add(mast);
+  }
+  const fans: { group: THREE.Group; spin: number }[] = [];
+  for (const [x, z] of [[0.32, 0.42], [0.32, -0.42], [-0.32, 0.42], [-0.32, -0.42]]) {
+    root.add(box(0.06 * k, 0.05 * k, 0.34 * k, METAL, x * k, 0.05 * k, (z / 2 + Math.sign(z) * 0.02) * k)); // arm out to the fan
+    root.add(box(0.32 * k, 0.08 * k, 0.32 * k, DARK, x * k, 0.08 * k, z * k)); // duct
+    const g = new THREE.Group();
+    g.position.set(x * k, 0.13 * k, z * k);
+    g.add(box(0.28 * k, 0.02 * k, 0.05 * k, METAL, 0, 0, 0));
+    root.add(g);
+    fans.push({ group: g, spin: 40 });
+  }
+  const turret = new THREE.Group();
+  turret.position.set(0.05 * k, -0.12 * k, 0);
+  turret.add(box(0.2 * k, 0.1 * k, 0.12 * k, METAL, 0, 0.04 * k, 0)); // the gun's hanger under the belly
+  const gun = barrelPivot('sniperDrone', turret);
+  gun.add(box(0.36 * k, 0.08 * k, 0.08 * k, DARK, 0.1 * k, 0, 0)); // receiver
+  gun.add(box(1.1 * k, 0.035 * k, 0.035 * k, DARK, 0.8 * k, 0, 0)); // long barrel
+  gun.add(box(0.08 * k, 0.06 * k, 0.06 * k, METAL, 1.32 * k, 0, 0)); // muzzle brake
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('sniperDrone', root, turret, [gun]), bank: 0.15, flies: true, animate: rotors(fans) });
+});
+
+// Overwatch's watch strider: a strider whose cockpit is a telescope pod, with a short carbine-cannon slung
+// under it. It walks up with the line and spots for the drones.
+registerModel('watchStrider', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 1.55;
+  root.add(body);
+  const turret = new THREE.Group();
+  turret.add(box(0.95, 0.5, 0.7, primary, -0.05, 0.1, 0)); // pod
+  turret.add(box(0.55, 0.14, 0.8, secondary, -0.2, 0.42, 0)); // roof plate
+  {
+    const sight = telescope(0.2, 0.3, DARK);
+    sight.position.set(0.38, 0.14, 0);
+    turret.add(sight);
+    const mast = radioMast(0.5, 0.04, 2, faction);
+    mast.position.set(-0.35, 0.49, 0.22);
+    turret.add(mast);
+  }
+  turret.add(box(0.3, 0.16, 0.2, METAL, 0.2, -0.2, 0)); // the gun's cradle
+  const gun = barrelPivot('watchStrider', turret);
+  gun.add(box(0.3, 0.14, 0.14, DARK, 0.05, 0, 0)); // breech
+  gun.add(box(0.5, 0.07, 0.07, DARK, 0.4, 0, 0)); // short barrel
+  body.add(turret);
+  const legs = [-1, 1].map((side) => {
+    const leg = makeLeg(0.75, 0.8, 0.16, METAL, DARK);
+    leg.hip.position.set(-0.05, -0.05, side * 0.3);
+    body.add(leg.hip);
+    return leg;
+  });
+  return setRig(root, { turret, ...walker(legs, body, 0.9, 0.5), ...mounted('watchStrider', root, turret, [gun]) });
+});
+
+// Overwatch's super unit, the Eye: a tall two-legged walker whose head is one great optic, a heavy
+// rifle along the left side of it and twin point guns riding on the right.
+registerModel('eye', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 3.7;
+  root.add(body);
+  body.add(box(0.9, 0.6, 1.2, METAL, 0, 0, 0)); // hips
+  const turret = new THREE.Group();
+  turret.position.y = 0.4;
+  turret.add(box(0.5, 0.5, 0.5, METAL, 0, 0.1, 0)); // neck
+  turret.add(box(1.5, 1.1, 1.3, primary, 0, 0.75, 0)); // head
+  turret.add(box(1.1, 0.12, 1.1, secondary, -0.1, 1.36, 0)); // its crown plate
+  turret.add(box(0.12, 0.9, 0.9, secondary, 0.77, 0.75, 0)); // the optic's collar
+  {
+    const optic = telescope(0.38, 0.45, secondary); // the great lens, set in a short telescope barrel
+    optic.position.set(0.8, 0.75, 0);
+    turret.add(optic);
+    const mast = radioMast(0.9, 0.06, 3, faction); // radio mast at the back
+    mast.position.set(-0.42, 1.42, 0.3);
+    turret.add(mast);
+  }
+  body.add(turret);
+  // The heavy rifle: a long barrel on a pivot at the side of the head.
+  const gun = barrelPivot('eye', turret);
+  gun.add(box(0.7, 0.26, 0.26, DARK, 0.1, 0, 0)); // receiver
+  gun.add(box(2.6, 0.1, 0.1, DARK, 1.6, 0, 0)); // barrel
+  gun.add(box(0.2, 0.16, 0.16, METAL, 2.9, 0, 0)); // muzzle brake
+  turret.add(box(0.3, 0.3, 0.12, METAL, 0.2, 0.3, -0.69)); // the rifle's bracket on the head
+  const legs = [-1, 1].map((side) => {
+    const leg = armouredLeg(1.8, 1.8, 0.38, { guard: secondary });
+    leg.hip.position.set(0, 0, side * 0.5);
+    body.add(leg.hip);
+    return leg;
+  });
+  const guns = ownMount(root, 'eye#guns', (t) => {
+    t.add(box(0.3, 0.28, 0.3, METAL, 0, 0, -0.12)); // its post on the head's side
+  }, (p) => {
+    p.add(box(0.22, 0.12, 0.26, METAL, 0, 0, 0)); // breech
+    for (const z of [-0.08, 0.08]) p.add(box(0.55, 0.05, 0.05, DARK, 0.25, 0, z));
+  });
+  turret.add(guns.turret);
+  guns.turret.position.y -= body.position.y + turret.position.y;
+  return setRig(root, {
+    turret,
+    ...walker(legs, body, 1.6, 0.3),
+    ...mounted('eye', root, turret, [gun]),
+    mounts: [guns],
+  });
+});

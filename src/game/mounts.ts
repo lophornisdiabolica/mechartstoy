@@ -194,6 +194,12 @@ export const MOUNTS: Record<string, Mount> = {
   paragon: { turret: [0, 2.75, 0], muzzles: [[3.075, 0.25, -1.0]] },
   'paragon#cannon': { turret: [0.05, 4.72, 1.05], muzzles: [[1.1, 0, 0]], rides: true },
   'paragon#rockets': { turret: [-0.1, 4.5, -1.05], muzzles: pair(0.38, 0.05, 0.2), salvo: 'alternate', rides: true },
+  // Overwatch: the sniper drone's long rifle hangs under its belly (the model is drawn 1.4x); the watch strider's short gun under its pod; the Eye's heavy rifle runs along the side of its head,
+  // its point guns ride on the other side.
+  sniperDrone: { turret: [0.07, -0.168, 0], pivot: [0, 0, 0], muzzles: [[1.89, 0, 0]], elev: [-1.3, 0.3] },
+  watchStrider: { turret: [0, 1.55, 0], pivot: [0.2, -0.2, 0], muzzles: [[0.65, 0, 0]], elev: [-0.5, 0.5] },
+  eye: { turret: [0, 4.1, 0], pivot: [0.2, 0.3, -0.78], muzzles: [[3.0, 0, 0]], elev: [-0.5, 0.4] },
+  'eye#guns': { turret: [0.25, 4.25, 0.82], pivot: [0, 0, 0], muzzles: pair(0.5, 0, 0.08), elev: [-0.6, 1.2], rides: true },
   // Railhead: the trains' turrets (rail guns lift for range), and the layer's cab gun.
   trackLayer: { turret: [0, 0, 0], muzzles: [[1.15, 1.25, 0]], hull: true },
   locomotive: { turret: [-1.0, 1.77, 0], pivot: [0.4, 0.2, 0], muzzles: [[0.8, 0, 0]], elev: GUN },

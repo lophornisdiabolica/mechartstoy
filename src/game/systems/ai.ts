@@ -5,7 +5,8 @@ import { SimContext } from '../context';
 import { CAPTURE_RADIUS, Outpost } from '../outposts';
 import { objectiveIn } from '../spawn';
 import { hillOf } from '../hill';
-import { Role } from '../units';
+import { Role, UnitId } from '../units';
+import { doctrineOf } from '../doctrines';
 import { distanceToTarget, effectiveRange } from './targeting';
 import { MOVE_RULES, MoveClass } from '../../world/moveClasses';
 import type { NavGrid } from '../../world/navGrid';
@@ -43,6 +44,8 @@ const ESCORT_CLEAR = 6;
 const ORBIT_STEP = 0.7;
 /** How steep (rise over run) the ground under a long creature, where it's sweeping to, and the way there may be for it to sweep round (see sweeps). */
 const SWEEP_SLOPE = 0.5;
+/** How far behind its army a sniper drone with nothing to shoot waits (see UnitDef.hangs). */
+const HANG_BACK = 12;
 /** How far a desperate unit looks for an enemy to drive at (see UnitDef.desperate). */
 const CHARGE_RANGE = 30;
 /** Seconds between an artillery or support unit's looks around (see Ai.roleCheckAt). */
@@ -321,11 +324,24 @@ export function aiSystem(ctx: SimContext): System {
           if (!backed) {
             if (world.time >= ai.roleCheckAt || ai.escort === null || !world.isAlive(ai.escort)) {
               ai.roleCheckAt = world.time + ROLE_CHECK;
-              ai.escort = armyLead(world, ctx, e, faction);
+              // A sniper drone (UnitDef.hangs) takes a spotter of its own: the one fewest other drones have, nearest first, so the
+              // drones spread out along the line, one or two over each spotter. With no spotter left it goes with the army's lead.
+              ai.escort = (def.hangs ? claimSpotter(world, ctx, e, faction) : null) ?? armyLead(world, ctx, e, faction);
             }
             if (ai.escort !== null) {
               const lt = world.req(ai.escort, Transform);
-              moveTo(mover, t, lt.x + ai.rallyOffsetX * 0.3, lt.z + ai.rallyOffsetZ * 0.3, lt.x + D.cos(lt.heading) * 10, lt.z - D.sin(lt.heading) * 10, HOLD_SLACK);
+              // A sniper drone waits a way behind its spotter, away from the enemy its army is pushing at, out of reach of what the army is
+              // fighting, and fires on what the spotter marks; over a plain frontline unit it has to go right over it to see for itself.
+              let bx = 0;
+              let bz = 0;
+              if (def.hangs && isSpotter(world, ctx, faction, ai.escort)) {
+                const away = D.hypot(lt.x - ai.objectiveX, lt.z - ai.objectiveZ);
+                if (away > 1) {
+                  bx = ((lt.x - ai.objectiveX) / away) * HANG_BACK;
+                  bz = ((lt.z - ai.objectiveZ) / away) * HANG_BACK;
+                }
+              }
+              moveTo(mover, t, lt.x + bx + ai.rallyOffsetX * 0.3, lt.z + bz + ai.rallyOffsetZ * 0.3, lt.x + D.cos(lt.heading) * 10, lt.z - D.sin(lt.heading) * 10, HOLD_SLACK);
               continue;
             }
           }
@@ -378,6 +394,9 @@ export function aiSystem(ctx: SimContext): System {
               mover.targetZ = tt.z;
             } else if (def?.fixedWing) {
               attackRun(ai, mover, t, tt, world.time);
+            } else if (def?.hangs) {
+              // A sniper drone holds still where it can shoot (UnitDef.hangs).
+              mover.targetX = mover.targetZ = null;
             } else if (MOVE_RULES[mover.move].flies || def?.circles) {
               // Aircraft don't park over a fight: they circle it, guns on the target. So does a long creature
               // with guns down its body (UnitDef.circles), sweeping round so every segment's guns bear.
@@ -484,7 +503,7 @@ export function aiSystem(ctx: SimContext): System {
             continue;
           }
           // Flak covering something of ours, or artillery waiting on high ground (see commander/roles.ts).
-          if (job && (job.kind === 'cover' || job.kind === 'overwatch')) {
+          if (job && (job.kind === 'cover' || job.kind === 'highGround')) {
             const face = target >= 0 ? ctx.field.baseSites[target] : job;
             moveTo(mover, t, job.x + ai.rallyOffsetX * 0.5, job.z + ai.rallyOffsetZ * 0.5, face.x, face.z);
             continue;
@@ -754,6 +773,44 @@ function armyNear(world: World, ctx: SimContext, faction: number, at: { x: numbe
     if (!found && d2 < range * range && groundFront(world, ctx, faction, other)) found = true;
   });
   return found;
+}
+
+/** Whether a unit is a spotter (UnitDef.spots, DoctrineDef.spotters) on `faction`'s team. */
+function isSpotter(world: World, ctx: SimContext, faction: number, other: Entity): boolean {
+  const def = world.get(other, Unit)?.def;
+  const f = world.get(other, Faction)?.id;
+  if (!def || f === undefined || f < 0 || !ctx.sides.allied(faction, f) || def.category === 'air') return false;
+  return !!(def.spots || doctrineOf(ctx, f).spotters?.[def.id as UnitId]);
+}
+
+/**
+ * The spotter a sniper drone (UnitDef.hangs) should hang behind: of its team's spotters on the ground, the one
+ * the fewest of its side's other drones have taken, the nearest of those. Null with no spotter alive.
+ */
+function claimSpotter(world: World, ctx: SimContext, e: Entity, faction: number): Entity | null {
+  const t = world.req(e, Transform);
+  const taken = new Map<Entity, number>();
+  const spotters: Entity[] = [];
+  for (const other of world.query(Unit, Ai, Transform)) {
+    if (other === e) continue;
+    if (isSpotter(world, ctx, faction, other)) spotters.push(other);
+    else if (world.get(other, Unit)!.def.hangs && world.get(other, Faction)?.id === faction) {
+      const mark = world.get(other, Ai)!.escort;
+      if (mark !== null) taken.set(mark, (taken.get(mark) ?? 0) + 1);
+    }
+  }
+  let best: Entity | null = null;
+  let bestScore = Infinity;
+  for (const s of spotters) {
+    const st = world.req(s, Transform);
+    // Each drone already over a spotter counts as this much distance against it.
+    const score = (taken.get(s) ?? 0) * 1000 + D.hypot(st.x - t.x, st.z - t.z);
+    if (score < bestScore) {
+      best = s;
+      bestScore = score;
+    }
+  }
+  return best;
 }
 
 /** The nearest of its team's ground frontline to a unit, however far off (see UnitDef.keepsUp). */

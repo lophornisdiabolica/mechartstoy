@@ -330,6 +330,14 @@ export interface UnitDef {
    * doesn't wander off alone over the enemy base.
    */
   keepsUp?: number;
+  /**
+   * A hovering flier that holds still where it can shoot (Overwatch's sniper
+   * drones; see systems/ai.ts), rather than circling what it fights like
+   * other aircraft: a steady gun platform, and a steady mark for flak.
+   */
+  hangs?: boolean;
+  /** Flies this high instead of its movement class's altitude (sniper drones sit above the copters). */
+  altitude?: number;
   /** Breathes out haze round itself (Veil; see smoke.ts): this much every second within the radius. */
   smokes?: { radius: number; rate: number };
   /**
@@ -2823,6 +2831,99 @@ export const UNIT_DEFS = {
       { weapon: weapon({ name: 'Shoulder cannon', range: 15, damage: 34, cooldown: 2.4, burst: 2, burstGap: 0.2, projectile: 'shell', speed: 40, splash: 1, spread: 0.05, muzzleHeight: 4.7 }), mount: 'paragon#cannon', turnRate: 1.6 },
       { weapon: weapon({ name: 'Rocket pod', range: 16, damage: 28, cooldown: 4.5, burst: 3, burstGap: 0.15, projectile: 'missile', speed: 26, splash: 1, spread: 0.08, muzzleHeight: 4, targets: 'both' }), mount: 'paragon#rockets', turnRate: 1.6 },
     ],
+    wreckTime: 35,
+    siege: false,
+  },
+  // Overwatch: sniper drones high over the field fire from far off at whatever its ground spotter teams can see.
+  // A spotter team's soldier: a carbine for show, a rangefinder on a tripod and a radio. It spots for the drones (DoctrineDef.spotters).
+  spotter: {
+    id: 'spotter',
+    name: 'Spotter',
+    class: 'infantry',
+    category: 'infantry',
+    move: 'foot',
+    role: 'support',
+    model: 'spotter',
+    // It creeps along a couple of steps behind the riflemen, one to a frontline unit, rather than leading.
+    escorts: { alone: true, trail: 2 },
+    hp: 30,
+    armor: 0,
+    speed: 1.7,
+    turnRate: 6,
+    radius: 0.3,
+    // Sharp-eyed: it sees a little further than a trooper, and spots for the drones out to that.
+    sight: 17,
+    turret: false,
+    turretTurnRate: 6,
+    weapon: weapon({ name: 'Carbine', range: 9, damage: 3, cooldown: 1.4, burst: 3, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 0.5 }),
+    wreckTime: 0,
+    siege: false,
+  },
+  // A sniper drone: hangs high over the field and fires a long rifle at what a spotter sees; on its own it sees only what's under it, so it has to come closer.
+  sniperDrone: {
+    id: 'sniperDrone',
+    name: 'Sniper Drone',
+    class: 'aircraft',
+    category: 'air',
+    move: 'air',
+    role: 'frontline',
+    model: 'sniperDrone',
+    hp: 110,
+    armor: 2,
+    speed: 3.4,
+    turnRate: 2.4,
+    radius: 0.95,
+    sight: 11,
+    turret: true,
+    turretTurnRate: 2.4,
+    // Its muzzleHeight sets how tall its body is to shots (lineOfFire.unitHeight).
+    weapon: weapon({ name: 'Long rifle', range: 27, damage: 28, cooldown: 3.6, projectile: 'bullet', speed: 110, spread: 0.012, muzzleHeight: 0.3, pierce: 0.3 }),
+    keepsUp: 30,
+    hangs: true,
+    altitude: 9,
+    wreckTime: 8,
+    siege: false,
+  },
+  // A strider with a telescope for a cockpit: a short gun makes it walk right up with the line, where it spots for the drones.
+  watchStrider: {
+    id: 'watchStrider',
+    name: 'Watch Strider',
+    class: 'mech',
+    category: 'vehicle',
+    move: 'walker',
+    role: 'frontline',
+    model: 'watchStrider',
+    hp: 120,
+    armor: 3,
+    speed: 3.3,
+    turnRate: 3,
+    radius: 0.8,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 4,
+    weapon: weapon({ name: 'Short cannon', range: 9, damage: 14, cooldown: 1.2, burst: 2, burstGap: 0.12, projectile: 'bullet', speed: 55, splash: 0.4, spread: 0.06, muzzleHeight: 1.35 }),
+    wreckTime: 18,
+    siege: false,
+  },
+  // Overwatch's super unit: a tall walker with a great optic for a head, which sees far enough for its own heavy rifle.
+  eye: {
+    id: 'eye',
+    name: 'The Eye',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'frontline',
+    model: 'eye',
+    hp: 1000,
+    armor: 12,
+    speed: 1.7,
+    turnRate: 1.1,
+    radius: 1.5,
+    sight: 30,
+    turret: true,
+    turretTurnRate: 1.4,
+    weapon: weapon({ name: 'Heavy rifle', range: 29, damage: 78, cooldown: 3.4, projectile: 'bullet', speed: 120, spread: 0.012, muzzleHeight: 5.2, pierce: 0.5 }),
+    mounts: [{ weapon: weapon({ name: 'Point guns', range: 12, damage: 6, cooldown: 1.1, burst: 4, burstGap: 0.08, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 3.2, targets: 'both' }), mount: 'eye#guns', turnRate: 3 }],
     wreckTime: 35,
     siege: false,
   },
