@@ -812,14 +812,14 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     id: 'overwatch',
     name: 'Overwatch',
     blurb: 'Sniper drones. They hang high over the field and well back, and fire long rifles at whatever its spotter teams on the ground can see, with a faint line from the spotter to the mark. A drone sees little for itself: kill or outrun the spotters and the drones have to come in close, into the enemy\'s flak. Battle tanks, flak tanks and watch striders (short-gunned striders with a telescope for a cockpit, which walk up with the line and spot too) fight on the ground; no scout copters. Each drone hangs back behind a spotter of its own, so they spread out along the line. Super unit: the Eye, a tall walker with a great optic for a head that sees far enough for its own heavy rifle.',
-    caps: { infantry: 0.9, vehicle: 0.8, air: 2.5 },
+    caps: { infantry: 0.9, vehicle: 0.7, air: 3.5 },
     production: {
       barracks: { table: [rifleSquad(4, 2), spotterTeam(1.6)] },
       hq: { table: [rifleSquad(4, 1), spotterTeam(1)] },
       barracksBlock: { table: [rifleSquad(4, 1), spotterTeam(1)] },
       factory: {
         table: [
-          { unit: 'tank', weight: 2.4, count: 1 },
+          { unit: 'tank', weight: 1.6, count: 1 },
           { unit: 'watchStrider', weight: 2, count: 1 },
           { unit: 'flakTank', weight: 1, count: 1 },
         ],
