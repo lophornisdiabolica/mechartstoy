@@ -4836,15 +4836,31 @@ function telescope(r: number, len: number, tubeColor: number, lensColor = 0x9fdc
   return g;
 }
 
-// A thin mast with crossbars and a lit tip, standing up from y = 0 (Overwatch's radios).
-function radioMast(h: number, w: number, bars: number): THREE.Group {
+// A thin mast with crossbars on a square base, a small dish on one side and a lit tip, standing up from
+// y = 0 (Overwatch's radios). The tip glows in the side's colour, brightened and a touch more saturated.
+const ANTENNA = 0x9aa0a8;
+function radioMast(h: number, w: number, bars: number, faction: number): THREE.Group {
   const g = new THREE.Group();
-  g.add(box(w, h, w, METAL, 0, h / 2, 0));
-  for (let k = 1; k <= bars; k++) g.add(box(w * 0.8, w * 0.8, h * 0.28 * (1 - k * 0.2), METAL, 0, h * (0.35 + k * 0.17), 0));
-  const tip = glowBox(w * 1.8, w * 1.8, w * 1.8, 0xff5040);
+  g.add(box(w * 5, w * 1.6, w * 5, ANTENNA, 0, w * 0.8, 0)); // square base
+  g.add(box(w, h, w, ANTENNA, 0, h / 2, 0));
+  for (let k = 1; k <= bars; k++) g.add(box(w * 0.8, w * 0.8, h * 0.28 * (1 - k * 0.2), ANTENNA, 0, h * (0.35 + k * 0.17), 0));
+  const dish = cylinder(w * 3.6, w * 1.3, w * 1.3, 10, ANTENNA); // the dish, on a short stub off the mast
+  dish.rotation.z = Math.PI / 2.6;
+  dish.position.set(w * 1.1, h * 0.5, 0);
+  g.add(dish);
+  const tip = glowBox(w * 1.8, w * 1.8, w * 1.8, tipColour(factionColors(faction).primary));
   tip.position.y = h + w * 0.6;
   g.add(tip);
   return g;
+}
+
+/** A side's colour as a lamp: more saturated and lit, so coral glows red and blue glows a bright blue. */
+function tipColour(primary: number): number {
+  const c = new THREE.Color(primary);
+  const hsl = { h: 0, s: 0, l: 0 };
+  c.getHSL(hsl);
+  c.setHSL(hsl.h, Math.min(1, hsl.s * 1.35 + 0.1), Math.min(0.62, Math.max(0.5, hsl.l)));
+  return c.getHex();
 }
 
 // Overwatch's sniper drone: a slim flat body on four ducted fans, a telescope sight in the nose, a radio mast
@@ -4860,7 +4876,7 @@ registerModel('sniperDrone', (faction) => {
     const sight = telescope(0.08 * k, 0.16 * k, DARK);
     sight.position.set(0.42 * k, 0.0, 0);
     root.add(sight);
-    const mast = radioMast(0.32 * k, 0.025 * k, 2);
+    const mast = radioMast(0.32 * k, 0.025 * k, 2, faction);
     mast.position.set(-0.25 * k, 0.17 * k, 0);
     root.add(mast);
   }
@@ -4900,7 +4916,7 @@ registerModel('watchStrider', (faction) => {
     const sight = telescope(0.2, 0.3, DARK);
     sight.position.set(0.38, 0.14, 0);
     turret.add(sight);
-    const mast = radioMast(0.5, 0.04, 2);
+    const mast = radioMast(0.5, 0.04, 2, faction);
     mast.position.set(-0.35, 0.49, 0.22);
     turret.add(mast);
   }
@@ -4937,14 +4953,9 @@ registerModel('eye', (faction) => {
     const optic = telescope(0.38, 0.45, secondary); // the great lens, set in a short telescope barrel
     optic.position.set(0.8, 0.75, 0);
     turret.add(optic);
-    const mast = radioMast(0.9, 0.06, 3); // radio mast at the back
+    const mast = radioMast(0.9, 0.06, 3, faction); // radio mast at the back
     mast.position.set(-0.42, 1.42, 0.3);
     turret.add(mast);
-    turret.add(box(0.3, 0.1, 0.3, METAL, -0.42, 1.45, 0.3)); // its foot
-    const dish = cylinder(0.22, 0.08, 0.08, 10, METAL); // a small dish beside it
-    dish.rotation.z = Math.PI / 2.6;
-    dish.position.set(-0.45, 1.56, -0.3);
-    turret.add(dish);
   }
   body.add(turret);
   // The heavy rifle: a long barrel on a pivot at the side of the head.
