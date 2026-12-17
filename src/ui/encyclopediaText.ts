@@ -255,7 +255,7 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   pivotApc: 'An APC that rolls fast on wheels with its squad inside, and stands up on short legs near the fight. Its flak gun is Pivot\'s anti-air.',
   pivotApcLegs: 'The APC standing on its legs: slower, steps over low walls and rough ground, and drops its squad where trucks can\'t go.',
   janus: 'Pivot\'s super unit: a great walker with twin cannons and flak pods on its shoulders, which folds down onto the tracks on its feet to drive as a tank.',
-  janusTank: 'The Janus folded down as a tank: faster, heavier armoured in front, its cannons reaching a little further, its flak pods still firing.',
+  janusTank: 'The Janus folded down as a tank: faster, heavier armoured in front, its cannons reaching a little further.',
   starfallMissile: 'The Starfall\'s great missile: tough for a missile, and it splits into six warheads near its target.',
   starfallWarhead: 'One of the Starfall\'s six warheads, each going for an enemy of its own.',
   spotter: 'A soldier with a rangefinder on a tripod and a radio, who marks targets for the sniper drones: whatever a spotter can see, the drones can shoot. Two of them go with two riflemen. Each sniper drone takes a spotter of its own and hangs back behind it.',

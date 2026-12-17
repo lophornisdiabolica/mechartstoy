@@ -36,7 +36,7 @@ Question: does Pivot hold the band on every ground? PC: `--latin --involving piv
 - Medium (32 battles, now with Overwatch in the pool): 41% ±17; siege gun 62 -> 66: 31% ±16 (noise; kept 66).
 - PC pass of that version (c2b-pivot, 165 battles): **31% ±7** on every ground (medium 31, wet 24, dry 34, hilly 29, rugged 35), 18 undecided; strength 1.02x, so it held its own but packed up too eagerly. Cloud medium: siege gun 72 + mantis hp 26: 38%; vehicle cap 1.4: 38%; idle wait 8 -> 16 s: **50% ±17**, strength 1.12x. Shipped all four.
 - PC pass of that version (c2c-pivot, 165 battles): **43% ±8** (medium 50, wet 25, dry 53, hilly 44, rugged 36), 23 undecided, strength 1.09x. Damage: Janus 37%, walker-jets 20%, siege tanks 20%, shoulder rocketeers 14%, mantis troopers 7%. Wet is the weak ground (±18); left for Jbt's review.
-- Jbt's review (mantis blades steer vs infantry, shoulder pod 3 x 15 dmg burst, Janus flak pods in tank mode): cloud medium 32 battles **56% ±17**, strength 1.10x; blades 6% of mantis damage (was 4%).
+- Jbt's review (mantis blades steer vs infantry, shoulder pod 3 x 15 dmg burst; Janus flak pods in tank mode, since reverted): cloud medium 32 battles **56% ±17**, strength 1.10x; blades 6% of mantis damage (was 4%).
 
 ### 2026-12-16 · Pivot first tuning (branch `-dc541r-pivot`) · cloud · 96 battles
 

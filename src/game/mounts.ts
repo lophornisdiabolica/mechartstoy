@@ -196,7 +196,7 @@ export const MOUNTS: Record<string, Mount> = {
   'paragon#rockets': { turret: [-0.1, 4.5, -1.05], muzzles: pair(0.38, 0.05, 0.2), salvo: 'alternate', rides: true },
   // Pivot: each mode its own mount (see game/pivot.ts). The siege tank's turret rises on its column and the barrel
   // runs out as it plants; the walker-jet's chin gun hangs under its body, standing or flying; the APC's flak gun
-  // rides up with its hull on legs; the Janus's cannons and flak pods sit lower once it folds down onto its tracks.
+  // rides up with its hull on legs; the Janus's cannons sit lower once it folds down onto its tracks.
   siegeTank: { turret: [-0.1, 0.83, 0], pivot: [0.4, 0.22, 0], muzzles: [[1.3, 0, 0]], elev: GUN },
   siegeTankPlanted: { turret: [-0.1, 1.18, 0], pivot: [0.4, 0.22, 0], muzzles: [[2.1, 0, 0]], elev: [0, 0.9], rest: 0.35 },
   walkerJet: { turret: [0.55, 1.61, 0], pivot: [0, 0, 0], muzzles: [[0.45, 0, 0]], elev: [-0.6, 1.0] },
@@ -206,7 +206,6 @@ export const MOUNTS: Record<string, Mount> = {
   janus: { turret: [0, 3.0, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },
   janusTank: { turret: [0, 1.3, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },
   'janus#flak': { turret: [-0.2, 4.25, 1.05], pivot: [0, 0, 0], muzzles: pair(0.45, 0, 0.1), elev: AA, rides: true },
-  'janusTank#flak': { turret: [-0.2, 2.55, 1.05], pivot: [0, 0, 0], muzzles: pair(0.45, 0, 0.1), elev: AA, rides: true },
   // Overwatch: the sniper drone's long rifle hangs under its belly (the model is drawn 1.4x); the watch strider's short gun under its pod; the Eye's heavy rifle runs along the side of its head,
   // its point guns ride on the other side.
   sniperDrone: { turret: [0.07, -0.168, 0], pivot: [0, 0, 0], muzzles: [[1.89, 0, 0]], elev: [-1.3, 0.3] },

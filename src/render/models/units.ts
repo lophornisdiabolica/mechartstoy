@@ -4759,34 +4759,23 @@ function janus(faction: number, tank: boolean): THREE.Object3D {
     knee.add(box(0.25, 0.7, 0.5, secondary, 0.25, -0.3, 0)); // knee guard
     const ankle = new THREE.Group();
     ankle.position.y = -SHIN;
-    const track = new THREE.Group(); // track unit, its foot: stretched out long when it drives
-    track.add(box(1.5, 0.4, 0.6, DARK, 0, 0, 0));
-    track.add(box(1.1, 0.1, 0.62, METAL, 0, 0.2, 0));
-    const fender = box(1.6, 0.08, 0.72, primary, 0, 0.29, 0); // track guard, out only as a tank
-    track.add(fender);
-    ankle.add(track);
+    ankle.add(box(1.5, 0.4, 0.6, DARK, 0, 0, 0)); // track unit, its foot
+    ankle.add(box(1.1, 0.1, 0.62, METAL, 0, 0.2, 0));
     knee.add(ankle);
     body.add(hip);
     hip.add(knee);
-    return { hip, knee, ankle, track, fender };
+    return { hip, knee, ankle };
   });
-  // The belly hull that drops down between the tracks as a tank, with a sloped glacis plate in front.
-  const belly = new THREE.Group();
-  belly.add(box(2.2, 0.5, 1.1, primary, 0, -0.55, 0));
-  const glacis = box(0.7, 0.12, 1.04, secondary, 1.25, -0.42, 0);
-  glacis.rotation.z = -0.5;
-  belly.add(glacis);
-  body.add(belly);
   // Flak pods ride on the right shoulder (a mount of its own; see game/mounts.ts).
-  const flak = ownMount(root, tank ? 'janusTank#flak' : 'janus#flak', (t) => {
+  const flak = ownMount(root, 'janus#flak', (t) => {
     t.add(box(0.4, 0.36, 0.4, METAL, 0, -0.27, 0)); // its post on the shoulder
     t.add(box(0.5, 0.3, 0.5, secondary, 0, -0.05, 0));
   }, (p) => {
     for (const z of [-0.1, 0.1]) p.add(box(0.5, 0.07, 0.07, DARK, 0.22, 0, z));
   });
   turret.add(flak.turret);
-  // Placed for this mode's height, inside the torso, wherever the torso is.
-  flak.turret.position.y -= (tank ? 1.0 : 2.7) + 0.3;
+  // Placed for the standing walker, inside the torso, wherever the torso is.
+  flak.turret.position.y -= 2.7 + 0.3;
   body.position.y = 2.7;
   const walk = walker(legs, body, 1.4, 0.3);
   // Folded: thigh forward, shin raked back, the track unit flat on the ground under the hips.
@@ -4795,18 +4784,14 @@ function janus(faction: number, tank: boolean): THREE.Object3D {
   let pose = tank ? 1 : 0;
   const morph = (k: number) => {
     pose = k;
-    body.position.y = lerp(2.7, 1.0, k);
-    for (const [i, l] of legs.entries()) {
-      l.hip.rotation.z = THIGH_FOLD * k;
-      l.knee.rotation.z = (SHIN_FOLD - THIGH_FOLD) * k;
-      l.ankle.rotation.z = -SHIN_FOLD * k;
-      // The legs spread a little so the tracks run either side of the belly, stretched out long.
-      l.hip.position.z = (i === 0 ? 1 : -1) * lerp(0.75, 0.95, k);
-      l.track.scale.x = lerp(1, 1.6, k);
-      l.fender.visible = k > 0.5;
-    }
-    belly.visible = k > 0.05;
-    belly.scale.y = Math.max(0.05, k);
+    if (k > 0) {
+      body.position.y = lerp(2.7, 1.0, k);
+      for (const l of legs) {
+        l.hip.rotation.z = THIGH_FOLD * k;
+        l.knee.rotation.z = (SHIN_FOLD - THIGH_FOLD) * k;
+        l.ankle.rotation.z = -SHIN_FOLD * k;
+      }
+    } else body.position.y = 2.7;
   };
   morph(pose);
   const animate = (s: AnimState) => {

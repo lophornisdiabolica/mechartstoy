@@ -580,10 +580,10 @@ A map style re-roll gives most maps a trait or two (the link key is
     blades that snap open on the sprite as they lunge in at enemy
     infantry, which they close with) with a **shoulder rocketeer**, whose
     implanted pod folds up over the shoulder to fire a burst of three
-    small rockets, then folds away. Super unit: the Janus, a great walker
+    small shaped-charge rockets, then folds away. Super unit: the Janus, a great walker
     with twin cannons and flak pods that folds down onto the track units
-    on its feet, a belly hull dropping between them, to drive as a tank
-    when the enemy is far (flak still firing), and stands up to fight.
+    on its feet to drive as a tank when the enemy is far, and stands up
+    to fight.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:
