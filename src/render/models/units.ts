@@ -4791,6 +4791,7 @@ function janus(faction: number, tank: boolean): THREE.Object3D {
   const SHIN_FOLD = -0.84;
   let pose = tank ? 1 : 0;
   const ARM_FOLD = 2.7;
+  const FOLDED_Y = THIGH * Math.cos(THIGH_FOLD) + SHIN * Math.cos(SHIN_FOLD) + 0.2;
   const morph = (k: number) => {
     pose = k;
     // Eased, so it settles into either shape rather than stopping dead; the body rides at the height the bent
@@ -4800,7 +4801,8 @@ function janus(faction: number, tank: boolean): THREE.Object3D {
     if (k > 0) {
       const thigh = THIGH_FOLD * e;
       const shin = SHIN_FOLD * e;
-      body.position.y = THIGH * Math.cos(thigh) + SHIN * Math.cos(shin) + 0.2;
+      // (Trimmed to land exactly at the tank's ride height, which its mounts are measured from.)
+      body.position.y = THIGH * Math.cos(thigh) + SHIN * Math.cos(shin) + 0.2 + (1.0 - FOLDED_Y) * e;
       for (const l of legs) {
         l.hip.rotation.z = thigh;
         l.knee.rotation.z = shin - thigh;
