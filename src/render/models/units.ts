@@ -4727,8 +4727,9 @@ function pivotApc(faction: number, legged: boolean): THREE.Object3D {
 registerModel('pivotApc', (faction) => pivotApc(faction, false));
 registerModel('pivotApcLegs', (faction) => pivotApc(faction, true));
 
-// Pivot's super unit, the Janus: a great walker with twin cannons and flak pods on its shoulders, whose feet are
-// track units. It folds down onto them, thighs forward and shins back under it, and drives as a tank.
+// Pivot's super unit, the Janus: a great walker with twin cannons and flak pods on an arm at its shoulder, whose feet
+// are track units. It folds down onto them, thighs forward and shins back under it, and drives as a tank, the flak
+// arm swung down flat against its side.
 function janus(faction: number, tank: boolean): THREE.Object3D {
   const key = tank ? 'janusTank' : 'janus';
   const { primary, secondary } = factionColors(faction);
@@ -4773,17 +4774,26 @@ function janus(faction: number, tank: boolean): THREE.Object3D {
   }, (p) => {
     for (const z of [-0.1, 0.1]) p.add(box(0.5, 0.07, 0.07, DARK, 0.22, 0, z));
   });
-  turret.add(flak.turret);
-  // Placed for the standing walker, inside the torso, wherever the torso is.
+  // Placed for the standing walker, inside the torso, wherever the torso is; then hung on an arm hinged at the
+  // torso's side, which swings the pods down flat against the body when it folds into a tank (they only fire standing).
   flak.turret.position.y -= 2.7 + 0.3;
+  const arm = new THREE.Group();
+  arm.position.set(flak.turret.position.x, 0.85, 0.96);
+  turret.add(box(0.34, 0.3, 0.12, METAL, arm.position.x, 0.85, 0.96)); // the arm's hinge on the torso's side
+  arm.add(box(0.16, 0.86, 0.16, METAL, 0, 0.43, 0.06)); // the arm, holding the pods up over the shoulder
+  arm.add(flak.turret);
+  flak.turret.position.sub(arm.position);
+  turret.add(arm);
   body.position.y = 2.7;
   const walk = walker(legs, body, 1.4, 0.3);
   // Folded: thigh forward, shin raked back, the track unit flat on the ground under the hips.
   const THIGH_FOLD = Math.PI / 2;
   const SHIN_FOLD = -0.84;
   let pose = tank ? 1 : 0;
+  const ARM_FOLD = 2.7;
   const morph = (k: number) => {
     pose = k;
+    arm.rotation.x = ARM_FOLD * k;
     if (k > 0) {
       body.position.y = lerp(2.7, 1.0, k);
       for (const l of legs) {

@@ -205,7 +205,7 @@ export const MOUNTS: Record<string, Mount> = {
   pivotApcLegs: { turret: [0.25, 1.62, 0], pivot: [0.1, 0.18, 0], muzzles: pair(0.8, 0, 0.12), elev: AA },
   janus: { turret: [0, 3.0, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },
   janusTank: { turret: [0, 1.3, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },
-  'janus#flak': { turret: [-0.2, 4.25, 1.05], pivot: [0, 0, 0], muzzles: pair(0.45, 0, 0.1), elev: AA, rides: true },
+  'janus#flak': { turret: [-0.2, 4.75, 1.05], pivot: [0, 0, 0], muzzles: pair(0.45, 0, 0.1), elev: AA, rides: true },
   // Overwatch: the sniper drone's long rifle hangs under its belly (the model is drawn 1.4x); the watch strider's short gun under its pod; the Eye's heavy rifle runs along the side of its head,
   // its point guns ride on the other side.
   sniperDrone: { turret: [0.07, -0.168, 0], pivot: [0, 0, 0], muzzles: [[1.89, 0, 0]], elev: [-1.3, 0.3] },

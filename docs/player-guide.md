@@ -558,9 +558,9 @@ A map style re-roll gives most maps a trait or two (the link key is
     for 8 seconds. Super unit: the Magistrate, a huge walker with a great
     shotgun and a long cannon.
   - *Pivot:* units that change shape (`game/pivot.ts`), in Cyan Republic
-    colours. Each switch takes a moment (1.5 to 3 seconds), during which
+    colours. Each switch takes a moment (1.5 to 2.5 seconds), during which
     the unit stands still and holds fire, and it then keeps its new shape
-    for at least 6 to 8 seconds; health carries across, armour, speed and
+    for at least 6 to 14 seconds; health carries across, armour, speed and
     guns are each shape's own. Its Commander decides when, never the unit.
     Its factory makes **siege tanks** in place of battle tanks: they drive
     and fight like one, and plant when an enemy is 13 to 26 away with
@@ -580,10 +580,12 @@ A map style re-roll gives most maps a trait or two (the link key is
     blades that snap open on the sprite as they lunge in at enemy
     infantry, which they close with) with a **shoulder rocketeer**, whose
     implanted pod folds up over the shoulder to fire a burst of three
-    small shaped-charge rockets, then folds away. Super unit: the Janus, a great walker
-    with twin cannons and flak pods that folds down onto the track units
-    on its feet to drive as a tank when the enemy is far, and stands up
-    to fight.
+    small shaped-charge rockets, then folds away. Super unit: the Janus, a
+    great walker with twin cannons and flak pods held up on an arm at its
+    shoulder. It folds down onto the track units on its feet, the flak arm
+    swung down flat against its side, to fight enemy vehicles and super
+    units as a tank with armour-piercing cannons, and stands up as a
+    walker, flak raised, when aircraft or infantry are the nearest threat.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:

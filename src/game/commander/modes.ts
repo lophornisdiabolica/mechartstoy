@@ -20,8 +20,10 @@ import * as D from '../../core/dmath';
  *   a jet lands when the enemy is close below it or it's nearly there, on
  *   ground a walker can stand on.
  * - legs: the APC rolls on wheels, and stands up on legs once the enemy is near.
- * - stance: the Janus drives as a tank to get somewhere, and stands up to
- *   fight once the enemy is close.
+ * - stance: the Janus picks its shape by what it's fighting. It stands
+ *   as a walker, flak up, while aircraft or infantry are the nearest
+ *   threat, and folds down into a tank, AP cannons steadied on the hull,
+ *   when enemy vehicles or super units are nearest and nothing flies near.
  */
 
 /** A siege tank plants for an enemy between these distances. */
@@ -44,10 +46,9 @@ const ARRIVED = 10;
 /** The APC stands up on legs for an enemy within LEGS_NEAR, and back onto wheels with none within WHEELS_CLEAR. */
 const LEGS_NEAR = 20;
 const WHEELS_CLEAR = 28;
-/** The Janus stands up for an enemy within STAND_NEAR, and folds down to drive with none within DRIVE_CLEAR and DRIVE_FAR to go. */
-const STAND_NEAR = 18;
-const DRIVE_CLEAR = 26;
-const DRIVE_FAR = 24;
+/** The Janus looks this far for what it's fighting, and stands up for any aircraft within AIR_NEAR. */
+const JANUS_LOOK = 22;
+const AIR_NEAR = 16;
 
 /** Distance to the nearest enemy unit or building of `e`'s (on the ground only, with `ground`), within `reach`; Infinity if none. */
 function nearestEnemy(world: World, ctx: SimContext, e: Entity, reach: number, ground = false): number {
@@ -66,6 +67,23 @@ function nearestEnemy(world: World, ctx: SimContext, e: Entity, reach: number, g
     if (d < best) best = d;
   });
   return best;
+}
+
+/** Distances to the nearest enemy aircraft, armour (vehicles and supers) and infantry within `reach` of `e`; Infinity for none. */
+function nearestByKind(world: World, ctx: SimContext, e: Entity, reach: number): { air: number; armour: number; foot: number } {
+  const t = world.req(e, Transform);
+  const faction = world.req(e, Faction).id;
+  const out = { air: Infinity, armour: Infinity, foot: Infinity };
+  ctx.grid.forEachNear(t.x, t.z, reach, (other, d2) => {
+    if (other === e || d2 > reach * reach) return;
+    const f = world.get(other, Faction);
+    const def = world.get(other, Unit)?.def;
+    if (!f || !def || !ctx.sides.hostile(faction, f.id) || !world.has(other, Targetable)) return;
+    const d = Math.sqrt(d2);
+    const kind = def.category === 'air' ? 'air' : def.category === 'infantry' ? 'foot' : 'armour';
+    if (d < out[kind]) out[kind] = d;
+  });
+  return out;
 }
 
 /** How far a unit has to go: to where it's moving, or failing that, nowhere. */
@@ -109,8 +127,10 @@ export function modeOrders(world: World, ctx: SimContext): void {
       const near = nearestEnemy(world, ctx, e, WHEELS_CLEAR);
       go = modes.pose === 0 ? near < LEGS_NEAR : near === Infinity;
     } else if (modes.kind === 'stance') {
-      const near = nearestEnemy(world, ctx, e, DRIVE_CLEAR);
-      go = modes.pose === 0 ? near === Infinity && toGo(world, e) > DRIVE_FAR : near < STAND_NEAR;
+      const look = nearestByKind(world, ctx, e, JANUS_LOOK);
+      // Armour nearest and nothing in the air: fold down into a tank. Aircraft near, or infantry nearer than any armour: stand up.
+      const wantTank = look.air > AIR_NEAR && look.armour < look.foot;
+      go = modes.pose === 0 ? wantTank : !wantTank && (look.air <= AIR_NEAR || look.foot < look.armour);
     }
     if (go) startSwitch(world, e);
   }

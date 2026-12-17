@@ -317,9 +317,11 @@ reads the battle, so its decisions take effect next tick.
   walker-jet takes off with over 34 to go and no enemy within 20, and
   lands, where a walker can stand, with an enemy on the ground within 15
   or under 10 to go. The APC stands up on legs for an enemy within 20 and
-  goes back to wheels with none within 28. The Janus drives as a tank
-  with no enemy within 26 and over 24 to go, and stands up for one
-  within 18.
+  goes back to wheels with none within 28. The Janus picks its shape by what it's
+  fighting within 22: it folds down into a tank (AP cannons) when enemy
+  vehicles or supers are nearer than infantry and nothing flies within 16,
+  and stands up as a walker (flak up) for aircraft within 16 or infantry
+  nearer than armour.
 - **Spotting** (`findTarget` and `spotterFor` in `systems/targeting.ts`).
   A weapon that outranges its owner's sight can take a target beyond it
   only while an allied spotter has the target in view (a sensor mast,
