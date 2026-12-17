@@ -473,7 +473,7 @@ export const BUILDING_DEFS = {
     armor: 7,
     radius: 2.4,
     height: 3.2,
-    production: { table: [{ unit: 'sniperDrone', weight: 1, count: 1 }], interval: 24 },
+    production: { table: [{ unit: 'sniperDrone', weight: 1, count: 1 }], interval: 16 },
     rebuildDelay: 40,
     buildTime: 10,
   },
