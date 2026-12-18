@@ -5016,7 +5016,8 @@ registerModel('loudspeakerTruck', (faction) => {
   turret.add(box(0.14, 0.5, 0.14, METAL, 0, 0.3, 0)); // the post
   const horns = barrelPivot('loudspeakerTruck', turret);
   horns.add(box(0.3, 0.5, 0.62, secondary, 0.05, 0, 0)); // the frame the horns hang in
-  for (const y of [-0.13, 0.13]) for (const z of [-0.16, 0.16]) horns.add(horn(0.17, 0.06, 0.55, METAL, 0.17, y, z));
+  for (const y of [-0.13, 0.13]) for (const z of [-0.16, 0.16]) horns.add(horn(0.12, 0.05, 0.55, METAL, 0.17, y, z));
+  horns.add(box(0.5, 0.08, 0.08, DARK, 0.47, 0, 0)); // the siren in the middle
   root.add(turret);
   return setRig(root, { turret, ...mounted('loudspeakerTruck', root, turret, [horns]) });
 });
@@ -5050,7 +5051,7 @@ registerModel('shatterbird', (faction) => {
   root.add(nose);
   root.add(box(0.7, 0.2, 0.4, GLASS, 1.1, 0.8, 0)); // canopy
   for (const side of [-1, 1]) {
-    const wing = box(2.2, 0.1, 2.0, primary, -0.5, 0.45, side * 1.25);
+    const wing = box(2.2, 0.1, 1.9, primary, -0.5, 0.45, side * 1.3);
     wing.rotation.y = side * 0.3;
     root.add(wing);
     root.add(box(1.0, 0.04, 0.16, secondary, -0.9, 0.51, side * 1.7)); // wing stripe
