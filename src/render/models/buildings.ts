@@ -1208,8 +1208,8 @@ registerModel('bld:echoHall', (faction) => {
   const g = new THREE.Group();
   g.add(box(5.2, 0.25, 5.2, CONCRETE, 0, 0.12, 0));
   g.add(box(3.8, 1.6, 3.0, WALLS[1], -0.3, 1.05, -0.4)); // the hall
-  for (const x of [-1.8, -0.9, 0, 0.9]) g.add(box(0.16, 1.7, 3.1, primary, x, 1.05, -0.4)); // ribs
-  g.add(box(3.9, 0.16, 3.1, secondary, -0.3, 1.9, -0.4)); // roof
+  for (const x of [-1.8, -0.9, 0, 0.9]) g.add(box(0.16, 1.7, 3.08, primary, x, 1.05, -0.4)); // ribs
+  g.add(box(3.9, 0.16, 3.16, secondary, -0.3, 1.9, -0.4)); // roof
   g.add(cylinder(0.6, 0.7, 0.3, 14, METAL, -0.3, 2.1, -0.4)); // the turntable
   g.add(box(0.5, 0.5, 0.5, DARK, -0.3, 2.45, -0.4));
   const h = cylinder(0.95, 0.2, 1.7, 14, METAL, 0.55, 2.6, -0.4); // the horn
