@@ -53,6 +53,8 @@ const looks: Record<ProjectileKind, () => THREE.Object3D> = {
     }
     return setRig(root, { faceVelocity: true });
   },
+  // Serum's darts: a thin syringe with a red tip.
+  dart: () => projectile(0.4, 0.06, 0xe04050),
   // Zenith's strike: nothing to draw while it waits; its beam is drawn coming down with its ring (see strikeMarks.ts).
   orbital: () => new THREE.Group(),
 };

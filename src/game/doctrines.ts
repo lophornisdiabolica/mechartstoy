@@ -13,7 +13,7 @@ import type { BuildingDef } from './buildings';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -877,6 +877,27 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     signature: 'echoHall',
     waves: [rifleSquad(4, 3), { unit: 'tank', weight: 2, count: 1 }, { unit: 'sonicCannon', weight: 1.5, count: 1 }, { unit: 'loudspeakerTruck', weight: 1, count: 1 }],
   },
+  serum: {
+    id: 'serum',
+    name: 'Serum',
+    blurb: 'Beasts. Packs of mutant wolves run out of its kennels, and pen trucks from the factory drive up and let a mutant tiger out near the fight, then grow another; all of them fight in melee, fast and fragile. Dart trucks hang back behind them and fire stimulant darts into whichever of its own units is hurt worst: the dart mends it and sends it into a rage for a few seconds, faster and quicker to strike, swollen and red. The trucks are its weak point: hunt them down. Ordinary troopers and AT troopers from the barracks (its only anti-air, besides scout copters); no tanks. Super unit: the giant gorilla, which wades in and smashes everything round it.',
+    caps: { infantry: 1.5, vehicle: 0.8 },
+    production: {
+      barracks: { table: [rifleSquad(4, 2), { unit: 'atTrooper', weight: 1.2, count: 3 }] },
+      hq: { table: [rifleSquad(4, 1)] },
+      barracksBlock: { table: [rifleSquad(4, 1)] },
+      factory: {
+        table: [
+          { unit: 'penTruck', weight: 2.4, count: 1 },
+          { unit: 'dartTruck', weight: 1.6, count: 1 },
+          { unit: 'scout', weight: 0.7, count: 1 },
+        ],
+      },
+      mechbay: { table: [{ unit: 'gorilla', weight: 1, count: 1 }] },
+    },
+    signature: 'kennels',
+    waves: [{ unit: 'wolf', weight: 3, count: 4 }, rifleSquad(4, 2), { unit: 'penTruck', weight: 1.5, count: 1 }, { unit: 'dartTruck', weight: 1, count: 1 }],
+  },
 
 };
 
@@ -895,7 +916,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

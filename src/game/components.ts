@@ -449,11 +449,15 @@ export const Morph = defineComponent<Morph>('Morph');
 /**
  * Timed states on a unit (see moods.ts), as world times; 0 for never.
  * `cowed`: intimidated (Howl) until then, down on the ground and firing
- * slower; `calm`: can't be cowed again until then.
+ * slower; `calm`: can't be cowed again until then. `raged`: enraged
+ * (Serum's darts) until then, faster; `rageCalm`: can't be enraged again
+ * until then.
  */
 export interface Moods {
   cowed: number;
   calm: number;
+  raged: number;
+  rageCalm: number;
 }
 export const Moods = defineComponent<Moods>('Moods');
 

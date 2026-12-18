@@ -503,6 +503,19 @@ export const BUILDING_DEFS = {
     rebuildDelay: 40,
     buildTime: 10,
   },
+  // Serum: kennels that let out packs of mutant wolves.
+  kennels: {
+    id: 'kennels',
+    name: 'Kennels',
+    model: 'bld:kennels',
+    hp: 900,
+    armor: 8,
+    radius: 2.6,
+    height: 1.8,
+    production: { table: [{ unit: 'wolf', weight: 1, count: 4 }], interval: 22 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
   // Tempest: a works under a tall arc pylon that throws bolts at what comes near; it turns out arc tanks, hose trucks and capacitor spiders.
   pylonWorks: {
     id: 'pylonWorks',

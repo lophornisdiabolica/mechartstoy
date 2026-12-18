@@ -47,7 +47,7 @@ export const LONG_COAST: CampaignMap = {
     {"id":"patchwork","name":"Rust Commune","color":10503710,"doctrine":"patchwork","style":"raider"},
     {"id":"myriad","name":"Umber Hegemony","color":7031342,"doctrine":"myriad","style":"aggressive"},
     {"id":"talon","name":"Violet Covenant","color":9067716,"doctrine":"talon","style":"balanced"},
-    {"id":"bio","name":"Carnelian Menagerie","color":11546666,"doctrine":"hive","style":"aggressive","standIn":"Serum"},
+    {"id":"bio","name":"Carnelian Menagerie","color":11546666,"doctrine":"serum","style":"aggressive"},
     {"id":"nomad","name":"Sienna Caravan","color":10506797,"doctrine":"nomad","style":"raider"},
     {"id":"leviathan","name":"Abyssal Cult","color":2775658,"doctrine":"leviathan","style":"aggressive"},
   ],

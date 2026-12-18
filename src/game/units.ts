@@ -28,7 +28,7 @@ export type Role = 'frontline' | 'artillery' | 'support';
 export type WeaponTargets = 'ground' | 'air' | 'both';
 
 /** How a projectile travels and looks. */
-export type ProjectileKind = 'bullet' | 'shell' | 'missile' | 'artillery' | 'flame' | 'beam' | 'ray' | 'frost' | 'hack' | 'orbital' | 'acid' | 'arrow' | 'stone' | 'seed' | 'vine' | 'scrap' | 'spine' | 'sonic';
+export type ProjectileKind = 'bullet' | 'shell' | 'missile' | 'artillery' | 'flame' | 'beam' | 'ray' | 'frost' | 'hack' | 'orbital' | 'acid' | 'arrow' | 'stone' | 'seed' | 'vine' | 'scrap' | 'spine' | 'sonic' | 'dart';
 
 export interface WeaponDef {
   name: string;
@@ -195,6 +195,14 @@ export interface WeaponDef {
   intimidates?: number;
   /** Only ever aims at what's on foot (Howl's loudspeakers: noise is wasted on a tank). */
   footOnly?: boolean;
+  /**
+   * A shot for its own side (Serum's darts; see serum.ts): it picks the ally
+   * in range with the most health missing instead of an enemy, and its hit
+   * mends this much health instead of hurting.
+   */
+  heals?: number;
+  /** With `heals`: the ally it hits is enraged for this many seconds (see moods.ts). */
+  enrages?: number;
 }
 
 /** A jamming field round a unit or building (Cipher; see hacking.ts). */
@@ -4867,6 +4875,116 @@ export const UNIT_DEFS = {
     keepsUp: 16,
     fixedWing: true,
     wreckTime: 12,
+    siege: false,
+  },
+  // Serum: beasts. Wolf packs from the kennels, tigers let out of pen trucks, dart trucks that heal and enrage them (see serum.ts).
+  wolf: {
+    id: 'wolf',
+    name: 'Mutant Wolf',
+    class: 'infantry',
+    category: 'infantry',
+    capCost: 0.5,
+    move: 'foot',
+    role: 'frontline',
+    model: 'wolf',
+    hp: 34,
+    armor: 0,
+    speed: 3.3,
+    turnRate: 7,
+    radius: 0.35,
+    sight: 13,
+    turret: false,
+    turretTurnRate: 7,
+    weapon: weapon({ name: 'Jaws', range: 0.4, damage: 8, cooldown: 0.8, projectile: 'shell', speed: 1, muzzleHeight: 0.35, pierce: 0.2, melee: { style: 'thrust', lunge: 1.2, knock: 0.1, charge: 1.5 } }),
+    wreckTime: 0,
+    siege: false,
+  },
+  tiger: {
+    id: 'tiger',
+    name: 'Mutant Tiger',
+    class: 'infantry',
+    category: 'infantry',
+    capCost: 2,
+    move: 'foot',
+    role: 'frontline',
+    model: 'tiger',
+    hp: 150,
+    armor: 2,
+    speed: 3.0,
+    turnRate: 5,
+    radius: 0.6,
+    sight: 14,
+    turret: false,
+    turretTurnRate: 5,
+    weapon: weapon({ name: 'Claws', range: 0.6, damage: 26, cooldown: 1.2, projectile: 'shell', speed: 1, muzzleHeight: 0.6, pierce: 0.4, melee: { style: 'swing', lunge: 2, knock: 0.4, sweep: 0.6, sweepMost: 2, charge: 1.6 } }),
+    wreckTime: 0,
+    siege: false,
+  },
+  // A truck with a cage on the back that lets one tiger out near the fight, then grows another.
+  penTruck: {
+    id: 'penTruck',
+    name: 'Pen Truck',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'wheeled',
+    role: 'frontline',
+    model: 'penTruck',
+    hp: 200,
+    armor: 4,
+    speed: 2.7,
+    turnRate: 2.2,
+    radius: 1.0,
+    sight: 15,
+    turret: true,
+    turretTurnRate: 3,
+    weapon: weapon({ name: 'Machine gun', range: 10, damage: 5, cooldown: 1.2, burst: 3, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 1.5 }),
+    carries: { squad: [{ unit: 'tiger', count: 1 }], every: 26 },
+    wreckTime: 15,
+    siege: false,
+  },
+  // Hangs back and fires stimulant darts into its own beasts (and soldiers): they mend, and go red with rage for a few seconds.
+  dartTruck: {
+    id: 'dartTruck',
+    name: 'Dart Truck',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'wheeled',
+    role: 'support',
+    escorts: { alone: true, trail: 5 },
+    model: 'dartTruck',
+    hp: 140,
+    armor: 3,
+    speed: 2.8,
+    turnRate: 2.2,
+    radius: 1.0,
+    sight: 16,
+    turret: true,
+    turretTurnRate: 3,
+    weapon: weapon({ name: 'Dart launcher', range: 14, damage: 0, cooldown: 2.6, projectile: 'dart', speed: 22, spread: 0.02, arc: true, muzzleHeight: 1.5, heals: 30, enrages: 6 }),
+    // A mediocre long cannon for the enemy, on a mount of its own.
+    mounts: [{ weapon: weapon({ name: 'Long cannon', range: 17, damage: 24, cooldown: 4.5, projectile: 'shell', speed: 34, splash: 0.8, spread: 0.06, muzzleHeight: 1.3 }), mount: 'dartTruck#gun', turnRate: 1.6 }],
+    wreckTime: 15,
+    siege: false,
+  },
+  // Serum's super: a giant mutant gorilla that wades in and smashes everything round it.
+  gorilla: {
+    id: 'gorilla',
+    name: 'Giant Gorilla',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'frontline',
+    model: 'gorilla',
+    hp: 1400,
+    armor: 12,
+    speed: 2.2,
+    turnRate: 1.4,
+    radius: 1.7,
+    sight: 20,
+    turret: false,
+    turretTurnRate: 1.4,
+    weapon: weapon({ name: 'Fists', range: 1.4, damage: 80, cooldown: 2.2, projectile: 'shell', speed: 1, muzzleHeight: 2.5, pierce: 0.35, melee: { style: 'stomp', lunge: 2, knock: 1.8, sweep: 1.4, sweepMost: 4, charge: 1.5 } }),
+    wreckTime: 35,
     siege: false,
   },
 } satisfies Record<string, UnitDef>;
