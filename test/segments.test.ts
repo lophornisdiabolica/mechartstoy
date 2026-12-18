@@ -11,18 +11,19 @@ import { countByCategory } from '../src/game/caps';
 
 const DT = 1 / 30;
 
-function setup(shed: boolean) {
+function setup(shed: boolean, more: Partial<NonNullable<UnitDef['chain']>> = {}) {
   const game = new Game(4, { settings: defaultSettings(), populate: false });
   const car: UnitDef = { ...UNIT_DEFS.tank, id: 'tank', capCost: 0 };
   game.ctx.units.tank = car;
-  const def: UnitDef = { ...UNIT_DEFS.tank, chain: { cars: ['tank'], count: 4, spacing: 3, shed } };
+  const def: UnitDef = { ...UNIT_DEFS.tank, chain: { cars: ['tank'], count: 4, spacing: 3, shed, ...more } };
   // Open ground in the middle of the map, driving along x.
   const z = 0;
   let x = -20;
   while (!game.ctx.nav.fitsAt(x, z, 4) || game.field.isWater(x, z)) x += 2;
   const head = spawnUnit(game.world, game.ctx, def, 0, x, z);
+  const ai = { ...game.world.req(head, Ai) };
   game.world.remove(head, Ai);
-  return { game, head, x, z };
+  return { game, head, x, z, ai };
 }
 
 describe('segmented units', () => {
@@ -70,5 +71,31 @@ describe('segmented units', () => {
       expect(game.world.isAlive(s)).toBe(true);
       expect(game.world.has(s, Segment)).toBe(false);
     }
+  });
+
+  it('with promote (a Land-train), the next car takes over as the front and the rest stay where they are', () => {
+    const { game, head, ai } = setup(false, { track: true, promote: true });
+    const segs = game.world.req(head, Chain).segs.slice();
+    // Spread the cars out along x first, as a train in motion.
+    const m = game.world.req(head, Mover);
+    const hx = game.world.req(head, Transform).x;
+    for (let i = 0; i < 6 / DT; i++) {
+      m.targetX = hx + 20;
+      m.targetZ = 0;
+      game.step(DT);
+    }
+    const before = segs.map((e) => game.world.req(e, Transform).x);
+    game.world.add(head, Ai, ai);
+    applyDamage(game.world, game.ctx, head, 10000);
+    game.step(DT);
+    const front = segs[0];
+    expect(game.world.has(front, Segment)).toBe(false);
+    expect(game.world.has(front, Ai)).toBe(true);
+    const chain = game.world.req(front, Chain);
+    expect(chain.segs).toEqual(segs.slice(1));
+    expect(chain.track && chain.promote).toBe(true);
+    for (const s of segs.slice(1)) expect(game.world.req(s, Segment).head).toBe(front);
+    // Nobody closes up on the new front: each car is still about where it was.
+    segs.forEach((e, k) => expect(Math.abs(game.world.req(e, Transform).x - before[k])).toBeLessThan(0.5));
   });
 });

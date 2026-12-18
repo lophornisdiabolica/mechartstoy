@@ -2,6 +2,7 @@ import { Entity, System, World } from '../../core/ecs';
 import { salvageOf } from '../kits';
 import { bailOut, dropSquad } from './carriers';
 import { restartSuperBuilds } from './production';
+import { handOver } from '../segments';
 import {
   Ai,
   Ammo,
@@ -97,6 +98,8 @@ export function deathSystem(ctx: SimContext): System {
         const unit = world.get(e, Unit);
         if (unit) {
           ctx.events.emit('unitDestroyed', { entity: e, x: t.x, y: t.y, z: t.z, def: unit.def, faction, killer });
+          // A Land-train's next car takes the wheel while the front still has its mind to hand on (see segments.ts).
+          handOver(world, e);
           // A boarding crew still aboard a wrecked buggy jumps clear (see corsair.ts).
           if (unit.def.carries?.boarding) dropSquad(world, ctx, e);
           // So does a boarding party fighting aboard a vehicle that's wrecked under it.

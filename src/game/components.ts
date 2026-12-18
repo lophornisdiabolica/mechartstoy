@@ -750,6 +750,8 @@ export interface Chain {
   shed: boolean;
   /** The segments keep to the front's own path (UnitDef.chain.track), rather than hanging behind it like a rope. */
   track: boolean;
+  /** When the front dies the first car left takes over as the front (UnitDef.chain.promote: a Land-train has no locomotive). */
+  promote?: boolean;
 }
 export const Chain = defineComponent<Chain>('Chain');
 

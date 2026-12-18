@@ -7,7 +7,7 @@ import '../src/render/models/units';
 import { breakModel, stepCollapse } from '../src/render/wrecks';
 
 /** Unit models that leave wrecks (sprites need a canvas, which tests don't have). */
-const UNITS = ['strider', 'titan', 'tank', 'howitzer', 'lancer', 'mgTruck', 'buggy', 'rocketTruck', 'landTrain', 'lightTank', 'carrier', 'siegeCrawler', 'flakTank', 'scout', 'gunship', 'bomber', 'jet', 'drone', 'flakWalker', 'airship', 'railgun', 'fortress', 'spider', 'siegeSpider', 'warhound', 'juggernaut', 'skimmer', 'missileBoat', 'amphib', 'hoverFortress', 'dreadnought', 'scorchBuggy', 'cinderWalker', 'inferno'];
+const UNITS = ['strider', 'titan', 'tank', 'howitzer', 'lancer', 'mgTruck', 'buggy', 'rocketTruck', 'ltALead', 'lightTank', 'carrier', 'siegeCrawler', 'flakTank', 'scout', 'gunship', 'bomber', 'jet', 'drone', 'flakWalker', 'airship', 'railgun', 'fortress', 'spider', 'siegeSpider', 'warhound', 'juggernaut', 'skimmer', 'missileBoat', 'amphib', 'hoverFortress', 'dreadnought', 'scorchBuggy', 'cinderWalker', 'inferno'];
 
 /** Lowest point of a model's visible meshes, in its own space. */
 function lowest(obj: THREE.Object3D): number {

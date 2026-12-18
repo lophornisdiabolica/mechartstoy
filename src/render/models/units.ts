@@ -480,7 +480,6 @@ registerModel('rocketTruck', (faction) => {
   return setRig(root, { turret, ...mounted('rocketTruck', root, turret, [rack]) });
 });
 
-// The Land-train: an armoured tractor hauling two armoured cars, rocket batteries on the first.
 /** The rail line's armoured train: a long armoured car on bogies, a gun turret amidships, an MG cupola and a cowcatcher at each end. */
 registerModel('armouredTrain', (faction) => {
   const { primary, secondary } = factionColors(faction);
@@ -500,24 +499,172 @@ registerModel('armouredTrain', (faction) => {
   return setRig(root, { turret, ...mounted('armouredTrain', root, turret, [gun]) });
 });
 
-registerModel('landTrain', (faction) => {
+/*
+ * The Land-train (Raiders' super): a Railhead train they stole and took
+ * off the rails, three cars and no locomotive. Lead car: twin machine
+ * guns and a ram; the two cars behind it: the rocket truck's rack. Three
+ * looks while the owner picks one: A (road train, truck axles and a
+ * welded-on cab) is the one the unit uses; B (half-track flatbeds) and C
+ * (Railhead's cars kept whole, on tracks) go once the pick is made.
+ */
+/** A Raider twin machine gun on a post, with a shield (as on the MG truck, doubled). */
+function ltTwinMg(key: string, turret: THREE.Group, primary: number) {
+  turret.add(box(0.14, 0.4, 0.14, DARK, 0, 0.2, 0));
+  const gun = barrelPivot(key, turret);
+  for (const z of [-0.1, 0.1]) gun.add(box(0.8, 0.09, 0.09, DARK, 0.35, 0, z));
+  gun.add(box(0.08, 0.32, 0.56, primary, 0.1, 0, 0)); // gun shield
+  return gun;
+}
+/** A Raider rocket rack (the rocket truck's) on a turntable. */
+function ltRack(key: string, turret: THREE.Group, primary: number, secondary: number) {
+  turret.add(box(0.5, 0.2, 0.5, primary, 0, 0.1, 0));
+  turret.add(box(0.12, 0.3, 0.12, DARK, 0, 0.3, 0)); // the rack's post, up to its pivot
+  const rack = barrelPivot(key, turret);
+  rack.add(box(1.2, 0.45, 0.8, secondary));
+  rack.add(box(0.05, 0.35, 0.65, DARK, 0.6, 0, 0));
+  return rack;
+}
+
+// Variant A, "road train": the stolen cars' bodies on truck axles, a truck cab welded to the front.
+function ltaChassis(root: THREE.Group, L: number) {
+  root.add(...wheels([-L * 0.33, 0, L * 0.33], 0.58, 0.5));
+  root.add(box(L, 0.2, 1.08, DARK, 0, 0.55, 0)); // chassis
+  for (const s of [-1, 1]) root.add(box(0.3, 0.12, 0.16, METAL, s * (L / 2 + 0.1), 0.55, 0)); // tow bars
+}
+registerModel('ltALead', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
-  root.add(box(1.4, 0.45, 1.5, DARK, 1.55, 0.23, 0)); // running gear under each car
-  root.add(box(1.8, 0.45, 1.5, DARK, -0.25, 0.23, 0));
-  root.add(box(1.5, 0.45, 1.5, DARK, -2.05, 0.23, 0));
-  root.add(box(1.3, 1.0, 1.3, primary, 1.55, 0.95, 0)); // tractor
-  root.add(box(0.06, 0.3, 0.9, GLASS, 2.21, 1.2, 0));
-  root.add(box(1.7, 0.9, 1.36, secondary, -0.25, 0.9, 0)); // first car
-  root.add(box(1.4, 0.95, 1.32, primary, -2.05, 0.92, 0)); // second car
-  root.add(box(0.3, 0.2, 0.4, METAL, 0.75, 0.6, 0)); // couplings
-  root.add(box(0.3, 0.2, 0.4, METAL, -1.2, 0.6, 0));
+  const L = 2.4;
+  ltaChassis(root, L);
+  root.add(box(1.5, 0.8, 1.32, primary, -0.42, 1.05, 0)); // the car's armoured box
+  for (const z of [-0.67, 0.67]) root.add(box(1.3, 0.07, 0.03, DARK, -0.42, 1.12, z)); // riveted band
+  root.add(box(1.3, 0.1, 1.2, secondary, -0.42, 1.5, 0)); // roof
+  root.add(box(0.75, 0.75, 1.22, secondary, 0.75, 1.02, 0)); // the truck cab
+  root.add(box(0.06, 0.24, 0.9, GLASS, 1.13, 1.16, 0));
+  root.add(box(0.18, 0.4, 1.36, METAL, 1.25, 0.55, 0)); // ram
+  for (const z of [-0.45, 0.45]) root.add(box(0.36, 0.08, 0.08, METAL, 1.42, 0.45, z)); // ram's teeth
   const turret = new THREE.Group();
-  turret.position.set(-0.25, 1.35, 0);
-  turret.add(box(0.9, 0.45, 0.9, primary, 0, 0.23, 0));
-  turret.add(box(0.05, 0.32, 0.7, DARK, 0.47, 0.25, 0));
+  turret.position.set(-0.45, 1.55, 0);
+  const gun = ltTwinMg('ltALead', turret, primary);
   root.add(turret);
-  return setRig(root, { turret, ...mounted('landTrain', root, turret) });
+  return setRig(root, { turret, ...mounted('ltALead', root, turret, [gun]) });
+});
+function ltaRackCar(key: string, faction: number, tail: boolean) {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const L = 2.4;
+  ltaChassis(root, L);
+  root.add(box(L - 0.1, 0.55, 1.32, primary, 0, 0.92, 0)); // the car, its roof cut off
+  for (const z of [-0.67, 0.67]) root.add(box(L - 0.3, 0.07, 0.03, DARK, 0, 1.0, z));
+  root.add(box(0.4, 0.3, 0.9, METAL, -0.85, 1.32, 0)); // ammunition box
+  if (tail) for (const z of [-0.5, 0.5]) root.add(glowBox(0.04, 0.1, 0.18, 0xff5a3c).translateX(-1.18).translateY(0.95).translateZ(z)); // tail lamps
+  const turret = new THREE.Group();
+  turret.position.set(0.2, 1.2, 0);
+  const rack = ltRack(key, turret, primary, secondary);
+  root.add(turret);
+  return setRig(root, { turret, ...mounted(key, root, turret, [rack]) });
+}
+registerModel('ltAMid', (f) => ltaRackCar('ltAMid', f, false));
+registerModel('ltATail', (f) => ltaRackCar('ltATail', f, true));
+
+// Variant B, "half-track wagons": the cars cut down to open flatbeds on half-tracks, like the Raiders' trucks.
+function ltbChassis(root: THREE.Group, primary: number, secondary: number, L: number) {
+  root.add(...wheels([L * 0.33], 0.55, 0.46));
+  for (const z of [-0.55, 0.55]) root.add(box(1.4, 0.42, 0.3, DARK, -0.35, 0.21, z)); // tracks
+  root.add(box(L, 0.18, 1.0, METAL, 0, 0.5, 0)); // chassis
+  root.add(box(L - 0.1, 0.12, 1.26, secondary, 0, 0.65, 0)); // bed
+  for (const z of [-0.6, 0.6]) root.add(box(L - 0.3, 0.28, 0.06, primary, -0.05, 0.85, z)); // sideboards
+  root.add(box(0.06, 0.28, 1.1, primary, -L / 2 + 0.08, 0.85, 0)); // tailboard, between the sideboards
+  buffers(root, L / 2 - 0.1, 0.5); // the train's buffers, still on
+}
+registerModel('ltBLead', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const L = 2.4;
+  ltbChassis(root, primary, secondary, L);
+  root.add(box(0.75, 0.72, 1.2, primary, 0.78, 1.07, 0)); // armoured cab
+  root.add(box(0.06, 0.18, 0.9, GLASS, 1.16, 1.2, 0)); // vision slit
+  root.add(box(0.8, 0.06, 1.28, secondary, 0.78, 1.46, 0)); // cab roof
+  root.add(box(0.16, 0.5, 1.36, METAL, 1.36, 0.5, 0)); // ram plate over the buffers
+  const turret = new THREE.Group();
+  turret.position.set(-0.35, 0.71, 0);
+  turret.add(box(0.5, 0.2, 0.5, DARK, 0, 0.1, 0)); // its pedestal
+  const gun = ltTwinMg('ltBLead', turret, primary);
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('ltBLead', root, turret, [gun]) });
+});
+function ltbRackCar(key: string, faction: number, tail: boolean) {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const L = 2.4;
+  ltbChassis(root, primary, secondary, L);
+  for (const [x, z] of [[0.85, 0.35], [0.85, -0.3], [-0.95, 0.38]] as const) root.add(box(0.3, 0.22, 0.3, RUST, x, 0.82, z)); // crates of rockets
+  if (tail) root.add(box(0.12, 0.6, 0.12, DARK, -0.95, 1.0, -0.4)); // a flag pole
+  if (tail) root.add(box(0.03, 0.26, 0.4, primary, -0.95, 1.18, -0.2)); // a flag
+  const turret = new THREE.Group();
+  turret.position.set(-0.05, 0.71, 0);
+  const rack = ltRack(key, turret, primary, secondary);
+  root.add(turret);
+  return setRig(root, { turret, ...mounted(key, root, turret, [rack]) });
+}
+registerModel('ltBMid', (f) => ltbRackCar('ltBMid', f, false));
+registerModel('ltBTail', (f) => ltbRackCar('ltBTail', f, true));
+
+// Variant C, "hijacked rail cars": Railhead's own cars kept whole, put on tracks, Raider guns bolted on top, rust patches painted over.
+function ltcBody(root: THREE.Group, color: number, roof: number, L: number, h: number) {
+  for (const z of [-0.55, 0.55]) root.add(box(L - 0.3, 0.45, 0.32, DARK, 0, 0.225, z)); // tracks where the bogies were
+  root.add(box(L, 0.16, 1.36, DARK, 0, 0.53, 0)); // frame
+  buffers(root, L / 2, 0.53);
+  root.add(box(L - 0.1, h, 1.4, color, 0, 0.61 + h / 2, 0));
+  for (const z of [-0.71, 0.71]) root.add(box(L - 0.3, 0.08, 0.03, DARK, 0, 0.7 + h * 0.55, z)); // riveted band
+  root.add(box(L - 0.3, 0.1, 1.26, roof, 0, 0.66 + h, 0));
+  root.add(box(0.5, 0.32, 0.02, RUST, -0.6, 0.85, 0.712)); // patches
+  root.add(box(0.4, 0.28, 0.02, METAL, 0.5, 0.95, -0.712));
+}
+registerModel('ltCLead', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const L = 2.6;
+  ltcBody(root, primary, secondary, L, 0.7);
+  for (const x of [-0.75, 0.75]) root.add(box(0.45, 0.16, 0.45, DARK, x, 1.44, 0)); // the gun car's vents
+  root.add(glowBox(0.06, 0.14, 0.2, 0xffe9a8).translateX(1.3).translateY(1.15)); // headlamp
+  // A plough welded across the front buffers.
+  for (const z of [-1, 1]) {
+    const blade = box(0.5, 0.5, 0.08, METAL, 1.55, 0.5, z * 0.36);
+    blade.rotation.y = z * 0.7;
+    root.add(blade);
+  }
+  const turret = new THREE.Group();
+  turret.position.set(0, 1.42, 0);
+  turret.add(box(0.7, 0.12, 0.7, secondary, 0, 0.06, 0)); // the old turret's ring, plated over
+  const gun = ltTwinMg('ltCLead', turret, primary);
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('ltCLead', root, turret, [gun]) });
+});
+registerModel('ltCMid', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const L = 2.6;
+  ltcBody(root, primary, secondary, L, 0.75);
+  for (const z of [-0.71, 0.71]) root.add(box(1.4, 0.1, 0.04, DARK, -0.2, 1.08, z)); // the troop car's firing slits
+  const turret = new THREE.Group();
+  turret.position.set(0.1, 1.47, 0);
+  const rack = ltRack('ltCMid', turret, primary, secondary);
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('ltCMid', root, turret, [rack]) });
+});
+registerModel('ltCTail', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const L = 2.6;
+  ltcBody(root, primary, DARK, L, 0.5);
+  root.add(cylinder(0.55, 0.55, 0.08, 12, METAL, 0, 1.25, 0)); // the flak car's ring
+  for (const z of [-0.5, 0.5]) root.add(glowBox(0.04, 0.1, 0.18, 0xff5a3c).translateX(-1.26).translateY(0.95).translateZ(z)); // tail lamps
+  const turret = new THREE.Group();
+  turret.position.set(0, 1.29, 0);
+  const rack = ltRack('ltCTail', turret, primary, secondary);
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('ltCTail', root, turret, [rack]) });
 });
 
 // Legion doctrine.
