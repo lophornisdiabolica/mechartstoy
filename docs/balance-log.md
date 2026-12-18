@@ -16,6 +16,13 @@ history, not a baseline.
 
 ---
 
+### 2026-12-18 · Howl PC passes (branch `-4nmxd2-howl`) · PC + cloud · 510 + 135 battles
+
+Question: does Howl hold the band on every ground? PC: `--latin --involving howl --only 1v1 --maps medium,wet,dry,hilly,rugged --niche` (170 battles each, 14 undecided).
+- c3-howl1 (cd5c43d): **37% ±8** (medium 41, wet 57, dry 32, hilly 24, rugged 31), strength 0.91x. Shatterbird trade 4.6 (29% firing); sonic cannon 1.13; loudspeaker trucks fire 2% of the time (trailed 4 behind, range 12).
+- Loudspeakers range 16, damage 6, trail 2; factory sonic cannon weight 1.8 (1.2), loudspeaker 0.9 (1.3); vehicle cap 1.25; sonic cannon 270 hp / 55 damage. Cloud hilly+dry 67 battles: 37% -> **57%**. PC c3-howl2 (985a16c): **58% ±8** (medium 56, wet 69, dry 56, hilly 47, rugged 63).
+- Trimmed halfway: sonic cannon 250 hp / 52 damage, vehicle cap 1.2. PC c3-howl3 (75340d2): **50% ±8** (medium 59, wet 61, dry 36, hilly 42, rugged 54), strength 1.00x. Damage per slot-minute: Shatterbird 696 (trade 4.1), sonic cannon 190 (1.16), loudspeaker 12 (fires 6%). Shipped.
+
 ### 2026-12-16 · Overwatch PC pass, then review changes (branch `-dc541r-overwatch`) · PC + cloud · 352 battles
 
 Question: does Overwatch hold the band on every ground, and does its spotting matter? PC: `--latin --involving overwatch --only 1v1 --maps medium,wet,dry,hilly,rugged --niche` (160 battles, c2-overwatch): **46% ±8** (medium 42, wet 70, dry 29, hilly 42, rugged 48), 10 undecided; damage: Eye 44%, tanks 24%, drones 22%, spotters 0.2%; 45% of drone shots spotted.
