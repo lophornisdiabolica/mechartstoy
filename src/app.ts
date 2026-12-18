@@ -23,6 +23,7 @@ import { MainMenu } from './ui/mainMenu';
 import { SettingsMenu } from './ui/settingsMenu';
 import { actionFor, keyOf } from './ui/keybinds';
 import { Encyclopedia } from './ui/encyclopedia';
+import { ArenaScreen } from './ui/arenaScreen';
 import { PerfOverlay } from './ui/perfOverlay';
 import { Ticker } from './ui/ticker';
 import { HillBar } from './ui/hillBar';
@@ -133,6 +134,8 @@ export class App implements MatchControls {
   readonly menu: MainMenu;
   readonly settingsMenu: SettingsMenu;
   readonly encyclopedia: Encyclopedia;
+  /** The duel arena's setup (Start opens the `?arena=` link). */
+  readonly arenaScreen: ArenaScreen;
   /** Set while a campaign battle is being watched: when it ends, the campaign screen comes back. */
   private campaignBattle: string | null = null;
   /** What the setup screen last had; follow-up battles reuse it with a new seed. */
@@ -165,6 +168,8 @@ export class App implements MatchControls {
   /** The arena, when the link asks for one; null for ordinary battles. */
   private readonly arena: Arena | null = null;
   private readonly arenaBoard = el('div', { id: 'arena', hidden: '' });
+  /** The scoreboard's text, redrawn every frame (its buttons stay put, so clicks land). */
+  private readonly arenaInfo = el('div');
 
   constructor(container: HTMLElement, hud: HTMLElement) {
     this.hud = hud;
@@ -173,7 +178,9 @@ export class App implements MatchControls {
     if (arena) {
       const rest = new URLSearchParams(params);
       for (const k of ['arena', 'gap', 'round', 'seed']) rest.delete(k);
-      this.arena = { duel: parseDuel(arena), set: rest.toString(), gap: Number(params.get('gap')) || 30, round: Math.max(0, Number(params.get('round')) || 0), setup: null, wins: [0, 0, 0], ended: null };
+      // A `+` typed into a link reads back as a space; in the comma form, spaces can only have been `+`.
+      const text = /\svs\s/.test(arena) ? arena : arena.trim().replace(/\s+/g, '+');
+      this.arena = { duel: parseDuel(text), set: rest.toString(), gap: Number(params.get('gap')) || 30, round: Math.max(0, Number(params.get('round')) || 0), setup: null, wins: [0, 0, 0], ended: null };
     }
     this.settings = settingsFromParams(new URLSearchParams(location.search));
     this.stage = new Stage(container);
@@ -200,6 +207,15 @@ export class App implements MatchControls {
         this.frame(at, frameSeconds);
       },
     });
+    if (this.arena) {
+      const actions = el('div', { class: 'actions' });
+      const change = el('button', { type: 'button', title: 'Pick other line-ups' }, 'Change line-up');
+      change.addEventListener('click', () => this.openArenaScreen());
+      const menu = el('button', { type: 'button', title: 'Leave the arena' }, 'Main menu');
+      menu.addEventListener('click', () => (location.href = location.pathname));
+      actions.append(change, menu);
+      this.arenaBoard.append(this.arenaInfo, actions);
+    }
     document.body.append(this.banner, this.skipNote, this.arenaBoard);
     this.photo = new PhotoMode(this.stage, this.loop);
     this.perf = new PerfOverlay(this.stage, this.audio.stats);
@@ -210,6 +226,7 @@ export class App implements MatchControls {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (key === 'escape' && this.photo.active) return this.photo.leave();
       if (key === 'escape' && (this.settingsMenu.visible || this.encyclopedia.visible)) return this.openMenu();
+      if (key === 'escape' && this.arenaScreen.visible) return this.leaveArenaScreen();
       const action = actionFor(key);
       if (action !== 'perf' && action !== 'debug' && action !== 'photo' && action !== 'mute') return;
       if ((e.target instanceof HTMLInputElement && e.target.type !== 'range') || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) return;
@@ -236,7 +253,11 @@ export class App implements MatchControls {
       campaign: () => this.openCampaign(),
       settings: () => this.openOverMenu(this.settingsMenu),
       encyclopedia: () => this.openOverMenu(this.encyclopedia),
+      arena: () => this.openArenaScreen(),
+      // The model viewer is its own page (main.ts picks it from the link).
+      models: () => (location.href = `${location.pathname}?models`),
     });
+    this.arenaScreen = new ArenaScreen(() => this.leaveArenaScreen());
     this.settingsMenu = new SettingsMenu(this.audio, this.stage, () => this.openMenu());
     this.encyclopedia = new Encyclopedia(() => this.openMenu());
     this.campaign = new CampaignScreen({
@@ -271,6 +292,7 @@ export class App implements MatchControls {
     this.menu.hide();
     this.settingsMenu.hide();
     this.encyclopedia.hide();
+    this.arenaScreen.hide();
   }
 
   /** The main menu (ui/mainMenu.ts). */
@@ -314,7 +336,7 @@ export class App implements MatchControls {
 
   /** A menu screen (setup, campaign, main menu, settings, encyclopedia) is up, with the battle behind it only a backdrop. */
   private get menuUp(): boolean {
-    return this.setup.visible || !!this.campaign?.visible || !!this.menu?.visible || !!this.settingsMenu?.visible || !!this.encyclopedia?.visible;
+    return this.setup.visible || !!this.campaign?.visible || !!this.menu?.visible || !!this.settingsMenu?.visible || !!this.encyclopedia?.visible || !!this.arenaScreen?.visible;
   }
 
   /** End this battle now and open the setup screen. */
@@ -421,6 +443,19 @@ export class App implements MatchControls {
     this.battle.controls = null;
   }
 
+  /** The arena's setup screen: over the menu, or (in the arena) filled with the line-up being played. */
+  private openArenaScreen(): void {
+    this.hideScreens();
+    const a = this.arena;
+    this.arenaScreen.show(a ? { duel: a.duel.label, gap: a.gap, hills: a.setup?.game.settings.map.hills ?? 0.4 } : undefined);
+  }
+
+  /** Back from the arena's setup: to the main menu, or in the arena back to the rounds. */
+  private leaveArenaScreen(): void {
+    if (this.arena) this.arenaScreen.hide();
+    else this.openMenu();
+  }
+
   /** Lay out the arena's next round and start it. */
   private arenaRound(): void {
     const a = this.arena!;
@@ -456,7 +491,7 @@ export class App implements MatchControls {
     const groups = a.duel.label.split(/\s+vs\s+|,/).map((g) => g.trim());
     const rounds = a.wins[0] + a.wins[1] + a.wins[2];
     const result = a.ended === null ? `Round ${a.round + 1} · ${clock(now)}` : `Round ${a.round + 1} over at ${clock(a.ended)}: ${st.left[0] > 0 && st.left[1] === 0 ? 'A wins' : st.left[1] > 0 && st.left[0] === 0 ? 'B wins' : 'draw'}`;
-    this.arenaBoard.replaceChildren(
+    this.arenaInfo.replaceChildren(
       el('div', { class: 'title' }, `Arena · ${result}`),
       side(0, groups[0] ?? ''),
       side(1, groups[1] ?? ''),

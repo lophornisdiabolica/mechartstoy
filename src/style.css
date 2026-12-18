@@ -1706,6 +1706,100 @@ body.photo #hillbar { display: none; }
 #arena .tally {
   opacity: 0.75;
 }
+#arena .actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+  pointer-events: auto;
+}
+
+#arena .actions button,
+#arena-setup select,
+#arena-setup input[type='number'] {
+  font: inherit;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+
+#arena .actions button {
+  cursor: pointer;
+}
+
+#arena .actions button:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+#arena-setup select option,
+#arena-setup select optgroup {
+  background: #1b222c;
+  color: #e6edf3;
+}
+
+#arena-setup select optgroup {
+  color: #9fb0c2;
+  font-style: normal;
+}
+
+/* The arena's setup screen (ui/arenaScreen.ts): two line-up columns, then the ground. */
+#arena-setup .columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+#arena-setup .lineup .row {
+  display: grid;
+  grid-template-columns: 1fr auto 56px auto;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+}
+
+#arena-setup .lineup select {
+  min-width: 0;
+}
+
+#arena-setup button.add {
+  margin-top: 4px;
+}
+
+#arena-setup label.slider {
+  display: grid;
+  grid-template-columns: 60px 1fr 50px;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+#arena-setup label.slider .value {
+  text-align: right;
+  color: #8b98a8;
+}
+
+#arena-setup input[type='range'] {
+  width: 100%;
+  accent-color: #e8d27a;
+}
+
+#arena-setup .go {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+#arena-setup button.primary {
+  border-color: #e8d27a;
+  padding: 8px 16px;
+}
+
+@media (max-width: 600px) {
+  #arena-setup .columns {
+    grid-template-columns: 1fr;
+  }
+}
 
 /* Campaign screen (ui/campaignScreen.ts): its own menu, like the setup card but wide enough for the map. */
 #campaign {
@@ -2346,7 +2440,7 @@ body.photo #hillbar { display: none; }
   color: #8b98a8;
 }
 
-/* Main menu: four big buttons. */
+/* Main menu: a column of big buttons. */
 #main-menu .choices {
   display: flex;
   flex-direction: column;

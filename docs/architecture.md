@@ -162,7 +162,7 @@ src/
     renderProfile.ts, upload.ts, dispose.ts   frame timing, GPU uploads, freeing a battle
   audio/     synth.ts (every sound, made in code) · audioWorker.ts · mixer.ts (testable mixing
              logic) · battleAudio.ts (events to sounds) · prefs.ts
-  ui/        mainMenu.ts (the first screen), setupScreen.ts, campaignScreen.ts, settingsMenu.ts,
+  ui/        mainMenu.ts (the first screen), setupScreen.ts, campaignScreen.ts, settingsMenu.ts, arenaScreen.ts (duel arena setup),
              encyclopedia.ts + encyclopediaText.ts (doctrines and units, read from the game data),
              controls.ts, godPanel.ts, ticker.ts, voices.ts, perfOverlay.ts, photoMode.ts, keybinds.ts (rebindable keys),
              modelViewer.ts, readinessDial.ts, settingsUrl.ts (settings <-> link), ...

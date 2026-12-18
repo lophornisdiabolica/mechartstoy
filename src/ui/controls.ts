@@ -23,6 +23,8 @@ import { BattleAudio } from '../audio/battleAudio';
 import { CATEGORIES, defaultAudioPrefs, MIX_MAX } from '../audio/prefs';
 
 const SPEEDS = [0, 1, 2, 4];
+/** The top of the speed slider. Big battles stutter up there, but it's the watcher's call. */
+const MAX_SPEED = 8;
 /** The key for each of SPEEDS (ui/keybinds.ts). */
 const SPEED_KEYS = ['speedPause', 'speed1', 'speed2', 'speed4'] as const;
 /** A press that moves less than this (px) and is shorter than CLICK_MS counts as a click, not a pan. */
@@ -344,8 +346,19 @@ export class Controls {
       SPEEDS.map((v) => ({ label: v === 0 ? '❚❚' : `${v}×`, value: v, title: v === 0 ? `Pause (${keyLabel('pause')})` : `${v}× speed (${keyLabel(SPEED_KEYS[SPEEDS.indexOf(v)])})` })),
       (v) => this.setSpeed(v),
     );
-    section('Speed').append(speed.row);
-    this.sync.push(() => speed.set(this.loop.timeScale));
+    // The slider sets any speed from 0 to MAX_SPEED in 0.1× steps; the buttons (and keys 1-4) are presets.
+    const speedWrap = el('label', { class: 'slider valued', title: `Battle speed, 0 to ${MAX_SPEED}× (pause: ${keyLabel('pause')})` });
+    const speedInput = el('input', { type: 'range', min: '0', max: String(MAX_SPEED), step: '0.1', 'aria-label': 'Battle speed' });
+    const speedValue = el('span', { class: 'value' });
+    speedInput.addEventListener('input', () => this.setSpeed(Math.round(Number(speedInput.value) * 10) / 10));
+    speedWrap.append(el('span', {}, 'Any'), speedInput, speedValue);
+    section('Speed').append(speed.row, speedWrap);
+    this.sync.push(() => {
+      const v = this.loop.timeScale;
+      speed.set(v);
+      speedInput.value = String(v);
+      speedValue.textContent = v === 0 ? 'Paused' : `${v.toFixed(1)}×`;
+    });
 
     // Commanders: each side's picture of the battle and what it means to do (see game/commander).
     const plans = section('Commanders');
