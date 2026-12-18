@@ -956,6 +956,8 @@ export function doctrineUnits(d: DoctrineDef): UnitId[] {
   // And what its own building turns out (the Quartermaster depot's supply trucks).
   const own: BuildingDef | undefined = d.signature ? BUILDING_DEFS[d.signature] : undefined;
   for (const e of own?.production?.table ?? []) out.add(e.unit);
+  // And what its carriers let out that nothing builds (Serum's tigers, from the pen trucks).
+  for (const id of [...out]) for (const q of (UNIT_DEFS[id] as UnitDef).carries?.squad ?? []) out.add(q.unit as UnitId);
   // And the other shape of anything that changes shape (Pivot's planted siege tanks, flying walker-jets).
   for (const id of [...out]) {
     const to = (UNIT_DEFS[id] as UnitDef).modes?.to;

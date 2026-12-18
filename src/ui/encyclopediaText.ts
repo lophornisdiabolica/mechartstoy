@@ -124,6 +124,7 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   gunship: 'A heavy helicopter that hovers over the fight firing rockets, then flies home to rearm.',
   bomber: 'A plane that makes bombing runs straight over its target, then circles back. Can’t stop or hover.',
   jet: 'A fast strike jet that makes gun runs on ground and air targets alike.',
+  drone: 'A small armed drone, let out three at a time by an airship. Quick and fragile, it swarms whatever the airship is fighting.',
   airship: 'Skyline’s super unit: a slow armoured airship that launches drones into the fight.',
   // Tidewater
   amphib: 'An amphibious transport that carries a squad across land or water and drops it off near the enemy.',
