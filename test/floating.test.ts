@@ -16,29 +16,12 @@ import { pieces } from './modelPieces';
 /** Sprite models need a canvas, which tests don't have. */
 const SKIP = new Set(['trooper', 'atTrooper', 'mortar', 'flameTrooper', 'cryoTrooper', 'droneOperator', 'shadeTrooper', 'engineer', 'civilian:0', 'civilian:1', 'civilian:2', 'militia', 'cultist', 'zealot', 'gunner', 'boarder', 'arcTrooper', 'powerSuit', 'spotter', 'breacher', 'mantisTrooper', 'shoulderTrooper']);
 
-/**
- * Models that had loose parts when this test was written, to be fixed (or,
- * where the gap is meant, such as rotor blades, a mirage's shards or a
- * tree's leaves, moved to MEANT). Take a model off once it passes; don't add one.
- */
-const KNOWN = new Set<string>([
-  'airship', 'ark', 'ballista', 'bld:airstrip', 'bld:castrum', 'bld:commsArray', 'bld:crawlerCamp',
-  'bld:cryoPlant', 'bld:depot', 'bld:dropControl', 'bld:dropPod', 'bld:flightTower', 'bld:frostTower',
-  'bld:glasshouse', 'bld:helipad', 'bld:hillBeacon', 'bld:mechForge', 'bld:motorPool', 'bld:relayMast',
-  'bld:scrapyard', 'bld:sensorMast', 'bld:terrace', 'bld:tower', 'bld:toyBox', 'bld:uplinkMast',
-  'bld:warehouse', 'boardingBuggy', 'buggy', 'chariot', 'citadel', 'crawler', 'dreadnought', 'drone',
-  'eclipse', 'fabricator', 'fataMorgana', 'ghostTank', 'glacier', 'graftWalker', 'gunship', 'hackVan',
-  'harpoonTractor', 'harpoonTruck', 'hiveMother', 'juggernaut', 'lodestone', 'marshal', 'outrider',
-  'overmind', 'pilgrimTruck', 'reaver', 'rocketHauler', 'rocketTruck', 'scout', 'tinRobot', 'titan',
-  'toyCannon', 'uplinkTruck', 'warElephant', 'warKite', 'worldTree',
-]);
 /** Models whose parts float apart on purpose. */
 const MEANT = new Set<string>(['rubble']); // scattered debris, drawn at random
 
 describe('models', () => {
   it('have no floating parts, aimed anywhere', () => {
     const problems: string[] = [];
-    const passing: string[] = [];
     for (const key of modelKeys()) {
       if (SKIP.has(key) || MEANT.has(key) || key.startsWith('projectile:')) continue;
       const obj = createModel(key, 0);
@@ -51,9 +34,8 @@ describe('models', () => {
         const parts = pieces(obj);
         if (parts.length > 1 && !loose) loose = `${key} (aim ${aim}): ${parts.slice(1).map((p) => p.slice(0, 2).join(', ')).join(' | ')}`;
       }
-      if (loose && !KNOWN.has(key)) problems.push(loose);
-      if (!loose && KNOWN.has(key)) passing.push(`${key} has no loose parts now: take it off KNOWN`);
+      if (loose) problems.push(loose);
     }
-    expect([...problems, ...passing]).toEqual([]);
+    expect(problems).toEqual([]);
   });
 });

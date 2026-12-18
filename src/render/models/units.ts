@@ -38,6 +38,14 @@ function makeLeg(thigh: number, shin: number, thickness: number, color: number, 
 }
 
 /**
+ * A dark swivel ring under a walker's torso, reaching down into the pelvis,
+ * so the torso turns on something rather than hovering over the hips.
+ */
+function waist(turret: THREE.Object3D, radius: number): void {
+  turret.add(cylinder(radius, radius, 0.3, 10, DARK, 0, -0.07, 0));
+}
+
+/**
  * A walker's rig: the walk cycle, legs swinging in opposite phase with the
  * amplitude easing in with speed, and how it falls when wrecked.
  */
@@ -296,6 +304,7 @@ registerModel('titan', (faction) => {
   body.add(box(1.0, 0.45, 1.3, METAL, 0, 0, 0));
   const turret = new THREE.Group();
   turret.position.y = 0.3;
+  waist(turret, 0.45);
   turret.add(box(1.6, 1.1, 1.6, primary, 0, 0.6, 0));
   turret.add(box(0.5, 0.3, 1.0, GLASS, 0.75, 0.85, 0));
   turret.add(box(1.2, 0.2, 1.7, secondary, -0.15, 1.2, 0));
@@ -363,6 +372,16 @@ registerModel('howitzer', (faction) => {
 });
 
 /** Four (or more) block wheels down each side of a wheeled vehicle. */
+/**
+ * A post from the turret's base up to a barrel's pivot, so a gun on a pintle
+ * or a raised mount stands on something. The barrel turns about the pivot,
+ * which stays inside it, so they touch however it's aimed.
+ */
+function gunPost(turret: THREE.Object3D, pivot: THREE.Object3D, width = 0.07, color = DARK): void {
+  const { x, y, z } = pivot.position;
+  turret.add(box(width, y + 0.06, width, color, x, y / 2 - 0.03, z));
+}
+
 function wheels(xs: number[], gap: number, size: number): THREE.Object3D[] {
   return xs.flatMap((x) => [-1, 1].map((side) => box(size, size, size * 0.45, DARK, x, size / 2, side * gap)));
 }
@@ -414,6 +433,7 @@ registerModel('buggy', (faction) => {
   const turret = new THREE.Group();
   turret.position.set(-0.25, 0.98, 0);
   const gun = barrelPivot('buggy', turret);
+  gunPost(turret, gun, 0.06);
   gun.add(box(0.6, 0.08, 0.08, DARK, 0.25, 0, 0));
   root.add(turret);
   return setRig(root, { turret, ...mounted('buggy', root, turret, [gun]) });
@@ -434,7 +454,7 @@ registerModel('pilgrimTruck', (faction) => {
   for (const z of [-0.36, 0.36]) root.add(box(0.9, 0.2, 0.06, 0x5a4a3a, -0.4, 0.62, z)); // bed sides
   const turret = new THREE.Group();
   turret.position.set(-0.4, 0.98, 0);
-  turret.add(box(0.08, 0.46, 0.08, DARK, 0, -0.2, 0)); // the post
+  turret.add(box(0.08, 0.52, 0.08, DARK, 0, -0.23, 0)); // the post, down to the bed
   const gun = barrelPivot('pilgrimTruck', turret);
   gun.add(box(0.7, 0.08, 0.08, DARK, 0.25, 0, 0));
   gun.add(box(0.05, 0.22, 0.36, METAL, 0.02, 0.02, 0)); // a gun shield cut from a road sign
@@ -448,13 +468,15 @@ registerModel('harpoonTractor', (faction) => {
   const root = new THREE.Group();
   root.add(...wheels([-0.4], 0.42, 0.66));
   root.add(...wheels([0.55], 0.3, 0.36));
+  root.add(box(0.08, 0.08, 0.6, DARK, 0.55, 0.18, 0)); // front axle
+  root.add(box(0.06, 0.32, 0.06, DARK, 0.55, 0.31, 0)); // and its strut up to the bonnet
   root.add(box(1.1, 0.34, 0.46, primary, 0.2, 0.62, 0)); // bonnet
   root.add(box(0.42, 0.5, 0.56, RUST, -0.35, 0.79, 0)); // the seat's housing
   root.add(box(0.36, 0.06, 0.6, secondary, -0.35, 1.07, 0)); // a tin roof over it
   root.add(box(0.06, 0.44, 0.06, DARK, 0.55, 0.99, 0.14)); // exhaust stack
   const turret = new THREE.Group();
   turret.position.set(0.3, 0.92, 0);
-  turret.add(box(0.24, 0.16, 0.24, DARK, 0, 0.0, 0));
+  turret.add(box(0.24, 0.26, 0.24, DARK, 0, -0.05, 0));
   const gun = barrelPivot('harpoonTractor', turret);
   gun.add(box(0.8, 0.1, 0.1, DARK, 0.3, 0, 0));
   gun.add(box(0.28, 0.06, 0.06, 0xd8cfb8, 0.84, 0, 0)); // the harpoon, loaded
@@ -471,7 +493,7 @@ registerModel('rocketTruck', (faction) => {
   root.add(box(0.06, 0.26, 0.62, GLASS, 1.01, 1.02, 0));
   const turret = new THREE.Group();
   turret.position.set(-0.4, 0.62, 0);
-  turret.add(box(0.5, 0.2, 0.5, primary, 0, 0.1, 0));
+  turret.add(box(0.5, 0.3, 0.5, primary, 0, 0.15, 0));
   // The rack tilts up for lobbed rockets.
   const rack = barrelPivot('rocketTruck', turret);
   rack.add(box(1.2, 0.45, 0.8, secondary));
@@ -873,11 +895,13 @@ function rotors(parts: { group: THREE.Group; spin: number }[]) {
 }
 
 /** A two-blade rotor on a mast, as a group to spin. */
-function rotor(span: number, y: number, x = 0): THREE.Group {
+/** Rotor blades on a hub, with a mast `mast` long down into the cabin roof. */
+function rotor(span: number, y: number, x = 0, mast = 0.16): THREE.Group {
   const g = new THREE.Group();
   g.position.set(x, y, 0);
   g.add(box(span, 0.03, 0.12, DARK, 0, 0, 0));
   g.add(box(0.12, 0.04, span, DARK, 0, 0, 0));
+  g.add(box(0.1, mast + 0.04, 0.1, DARK, 0, 0.02 - mast / 2, 0));
   return g;
 }
 
@@ -889,7 +913,10 @@ registerModel('scout', (faction) => {
   root.add(box(0.3, 0.25, 0.42, GLASS, 0.6, 0.27, 0));
   root.add(box(1.1, 0.12, 0.12, primary, -0.85, 0.32, 0)); // tail boom
   root.add(box(0.12, 0.35, 0.05, secondary, -1.35, 0.45, 0)); // fin
-  for (const side of [-1, 1]) root.add(box(0.8, 0.05, 0.05, DARK, 0.1, 0, side * 0.3)); // skids
+  for (const side of [-1, 1]) {
+    root.add(box(0.8, 0.05, 0.05, DARK, 0.1, 0, side * 0.3)); // skids
+    for (const x of [-0.15, 0.35]) root.add(box(0.04, 0.1, 0.06, DARK, x, 0.05, side * 0.27)); // and their struts
+  }
   const blades = rotor(1.8, 0.55, 0.05);
   root.add(blades);
   const turret = new THREE.Group();
@@ -964,7 +991,11 @@ registerModel('drone', (faction) => {
   root.add(box(0.45, 0.16, 0.45, primary, 0, 0.15, 0));
   const parts: { group: THREE.Group; spin: number }[] = [];
   for (const [x, z] of [[0.35, 0.35], [0.35, -0.35], [-0.35, 0.35], [-0.35, -0.35]]) {
-    root.add(box(0.3, 0.04, 0.06, DARK, x / 2, 0.18, z / 2));
+    // Arms from inside the body out to the motors, not crossing one another.
+    const arm = box(0.4, 0.04, 0.06, DARK, x * 0.6, 0.18, z * 0.6);
+    arm.rotation.y = -Math.atan2(z, x);
+    root.add(arm);
+    root.add(box(0.08, 0.08, 0.08, DARK, x, 0.18, z)); // the motor under each rotor
     const g = new THREE.Group();
     g.position.set(x, 0.22, z);
     g.add(box(0.4, 0.02, 0.06, DARK, 0, 0, 0));
@@ -1019,6 +1050,7 @@ registerModel('airship', (faction) => {
     const g = new THREE.Group();
     g.position.set(-1.25, 0.9, side * 1.0);
     g.add(box(0.03, 0.6, 0.08, DARK, 0, 0, 0));
+    g.add(box(0.1, 0.06, 0.06, DARK, 0.04, 0, 0)); // the shaft into the engine pod
     root.add(g);
     return g;
   });
@@ -1269,6 +1301,7 @@ registerModel('juggernaut', (faction) => {
   body.add(box(1.4, 0.55, 1.7, METAL, 0, 0, 0));
   const turret = new THREE.Group();
   turret.position.y = 0.35;
+  waist(turret, 0.6);
   turret.add(box(2.2, 1.3, 2.0, primary, 0, 0.65, 0));
   turret.add(box(0.35, 0.35, 1.2, GLASS, 1.0, 0.95, 0));
   turret.add(box(1.8, 0.3, 2.1, secondary, -0.2, 1.45, 0));
@@ -1389,7 +1422,7 @@ registerModel('dreadnought', (faction) => {
   const gun = (x: number) => {
     const t = new THREE.Group();
     t.position.set(x, 0.5, 0);
-    t.add(box(0.75, 0.32, 0.7, secondary, 0, 0.16, 0));
+    t.add(box(0.75, 0.36, 0.7, secondary, 0, 0.14, 0));
     const barrels = barrelPivot('dreadnought', t);
     for (const side of [-1, 1]) barrels.add(box(1.0, 0.09, 0.09, DARK, 0.45, 0, side * 0.16));
     hull.add(t);
@@ -1577,6 +1610,7 @@ registerModel('citadel', (faction) => {
   body.add(box(1.3, 0.5, 1.6, METAL, 0, 0, 0));
   const turret = new THREE.Group();
   turret.position.y = 0.3;
+  waist(turret, 0.55);
   turret.add(cylinder(1.05, 1.1, 1.25, 8, primary, 0, 0.62, 0));
   turret.add(cylinder(0.75, 1.05, 0.3, 8, secondary, 0, 1.4, 0)); // cap
   const orb = glowBox(0.4, 0.35, 0.4, EMITTER);
@@ -2274,7 +2308,7 @@ registerModel('harpoonTruck', (faction) => {
   root.add(box(2.4, 0.32, 1.1, METAL, 0, 0.55, 0)); // chassis
   root.add(box(0.75, 0.66, 1.06, primary, 0.8, 1.04, 0)); // armoured cab
   root.add(box(0.06, 0.12, 0.8, GLASS, 1.18, 1.2, 0)); // vision slit
-  root.add(box(0.14, 0.42, 1.14, DARK, 1.3, 0.62, 0)); // ram
+  root.add(box(0.14, 0.42, 1.14, DARK, 1.25, 0.62, 0)); // ram
   for (const z of [-0.57, 0.57]) {
     root.add(box(1.4, 0.3, 0.06, secondary, -0.35, 0.82, z)); // side plates
     root.add(box(0.14, 0.55, 0.14, DARK, -1.08, 0.42, z * 1.12)); // stabiliser legs
@@ -2343,7 +2377,7 @@ registerModel('boardingBuggy', (faction) => {
   root.add(ladder);
   const turret = new THREE.Group();
   turret.position.set(-0.52, 0.86, 0);
-  turret.add(box(0.07, 0.3, 0.07, DARK, 0, -0.1, 0)); // the post
+  turret.add(box(0.07, 0.36, 0.07, DARK, 0, -0.13, 0)); // the post
   const gun = barrelPivot('boardingBuggy', turret);
   gun.add(box(0.5, 0.08, 0.08, DARK, 0.2, 0, 0));
   root.add(turret);
@@ -2539,6 +2573,7 @@ registerModel('rocketHauler', (faction) => {
   const turret = new THREE.Group();
   turret.position.set(-0.55, 0.95, 0);
   turret.add(box(0.6, 0.22, 0.6, primary, 0, 0.11, 0));
+  turret.add(box(0.34, 0.3, 0.34, DARK, 0, -0.12, 0)); // the slewing pedestal, down to the chassis
   const rack = barrelPivot('rocketHauler', turret);
   rack.add(box(1.6, 0.5, 0.86, secondary)); // the rocket box
   for (const y of [-0.12, 0.12]) for (const z of [-0.3, -0.1, 0.1, 0.3]) rack.add(box(0.06, 0.16, 0.16, DARK, 0.8, y, z)); // tube mouths
@@ -2553,7 +2588,7 @@ registerModel('marshal', (faction) => {
   root.add(...tracks(3.8, 0.6, 0.7, 1.05));
   root.add(box(3.6, 0.75, 1.9, primary, 0, 1.0, 0));
   root.add(box(0.6, 0.35, 1.96, secondary, 1.55, 0.82, 0)); // glacis
-  for (const z of [-1.08, 1.08]) root.add(box(1.6, 0.4, 0.16, CRATE, -0.6, 1.1, z)); // shell racks
+  for (const z of [-1.02, 1.02]) root.add(box(1.6, 0.4, 0.16, CRATE, -0.6, 1.1, z)); // shell racks
   const turret = new THREE.Group();
   turret.position.set(-0.2, 1.4, 0);
   turret.add(box(1.9, 0.75, 1.6, primary, 0, 0.37, 0));
@@ -2755,6 +2790,7 @@ registerModel('glacier', (faction) => {
   body.add(box(1.4, 0.55, 1.7, METAL, 0, 0, 0));
   const turret = new THREE.Group();
   turret.position.y = 0.35;
+  waist(turret, 0.6);
   turret.add(box(1.9, 1.2, 1.9, primary, 0.1, 0.6, 0));
   turret.add(cylinder(0.65, 0.65, 2.3, 10, ICE, -0.8, 1.4, 0).rotateX(Math.PI / 2)); // coolant tank
   for (const z of [-0.8, 0, 0.8]) turret.add(cylinder(0.68, 0.68, 0.12, 10, METAL, -0.8, 1.4, z).rotateX(Math.PI / 2));
@@ -3181,7 +3217,7 @@ registerModel('reaver', (faction) => {
   turret.add(arm);
   root.add(turret);
   const mg = ownMount(root, 'reaver#mg', (t) => {
-    t.add(box(0.26, 0.13, 0.2, DARK, 0.08, 0.035, 0));
+    t.add(box(0.26, 0.2, 0.2, DARK, 0.08, 0.0, 0));
     t.add(box(0.4, 0.06, 0.06, DARK, 0.3, 0.1, 0));
   });
   return setRig(root, {
@@ -3283,6 +3319,7 @@ registerModel('hackVan', (faction) => {
   turret.add(pin);
   const dish = barrelPivot('hackVan', turret);
   dish.add(cylinder(0.42, 0.08, 0.16, 10, secondary, 0.12, 0, 0).rotateZ(-Math.PI / 2));
+  dish.add(box(0.2, 0.03, 0.03, DARK, 0.22, 0, 0)); // the strut out to its glowing feed
   const core = glowBox(0.12, 0.12, 0.12, SIGNAL);
   core.position.set(0.3, 0, 0);
   dish.add(core);
@@ -3352,6 +3389,7 @@ registerModel('overmind', (faction) => {
   body.add(box(1.2, 0.5, 1.4, METAL, 0, 0, 0));
   const turret = new THREE.Group();
   turret.position.y = 0.3;
+  waist(turret, 0.5);
   turret.add(box(1.4, 1.1, 1.5, primary, 0.2, 0.55, 0));
   turret.add(box(0.08, 0.22, 1.0, GLASS, 0.91, 0.8, 0));
   turret.add(box(1.1, 1.9, 1.6, secondary, -0.9, 0.95, 0)); // server rack
@@ -3433,7 +3471,7 @@ registerModel('ghostTank', (faction) => {
   root.add(glacis);
   const turret = new THREE.Group();
   turret.position.set(-0.1, 0.8, 0);
-  turret.add(box(0.95, 0.3, 0.8, primary, 0, 0.15, 0));
+  turret.add(box(0.95, 0.38, 0.8, primary, 0, 0.11, 0));
   turret.add(box(0.5, 0.1, 0.6, secondary, -0.2, 0.35, 0));
   const gun = barrelPivot('ghostTank', turret);
   gun.add(box(1.3, 0.11, 0.11, DARK, 0.65, 0, 0));
@@ -3454,6 +3492,7 @@ registerModel('eclipse', (faction) => {
   body.add(hips);
   const turret = new THREE.Group();
   turret.position.y = 0.3;
+  waist(turret, 0.5);
   const wedge = cylinder(1.35, 1.35, 1.1, 3, primary, -0.1, 0.55, 0);
   wedge.rotation.y = Math.PI / 2;
   turret.add(wedge);
@@ -3514,10 +3553,10 @@ registerModel('uplinkTruck', (faction) => {
   root.add(...tracks(2.0, 0.34, 0.36, 0.5));
   root.add(box(0.7, 0.55, 0.95, primary, 0.6, 0.72, 0)); // cab
   root.add(box(0.2, 0.22, 0.9, GLASS, 0.96, 0.82, 0));
-  root.add(box(1.2, 0.2, 1.0, METAL, -0.35, 0.5, 0)); // bed
+  root.add(box(1.2, 0.26, 1.0, METAL, -0.35, 0.47, 0)); // bed, down on the tracks
   const turret = new THREE.Group();
   turret.position.set(-0.55, 0.75, 0);
-  turret.add(box(0.5, 0.2, 0.5, secondary, 0, 0.1, 0));
+  turret.add(box(0.5, 0.36, 0.5, secondary, 0, 0.02, 0));
   turret.add(box(0.14, 1.6, 0.14, METAL, 0, 0.95, 0)); // mast
   turret.add(box(0.04, 1.3, 0.3, primary, -0.09, 0.9, 0)); // fin down the mast
   const laser = barrelPivot('uplinkTruck', turret);
@@ -3631,7 +3670,7 @@ registerModel('fabricator', (faction) => {
   }
   const turret = new THREE.Group();
   turret.position.set(0.3, 1.0, 0);
-  turret.add(box(0.5, 0.3, 0.5, METAL, 0, 0.1, 0));
+  turret.add(box(0.5, 0.42, 0.5, METAL, 0, 0.04, 0));
   const arm = new THREE.Group();
   arm.position.set(0.2, 0.15, 0);
   arm.add(box(1.1, 0.12, 0.12, METAL, 0.55, 0, 0));
@@ -3714,6 +3753,7 @@ registerModel('hiveMother', (faction) => {
   body.position.y = 2.6 * k;
   root.add(body);
   body.add(b(2.2, 1.0, 2.0, primary, 0.4, 0, 0)); // thorax
+  body.add(b(2.3, 0.3, 2.8, CHITIN, 0.65, -0.2, 0)); // the plate under it that the front legs grow from
   body.add(b(2.6, 1.6, 2.4, CHITIN, -1.6, 0.4, 0)); // abdomen
   body.add(b(2.0, 0.2, 2.5, secondary, -1.6, 1.25, 0));
   for (const [x, z] of [[-1.0, 0.7], [-2.1, -0.6], [-1.5, 0], [-2.3, 0.8], [-0.9, -0.8]]) {
@@ -3744,8 +3784,8 @@ registerModel('crawler', (faction) => {
   root.add(box(2.6, 1.3, 2.6, primary, -0.6, 1.95, 0)); // the factory hall
   root.add(box(2.7, 0.14, 2.7, secondary, -0.6, 2.65, 0));
   root.add(box(0.06, 0.9, 1.4, DARK, -1.93, 1.75, 0)); // its doors at the back
-  root.add(box(3.4, 0.14, 0.14, METAL, -0.4, 2.85, 0.9)); // the crane, folded along the roof
-  root.add(box(0.1, 0.5, 0.1, METAL, 1.2, 2.6, 0.9));
+  root.add(box(3.4, 0.14, 0.14, METAL, -0.4, 2.79, 0.9)); // the crane, folded along the roof
+  root.add(box(0.1, 0.75, 0.1, METAL, 1.2, 2.45, 0.9));
   root.add(box(1.1, 0.8, 2.4, primary, 1.45, 1.7, 0)); // cab
   root.add(box(0.06, 0.3, 1.8, GLASS, 2.01, 1.85, 0));
   const turret = new THREE.Group();
@@ -3768,7 +3808,7 @@ registerModel('outrider', (faction) => {
   root.add(box(0.11, 0.11, 0.13, 0xd9b38c, 0.06, 1.045, 0.01));
   const turret = new THREE.Group();
   turret.position.set(-0.25, 0.8, 0);
-  turret.add(box(0.17, 0.33, 0.21, DARK, 0, -0.005, 0)); // the gunner
+  turret.add(box(0.17, 0.4, 0.21, DARK, 0, -0.04, 0)); // the gunner
   const gun = barrelPivot('outrider', turret);
   gun.add(box(0.5, 0.06, 0.06, DARK, 0.2, 0, 0));
   root.add(turret);
@@ -3792,7 +3832,7 @@ registerModel('ark', (faction) => {
   root.add(box(0.12, 1.2, 0.12, METAL, -2.2, 4.4, 0)); // mast
   const turret = new THREE.Group();
   turret.position.set(0.9, 2.1, 0);
-  turret.add(box(1.6, 0.7, 1.5, primary, 0, 0.35, 0));
+  turret.add(box(1.6, 0.85, 1.5, primary, 0, 0.29, 0));
   turret.add(box(0.8, 0.12, 1.2, secondary, -0.3, 0.76, 0));
   const barrels = barrelPivot('ark', turret);
   for (const side of [-1, 1]) barrels.add(box(1.8, 0.18, 0.18, DARK, 0.9, 0, side * 0.35));
@@ -3872,7 +3912,7 @@ registerModel('ballista', (faction) => {
   root.add(box(0.5, 0.1, 0.84, primary, -0.45, 0.54, 0));
   const turret = new THREE.Group();
   turret.position.set(0.1, 0.55, 0);
-  turret.add(box(0.14, 0.24, 0.14, WOOD, 0, 0.12, 0));
+  turret.add(box(0.14, 0.4, 0.14, WOOD, 0, 0.12, 0));
   const bow = barrelPivot('ballista', turret);
   bow.add(box(0.9, 0.08, 0.08, WOOD, 0.2, 0, 0));
   bow.add(box(0.06, 0.06, 0.9, WOOD, 0.5, 0, 0)); // the arms
@@ -3901,8 +3941,9 @@ registerModel('chariot', (faction) => {
   const { primary } = factionColors(faction);
   const root = new THREE.Group();
   for (const side of [-1, 1]) root.add(box(0.5, 0.5, 0.06, WOOD, -0.25, 0.25, side * 0.36)); // wheels
-  root.add(box(0.5, 0.36, 0.6, primary, -0.25, 0.56, 0)); // the car
+  root.add(box(0.5, 0.36, 0.66, primary, -0.25, 0.56, 0)); // the car, on the wheels' hubs
   root.add(box(0.8, 0.05, 0.05, WOOD, 0.4, 0.5, 0)); // pole
+  root.add(box(0.06, 0.16, 0.54, WOOD, 0.78, 0.56, 0)); // the yoke across the horses
   for (const side of [-1, 1]) {
     root.add(box(0.6, 0.3, 0.18, 0x6a4a30, 0.75, 0.75, side * 0.16)); // horse
     root.add(box(0.2, 0.22, 0.12, 0x6a4a30, 1.1, 0.95, side * 0.16));
@@ -3913,6 +3954,7 @@ registerModel('chariot', (faction) => {
   turret.add(box(0.16, 0.36, 0.2, SKIN, 0, 0.12, 0)); // archer
   const bow = barrelPivot('chariot', turret);
   bow.add(box(0.05, 0.05, 0.34, WOOD, 0.14, 0, 0));
+  bow.add(box(0.14, 0.04, 0.04, SKIN, 0.06, 0, 0)); // the archer's arm, holding it out
   root.add(turret);
   return setRig(root, { turret, ...mounted('chariot', root, turret, [bow]) });
 });
@@ -3963,7 +4005,7 @@ registerModel('warElephant', (faction) => {
   }));
   const bows = ownMount(root, 'warElephant#bows', (t) => {
     t.add(box(0.16, 0.3, 0.2, SKIN, 0, 0.0, 0));
-    t.add(box(0.05, 0.05, 0.34, WOOD, 0.14, 0.1, 0));
+    t.add(box(0.05, 0.05, 0.34, WOOD, 0.1, 0.1, 0));
   });
   body.add(bows.turret);
   bows.turret.position.y -= body.position.y;
@@ -4025,12 +4067,14 @@ registerModel('warKite', (faction) => {
   root.add(box(0.06, 0.06, 1.0, WOOD, 0.4, 0.7, 0)); // spars
   root.add(box(0.06, 0.06, 1.0, WOOD, -0.4, 0.7, 0));
   root.add(box(1.2, 0.04, 0.04, secondary, -0.9, 0.7, 0)); // tail
-  root.add(box(0.02, 0.5, 0.02, 0x3a2f2a, 0, 0.25, 0)); // the sling line
+  root.add(box(0.8, 0.05, 0.05, WOOD, 0, 0.7, 0)); // the cross spar the line hangs from
+  root.add(box(0.02, 0.72, 0.02, 0x3a2f2a, 0, 0.34, 0)); // the sling line
   const turret = new THREE.Group();
   turret.position.set(0, 0, 0);
   turret.add(box(0.14, 0.24, 0.16, SKIN, 0, -0.05, 0)); // the archer
   const bow = barrelPivot('warKite', turret);
   bow.add(box(0.05, 0.05, 0.3, WOOD, 0.12, 0, 0));
+  bow.add(box(0.1, 0.03, 0.03, SKIN, 0.05, 0, 0)); // the archer's arm
   root.add(turret);
   return setRig(root, { turret, ...mounted('warKite', root, turret, [bow]) });
 });
@@ -4110,6 +4154,7 @@ registerModel('toyCannon', (faction) => {
     wheel.rotation.x = Math.PI / 2;
     root.add(wheel);
   }
+  root.add(box(0.1, 0.12, 0.84, 0x2a2a2a, 0, 0.4, 0)); // axle
   root.add(box(1.2, 0.12, 0.3, primary, -0.3, 0.3, 0)); // trail
   const turret = new THREE.Group();
   turret.position.set(0, 0.55, 0);
@@ -4136,6 +4181,7 @@ registerModel('tinRobot', (faction) => {
   const turret = new THREE.Group();
   turret.position.set(0, 0.85, 0);
   turret.add(box(0.5, 0.42, 0.5, TIN, 0, 0.21, 0));
+  turret.add(box(0.22, 0.12, 0.22, 0x2a2a2a, 0, -0.03, 0)); // neck
   turret.add(box(0.04, 0.3, 0.04, TIN, 0, 0.57, 0)); // antenna
   const eyes = barrelPivot('tinRobot', turret);
   for (const side of [-1, 1]) {
@@ -4260,6 +4306,7 @@ registerModel('fataMorgana', (faction) => {
   const turret = new THREE.Group();
   turret.add(box(1.4, 1.0, 1.6, primary, 0, 0.5, 0));
   turret.add(box(1.0, 0.16, 1.2, secondary, 0, 1.08, 0));
+  turret.add(cylinder(0.82, 0.82, 0.08, 6, METAL, 0, 1.2, 0)); // the plate the mirrors stand on
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
     const mirror = box(0.06, 0.8, 0.5, PRISM, Math.cos(a) * 0.75, 1.6, Math.sin(a) * 0.75);
@@ -4367,6 +4414,7 @@ registerModel('graftWalker', (faction) => {
     return arm;
   });
   body.add(turret);
+  body.add(box(0.5, 0.2, 0.8, DARK, 0, 0.02, 0)); // pelvis
   const legs = [-1, 1].map((side) => {
     const leg = makeLeg(0.6, 0.6, 0.26, METAL, DARK);
     leg.hip.position.set(0, 0, side * 0.28);
@@ -4404,13 +4452,14 @@ registerModel('worldTree', (faction) => {
   for (const y of [1.4, 2.1]) turret.add(box(1.64, 0.12, 1.64, DARK, 0, y, 0)); // ribs
   // The canopy: tilted leaf-panels round a mast, in the side's colours, not a tree's crown.
   turret.add(box(0.3, 1.2, 0.3, METAL, 0, 3.1, 0));
+  turret.add(box(0.7, 0.16, 0.7, METAL, 0, 3.4, 0)); // the hub the panels hang from
   for (const [x, z, c] of [[1.0, 0, secondary], [-1.0, 0, secondary], [0, 1.0, primary], [0, -1.0, primary]] as const) {
     const panel = box(1.5, 0.12, 1.1, c, x, 3.4, z);
     panel.rotation.set(z * 0.25, 0, -x * 0.25);
     turret.add(panel);
   }
-  for (const [x, z] of [[1.0, 1.0], [-1.1, 0.6], [0.4, -1.2]]) {
-    const pod = glowBox(0.3, 0.4, 0.3, SAC);
+  for (const [x, z] of [[0.9, 0.5], [-0.5, 0.9], [0.3, -0.9]]) {
+    const pod = glowBox(0.3, 0.4, 0.3, SAC); // half grown into the trunk
     pod.position.set(x, 2.3, z);
     turret.add(pod);
   }
@@ -4488,7 +4537,7 @@ registerModel('lodestone', (faction) => {
   turret.add(box(1.52, 0.2, 2.02, secondary, 0, 1.4, 0));
   turret.add(box(0.7, 0.5, 0.7, METAL, 0.2, 1.85, 0));
   const magnet = barrelPivot('lodestone', turret);
-  magnet.add(box(1.2, 0.3, 0.3, METAL, 0.6, 0, 0));
+  magnet.add(box(1.4, 0.3, 0.3, METAL, 0.55, 0, 0));
   magnet.add(box(0.3, 0.32, 1.3, MAGNET, 1.35, 0, 0));
   for (const side of [-1, 1]) magnet.add(box(0.7, 0.28, 0.3, MAGNET, 1.85, 0, side * 0.45));
   body.add(turret);
@@ -4500,6 +4549,7 @@ registerModel('lodestone', (faction) => {
   });
   const coils = ownMount(root, 'lodestone#coils', (t) => {
     t.add(box(0.4, 0.3, 0.4, DARK, 0, 0, 0));
+    t.add(box(0.14, 0.45, 0.14, DARK, 0, -0.3, 0)); // its post, down into the hull
     for (const side of [-1, 1]) t.add(box(0.9, 0.1, 0.1, 0xb07a3a, 0.5, 0, side * 0.12));
   });
   turret.add(coils.turret);
