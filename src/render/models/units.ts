@@ -38,14 +38,6 @@ function makeLeg(thigh: number, shin: number, thickness: number, color: number, 
 }
 
 /**
- * A dark swivel ring under a walker's torso, reaching down into the pelvis,
- * so the torso turns on something rather than hovering over the hips.
- */
-function waist(turret: THREE.Object3D, radius: number): void {
-  turret.add(cylinder(radius, radius, 0.3, 10, DARK, 0, -0.07, 0));
-}
-
-/**
  * A walker's rig: the walk cycle, legs swinging in opposite phase with the
  * amplitude easing in with speed, and how it falls when wrecked.
  */
@@ -301,10 +293,9 @@ registerModel('titan', (faction) => {
   root.add(body);
 
   // Pelvis stays with the legs; the torso twists to aim.
-  body.add(box(1.0, 0.45, 1.3, METAL, 0, 0, 0));
+  body.add(box(1.0, 0.6, 1.3, METAL, 0, 0.075, 0)); // up into the torso, so it turns on the pelvis
   const turret = new THREE.Group();
   turret.position.y = 0.3;
-  waist(turret, 0.45);
   turret.add(box(1.6, 1.1, 1.6, primary, 0, 0.6, 0));
   turret.add(box(0.5, 0.3, 1.0, GLASS, 0.75, 0.85, 0));
   turret.add(box(1.2, 0.2, 1.7, secondary, -0.15, 1.2, 0));
@@ -1298,10 +1289,9 @@ registerModel('juggernaut', (faction) => {
   body.position.y = 3.63;
   root.add(body);
   const sized = sizeBody('juggernaut', body);
-  body.add(box(1.4, 0.55, 1.7, METAL, 0, 0, 0));
+  body.add(box(1.4, 0.65, 1.7, METAL, 0, 0.05, 0)); // pelvis, up into the torso
   const turret = new THREE.Group();
   turret.position.y = 0.35;
-  waist(turret, 0.6);
   turret.add(box(2.2, 1.3, 2.0, primary, 0, 0.65, 0));
   turret.add(box(0.35, 0.35, 1.2, GLASS, 1.0, 0.95, 0));
   turret.add(box(1.8, 0.3, 2.1, secondary, -0.2, 1.45, 0));
@@ -1607,10 +1597,9 @@ registerModel('citadel', (faction) => {
   body.position.y = 2.8;
   root.add(body);
   const sized = sizeBody('citadel', body);
-  body.add(box(1.3, 0.5, 1.6, METAL, 0, 0, 0));
+  body.add(box(1.3, 0.57, 1.6, METAL, 0, 0.035, 0)); // pelvis, up into the torso
   const turret = new THREE.Group();
   turret.position.y = 0.3;
-  waist(turret, 0.55);
   turret.add(cylinder(1.05, 1.1, 1.25, 8, primary, 0, 0.62, 0));
   turret.add(cylinder(0.75, 1.05, 0.3, 8, secondary, 0, 1.4, 0)); // cap
   const orb = glowBox(0.4, 0.35, 0.4, EMITTER);
@@ -2787,10 +2776,9 @@ registerModel('glacier', (faction) => {
   body.position.y = 2.9;
   root.add(body);
   const sized = sizeBody('glacier', body);
-  body.add(box(1.4, 0.55, 1.7, METAL, 0, 0, 0));
+  body.add(box(1.4, 0.65, 1.7, METAL, 0, 0.05, 0)); // pelvis, up into the torso
   const turret = new THREE.Group();
   turret.position.y = 0.35;
-  waist(turret, 0.6);
   turret.add(box(1.9, 1.2, 1.9, primary, 0.1, 0.6, 0));
   turret.add(cylinder(0.65, 0.65, 2.3, 10, ICE, -0.8, 1.4, 0).rotateX(Math.PI / 2)); // coolant tank
   for (const z of [-0.8, 0, 0.8]) turret.add(cylinder(0.68, 0.68, 0.12, 10, METAL, -0.8, 1.4, z).rotateX(Math.PI / 2));
@@ -3386,10 +3374,9 @@ registerModel('overmind', (faction) => {
   const body = new THREE.Group();
   body.position.y = 2.8;
   root.add(body);
-  body.add(box(1.2, 0.5, 1.4, METAL, 0, 0, 0));
+  body.add(box(1.2, 0.57, 1.4, METAL, 0, 0.035, 0)); // pelvis, up into the torso
   const turret = new THREE.Group();
   turret.position.y = 0.3;
-  waist(turret, 0.5);
   turret.add(box(1.4, 1.1, 1.5, primary, 0.2, 0.55, 0));
   turret.add(box(0.08, 0.22, 1.0, GLASS, 0.91, 0.8, 0));
   turret.add(box(1.1, 1.9, 1.6, secondary, -0.9, 0.95, 0)); // server rack
@@ -3487,12 +3474,11 @@ registerModel('eclipse', (faction) => {
   const body = new THREE.Group();
   body.position.y = 2.8;
   root.add(body);
-  const hips = cylinder(0.85, 0.85, 0.5, 3, METAL, -0.05, 0, 0);
+  const hips = cylinder(0.85, 0.85, 0.57, 3, METAL, -0.05, 0.035, 0); // up into the torso
   hips.rotation.y = Math.PI / 2; // a corner forward
   body.add(hips);
   const turret = new THREE.Group();
   turret.position.y = 0.3;
-  waist(turret, 0.5);
   const wedge = cylinder(1.35, 1.35, 1.1, 3, primary, -0.1, 0.55, 0);
   wedge.rotation.y = Math.PI / 2;
   turret.add(wedge);

@@ -8,7 +8,9 @@ import { pieces } from './modelPieces';
 
 /*
  * No floating parts (docs/conventions.md, "Adding a model"): every part of
- * a model touches the rest, with its turret and guns turned any way. It
+ * a model touches the rest, with its turret and guns turned any way. A
+ * building's parts may instead stand on the ground, or on something that
+ * does: a flagpole or a fuel drum beside it needn't touch the building. It
  * goes by bounding boxes, so it can miss a gap beside a turned part, but it
  * never flags parts that do touch.
  */
@@ -31,7 +33,7 @@ describe('models', () => {
         if (rig?.turret) rig.turret.rotation.y = aim;
         for (const b of rig?.barrels ?? []) b.rotation.z = elev;
         for (const m of rig?.mounts ?? []) if (m.turret) m.turret.rotation.y = -aim;
-        const parts = pieces(obj);
+        const parts = pieces(obj, key.startsWith('bld:'));
         if (parts.length > 1 && !loose) loose = `${key} (aim ${aim}): ${parts.slice(1).map((p) => p.slice(0, 2).join(', ')).join(' | ')}`;
       }
       if (loose) problems.push(loose);

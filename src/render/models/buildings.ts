@@ -316,7 +316,6 @@ registerModel('bld:airstrip', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const g = new THREE.Group();
   g.add(box(5.6, 0.18, 2.0, 0x6f6c66, 0, 0.09, 0.9));
-  g.add(box(5.6, 0.1, 1.9, CONCRETE, 0, 0.05, -1.05)); // the apron the hangar and windsock stand on
   for (const x of [-2, -0.7, 0.6, 1.9]) g.add(box(0.7, 0.04, 0.14, 0xe8e4da, x, 0.2, 0.9));
   g.add(box(2.2, 1.1, 1.6, METAL, -1.2, 0.55, -1.1));
   // The roof is a touch shorter than the hangar so its end caps don't sit flush with the end walls.
@@ -456,11 +455,10 @@ registerModel('bld:helipad', (faction) => {
     }
   }
   // Fuel drums and a crate of rounds by the edge.
-  g.add(box(0.8, 0.06, 2.0, METAL, -2.05, 0.03, -0.05)); // the pallet they sit on, against the pad
   for (const z of [-0.6, -0.1]) g.add(cylinder(0.22, 0.22, 0.5, 8, primary, -2.05, 0.25, z));
   g.add(box(0.6, 0.4, 0.5, WALLS[1], -2.05, 0.2, 0.6));
-  g.add(box(0.07, 1.6, 0.07, DARK, 1.68, 0.8, -1.68)); // windsock, on the pad's corner
-  g.add(box(0.4, 0.14, 0.14, primary, 1.88, 1.55, -1.68));
+  g.add(box(0.07, 1.6, 0.07, DARK, 1.95, 0.8, -1.95));
+  g.add(box(0.4, 0.14, 0.14, primary, 2.15, 1.55, -1.95));
   return setRig(g, {
     animate: ({ dt }) => {
       g.userData.t = (g.userData.t ?? Math.random() * 2) + dt;
@@ -1515,7 +1513,6 @@ registerModel('bld:crawlerYard', (faction) => {
 registerModel('bld:crawlerCamp', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const g = new THREE.Group();
-  g.add(cylinder(3.75, 3.75, 0.1, 16, 0x6a6050, 0, 0.05, 0)); // the trampled ground the camp is pitched on
   g.add(box(4.0, 0.6, 2.8, 0x707070, 0, 0.75, 0)); // chassis, lowered
   for (const x of [-1.7, 1.7]) for (const z of [-1.45, 1.45]) g.add(box(0.3, 0.6, 0.3, 0x444444, x, 0.3, z)); // jacks
   g.add(box(2.6, 1.3, 2.6, primary, -0.6, 1.7, 0));
