@@ -83,6 +83,18 @@ replays, the page's view of the worker's battle, and who fights whom.
   shape, 1 the other), so the new model starts where the old one ended.
   `doctrineUnits` lists both shapes. Who switches when is the Commander's
   (`commander/modes.ts`), by `modes.kind`.
+- **Sound and moods** (`WeaponDef.shoves`, `.intimidates`, `game/howl.ts`,
+  `game/moods.ts`): a sonic shot hurts like any other, then shoves the
+  vehicles it hit or caught in its splash away from the shooter (a dash
+  with `drowns`, carried by `dashSystem`: off a bridge or a shore into
+  deep water it drowns, off a drop it falls to the ground below) and
+  intimidates the infantry. A timed state on a unit is a field in `Moods`
+  (copied to the page) with a cooldown after it: add the next one there
+  (Serum's enrage), and have the systems it changes read it (reload pace
+  in `systems/weapons.ts`, speed in `systems/movement.ts`). A weapon that
+  hardly hurts but intimidates counts in a side's strength by
+  `INTIMIDATION_WORTH` (`offensive.ts`), so the Commander doesn't take an
+  army of loudspeaker trucks for nothing.
 - **Spotting for long guns** (`systems/targeting.ts`): a weapon whose
   range is more than its unit's sight shoots past its sight only at what
   an allied spotter sees. A spotter is a building with `spots`, a unit with

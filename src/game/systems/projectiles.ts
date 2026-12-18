@@ -1,3 +1,4 @@
+import { sonicHit } from '../howl';
 import { hitTaker } from '../segments';
 import { chainArcs } from '../tempest';
 import { woodland } from '../doctrines';
@@ -76,6 +77,9 @@ function frontBlock(world: World, ctx: SimContext, target: Entity, p: Projectile
 const ORBITAL_HOLD = 0.9;
 
 /** Flies projectiles along their fixed path and applies damage on arrival. */
+/** How much further from where it lands a sonic pulse still hits what it was fired at. */
+const SONIC_SLACK = 2.5;
+
 export function projectileSystem(ctx: SimContext): System {
   return {
     name: 'projectiles',
@@ -111,7 +115,8 @@ export function projectileSystem(ctx: SimContext): System {
         if (p.target !== null && world.has(p.target, Targetable)) {
           const tt = world.req(p.target, Transform);
           // Direct fire stops at the edge of what it hits, so it gets a little more room.
-          const r = world.req(p.target, Collider).radius + (w.arc ? 0.4 : UNIT_HIT_SLACK + 0.5);
+          // A sound wave is wide: it still finds a target that another pulse has just shoved (see howl.ts).
+          const r = world.req(p.target, Collider).radius + (w.arc ? 0.4 : UNIT_HIT_SLACK + 0.5) + (w.shoves ? SONIC_SLACK : 0);
           const victim = world.req(p.target, Faction).id;
           const friendly = ctx.sides.allied(victim, p.faction);
           if (!friendly && D.sq(tt.x - p.ex) + D.sq(tt.z - p.ez) <= r * r) {
@@ -150,6 +155,8 @@ export function projectileSystem(ctx: SimContext): System {
             applyDamage(world, ctx, other, w.damage * (1 - 0.6 * (edge / w.splash)) * cover, by);
           });
         }
+        // Sound shoves vehicles and flattens infantry where it lands (see howl.ts).
+        if (w.shoves || w.intimidates) sonicHit(world, ctx, w, by, p.sx, p.sz, p.ex, p.ez, hit);
         // Cryo shots lay frost where they land (see frost.ts), on land or water; not in the air.
         if (w.frost && p.ey < ctx.field.surfaceAt(p.ex, p.ez) + 2) ctx.frost.add(p.ex, p.ez, Math.max(1.6, w.splash), w.frost, p.faction);
         // Water soaks the ground where it lands (see tempest.ts).

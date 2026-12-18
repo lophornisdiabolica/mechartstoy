@@ -259,6 +259,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Mark that {unit}.', 'Spotters on the {unit}. Drones, take it.'],
     lost: ['The {unit} is down.', 'Lost the {unit}. Find another angle.'],
   },
+  howl: {
+    attack: ['Turn it up. Advance on {enemy}.', 'All horns forward. Drown out {enemy}.'],
+    regroup: ['Quiet down and fall back.', 'Pull the horns back to the line.'],
+    defend: ['They are at the hall! Every horn on them!', 'Loudspeakers to the base. Hold!'],
+    took: ['{where} is ours.', 'Took {where}. Let them hear it.'],
+    hunt: ['Horns on that {unit}.', 'Push that {unit} into the ground.'],
+    lost: ['The {unit} has gone quiet.', 'Lost the {unit}. Louder next time.'],
+  },
   pivot: {
     attack: ['Unfold and advance on {enemy}.', 'All frames forward. Take {enemy}.'],
     regroup: ['Fold up and fall back.', 'Pack up the guns. Back to the line.'],

@@ -1,3 +1,4 @@
+import { moodPace } from '../moods';
 import { launchMissile } from '../salvo';
 import { reloadPace } from '../hacking';
 import { Entity, System, World } from '../../core/ecs';
@@ -339,7 +340,7 @@ function turnAbout(world: World, e: Entity, dt: number): void {
  */
 function operate(world: World, ctx: SimContext, e: Entity, armed: Armed, dt: number, main: boolean): void {
   const t = world.req(e, Transform);
-  armed.cooldown -= dt * reloadPace(world, armed);
+  armed.cooldown -= dt * reloadPace(world, armed) * moodPace(world, e);
 
   const mount = mountFor(world, e, armed);
   // A smoke truck about to fire lobs its canister onto its own side's tanks closing on the enemy, if any are (WeaponDef.screens).

@@ -119,8 +119,13 @@ export function fightingStrength(world: World, e: number): number {
 
 /** A weapon's damage per second, flat out (bursts and cooldowns, not armour or misses). */
 export function weaponDps(w: WeaponDef): number {
-  return ((w.launches ? launchedDamage(w.launches) : w.damage) * w.burst) / Math.max(0.1, w.cooldown);
+  // Noise that intimidates infantry (Howl's loudspeakers; see moods.ts) hardly hurts, but it's worth something.
+  const noise = w.intimidates ? INTIMIDATION_WORTH * w.intimidates : 0;
+  return ((w.launches ? launchedDamage(w.launches) : w.damage + noise) * w.burst) / Math.max(0.1, w.cooldown);
 }
+
+/** What a second of intimidation a shot leaves counts as, in damage, for a side's strength (see weaponDps). */
+const INTIMIDATION_WORTH = 3;
 
 /**
  * What one missile a weapon launches does when it lands (Salvo; see

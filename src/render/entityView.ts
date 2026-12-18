@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Entity, World } from '../core/ecs';
-import { Armed, Arsenal, Building, Collider, Construction, Faction, Morph, Nomad, Plate, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment } from '../game/components';
+import { Armed, Arsenal, Building, Collider, Construction, Faction, Morph, Nomad, Plate, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment, Moods } from '../game/components';
 import { UNIT_DEFS, UnitDef } from '../game/units';
 import { hullMatrix, mountOf, turretYaw } from '../game/mounts';
 import { Batcher } from './batcher';
@@ -67,6 +67,9 @@ interface ViewEntry {
   hiddenFor: number;
 }
 
+
+/** How tall an intimidated soldier is drawn, down on the ground (see game/moods.ts). */
+const COWED_HEIGHT = 0.45;
 /**
  * What a stealthed unit is drawn in as it fades out: a few steps of fainter,
  * see-through shimmer of itself, down to a ghost at the last.
@@ -397,6 +400,13 @@ export class EntityView {
       // A shape-changer's fold (see game/pivot.ts).
       const morph = rig?.morph ? w.get(e, Morph) : undefined;
       if (morph) rig!.morph!(morph.pose);
+      // An intimidated soldier is down flat on the ground (see game/moods.ts); it eases down and back up.
+      const moods = w.get(e, Moods);
+      if (moods || obj.scale.y !== 1) {
+        const want = moods && moods.cowed > w.time ? COWED_HEIGHT : 1;
+        obj.scale.y += (want - obj.scale.y) * Math.min(1, dt * 8);
+        if (Math.abs(obj.scale.y - want) < 0.01) obj.scale.y = want;
+      }
       const veiled = w.get(e, Veiled)?.hidden === true;
       entry.hiddenFor = veiled ? entry.hiddenFor + dt : 0;
       entry.fade = veiled ? (entry.hiddenFor >= HIDE_HOLD ? Math.min(1, entry.fade + dt / FADE_OUT) : entry.fade) : Math.max(0, entry.fade - dt / FADE_IN);
