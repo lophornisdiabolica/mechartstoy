@@ -65,6 +65,8 @@ interface ViewEntry {
   fade: number;
   /** Seconds it has been hidden without a break (see HIDE_HOLD). */
   hiddenFor: number;
+  /** How far down on the ground it's drawn, 0 to 1: eased toward whether it's intimidated (see game/moods.ts). */
+  down: number;
 }
 
 
@@ -271,7 +273,7 @@ export class EntityView {
         const bounds = new THREE.Box3().setFromObject(obj);
         const top = naval ? bounds.max.y : 0;
         const radius = 1 + 1.25 * Math.max(bounds.min.length(), bounds.max.length());
-        entry = { obj, faction, model, lastX: t.px, lastZ: t.pz, wrecked: false, meshes, sprites, roll: 0, collapse: null, crumble: null, top, duck: 0, grounded, strike: null, fade: 0, hiddenFor: 0, radius, posed: -1, rigless: !getRig(obj), pose: new Float64Array(POSE_SIZE).fill(NaN), holo: w.get(e, Unit)?.def.decoy !== undefined };
+        entry = { obj, faction, model, lastX: t.px, lastZ: t.pz, wrecked: false, meshes, sprites, roll: 0, collapse: null, crumble: null, top, duck: 0, grounded, strike: null, fade: 0, hiddenFor: 0, down: 0, radius, posed: -1, rigless: !getRig(obj), pose: new Float64Array(POSE_SIZE).fill(NaN), holo: w.get(e, Unit)?.def.decoy !== undefined };
         // Turn, then pitch the nose, then roll along the model's own length (banking, or lying along a slope), as the sim's mounts do (see game/mounts.ts).
         obj.rotation.order = 'YZX';
         this.entries.set(e, entry);
@@ -402,10 +404,10 @@ export class EntityView {
       if (morph) rig!.morph!(morph.pose);
       // An intimidated soldier is down flat on the ground (see game/moods.ts); it eases down and back up.
       const moods = w.get(e, Moods);
-      if (moods || obj.scale.y !== 1) {
-        const want = moods && moods.cowed > w.time ? COWED_HEIGHT : 1;
-        obj.scale.y += (want - obj.scale.y) * Math.min(1, dt * 8);
-        if (Math.abs(obj.scale.y - want) < 0.01) obj.scale.y = want;
+      if (moods || entry.down > 0) {
+        entry.down += ((moods && moods.cowed > w.time ? 1 : 0) - entry.down) * Math.min(1, dt * 6);
+        if (entry.down < 0.01) entry.down = 0;
+        obj.scale.y *= 1 + (COWED_HEIGHT - 1) * entry.down;
       }
       const veiled = w.get(e, Veiled)?.hidden === true;
       entry.hiddenFor = veiled ? entry.hiddenFor + dt : 0;
