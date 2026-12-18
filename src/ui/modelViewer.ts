@@ -446,7 +446,7 @@ export class ModelViewer {
     strike.addEventListener('click', () => this.strike());
     const pose = el('button', { type: 'button', title: 'Another set of wreck poses' }, `Wreck pose ${o.pose + 1}`);
     pose.addEventListener('click', () => this.set({ pose: this.opts.pose + 1, wreck: true }, true));
-    const back = el('a', { href: './', title: 'Back to the battle' }, 'Battle');
+    const back = el('a', { href: './', title: 'Back to the main menu' }, 'Main menu');
     actions.append(strike, pose, back);
     body.append(actions);
     body.append(el('p', { class: 'hint' }, 'Left-drag orbits, right-drag pans, wheel zooms. Click a model to look closer.'));

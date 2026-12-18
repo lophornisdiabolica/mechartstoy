@@ -8,8 +8,9 @@ in [architecture.md](architecture.md) and [systems/](systems/).
 ## Main menu
 
 The page opens on the main menu, with a battle playing behind it:
-**Sandbox battle** (the battle setup below), **Campaign**, **Settings** and
-**Encyclopedia**. A link with battle settings in it skips the menu and
+**Sandbox battle** (the battle setup below), **Campaign**, **Settings**,
+**Encyclopedia**, and two testing tools, **Duel arena** and **Model
+viewer**. A link with battle settings in it skips the menu and
 opens the setup as the link has it; `?campaign` opens the campaign and
 `?menu` the menu. The setup and campaign screens have a **Menu** button
 back to it, and Esc leaves the settings menu or the encyclopedia.
@@ -28,6 +29,16 @@ back to it, and Esc leaves the settings menu or the encyclopedia.
   unit it fields, grouped into infantry, vehicles, aircraft and super
   units, each with a description, its base stats and the buildings that
   turn it out.
+- **Duel arena:** pick each side's line-up (any unit, any count, as many
+  kinds as you like), the gap between them and how hilly the ground is,
+  and *Start the arena* plays them against each other on open ground,
+  round after round, with a scoreboard at the top (units and health left,
+  damage dealt, rounds won). The scoreboard's *Change line-up* reopens the
+  picker and *Main menu* leaves. The last line-up is remembered; the
+  arena's link (`?arena=...`, see [tooling.md](tooling.md)) has it too.
+- **Model viewer:** every unit of a doctrine, or every building, on a
+  slope, to look at the models up close (see [tooling.md](tooling.md)).
+  Its *Main menu* link goes back.
 
 The campaign mode has its own screen (**Campaign** on the main menu or
 beside the battle setup); see [systems/campaign.md](systems/campaign.md)
@@ -920,9 +931,12 @@ A map style re-roll gives most maps a trait or two (the link key is
 
 **Controls:** WASD / arrows or right-drag to pan, wheel to zoom, Q / E to
 rotate, F follows the fighting, V the director camera, U the unit camera, T toggles tilt-shift, G opens the god powers,
-H opens photo mode, space pauses, 1-4 set speed, Esc cancels.
+H opens photo mode, space pauses, 1-4 set speed (pause, 1×, 2×, 4×), Esc cancels.
 
 The **Battle controls** panel (top right) sets speed and camera effects.
+**Speed** has the pause, 1×, 2× and 4× buttons (the same as keys 1-4) and
+a slider for any speed from 0 to 8× in 0.1× steps. Big battles may
+stutter at the top of the slider, when the computer can't keep up.
 The **camera** buttons pick who moves the camera. **Free** is you.
 **Follow** (F) glides to wherever the biggest fight is. **Director** (V)
 works like a sports broadcast: every second it scores each fight by its

@@ -2,10 +2,12 @@ import { el } from './dom';
 
 /*
  * The main menu: the first screen, over a battle playing behind as a
- * backdrop. Four ways on: the sandbox battle setup (setupScreen.ts), the
- * campaign (campaignScreen.ts), settings (settingsMenu.ts) and the
- * encyclopedia (encyclopedia.ts). App decides which screen is up; a page
- * link with battle settings in it skips the menu and opens the setup.
+ * backdrop. The ways on: the sandbox battle setup (setupScreen.ts), the
+ * campaign (campaignScreen.ts), settings (settingsMenu.ts), the
+ * encyclopedia (encyclopedia.ts), and two testing tools: the duel arena
+ * (arenaScreen.ts) and the model viewer (modelViewer.ts, which opens as
+ * its own page). App decides which screen is up; a page link with battle
+ * settings in it skips the menu and opens the setup.
  */
 
 export interface MainMenuCallbacks {
@@ -13,6 +15,8 @@ export interface MainMenuCallbacks {
   campaign(): void;
   settings(): void;
   encyclopedia(): void;
+  arena(): void;
+  models(): void;
 }
 
 export class MainMenu {
@@ -30,6 +34,8 @@ export class MainMenu {
       ['Campaign', 'Nations fighting over a map of provinces, a turn at a time', () => callbacks.campaign()],
       ['Settings', 'Audio, graphics and controls', () => callbacks.settings()],
       ['Encyclopedia', 'The doctrines, how they fight, and every unit', () => callbacks.encyclopedia()],
+      ['Duel arena', 'Pit two hand-picked groups of units against each other, round after round', () => callbacks.arena()],
+      ['Model viewer', 'Every unit and building of a doctrine, up close', () => callbacks.models()],
     ];
     for (const [label, hint, go, primary] of entries) {
       const b = el('button', { type: 'button', class: primary ? 'choice primary' : 'choice' });

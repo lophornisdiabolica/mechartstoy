@@ -337,7 +337,7 @@ points the camera, `--every 30s --count 6` takes a series, `--clean` hides
 the HUD and panel, `--plans` shows the Commanders' plans, and `--size`
 sets the picture size. `npm run shot -- --help` lists the rest.
 
-**Model viewer:** open the page with `?models` to see every unit of a
+**Model viewer:** **Model viewer** on the main menu, or the page with `?models`, shows every unit of a
 doctrine (or every building) standing on a slope, drawn by the battle's own
 entity view. Sliders set the slope, the aim and the guns' elevation; buttons
 turn the models round, walk them round a little circle, make the melee units
@@ -348,7 +348,9 @@ sample of Patchwork's welded kits (every hull with every part somewhere). Everyt
 "doctrine=sabre&slope=20&wreck=1"` takes the same picture again, which makes
 checking a changed model a minute's work.
 
-**Arena:** `?arena=reaver*4,lancer*4` (or `reaver*4 vs lancer*4`) puts two
+**Arena:** **Duel arena** on the main menu picks the line-ups by hand
+(ui/arenaScreen.ts) and opens the arena's link, which can also be written
+directly: `?arena=reaver*4,lancer*4` (or `reaver*4 vs lancer*4`; `+` joins unit kinds on a side) puts two
 hand-picked groups on open ground in the real page, the duel tool's rounds
 (see `--duel`) one after another, with each side's units left, health left
 and damage dealt on screen, and the tally of rounds won. `gap=40` sets the
