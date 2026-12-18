@@ -4839,7 +4839,7 @@ export const UNIT_DEFS = {
     move: 'tracked',
     role: 'frontline',
     model: 'sonicCannon',
-    hp: 270,
+    hp: 250,
     armor: 5,
     speed: 2.4,
     turnRate: 1.6,
@@ -4848,7 +4848,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 1.8,
     // A pulse of sound from a great horn: it hurts, and throws vehicles back (off a bridge or a shore, into the water).
-    weapon: weapon({ name: 'Sonic cannon', range: 15, damage: 55, cooldown: 3.2, projectile: 'sonic', speed: 36, splash: 1.6, spread: 0.04, muzzleHeight: 1.2, pierce: 0.35, shoves: 2, intimidates: 2.5 }),
+    weapon: weapon({ name: 'Sonic cannon', range: 15, damage: 52, cooldown: 3.2, projectile: 'sonic', speed: 36, splash: 1.6, spread: 0.04, muzzleHeight: 1.2, pierce: 0.35, shoves: 2, intimidates: 2.5 }),
     wreckTime: 20,
     siege: false,
   },

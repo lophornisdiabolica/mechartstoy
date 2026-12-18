@@ -858,7 +858,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     id: 'howl',
     name: 'Howl',
     blurb: 'Sound. Its sonic cannons fire pulses from a great horn that hurt and throw vehicles back, off roads, off bridges and shores into the water to drown; loudspeaker trucks hang behind the line and blast squads with noise, so they go to ground and fire slower for a few seconds (then shrug the noise off for a while). Battle tanks, flak tanks, scout copters and ordinary infantry fight beside them. Its echo hall turns out more sonic cannons. Super unit: the Shatterbird, a delta-winged plane that runs along the front and leaves a line of sonic booms behind it.',
-    caps: { infantry: 1, vehicle: 1.25 },
+    caps: { infantry: 1, vehicle: 1.2 },
     production: {
       barracks: { table: [rifleSquad(4, 2), { unit: 'atTrooper', weight: 1, count: 3 }] },
       hq: { table: [rifleSquad(4, 1)] },
