@@ -16,6 +16,10 @@ history, not a baseline.
 
 ---
 
+### 2026-12-18 · Serum first tuning and PC pass (branch `-4nmxd2-serum`) · PC + cloud · 175 + 70 battles
+
+Question: does Serum hold the band on every ground? Cloud medium 35 battles: 31% ±16; wolves 70 hp / speed 3.8, tigers 180 hp, vehicle cap 1 -> 54% ±17. PC `--latin --involving serum --only 1v1 --maps medium,wet,dry,hilly,rugged --niche` (c3-serum1, cd7782b, before Howl's tuning; 175 battles, 10 undecided): **50% ±8** (medium 54, wet 29, dry 57, hilly 68, rugged 40), strength 1.03x. Damage per slot-minute: gorilla 899 (trade 1.43), tiger 247 (0.54), wolf 25 (0.20, fires 6%), dart truck trade 0.72 (fires 24%). Wet at the band's edge, like Pivot's; shipped.
+
 ### 2026-12-18 · Howl PC passes (branch `-4nmxd2-howl`) · PC + cloud · 510 + 135 battles
 
 Question: does Howl hold the band on every ground? PC: `--latin --involving howl --only 1v1 --maps medium,wet,dry,hilly,rugged --niche` (170 battles each, 14 undecided).
