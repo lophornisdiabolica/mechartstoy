@@ -881,7 +881,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     id: 'serum',
     name: 'Serum',
     blurb: 'Beasts. Packs of mutant wolves run out of its kennels, and pen trucks from the factory drive up and let a mutant tiger out near the fight, then grow another; all of them fight in melee, fast and fragile. Dart trucks hang back behind them and fire stimulant darts into whichever of its own units is hurt worst: the dart mends it and sends it into a rage for a few seconds, faster and quicker to strike, swollen and red. The trucks are its weak point: hunt them down. Ordinary troopers and AT troopers from the barracks (its only anti-air, besides scout copters); no tanks. Super unit: the giant gorilla, which wades in and smashes everything round it.',
-    caps: { infantry: 1.5, vehicle: 0.8 },
+    caps: { infantry: 1.5, vehicle: 1 },
     production: {
       barracks: { table: [rifleSquad(4, 2), { unit: 'atTrooper', weight: 1.2, count: 3 }] },
       hq: { table: [rifleSquad(4, 1)] },
