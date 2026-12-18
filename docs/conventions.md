@@ -202,8 +202,12 @@ replays, the page's view of the worker's battle, and who fights whom.
   what it carries with it, and check a screenshot (`npm run shot --
   --models ...`). `test/kits.test.ts` checks the kit models this way
   (every mesh touches the rest, in any aim), and `test/floating.test.ts`
-  checks every model the same way. Models that already had loose parts are
-  listed in its `KNOWN` (to fix); a new model must pass.
+  checks every model the same way, with no exemptions (only `MEANT`, for
+  parts that float apart on purpose, such as scattered rubble). A
+  building's parts may instead stand on the ground, or on something that
+  does, so a flagpole or drums beside it needn't touch it. A gun on a
+  pintle or raised mount gets a post up to its pivot (`gunPost`); a
+  walker's pelvis reaches up into its torso.
 - **Kits** (`game/kits.ts`): a unit put together from parts, a hull, a
   main gun, side guns and a system, on a base UnitDef (`assemble`). Its
   model key (`kit:<hull>:<guns>:<system>`) says what to draw, so the

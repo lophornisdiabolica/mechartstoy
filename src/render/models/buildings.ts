@@ -127,7 +127,7 @@ registerModel('bld:motorPool', (faction) => {
   // An open shed on posts, a truck parked under it and a fuel tank out back.
   for (const x of [-1.8, 1.8]) for (const z of [-1.7, 1.7]) g.add(box(0.25, 2.0, 0.25, secondary, x, 1.2, z));
   g.add(box(4.2, 0.2, 3.9, primary, 0, 2.3, 0));
-  g.add(box(1.4, 0.6, 0.8, METAL, 0.2, 0.6, 0.6));
+  g.add(box(1.4, 0.6, 0.8, METAL, 0.2, 0.5, 0.6));
   g.add(cylinder(0.5, 0.5, 1.6, 8, METAL, -2.0, 1.0, -1.9));
   return g;
 });
@@ -147,7 +147,7 @@ registerModel('bld:sensorMast', (faction) => {
   dish.add(box(0.15, 0.7, 1.1, secondary, 0.12, 0.55, 0));
   g.add(dish);
   const beacon = glowBox(0.15, 0.15, 0.15, 0xff5040);
-  beacon.position.set(0.35, 5.95, 0.35);
+  beacon.position.set(0.35, 5.89, 0.35);
   g.add(beacon);
   return setRig(g, {
     animate: (s) => {
@@ -165,7 +165,7 @@ registerModel('bld:mechForge', (faction) => {
   g.add(box(4.6, 0.3, 4.2, primary, -0.3, 3.4, 0));
   g.add(box(0.06, 2.6, 2.6, DARK, 1.93, 1.55, 0)); // walker door
   g.add(box(0.12, 0.3, 2.9, secondary, 1.95, 3.0, 0));
-  g.add(box(0.3, 0.3, 3.6, secondary, 0.8, 3.75, 0)); // crane beam
+  g.add(box(0.3, 0.3, 3.6, secondary, 0.8, 3.68, 0)); // crane beam, on the roof
   for (const z of [-1.2, 1.2]) g.add(cylinder(0.35, 0.45, 1.8, 6, DARK, -1.6, 4.4, z));
   return g;
 });
@@ -237,7 +237,7 @@ function guardTower(faction: number): THREE.Object3D {
   g.add(cylinder(0.85, 0.85, 0.2, 8, secondary, 0, 1.65, 0));
   const turret = new THREE.Group();
   turret.position.y = 1.75;
-  turret.add(box(0.9, 0.55, 0.8, primary, 0, 0.3, 0));
+  turret.add(box(0.9, 0.6, 0.8, primary, 0, 0.28, 0));
   const guns = barrelPivot('bld:tower', turret);
   for (const side of [-1, 1]) guns.add(box(1.0, 0.12, 0.12, DARK, 0.5, 0, side * 0.15));
   g.add(turret);
@@ -341,7 +341,7 @@ registerModel('bld:hillBeacon', (faction) => {
   banner.add(box(1.84, 0.14, 0.06, secondary, 0.97, -1.12, 0)); // a touch narrower, so its ends don't sit flush with the banner's
   g.add(banner);
   const lamp = glowBox(0.22, 0.22, 0.22, 0xffd070);
-  lamp.position.set(0, 6.75, 0);
+  lamp.position.set(0, 6.7, 0);
   g.add(lamp);
   return setRig(g, {
     // A slow sway, no blinking.
@@ -396,9 +396,9 @@ registerModel('bld:relayMast', (faction) => {
   g.add(box(1.0, 0.9, 0.9, WALLS[2], -0.7, 0.7, 0.6)); // radio hut
   g.add(box(1.1, 0.12, 1.0, primary, -0.7, 1.2, 0.6));
   for (const x of [-0.25, 0.25]) for (const z of [-0.25, 0.25]) g.add(box(0.1, 6.0, 0.1, DARK, x + 0.3, 3.2, z - 0.3));
-  for (const y of [1.6, 3.2, 4.8]) g.add(box(0.56, 0.07, 0.56, secondary, 0.3, y, -0.3));
+  for (const y of [1.6, 3.2, 4.8, 6.2]) g.add(box(0.56, 0.07, 0.56, secondary, 0.3, y, -0.3));
   for (const [y, a] of [[4.2, 0], [5.4, 2.1], [3.0, 4.2]]) {
-    const dish = cylinder(0.45, 0.2, 0.18, 10, 0xd8d6d0, 0.3 + Math.cos(a) * 0.45, y, -0.3 + Math.sin(a) * 0.45);
+    const dish = cylinder(0.45, 0.2, 0.18, 10, 0xd8d6d0, 0.3 + Math.cos(a) * 0.38, y, -0.3 + Math.sin(a) * 0.38);
     dish.rotation.set(0, -a, Math.PI / 2);
     g.add(dish);
   }
@@ -420,7 +420,7 @@ registerModel('bld:commsArray', (faction) => {
   g.add(box(1.8, 0.2, 1.4, METAL, 0, 0.1, 0)); // skid
   g.add(box(0.7, 0.6, 0.6, primary, -0.45, 0.5, 0.35)); // generator
   for (const x of [-0.18, 0.18]) for (const z of [-0.18, 0.18]) g.add(box(0.07, 4.6, 0.07, DARK, x + 0.3, 2.5, z - 0.2));
-  for (const y of [1.2, 2.4, 3.6]) g.add(box(0.44, 0.06, 0.44, secondary, 0.3, y, -0.2));
+  for (const y of [1.2, 2.4, 3.6, 4.82]) g.add(box(0.44, 0.06, 0.44, secondary, 0.3, y, -0.2));
   const dish = cylinder(0.75, 0.25, 0.22, 12, 0xd8d6d0, 0.75, 3.9, -0.2);
   dish.rotation.set(0, 0, Math.PI / 2 - 0.35);
   g.add(dish);
@@ -691,7 +691,7 @@ registerModel('bld:flightTower', (faction) => {
   g.add(box(1.86, 0.16, 1.86, primary, 0, 4.58, 0));
   g.add(box(1.8, 0.1, 1.8, secondary, 0, 3.55, 0));
   const beacon = glowBox(0.2, 0.2, 0.2, 0x60ff80);
-  beacon.position.set(0, 4.8, 0);
+  beacon.position.set(0, 4.75, 0);
   g.add(beacon);
   g.add(box(0.08, 1.8, 0.08, DARK, 1.05, 0.95, 1.05));
   g.add(cylinder(0.08, 0.16, 0.6, 6, 0xf08a30, 1.05, 1.75, 1.35).rotateX(Math.PI / 2));
@@ -963,12 +963,13 @@ registerModel('bld:terrace', (faction) => {
     let h = stepped(1.4, 2.0, 4);
     if (h === last) h = h >= 2 ? 1.4 : h + 0.2;
     last = h;
-    // A hair narrower than its share, so neighbours' walls never share a plane, and every other
-    // house a little shallower, so neighbours' overhanging roofs never end in the same plane.
+    // A hair narrower than its share (a centimetre between neighbours: they read as one row and
+    // never share a plane), and every other house a little shallower, so neighbours'
+    // overhanging roofs never end in the same plane.
     const deep = k % 2 === 0 ? 2.7 : 2.56;
     const face = deep / 2;
-    house.add(box(deep, h, w - 0.04, wallColor(faction), 0, h / 2, 0));
-    roofOn(house, deep, w - 0.04, h, faction, true);
+    house.add(box(deep, h, w - 0.01, wallColor(faction), 0, h / 2, 0));
+    roofOn(house, deep, w - 0.01, h, faction, true);
     house.add(box(0.05, 0.6, 0.3, DARK, face + 0.025, 0.3, 0)); // door (proud of the windows above it)
     for (const y of [h * 0.45, h * 0.8].filter((y) => y < h - 0.25)) {
       house.add(box(0.05, 0.28, 0.32, WINDOW, face + 0.01, y, 0));
@@ -1035,7 +1036,7 @@ registerModel('bld:warehouse', (faction) => {
   if (faction < 0 && (townStyle === 'adobe' || townStyle === 'concrete' || townStyle === 'dome')) g.add(box(3.5, 0.14, 2.1, styledRoof(faction), 0, 1.47, 0));
   else g.add(gableRoof(3.55, 2.2, townStyle === 'alpine' || townStyle === 'thatch' ? 0.9 : 0.45, faction < 0 && townStyle === 'brick' ? pick([0x6d7b86, 0x7a7e85, 0x8c4a3a]) : styledRoof(faction), 1.4));
   g.add(box(0.06, 1.0, 1.0, DARK, 1.71, 0.5, 0)); // loading door
-  g.add(box(0.8, 0.5, 0.6, pick([0x8a5a38, 0x6d7b86, 0xb5654a]), 2.2, 0.25, 0.4)); // crates outside
+  g.add(box(0.8, 0.5, 0.6, pick([0x8a5a38, 0x6d7b86, 0xb5654a]), 2.09, 0.25, 0.4)); // crates outside, against the wall
   return g;
 });
 
@@ -1299,7 +1300,7 @@ registerModel('bld:depot', (faction) => {
   g.add(box(0.06, 1.2, 1.4, DARK, 2.21, 0.85, -0.7)); // door
   for (const [x, z] of [[-1.4, 1.5], [-0.7, 1.5], [-1.05, 1.5]]) g.add(box(0.6, 0.55, 0.6, 0x7a6a44, x, 0.52 + (x === -1.05 ? 0.55 : 0), z));
   for (const x of [0.5, 1.0, 1.5]) g.add(cylinder(0.22, 0.22, 0.6, 8, 0x4a5a3a, x, 0.55, 1.5));
-  g.add(box(0.5, 0.06, 2.0, secondary, -2.1, 0.5, -0.7)); // loading ramp
+  g.add(box(0.5, 0.3, 2.0, secondary, -1.83, 0.4, -0.7)); // loading dock
   return g;
 });
 
@@ -1361,7 +1362,7 @@ registerModel('bld:cryoPlant', (faction) => {
   }
   g.add(box(1.8, 1.3, 1.8, WALLS[2], 1.2, 0.9, 0.8)); // plant shed
   g.add(box(1.9, 0.15, 1.9, secondary, 1.2, 1.62, 0.8));
-  const tank = cylinder(0.45, 0.45, 1.6, 10, 0xcfefff, 1.2, 0.75, -1.4);
+  const tank = cylinder(0.45, 0.45, 1.6, 10, 0xcfefff, 1.2, 0.69, -1.4);
   tank.rotation.x = Math.PI / 2;
   g.add(tank);
   g.add(box(0.15, 0.15, 2.0, DARK, 0.25, 0.5, 0)); // pipes
@@ -1400,9 +1401,10 @@ registerModel('bld:uplinkMast', (faction) => {
   g.add(box(0.8, 0.15, 0.8, secondary, 0, 4.0, 0));
   const turret = new THREE.Group();
   turret.position.set(0, 4.2, 0);
-  turret.add(cylinder(0.2, 0.25, 0.3, 8, DARK, 0, 0.1, 0));
+  turret.add(cylinder(0.2, 0.25, 0.4, 8, DARK, 0, 0.05, 0));
   const dish = barrelPivot('bld:uplinkMast', turret);
   dish.add(cylinder(0.55, 0.1, 0.22, 10, secondary, 0.25, 0, 0).rotateZ(-Math.PI / 2));
+  dish.add(box(0.16, 0.03, 0.03, DARK, 0.38, 0, 0)); // the strut out to its glowing feed
   const core = glowBox(0.14, 0.14, 0.14, CIPHER_GLOW);
   core.position.set(0.48, 0, 0);
   dish.add(core);
@@ -1439,7 +1441,7 @@ registerModel('bld:dropControl', (faction) => {
   // The targeting laser on top, which turns to paint attackers for a strike.
   const turret = new THREE.Group();
   turret.position.set(-1.3, 3.95, 0);
-  turret.add(box(0.5, 0.2, 0.5, DARK, 0, 0.1, 0));
+  turret.add(box(0.5, 0.32, 0.5, DARK, 0, 0.04, 0));
   const laser = barrelPivot('bld:dropControl', turret);
   laser.add(box(0.5, 0.16, 0.16, METAL, 0.15, 0, 0));
   const lens = glowBox(0.06, 0.1, 0.1, 0xff6a3a);
@@ -1462,7 +1464,7 @@ registerModel('bld:dropPod', (faction) => {
     fin.rotation.y = -a;
     g.add(fin);
   }
-  g.add(box(0.06, 0.7, 0.5, DARK, 0.8, 0.5, 0)); // hatch
+  g.add(box(0.06, 0.7, 0.5, DARK, 0.7, 0.5, 0)); // hatch
   return g;
 });
 
@@ -1512,7 +1514,7 @@ registerModel('bld:crawlerCamp', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const g = new THREE.Group();
   g.add(box(4.0, 0.6, 2.8, 0x707070, 0, 0.75, 0)); // chassis, lowered
-  for (const x of [-1.7, 1.7]) for (const z of [-1.7, 1.7]) g.add(box(0.3, 0.6, 0.3, 0x444444, x, 0.3, z)); // jacks
+  for (const x of [-1.7, 1.7]) for (const z of [-1.45, 1.45]) g.add(box(0.3, 0.6, 0.3, 0x444444, x, 0.3, z)); // jacks
   g.add(box(2.6, 1.3, 2.6, primary, -0.6, 1.7, 0));
   g.add(box(2.7, 0.14, 2.7, secondary, -0.6, 2.4, 0));
   // Awnings folded out from the hall's sides.
@@ -1554,11 +1556,11 @@ registerModel('bld:castrum', (faction) => {
   g.add(box(1.0, 2.0, 1.8, 0x7a5638, 2.75, 1.1, 0)); // gatehouse
   g.add(box(1.4, 1.2, 2.0, primary, -0.6, 0.7, 0)); // the commander's tent
   g.add(box(1.5, 0.12, 2.1, secondary, -0.6, 1.36, 0));
-  g.add(box(0.06, 1.6, 0.06, BRONZE_POLE, -1.6, 1.8, 1.2));
+  g.add(box(0.06, 2.4, 0.06, BRONZE_POLE, -1.6, 1.4, 1.2)); // the standard, planted in the ground
   g.add(box(0.04, 0.5, 0.4, primary, -1.6, 2.4, 1.42));
   const turret = new THREE.Group();
   turret.position.set(2.75, 2.2, 0);
-  turret.add(box(0.2, 0.2, 0.2, WOOD, 0, 0.1, 0));
+  turret.add(box(0.2, 0.42, 0.2, WOOD, 0, 0.09, 0));
   const bow = barrelPivot('bld:castrum', turret);
   bow.add(box(0.8, 0.08, 0.08, WOOD, 0.2, 0, 0));
   bow.add(box(0.06, 0.06, 0.8, WOOD, 0.45, 0, 0));
@@ -1581,7 +1583,7 @@ registerModel('bld:toyBox', (faction) => {
   for (const [x, z, c] of [[1.6, 2.1, 0xd04040], [-1.4, 2.2, 0x40a0d0], [2.3, -1.9, 0xe0c040]] as const) g.add(box(0.6, 0.6, 0.6, c, x, 0.5, z)); // toy blocks
   const turret = new THREE.Group();
   turret.position.set(0.4, 2.3, 0);
-  turret.add(box(0.3, 0.6, 0.3, 0x8a8a8a, 0, 0.3, 0)); // the spring
+  turret.add(box(0.3, 0.72, 0.3, 0x8a8a8a, 0, 0.24, 0)); // the spring
   turret.add(box(0.6, 0.5, 0.6, 0xf0d0b0, 0, 0.85, 0)); // the jack's head
   const barrel = barrelPivot('bld:toyBox', turret);
   barrel.add(box(0.7, 0.16, 0.16, 0x2a2a2a, 0.3, 0, 0));
@@ -1676,7 +1678,7 @@ registerModel('bld:glasshouse', (faction) => {
   g.add(box(HX * 2 + 0.16, 0.12, 0.14, secondary, 0, WALL + RISE + 0.02, 0));
   const turret = new THREE.Group();
   turret.position.set(0, 2.78, 0);
-  turret.add(box(0.5, 0.3, 0.5, 0x5a4030, 0, 0.15, 0));
+  turret.add(box(0.5, 0.4, 0.5, 0x5a4030, 0, 0.1, 0));
   const vine = barrelPivot('bld:glasshouse', turret);
   vine.add(box(0.8, 0.12, 0.12, 0x4a8a3a, 0.35, 0, 0));
   g.add(turret);
@@ -1697,6 +1699,7 @@ registerModel('bld:scrapyard', (faction) => {
   turret.add(box(0.6, 0.3, 0.6, 0x707070, 0, 0.15, 0));
   const jib = barrelPivot('bld:scrapyard', turret);
   jib.add(box(1.8, 0.16, 0.16, primary, 0.8, 0, 0));
+  jib.add(box(0.03, 0.26, 0.03, DARK, 1.6, -0.15, 0)); // the magnet's cable
   jib.add(cylinder(0.3, 0.3, 0.14, 10, 0xb83a32, 1.6, -0.3, 0));
   g.add(turret);
   return setRig(g, { turret, ...mounted('bld:scrapyard', g, turret, [jib]) });
