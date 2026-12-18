@@ -83,6 +83,11 @@ function spriteShader(shader: THREE.WebGLProgramParametersWithUniforms): void {
 const _m = new THREE.Matrix4();
 const _scale = new THREE.Matrix4();
 const _white = new THREE.Color(1, 1, 1);
+/** What a raging beast is flushed toward (see addMesh's `flush`). */
+const _rage = new THREE.Color(0xe02818);
+const _tint = new THREE.Color();
+/** How far toward red a fully flushed mesh goes. */
+const RAGE_FLUSH = 0.55;
 
 /** How opaque a stealthed trooper is drawn: faint, but steady and there to see. */
 const GHOST_SPRITE_OPACITY = 0.3;
@@ -116,9 +121,10 @@ export class Batcher {
   /**
    * Draw a mesh this frame, where its matrixWorld puts it. With `ghost`, it's
    * drawn in that (see-through) material instead, tinted its own colour and
-   * casting no shadow: a stealthed unit (see EntityView).
+   * casting no shadow: a stealthed unit (see EntityView). `flush` (0 to 1)
+   * tints it toward red: an enraged unit (see game/moods.ts).
    */
-  addMesh(mesh: THREE.Mesh, ghost?: THREE.Material): void {
+  addMesh(mesh: THREE.Mesh, ghost?: THREE.Material, flush = 0): void {
     const own = mesh.material as THREE.Material;
     const kind = own.userData.batch as 'flat' | 'glow' | undefined;
     const material = ghost ?? (kind === 'flat' ? this.flat : kind === 'glow' ? this.glow : own);
@@ -142,7 +148,8 @@ export class Batcher {
     if (size) batch.mesh.setMatrixAt(batch.count, _m.multiplyMatrices(mesh.matrixWorld, _scale.makeScale(size[0], size[1], size[2])));
     else batch.mesh.setMatrixAt(batch.count, mesh.matrixWorld);
     // Every instance gets a colour (white when its material has its own), so the attribute is always filled.
-    batch.mesh.setColorAt(batch.count, kind || ghost ? ((own as THREE.MeshStandardMaterial).color ?? _white) : _white);
+    const color = kind || ghost ? ((own as THREE.MeshStandardMaterial).color ?? _white) : _white;
+    batch.mesh.setColorAt(batch.count, flush > 0 ? _tint.copy(color).lerp(_rage, flush * RAGE_FLUSH) : color);
     batch.count++;
   }
 

@@ -5169,7 +5169,7 @@ registerModel('gorilla', (faction) => {
   root.add(body);
   body.add(box(1.6, 1.7, 1.8, FUR, 0, 0.1, 0)); // torso
   body.add(box(0.1, 1.0, 1.2, primary, 0.82, 0.1, 0)); // chest plate
-  body.add(box(1.2, 0.5, 1.9, primary, -0.2, 0.75, 0)); // harness over the shoulders
+  body.add(box(1.24, 0.5, 1.9, primary, -0.2, 0.75, 0)); // harness over the shoulders
   body.add(box(0.5, 0.4, 0.5, secondary, -0.6, 0.95, 0)); // the dosing pack on its back
   body.add(box(0.7, 0.65, 0.75, FUR, 0.95, 0.85, 0)); // head
   body.add(box(0.12, 0.4, 0.5, 0x3a3430, 1.32, 0.8, 0)); // face
