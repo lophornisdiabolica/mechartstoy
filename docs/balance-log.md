@@ -16,6 +16,19 @@ history, not a baseline.
 
 ---
 
+### 2026-12-19 · Howl subwoofer trucks, rattled crews (branch `-4nmxd2-howl`) · cloud · 102 + 100 battles
+
+Question: do subwoofer trucks keep Howl in band? Cloud `--latin --involving howl --only 1v1 --maps medium,hilly,dry --niche`, factory tank 2.1 / sonic cannon 1.5 / truck 1.7 (last PC pass: 59 / 42 / 36 on these grounds).
+- Resonance primer (primed shove 1.8x, +60% damage, plain shove 0.6x): **44% ±10** (58 / 47 / 29). Jbt didn't like it; dropped.
+- Shipped: rattled crews (note rattles every ground unit 6 s, shots scatter 2x, soldiers 3x), trucks frontline at their note's range: **46% ±10** (medium 38, hilly 50, dry 50), strength 0.97x. Trucks fire 23% of the time (6% as loudspeakers). A PC 5-ground pass should confirm.
+
+### 2026-12-18 · Howl PC passes (branch `-4nmxd2-howl`) · PC + cloud · 510 + 135 battles
+
+Question: does Howl hold the band on every ground? PC: `--latin --involving howl --only 1v1 --maps medium,wet,dry,hilly,rugged --niche` (170 battles each, 14 undecided).
+- c3-howl1 (cd5c43d): **37% ±8** (medium 41, wet 57, dry 32, hilly 24, rugged 31), strength 0.91x. Shatterbird trade 4.6 (29% firing); sonic cannon 1.13; loudspeaker trucks fire 2% of the time (trailed 4 behind, range 12).
+- Loudspeakers range 16, damage 6, trail 2; factory sonic cannon weight 1.8 (1.2), loudspeaker 0.9 (1.3); vehicle cap 1.25; sonic cannon 270 hp / 55 damage. Cloud hilly+dry 67 battles: 37% -> **57%**. PC c3-howl2 (985a16c): **58% ±8** (medium 56, wet 69, dry 56, hilly 47, rugged 63).
+- Trimmed halfway: sonic cannon 250 hp / 52 damage, vehicle cap 1.2. PC c3-howl3 (75340d2): **50% ±8** (medium 59, wet 61, dry 36, hilly 42, rugged 54), strength 1.00x. Damage per slot-minute: Shatterbird 696 (trade 4.1), sonic cannon 190 (1.16), loudspeaker 12 (fires 6%). Shipped.
+
 ### 2026-12-16 · Overwatch PC pass, then review changes (branch `-dc541r-overwatch`) · PC + cloud · 352 battles
 
 Question: does Overwatch hold the band on every ground, and does its spotting matter? PC: `--latin --involving overwatch --only 1v1 --maps medium,wet,dry,hilly,rugged --niche` (160 battles, c2-overwatch): **46% ±8** (medium 42, wet 70, dry 29, hilly 42, rugged 48), 10 undecided; damage: Eye 44%, tanks 24%, drones 22%, spotters 0.2%; 45% of drone shots spotted.

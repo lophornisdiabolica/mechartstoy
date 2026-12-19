@@ -1,6 +1,6 @@
 import { Entity, System, World } from '../../core/ecs';
 import { MOVE_RULES } from '../../world/moveClasses';
-import { Armed, Building, Collider, Faction, Hit, Mover, Targetable, Transform, Unit } from '../components';
+import { Armed, Building, Collider, Faction, Health, Hit, Mover, Targetable, Transform, Unit } from '../components';
 import { SimContext } from '../context';
 import { entityHeight } from '../lineOfFire';
 import { applyDamage } from './projectiles';
@@ -52,7 +52,7 @@ export function dashSystem(ctx: SimContext): System {
         const m = world.req(e, Mover);
         if (!m.dash) continue;
         const step = Math.min(dt, m.dash.left);
-        const moved = shove(world, ctx, e, m.dash.vx * step, m.dash.vz * step);
+        const moved = shove(world, ctx, e, m.dash.vx * step, m.dash.vz * step, m.dash.drowns === true, m.dash.by);
         m.dash.left -= step;
         // Stopped short by a wall or the water's edge: the dash is over.
         if (m.dash.left <= 1e-6 || moved < D.hypot(m.dash.vx, m.dash.vz) * step * 0.5) m.dash = undefined;
@@ -70,8 +70,12 @@ function contactPoint(world: World, from: { x: number; z: number }, target: Enti
   return { x: tt.x + (from.x - tt.x) * k, y: tt.y + entityHeight(world, target) * 0.5, z: tt.z + (from.z - tt.z) * k };
 }
 
-/** Move a unit along (dx, dz) as far as its ground lets it, in a few steps: it stops at a wall or the water's edge. */
-function shove(world: World, ctx: SimContext, e: Entity, dx: number, dz: number): number {
+/**
+ * Move a unit along (dx, dz) as far as its ground lets it, in a few steps: it stops at a wall or the water's edge.
+ * A sonic shove (`drowns`; see howl.ts) doesn't stop at the edge: off a bridge or a shore into deep water the unit
+ * drowns, and off a drop it falls to the ground below.
+ */
+function shove(world: World, ctx: SimContext, e: Entity, dx: number, dz: number, drowns = false, by?: Hit): number {
   const mover = world.get(e, Mover);
   const t = world.req(e, Transform);
   if (!mover) return 0;
@@ -85,13 +89,45 @@ function shove(world: World, ctx: SimContext, e: Entity, dx: number, dz: number)
   for (let k = 0; k < steps; k++) {
     const nx = t.x + dx / steps;
     const nz = t.z + dz / steps;
-    if (!grid.terrainAllowsAt(nx, nz) || grid.railCrossing(t.x, t.z, nx, nz)) break;
+    if (!grid.terrainAllowsAt(nx, nz) || grid.railCrossing(t.x, t.z, nx, nz)) {
+      if (!drowns || !overEdge(world, ctx, e, rules.maxDepth, t.x, t.z, nx, nz, by)) break;
+      if (world.get(e, Health)?.hp === 0) {
+        t.x = nx;
+        t.z = nz;
+        moved += len / steps;
+        break;
+      }
+    }
     t.x = nx;
     t.z = nz;
     moved += len / steps;
   }
   return moved;
 }
+
+/**
+ * Whether a sonic shove carries a unit on from (x, z) to (nx, nz) where its ground stops it: into deep water off a
+ * bridge deck or a shore (it drowns: its health goes to 0 here), or down a drop onto lower land. Not up, not into a wall.
+ */
+function overEdge(world: World, ctx: SimContext, e: Entity, maxDepth: number, x: number, z: number, nx: number, nz: number, by?: Hit): boolean {
+  const f = ctx.field;
+  if (!f.contains(nx, nz)) return false;
+  const depth = f.seaLevel - f.heightAt(nx, nz);
+  if (depth > maxDepth && f.deckAt(nx, nz) === null) {
+    const h = world.get(e, Health);
+    if (h && h.hp > 0) {
+      if (by) h.lastHit = by;
+      h.hp = 0;
+      ctx.bridges.drowned.add(e);
+    }
+    return true;
+  }
+  const here = f.deckAt(x, z) ?? f.heightAt(x, z);
+  return depth <= 0 && f.heightAt(nx, nz) < here - DROP;
+}
+
+/** How far below a shoved unit the ground beyond an edge has to be for it to go over (see overEdge). */
+const DROP = 0.5;
 
 /**
  * Land one blow from `e`'s melee weapon on `target` (and, with a sweep, on

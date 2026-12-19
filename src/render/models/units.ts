@@ -5028,3 +5028,84 @@ registerModel('eye', (faction) => {
     mounts: [guns],
   });
 });
+
+// Howl: the subwoofer truck (a turning speaker cabinet on the bed, a light gun on the cab), the sonic cannon (a tank with one
+// great ribbed horn for a gun) and the Shatterbird (a delta-winged plane with horn pods under its wings).
+/** A horn lying along +x, its throat at `x` and its mouth `length` further on. */
+function horn(mouth: number, throat: number, length: number, color: number, x: number, y = 0, z = 0): THREE.Mesh {
+  const h = cylinder(mouth, throat, length, 12, color, x + length / 2, y, z);
+  h.rotation.z = -Math.PI / 2;
+  return h;
+}
+registerModel('loudspeakerTruck', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...wheels([-0.75, 0.15, 0.85], 0.48, 0.46));
+  root.add(box(2.3, 0.25, 1.0, METAL, 0, 0.52, 0));
+  root.add(box(0.6, 0.6, 0.98, primary, 0.85, 0.95, 0)); // cab
+  root.add(box(0.06, 0.25, 0.7, GLASS, 1.16, 1.05, 0));
+  root.add(box(1.3, 0.32, 0.95, primary, -0.35, 0.8, 0)); // the bed, with the amplifiers in it
+  root.add(box(0.5, 0.12, 0.8, DARK, -0.7, 1.0, 0));
+  const turret = new THREE.Group();
+  turret.position.set(-0.45, 1.0, 0);
+  turret.add(box(0.5, 0.14, 0.5, DARK, 0, 0, 0)); // the turntable
+  const cabinet = barrelPivot('loudspeakerTruck', turret);
+  cabinet.add(box(0.7, 0.72, 0.92, secondary, 0, 0, 0)); // the subwoofer cabinet
+  cabinet.add(box(0.05, 0.62, 0.82, DARK, 0.36, 0, 0)); // its grille
+  for (const z of [-0.2, 0.2]) cabinet.add(horn(0.19, 0.07, 0.1, METAL, 0.31, 0, z)); // two big cones
+  root.add(turret);
+  // A light machine gun on the cab roof.
+  const gun = ownMount(root, 'loudspeakerTruck#gun', (t) => {
+    t.add(box(0.26, 0.14, 0.26, METAL, 0, 0.07, 0));
+  }, (pivot) => {
+    pivot.add(box(0.5, 0.06, 0.06, DARK, 0.25, 0, 0));
+  });
+  return setRig(root, { turret, ...mounted('loudspeakerTruck', root, turret, [cabinet]), mounts: [gun] });
+});
+registerModel('sonicCannon', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...tracks(2.3, 0.4, 0.45, 0.6));
+  root.add(box(2.1, 0.45, 1.1, primary, 0, 0.6, 0));
+  root.add(box(0.5, 0.25, 1.16, secondary, 0.85, 0.5, 0));
+  const turret = new THREE.Group();
+  turret.position.set(-0.1, 0.83, 0);
+  turret.add(box(1.0, 0.4, 0.85, primary, 0, 0.2, 0));
+  turret.add(cylinder(0.22, 0.22, 0.25, 12, secondary, -0.3, 0.5, 0)); // the resonator drum
+  const gun = barrelPivot('sonicCannon', turret);
+  gun.add(box(0.62, 0.18, 0.18, DARK, 0.3, 0, 0)); // the throat
+  gun.add(horn(0.45, 0.12, 0.72, METAL, 0.58));
+  for (const x of [0.78, 1.02]) {
+    const rib = cylinder(0.3 + (x - 0.78) * 0.4, 0.3 + (x - 0.78) * 0.4, 0.06, 12, secondary, x, 0, 0);
+    rib.rotation.z = -Math.PI / 2;
+    gun.add(rib);
+  }
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('sonicCannon', root, turret, [gun]) });
+});
+registerModel('shatterbird', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(box(3.4, 0.5, 0.7, primary, 0, 0.5, 0)); // fuselage
+  const nose = cylinder(0.02, 0.32, 0.9, 10, primary, 2.1, 0.5, 0);
+  nose.rotation.z = -Math.PI / 2;
+  root.add(nose);
+  root.add(box(0.7, 0.2, 0.4, GLASS, 1.1, 0.8, 0)); // canopy
+  for (const side of [-1, 1]) {
+    const wing = box(2.2, 0.1, 1.9, primary, -0.5, 0.45, side * 1.3);
+    wing.rotation.y = side * 0.3;
+    root.add(wing);
+    root.add(box(1.0, 0.04, 0.16, secondary, -0.9, 0.51, side * 1.7)); // wing stripe
+    root.add(horn(0.22, 0.08, 0.6, METAL, -0.4, 0.3, side * 1.15)); // horn pods under the wings
+    const fin = box(0.6, 0.6, 0.08, secondary, -1.45, 0.95, side * 0.25);
+    fin.rotation.x = -side * 0.25;
+    root.add(fin);
+  }
+  root.add(box(0.3, 0.36, 0.5, DARK, -1.8, 0.5, 0)); // exhaust
+  // The booms leave from a "turret" under the belly, between the horn pods.
+  const turret = new THREE.Group();
+  turret.position.set(0.3, -0.05, 0);
+  turret.add(box(0.4, 0.12, 0.4, DARK, 0, 0.32, 0));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('shatterbird', root, turret), bank: 0.9, flies: true });
+});

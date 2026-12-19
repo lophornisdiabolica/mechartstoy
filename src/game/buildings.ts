@@ -490,6 +490,19 @@ export const BUILDING_DEFS = {
     rebuildDelay: 40,
     buildTime: 10,
   },
+  // Howl: a hall with a great horn on its roof, turning out sonic cannons.
+  echoHall: {
+    id: 'echoHall',
+    name: 'Echo Hall',
+    model: 'bld:echoHall',
+    hp: 900,
+    armor: 8,
+    radius: 2.6,
+    height: 2.6,
+    production: { table: [{ unit: 'sonicCannon', weight: 1, count: 1 }], interval: 30 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
   // Tempest: a works under a tall arc pylon that throws bolts at what comes near; it turns out arc tanks, hose trucks and capacitor spiders.
   pylonWorks: {
     id: 'pylonWorks',

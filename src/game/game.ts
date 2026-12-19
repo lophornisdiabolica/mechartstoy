@@ -73,6 +73,7 @@ import { dropPodSystem, Strikes } from './zenith';
 import { hiveSystem } from './hive';
 import { nomadSystem } from './nomad';
 import { pivotSystem } from './pivot';
+import { moodsSystem } from './moods';
 import { toppleSystem, windUpSystem } from './windup';
 import { mirageSystem } from './mirage';
 import { Groves, TANGLE_RULES } from './verdant';
@@ -227,6 +228,8 @@ export class Game {
       aiSystem(ctx),
       // Pivot's units changing shape hold still while they do (see pivot.ts).
       pivotSystem(ctx),
+      // Intimidation wearing off (see moods.ts).
+      moodsSystem(),
       windUpSystem(ctx),
       trafficSystem(ctx),
       dashSystem(ctx),

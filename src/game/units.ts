@@ -28,7 +28,7 @@ export type Role = 'frontline' | 'artillery' | 'support';
 export type WeaponTargets = 'ground' | 'air' | 'both';
 
 /** How a projectile travels and looks. */
-export type ProjectileKind = 'bullet' | 'shell' | 'missile' | 'artillery' | 'flame' | 'beam' | 'ray' | 'frost' | 'hack' | 'orbital' | 'acid' | 'arrow' | 'stone' | 'seed' | 'vine' | 'scrap' | 'spine';
+export type ProjectileKind = 'bullet' | 'shell' | 'missile' | 'artillery' | 'flame' | 'beam' | 'ray' | 'frost' | 'hack' | 'orbital' | 'acid' | 'arrow' | 'stone' | 'seed' | 'vine' | 'scrap' | 'spine' | 'sonic';
 
 export interface WeaponDef {
   name: string;
@@ -181,6 +181,26 @@ export interface WeaponDef {
   buildingsOnly?: boolean;
   /** Never aims at what's on foot (see onFoot in arsenal.ts): rockets kept for vehicles, aircraft and buildings (Armsmaster's rocket pods). */
   notFoot?: boolean;
+  /**
+   * A sonic hit (Howl; see howl.ts) shoves the vehicles it lands on, and any
+   * in its splash, this far away from the shooter (less for big ones, more
+   * for small): a shove off a bridge or a shore into deep water drowns.
+   */
+  shoves?: number;
+  /**
+   * Infantry it lands on, or catches in its splash, are intimidated for this
+   * many seconds (Howl; see moods.ts): they go to ground and fire slower,
+   * then get up where they were and can't be cowed again for a while.
+   */
+  intimidates?: number;
+  /**
+   * Everything on the ground it lands on, or catches in its splash, is
+   * rattled for this many seconds (Howl's subwoofers; see moods.ts): its
+   * aim shakes, so its shots scatter wider, soldiers' more than vehicles'.
+   */
+  rattles?: number;
+  /** Only ever aims at what's on foot (Howl's loudspeakers: noise is wasted on a tank). */
+  footOnly?: boolean;
 }
 
 /** A jamming field round a unit or building (Cipher; see hacking.ts). */
@@ -4784,6 +4804,77 @@ export const UNIT_DEFS = {
     turretTurnRate: 6,
     weapon: weapon({ name: 'Satchel charge', range: 0.6, damage: 30, cooldown: 2.5, projectile: 'shell', speed: 1, muzzleHeight: 0.8, pierce: 0.5, melee: { style: 'thrust', lunge: 0.8, knock: 0.5, charge: 1.5 } }),
     wreckTime: 0,
+    siege: false,
+  },
+  // Howl: sound. Loudspeaker trucks intimidate infantry; sonic cannons shove vehicles (see howl.ts, moods.ts).
+  loudspeakerTruck: {
+    id: 'loudspeakerTruck',
+    name: 'Subwoofer Truck',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'wheeled',
+    role: 'frontline',
+    model: 'loudspeakerTruck',
+    hp: 160,
+    armor: 3,
+    speed: 2.8,
+    turnRate: 2.2,
+    radius: 1.0,
+    sight: 16,
+    turret: true,
+    turretTurnRate: 2.4,
+    // A long, wide low note: barely hurts, but everything it catches is rattled (its aim shakes, see
+    // moods.ts), and squads go to ground and fire slower. It keeps the truck at the note's range.
+    weapon: weapon({ name: 'Subwoofer', range: 20, damage: 4, cooldown: 4, projectile: 'sonic', speed: 18, splash: 5, spread: 0.04, muzzleHeight: 1.4, intimidates: 4, rattles: 6, unitsOnly: true }),
+    // A light machine gun on the cab, for what drives up into its range.
+    mounts: [{ weapon: weapon({ name: 'Cab machine gun', range: 12, damage: 4, cooldown: 0.5, projectile: 'bullet', speed: 60, spread: 0.06, muzzleHeight: 1.4 }), mount: 'loudspeakerTruck#gun', turnRate: 3 }],
+    wreckTime: 15,
+    siege: false,
+  },
+  sonicCannon: {
+    id: 'sonicCannon',
+    name: 'Sonic Cannon',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'sonicCannon',
+    hp: 250,
+    armor: 5,
+    speed: 2.4,
+    turnRate: 1.6,
+    radius: 1.1,
+    sight: 17,
+    turret: true,
+    turretTurnRate: 1.8,
+    // A pulse of sound from a great horn: it hurts, and throws vehicles back (off a bridge or a shore, into the water).
+    weapon: weapon({ name: 'Sonic cannon', range: 15, damage: 52, cooldown: 3.2, projectile: 'sonic', speed: 36, splash: 1.6, spread: 0.04, muzzleHeight: 1.2, pierce: 0.35, shoves: 2, intimidates: 2.5 }),
+    wreckTime: 20,
+    siege: false,
+  },
+  // Howl's super: a delta-winged plane that dives along the front and leaves a line of sonic booms behind it.
+  shatterbird: {
+    id: 'shatterbird',
+    name: 'Shatterbird',
+    class: 'aircraft',
+    category: 'super',
+    move: 'air',
+    role: 'frontline',
+    model: 'shatterbird',
+    hp: 1000,
+    armor: 6,
+    speed: 4.2,
+    turnRate: 0.85,
+    radius: 2.2,
+    sight: 22,
+    turret: true,
+    turretTurnRate: 6,
+    // Booms dropped along its run: each shoves vehicles out from where it lands and flattens infantry.
+    // Its muzzleHeight sets how tall its body is to shots (lineOfFire.unitHeight).
+    weapon: weapon({ name: 'Sonic boom', range: 5, damage: 30, cooldown: 4.5, burst: 5, burstGap: 0.25, projectile: 'sonic', speed: 14, splash: 3.5, spread: 0.1, muzzleHeight: 0.8, pierce: 0.3, shoves: 3.5, intimidates: 5 }),
+    keepsUp: 16,
+    fixedWing: true,
+    wreckTime: 12,
     siege: false,
   },
 } satisfies Record<string, UnitDef>;

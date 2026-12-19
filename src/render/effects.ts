@@ -441,7 +441,7 @@ export class Effects {
       return;
     }
     // Bowstrings and throwing arms don't flash.
-    if (kind === 'arrow' || kind === 'spine' || kind === 'stone' || kind === 'seed' || kind === 'vine' || kind === 'scrap') return;
+    if (kind === 'arrow' || kind === 'spine' || kind === 'stone' || kind === 'seed' || kind === 'vine' || kind === 'scrap' || kind === 'sonic') return;
     if (kind === 'beam' || kind === 'frost' || kind === 'ray') {
       this.flashes.spawn({ x, y, z, life: 0.08, size: kind === 'frost' ? 0.2 : 0.4, color: kind === 'beam' ? 0xc8f0ff : kind === 'ray' ? 0xfff2c0 : 0xf0faff, endColor: 0x000000 });
       return;
@@ -530,6 +530,15 @@ export class Effects {
     }
     if (kind === 'ray') {
       this.flashes.spawn({ x, y, z, life: 0.12, size: 0.3, endSize: 0.6, color: 0xfff0c0, endColor: 0x000000 });
+      return;
+    }
+    // Sound (Howl): two pale rings spreading steadily out across the ground, no flash (nothing that flickers).
+    if (kind === 'sonic') {
+      const g = this.groundAt(x, z, y);
+      const reach = Math.max(1.2, splash);
+      this.shocks.spawn({ x, y: g + 0.15, z, life: 0.7, size: 0.3, endSize: reach * 1.3, color: 0xb8a8f0, endColor: 0x000000 });
+      this.shocks.spawn({ x, y: g + 0.2, z, life: 0.9, size: 0.2, endSize: reach * 0.9, color: 0x8878c8, endColor: 0x000000 });
+      this.smoke.spawn({ x, y: g + 0.2, z, vy: 0.3, life: 0.8, size: 0.3, endSize: reach * 0.6, color: 0x9a9488, drag: 1 });
       return;
     }
     if (kind === 'beam') {
