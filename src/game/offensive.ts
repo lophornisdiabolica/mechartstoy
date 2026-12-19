@@ -119,8 +119,8 @@ export function fightingStrength(world: World, e: number): number {
 
 /** A weapon's damage per second, flat out (bursts and cooldowns, not armour or misses). */
 export function weaponDps(w: WeaponDef): number {
-  // Noise that intimidates infantry or primes for a sonic hit (Howl's subwoofers; see moods.ts) hardly hurts, but it's worth something.
-  const noise = (w.intimidates ? INTIMIDATION_WORTH * w.intimidates : 0) + (w.primes ? INTIMIDATION_WORTH * w.primes : 0);
+  // Noise that intimidates infantry or rattles crews (Howl's subwoofers; see moods.ts) hardly hurts, but it's worth something.
+  const noise = (w.intimidates ? INTIMIDATION_WORTH * w.intimidates : 0) + (w.rattles ? INTIMIDATION_WORTH * w.rattles : 0);
   // Darts (Serum's) mend their own side: count the health they give back as if it were damage done.
   const mends = w.heals ?? 0;
   return ((w.launches ? launchedDamage(w.launches) : w.damage + noise + mends) * w.burst) / Math.max(0.1, w.cooldown);

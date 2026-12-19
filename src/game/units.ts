@@ -194,11 +194,11 @@ export interface WeaponDef {
    */
   intimidates?: number;
   /**
-   * Everything on the ground it lands on, or catches in its splash, hums for
-   * this many seconds (Howl's subwoofers; see howl.ts): the next sonic shot to
-   * hit it shoves it much further and hurts it more, and spends the hum.
+   * Everything on the ground it lands on, or catches in its splash, is
+   * rattled for this many seconds (Howl's subwoofers; see moods.ts): its
+   * aim shakes, so its shots scatter wider, soldiers' more than vehicles'.
    */
-  primes?: number;
+  rattles?: number;
   /** Only ever aims at what's on foot (Howl's loudspeakers: noise is wasted on a tank). */
   footOnly?: boolean;
   /**
@@ -4828,8 +4828,7 @@ export const UNIT_DEFS = {
     class: 'vehicle',
     category: 'vehicle',
     move: 'wheeled',
-    role: 'support',
-    escorts: { alone: true, trail: 2 },
+    role: 'frontline',
     model: 'loudspeakerTruck',
     hp: 160,
     armor: 3,
@@ -4839,10 +4838,10 @@ export const UNIT_DEFS = {
     sight: 16,
     turret: true,
     turretTurnRate: 2.4,
-    // A long, wide low note: barely hurts, but squads go to ground and fire slower, and everything it
-    // catches hums, so the next sonic cannon or Shatterbird hit throws it far and hurts more (see howl.ts).
-    weapon: weapon({ name: 'Subwoofer', range: 20, damage: 4, cooldown: 4, projectile: 'sonic', speed: 18, splash: 5, spread: 0.04, muzzleHeight: 1.4, intimidates: 4, primes: 6, unitsOnly: true }),
-    // A light machine gun on the cab, for when there's nothing to prime close by.
+    // A long, wide low note: barely hurts, but everything it catches is rattled (its aim shakes, see
+    // moods.ts), and squads go to ground and fire slower. It keeps the truck at the note's range.
+    weapon: weapon({ name: 'Subwoofer', range: 20, damage: 4, cooldown: 4, projectile: 'sonic', speed: 18, splash: 5, spread: 0.04, muzzleHeight: 1.4, intimidates: 4, rattles: 6, unitsOnly: true }),
+    // A light machine gun on the cab, for what drives up into its range.
     mounts: [{ weapon: weapon({ name: 'Cab machine gun', range: 12, damage: 4, cooldown: 0.5, projectile: 'bullet', speed: 60, spread: 0.06, muzzleHeight: 1.4 }), mount: 'loudspeakerTruck#gun', turnRate: 3 }],
     wreckTime: 15,
     siege: false,
