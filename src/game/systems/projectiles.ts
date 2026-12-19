@@ -156,7 +156,7 @@ export function projectileSystem(ctx: SimContext): System {
           });
         }
         // Sound shoves vehicles and flattens infantry where it lands (see howl.ts).
-        if (w.shoves || w.intimidates || w.primes) sonicHit(world, ctx, w, by, p.sx, p.sz, p.ex, p.ez, hit);
+        if (w.shoves || w.intimidates || w.rattles) sonicHit(world, ctx, w, by, p.sx, p.sz, p.ex, p.ez, hit);
         // Cryo shots lay frost where they land (see frost.ts), on land or water; not in the air.
         if (w.frost && p.ey < ctx.field.surfaceAt(p.ex, p.ez) + 2) ctx.frost.add(p.ex, p.ez, Math.max(1.6, w.splash), w.frost, p.faction);
         // Water soaks the ground where it lands (see tempest.ts).

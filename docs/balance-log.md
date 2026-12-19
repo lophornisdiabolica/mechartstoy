@@ -16,9 +16,11 @@ history, not a baseline.
 
 ---
 
-### 2026-12-19 · Howl subwoofer trucks (resonance) (branch `-4nmxd2-howl`) · cloud · 102 battles
+### 2026-12-19 · Howl subwoofer trucks, rattled crews (branch `-4nmxd2-howl`) · cloud · 102 + 100 battles
 
-Question: does the resonance redesign (subwoofer note primes; primed shove 1.8x and +60% damage, plain shove 0.6x; factory tank 2.1 / sonic cannon 1.5 / truck 1.7) keep Howl in band? Cloud `--latin --involving howl --only 1v1 --maps medium,hilly,dry --niche`: **44% ±10** (medium 58, hilly 47, dry 29), strength 0.98x; the last PC pass had 59 / 42 / 36 on these grounds. Trucks fire 16% of the time (6% before), sonic cannon damage per slot-minute 263 (190). A PC 5-ground pass should confirm.
+Question: do subwoofer trucks keep Howl in band? Cloud `--latin --involving howl --only 1v1 --maps medium,hilly,dry --niche`, factory tank 2.1 / sonic cannon 1.5 / truck 1.7 (last PC pass: 59 / 42 / 36 on these grounds).
+- Resonance primer (primed shove 1.8x, +60% damage, plain shove 0.6x): **44% ±10** (58 / 47 / 29). Jbt didn't like it; dropped.
+- Shipped: rattled crews (note rattles every ground unit 6 s, shots scatter 2x, soldiers 3x), trucks frontline at their note's range: **46% ±10** (medium 38, hilly 50, dry 50), strength 0.97x. Trucks fire 23% of the time (6% as loudspeakers). A PC 5-ground pass should confirm.
 
 ### 2026-12-18 · Howl PC passes (branch `-4nmxd2-howl`) · PC + cloud · 510 + 135 battles
 

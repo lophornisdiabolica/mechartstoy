@@ -70,8 +70,8 @@ interface ViewEntry {
 }
 
 
-/** How far a humming unit shivers from where it stands (see game/howl.ts). */
-const HUM_SHIVER = 0.06;
+/** How far a rattled unit shivers from where it stands (see game/moods.ts). */
+const RATTLE_SHIVER = 0.025;
 /** How tall an intimidated soldier is drawn, down on the ground (see game/moods.ts). */
 const COWED_HEIGHT = 0.45;
 /**
@@ -411,10 +411,10 @@ export class EntityView {
         if (entry.down < 0.01) entry.down = 0;
         obj.scale.y *= 1 + (COWED_HEIGHT - 1) * entry.down;
       }
-      // Something humming with a subwoofer's note (game/howl.ts) shivers where it stands.
-      if (moods && moods.hums > w.time) {
-        obj.position.x += Math.sin(w.time * 53 + e) * HUM_SHIVER;
-        obj.position.z += Math.cos(w.time * 47 + e * 3) * HUM_SHIVER;
+      // Something rattled by a subwoofer's note (game/moods.ts) shivers where it stands.
+      if (moods && moods.rattled > w.time) {
+        obj.position.x += Math.sin(w.time * 53 + e) * RATTLE_SHIVER;
+        obj.position.z += Math.cos(w.time * 47 + e * 3) * RATTLE_SHIVER;
       }
       const veiled = w.get(e, Veiled)?.hidden === true;
       entry.hiddenFor = veiled ? entry.hiddenFor + dt : 0;

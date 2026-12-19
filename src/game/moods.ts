@@ -7,9 +7,9 @@ import { Moods, Unit } from './components';
  * - Intimidated (Howl's sound; see howl.ts): infantry go to ground where
  *   they are, don't move, and fire slower (COWED_PACE), then get up and
  *   carry on. For `calm` seconds after, the noise doesn't take again.
- * - Humming (Howl's subwoofers): any ground unit, primed so the next sonic
- *   hit throws it further and hurts more (see howl.ts). No calm after: the
- *   hit that spends it is the limit.
+ * - Rattled (Howl's subwoofers): any ground unit; its aim shakes, so its
+ *   shots scatter RATTLED_SPREAD times as wide (RATTLED_SPREAD_FOOT for
+ *   soldiers), drawn shivering. Another note only keeps it going.
  * The page reads Moods (it's copied in sim/mirror.ts) to draw the squad
  * flat on the ground.
  */
@@ -20,21 +20,29 @@ export const COWED_PACE = 0.4;
 const CALM_SHARE = 1.5;
 
 function moodsOf(world: World, e: Entity): Moods {
-  return world.get(e, Moods) ?? world.add(e, Moods, { cowed: 0, calm: 0, hums: 0 });
+  return world.get(e, Moods) ?? world.add(e, Moods, { cowed: 0, calm: 0, rattled: 0 });
 }
 
-/** Set a unit humming for `seconds` (or longer, if it already is). */
-export function hum(world: World, e: Entity, seconds: number): void {
+/** How much wider a rattled unit's shots scatter; a soldier's (a person, not a gun mount) more. */
+export const RATTLED_SPREAD = 2;
+export const RATTLED_SPREAD_FOOT = 3;
+
+/** Rattle a unit for `seconds` (or longer, if it already is). */
+export function rattle(world: World, e: Entity, seconds: number): void {
   const mood = moodsOf(world, e);
-  mood.hums = Math.max(mood.hums, world.time + seconds);
+  mood.rattled = Math.max(mood.rattled, world.time + seconds);
 }
 
-/** Whether a unit hums right now; `spend` stops it. */
-export function humming(world: World, e: Entity, spend = false): boolean {
+/** Whether a unit is rattled right now. */
+export function rattled(world: World, e: Entity): boolean {
   const m = world.get(e, Moods);
-  if (!m || m.hums <= world.time) return false;
-  if (spend) m.hums = 0;
-  return true;
+  return m !== undefined && m.rattled > world.time;
+}
+
+/** How much wider than its weapon's spread a unit's shots scatter for its mood (1 for most). */
+export function moodSpread(world: World, e: Entity): number {
+  if (!rattled(world, e)) return 1;
+  return world.get(e, Unit)?.def.class === 'infantry' ? RATTLED_SPREAD_FOOT : RATTLED_SPREAD;
 }
 
 /** Intimidate a soldier for `seconds`, unless it's still calm from the last time. Only infantry; returns whether it took. */
@@ -71,7 +79,7 @@ export function moodsSystem(): System {
       const done: Entity[] = [];
       for (const e of world.query(Moods)) {
         const m = world.req(e, Moods);
-        if (m.cowed <= world.time && m.calm <= world.time && m.hums <= world.time) done.push(e);
+        if (m.cowed <= world.time && m.calm <= world.time && m.rattled <= world.time) done.push(e);
       }
       for (const e of done) world.remove(e, Moods);
     },

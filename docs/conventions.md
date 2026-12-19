@@ -88,14 +88,14 @@ replays, the page's view of the worker's battle, and who fights whom.
   vehicles it hit or caught in its splash away from the shooter (a dash
   with `drowns`, carried by `dashSystem`: off a bridge or a shore into
   deep water it drowns, off a drop it falls to the ground below) and
-  intimidates the infantry. A weapon with `primes` (the subwoofer truck)
-  sets what it catches humming (`Moods.hums`); the next shoving hit on a
-  humming unit spends it for a far bigger throw and extra damage, and a
-  shove on one that isn't humming is only part of the full one. A timed state on a unit is a field in `Moods`
+  intimidates the infantry. A weapon with `rattles` (the subwoofer truck)
+  rattles every ground unit it catches (`Moods.rattled`): its shots
+  scatter wider (`moodSpread`, read in `systems/weapons.ts`), soldiers'
+  most. A timed state on a unit is a field in `Moods`
   (copied to the page) with a cooldown after it: add the next one there
   (Serum's enrage), and have the systems it changes read it (reload pace
   in `systems/weapons.ts`, speed in `systems/movement.ts`). A weapon that
-  hardly hurts but intimidates or primes counts in a side's strength by
+  hardly hurts but intimidates or rattles counts in a side's strength by
   `INTIMIDATION_WORTH` (`offensive.ts`), so the Commander doesn't take an
   army of subwoofer trucks for nothing.
 - **Spotting for long guns** (`systems/targeting.ts`): a weapon whose
