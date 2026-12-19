@@ -80,6 +80,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'Units that change shape. Siege tanks plant to outrange everything around them and walker-jets fly over the fight to land where they\'re needed, but every switch leaves a unit standing still and holding fire for a moment. Catch them mid-switch, or get in close to a planted gun before it folds up.',
   howl:
     'Sound that moves armies. Its sonic cannons throw vehicles back off their line, off bridges and into rivers, and its subwoofer trucks rattle whole formations so their shots go wide, soldiers worst of all. Its guns are short, so it has to get close: spread out, keep away from water and kill the trucks behind the line.',
+  serum:
+    'Beasts, and the trucks that dose them. Wolves and tigers rush in to fight in melee while dart trucks behind them mend the worst hurt and send them into a rage. Hold the beasts off with massed guns, or hunt down the dart trucks, and the pack burns out.',
   overwatch:
     'Shots from far off, on a spotter\'s word. Its sniper drones hang high and well back and fire at what the spotter teams on the ground can see. Kill the spotters, or keep out of their sight, and the drones have to come in close, where flak can reach them.',
   bastionSpider:
@@ -122,6 +124,7 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   gunship: 'A heavy helicopter that hovers over the fight firing rockets, then flies home to rearm.',
   bomber: 'A plane that makes bombing runs straight over its target, then circles back. Can’t stop or hover.',
   jet: 'A fast strike jet that makes gun runs on ground and air targets alike.',
+  drone: 'A small armed drone, let out three at a time by an airship. Quick and fragile, it swarms whatever the airship is fighting.',
   airship: 'Skyline’s super unit: a slow armoured airship that launches drones into the fight.',
   // Tidewater
   amphib: 'An amphibious transport that carries a squad across land or water and drops it off near the enemy.',
@@ -259,6 +262,11 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   loudspeakerTruck: 'A truck with a subwoofer cabinet turning on its bed and a light machine gun on the cab. It fights at the long reach of its note: everything the note catches is rattled, shivering, its shots going wide (soldiers worst of all), and squads go to ground and fire slower for a few seconds.',
   sonicCannon: 'A tank with a great horn for a gun. Each pulse hurts and throws vehicles back, small ones further than big ones; off a bridge or a shore, into the water to drown.',
   shatterbird: 'Howl\'s super unit: a delta-winged plane that runs low along the front and drops a line of sonic booms, shoving vehicles out of the way and flattening infantry. Only anti-air can answer it.',
+  wolf: 'A mutant wolf from the kennels, in packs of four. Fast and fragile; it runs down infantry and bites.',
+  tiger: 'A mutant tiger, let out of a pen truck one at a time. Tough for a beast, it leaps in and claws vehicles and soldiers alike.',
+  penTruck: 'A truck with a cage on the back. It drives up to the fight and lets a tiger out, then grows another.',
+  dartTruck: 'A truck that fires stimulant darts into its own side\'s worst hurt beasts and soldiers (never machines): the dart mends them and sends them into a rage. A long cannon for the enemy. It hangs back, and is the thing to hunt.',
+  gorilla: 'Serum\'s super unit: a giant mutant gorilla in a harness, which wades in and smashes everything round it with its fists.',
   janus: 'Pivot\'s super unit: a great walker with twin cannons, and flak pods held up on an arm at its shoulder. It stands like this while aircraft or infantry are the nearest threat.',
   janusTank: 'The Janus folded down onto the tracks on its feet, the flak arm swung down against its side: no anti-air, but its cannons, steadied on the hull, fire armour-piercing rounds. It takes this shape when enemy vehicles or super units are nearest.',
   starfallMissile: 'The Starfall\'s great missile: tough for a missile, and it splits into six warheads near its target.',

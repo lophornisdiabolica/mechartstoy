@@ -1,3 +1,4 @@
+import { patient } from '../serum';
 import { Entity, System, World } from '../../core/ecs';
 import { MOVE_RULES } from '../../world/moveClasses';
 import { Ai, Ammo, Armed, Arsenal, BoardFight, Building, Collider, Construction, Faction, Health, Mover, Targetable, Transform, Unit } from '../components';
@@ -261,6 +262,13 @@ function retarget(world: World, ctx: SimContext, e: Entity, armed: Armed, spotti
   // Flying home to rearm: nothing to shoot with (see Ammo).
   if (world.get(e, Ammo)?.rearming && armed.burstLeft === 0) {
     armed.target = null;
+    return;
+  }
+  // A healing weapon aims at its own side (see serum.ts).
+  if (armed.weapon.heals) {
+    armed.target = patient(world, ctx, e, armed);
+    armed.spotter = null;
+    armed.spotX = armed.spotZ = null;
     return;
   }
   armed.target = (armed.weapon.assists ? assisting(world, ctx, e, armed) : null) ?? findTarget(world, ctx, e, armed, spotting);

@@ -82,6 +82,7 @@ export const DOCTRINE_WORDS: Record<Exclude<DoctrineId, 'bastionSpider'>, readon
   breacher: ['Constabulary', 'Watch', 'Precinct', 'Guard'],
   pivot: ['Republic', 'Hinge', 'Works', 'Assembly'],
   howl: ['Assembly', 'Chorus', 'Clamour', 'Commons'],
+  serum: ['Menagerie', 'Kennel', 'Pack', 'Clinic'],
   overwatch: ['Vigil', 'Watch', 'Lookout', 'Sentinel'],
 };
 

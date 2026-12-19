@@ -163,6 +163,8 @@ export type GameEvents = {
   blocked: { x: number; y: number; z: number };
   /** A breakable front shield giving way (see breacher.ts). */
   shieldBroke: { x: number; y: number; z: number };
+  /** A dart landing on an ally (see serum.ts). */
+  dosed: { entity: Entity; x: number; y: number; z: number };
   /** A vehicle shoved by a sonic hit (see howl.ts), `distance` at most. */
   shoved: { entity: Entity; x: number; z: number; distance: number };
   /** A unit that changed shape (see pivot.ts): it's now `def`. */

@@ -1219,6 +1219,25 @@ registerModel('bld:echoHall', (faction) => {
   return g;
 });
 
+// Serum: kennels, a long low shed with a fenced run in front, where its wolf packs come from.
+registerModel('bld:kennels', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(5.2, 0.25, 5.2, CONCRETE, 0, 0.12, 0));
+  g.add(box(4.0, 1.2, 1.8, WALLS[2], -0.2, 0.85, -1.4)); // the shed
+  const roof = box(4.2, 0.12, 2.1, primary, -0.2, 1.6, -1.4);
+  roof.rotation.x = 0.12;
+  g.add(roof);
+  for (const x of [-1.6, -0.6, 0.4, 1.4]) g.add(box(0.6, 0.6, 0.06, DARK, x, 0.55, -0.48)); // pen doors
+  // The run: posts and rails round a yard in front.
+  for (const x of [-2.2, -1.1, 0, 1.1, 2.2]) g.add(box(0.1, 0.8, 0.1, METAL, x, 0.65, 1.9));
+  for (const z of [-0.4, 0.75]) for (const x of [-2.2, 2.2]) g.add(box(0.1, 0.8, 0.1, METAL, x, 0.65, z));
+  g.add(box(4.36, 0.08, 0.06, METAL, 0, 0.95, 1.9));
+  for (const x of [-2.2, 2.2]) g.add(box(0.06, 0.08, 2.24, METAL, x, 0.85, 0.75));
+  g.add(box(0.8, 0.5, 0.8, secondary, 1.6, 0.5, 0.8)); // a feed bin
+  return g;
+});
+
 // Tempest's arc pylon (its field tower): a tapering four-legged lattice on a pad, an arc ball on top (the turret).
 registerModel('bld:arcPylon', (faction) => {
   const { primary, secondary } = factionColors(faction);

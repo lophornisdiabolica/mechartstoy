@@ -26,8 +26,9 @@ export interface RosterEntry {
 /**
  * Every unit a doctrine fields, with where it comes from: the base's
  * production buildings and its signature building, each with the doctrine's
- * table where it has one, else the building's own. Units that other units
- * launch (drones, holograms) aren't listed; they come with their carrier.
+ * table where it has one, else the building's own. What a carrier lets out
+ * is listed from its carrier's building; other units that units launch
+ * (holograms) aren't listed.
  */
 export function doctrineRoster(d: DoctrineDef): RosterEntry[] {
   const buildings = new Set<BuildingId>([...BASE_PRODUCERS, d.signature, ...(d.inland ? [d.inland] : []), ...(Object.keys(d.production) as BuildingId[])]);
@@ -39,6 +40,8 @@ export function doctrineRoster(d: DoctrineDef): RosterEntry[] {
     // A unit that changes shape (Pivot) is listed in each shape, from the same building.
     const other = (UNIT_DEFS[unit] as UnitDef).modes?.to as UnitId | undefined;
     if (other && !out.get(other)?.includes(b)) add(other, b);
+    // What a carrier lets out (Serum's tigers, Skyline's drones) is listed from the same building.
+    for (const q of (UNIT_DEFS[unit] as UnitDef).carries?.squad ?? []) if (!out.get(q.unit as UnitId)?.includes(b)) add(q.unit as UnitId, b);
   };
   for (const b of buildings) {
     const own = d.production[b];

@@ -5073,3 +5073,137 @@ registerModel('shatterbird', (faction) => {
   root.add(turret);
   return setRig(root, { turret, ...mounted('shatterbird', root, turret), bank: 0.9, flies: true });
 });
+
+// Serum: mutant beasts in a harness of the side's colour, the pen truck (a cage on the back), the dart truck and
+// the giant gorilla. A raging beast is drawn swollen and red by the entity view (see game/moods.ts).
+const FUR = 0x6a625a;
+/** A four-legged beast along +x: body `len` long at `h` up, head and snout in front, a harness band and a tail. */
+// A Serum beast. The wolf is grey in a harness and saddle cloth of its side's colour; the tiger's fur
+// is its side's colour (a mutant: orange for the Carnelian Menagerie), its harness the trim, so two
+// Serum sides' beasts tell apart at a glance.
+function beast(faction: number, k: number, tiger: boolean): { root: THREE.Group; rig: Partial<ModelRig> } {
+  const { primary, secondary } = factionColors(faction);
+  const fur = tiger ? primary : FUR;
+  const strap = tiger ? secondary : primary;
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 0.45 * k;
+  root.add(body);
+  body.add(box(0.7 * k, 0.26 * k, 0.26 * k, fur, 0, 0, 0));
+  body.add(box(0.12 * k, 0.3 * k, 0.3 * k, strap, 0.2 * k, 0, 0)); // harness
+  body.add(box(0.34 * k, 0.04 * k, 0.32 * k, strap, -0.05 * k, 0.16 * k, 0)); // saddle cloth over the back
+  for (const x of [-0.2, 0, 0.2]) body.add(box(0.06 * k, 0.08 * k, 0.04 * k, secondary, (x - 0.05) * k, 0.15 * k, 0)); // spines down its back
+  if (tiger) for (const x of [-0.28, -0.12, 0.05]) body.add(box(0.04 * k, 0.27 * k, 0.27 * k, DARK, x * k, 0, 0));
+  const tail = box(0.3 * k, 0.05 * k, 0.05 * k, fur, -0.45 * k, 0.06 * k, 0);
+  tail.rotation.z = 0.35;
+  body.add(tail);
+  const head = new THREE.Group();
+  head.position.set(0.45 * k, 0.08 * k, 0);
+  head.add(box(0.26 * k, 0.2 * k, 0.2 * k, fur, 0, 0, 0));
+  head.add(box(0.14 * k, 0.08 * k, 0.12 * k, fur, 0.19 * k, -0.06 * k, 0)); // snout
+  for (const side of [-1, 1]) head.add(box(0.05 * k, 0.1 * k, 0.05 * k, fur, -0.06 * k, 0.13 * k, side * 0.06 * k)); // ears
+  body.add(head);
+  const legs = [-0.25, 0.25].flatMap((x) => [-1, 1].map((side) => {
+    const leg = makeLeg(0.2 * k, 0.2 * k, 0.07 * k, fur, DARK);
+    leg.hip.position.set(x * k, -0.1 * k, side * 0.09 * k);
+    body.add(leg.hip);
+    return leg;
+  }));
+  return {
+    root,
+    rig: {
+      ...walker(legs, body, 1.4, 0.5),
+      strike(t: number) {
+        head.position.x = (0.45 + Math.sin(Math.PI * t) * 0.12) * k;
+      },
+    },
+  };
+}
+registerModel('wolf', (faction) => {
+  const { root, rig } = beast(faction, 1, false);
+  return setRig(root, { ...rig, ...mounted('wolf', root, null) });
+});
+registerModel('tiger', (faction) => {
+  // The wolf's shape at 1.7 times the size, striped (its snout's tip is at 1.2, 0.75: its mount's muzzle).
+  const { root, rig } = beast(faction, 1.69, true);
+  return setRig(root, { ...rig, ...mounted('tiger', root, null) });
+});
+registerModel('penTruck', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...wheels([-0.75, 0.15, 0.85], 0.48, 0.46));
+  root.add(box(2.3, 0.25, 1.0, METAL, 0, 0.52, 0));
+  root.add(box(0.6, 0.6, 0.98, primary, 0.85, 0.95, 0)); // cab
+  root.add(box(0.06, 0.25, 0.7, GLASS, 1.16, 1.05, 0));
+  root.add(box(1.4, 0.1, 0.95, METAL, -0.4, 0.7, 0)); // the cage floor
+  for (const x of [-1.05, -0.75, -0.45, -0.15, 0.25]) for (const z of [-0.44, 0.44]) root.add(box(0.06, 0.72, 0.06, DARK, x, 1.1, z)); // bars
+  for (const z of [-0.2, 0, 0.2]) root.add(box(0.06, 0.72, 0.06, DARK, -1.05, 1.1, z)); // the gate
+  root.add(box(1.4, 0.08, 0.95, secondary, -0.4, 1.48, 0)); // the lid
+  root.add(box(0.5, 0.3, 0.4, primary, -0.4, 0.9, 0)); // what's inside (a tiger, in its side's colour)
+  const turret = new THREE.Group();
+  turret.position.set(0.85, 1.25, 0);
+  turret.add(box(0.3, 0.2, 0.3, secondary, 0, 0.1, 0));
+  const gun = barrelPivot('penTruck', turret);
+  gun.add(box(0.5, 0.07, 0.07, DARK, 0.25, 0, 0));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('penTruck', root, turret, [gun]) });
+});
+registerModel('dartTruck', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...wheels([-0.75, 0.15, 0.85], 0.48, 0.46));
+  root.add(box(2.3, 0.25, 1.0, METAL, 0, 0.52, 0));
+  root.add(box(0.6, 0.6, 0.98, primary, 0.85, 0.95, 0)); // cab
+  root.add(box(0.06, 0.25, 0.7, GLASS, 1.16, 1.05, 0));
+  root.add(box(1.3, 0.3, 0.95, primary, -0.35, 0.8, 0)); // the bed
+  for (const z of [-0.3, 0, 0.3]) root.add(cylinder(0.1, 0.1, 0.3, 8, 0xc04050, -0.9, 1.1, z)); // stimulant canisters
+  const turret = new THREE.Group();
+  turret.position.set(-0.45, 0.95, 0);
+  turret.add(box(0.5, 0.2, 0.5, secondary, 0, 0.1, 0));
+  const tube = barrelPivot('dartTruck', turret);
+  tube.add(box(0.7, 0.14, 0.14, METAL, 0.35, 0, 0)); // the dart launcher
+  tube.add(box(0.3, 0.24, 0.3, 0xc04050, -0.05, 0, 0)); // its magazine
+  root.add(turret);
+  const gun = ownMount(root, 'dartTruck#gun', (t) => {
+    t.add(box(0.36, 0.2, 0.36, secondary, 0, 0.1, 0));
+  }, (pivot) => {
+    pivot.add(box(1.0, 0.08, 0.08, DARK, 0.5, 0, 0)); // the long cannon
+  });
+  return setRig(root, { turret, ...mounted('dartTruck', root, turret, [tube]), mounts: [gun] });
+});
+registerModel('gorilla', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 2.2;
+  root.add(body);
+  body.add(box(1.6, 1.7, 1.8, FUR, 0, 0.1, 0)); // torso
+  body.add(box(0.1, 1.0, 1.2, primary, 0.82, 0.1, 0)); // chest plate
+  body.add(box(1.24, 0.5, 1.9, primary, -0.2, 0.75, 0)); // harness over the shoulders
+  body.add(box(0.5, 0.4, 0.5, secondary, -0.6, 0.95, 0)); // the dosing pack on its back
+  body.add(box(0.7, 0.65, 0.75, FUR, 0.95, 0.85, 0)); // head
+  body.add(box(0.12, 0.4, 0.5, 0x3a3430, 1.32, 0.8, 0)); // face
+  const arms = [-1, 1].map((side) => {
+    const shoulder = new THREE.Group();
+    shoulder.position.set(0.45, 0.6, side * 1.05);
+    shoulder.add(box(0.45, 1.3, 0.45, FUR, 0, -0.65, 0));
+    shoulder.add(box(0.5, 1.1, 0.5, FUR, 0.25, -1.75, 0)); // forearm
+    shoulder.add(box(0.7, 0.45, 0.6, DARK, 0.5, -2.4, 0)); // fist, knuckles down
+    body.add(shoulder);
+    return shoulder;
+  });
+  const legs = [-1, 1].map((side) => {
+    const leg = makeLeg(0.75, 0.75, 0.45, FUR, DARK);
+    leg.hip.position.set(-0.35, -0.75, side * 0.5);
+    body.add(leg.hip);
+    return leg;
+  });
+  return setRig(root, {
+    ...walker(legs, body, 1.4, 0.3),
+    ...mounted('gorilla', root, null),
+    strike(k) {
+      // Both fists come up and slam down.
+      for (const a of arms) a.rotation.z = Math.sin(Math.PI * k) * 1.4;
+    },
+  });
+});

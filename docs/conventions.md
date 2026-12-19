@@ -91,10 +91,18 @@ replays, the page's view of the worker's battle, and who fights whom.
   intimidates the infantry. A weapon with `rattles` (the subwoofer truck)
   rattles every ground unit it catches (`Moods.rattled`): its shots
   scatter wider (`moodSpread`, read in `systems/weapons.ts`), soldiers'
-  most. A timed state on a unit is a field in `Moods`
-  (copied to the page) with a cooldown after it: add the next one there
-  (Serum's enrage), and have the systems it changes read it (reload pace
-  in `systems/weapons.ts`, speed in `systems/movement.ts`). A weapon that
+  most. A timed
+  state on a unit is a field in `Moods` (copied to the page) with a
+  cooldown after it (intimidation; Serum's enrage, `enrage` in
+  `moods.ts`): add the next one there, and have the systems it changes
+  read it (reload pace in `systems/weapons.ts`, speed in
+  `systems/movement.ts`, the look in `render/entityView.ts`).
+- **Shots for your own side** (`WeaponDef.heals`, `game/serum.ts`):
+  targeting picks the ally in range with the most health missing
+  (`patient`), and the projectile system mends it where the shot lands
+  (`dose`) instead of hurting anything. Such a weapon counts in a side's
+  strength by what it mends (`offensive.ts`), and its truck is hunted like
+  a long gun while it's dosing (`commander/hunts.ts`). A weapon that
   hardly hurts but intimidates or rattles counts in a side's strength by
   `INTIMIDATION_WORTH` (`offensive.ts`), so the Commander doesn't take an
   army of subwoofer trucks for nothing.
