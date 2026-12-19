@@ -454,6 +454,8 @@ export const Morph = defineComponent<Morph>('Morph');
 export interface Moods {
   cowed: number;
   calm: number;
+  /** Until when it hums with a subwoofer's note, primed for the next sonic hit (see howl.ts). */
+  hums: number;
 }
 export const Moods = defineComponent<Moods>('Moods');
 

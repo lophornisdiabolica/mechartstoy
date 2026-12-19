@@ -5,7 +5,7 @@ import { defaultSettings } from '../src/game/settings';
 import { spawnUnit } from '../src/game/spawn';
 import { UNIT_DEFS } from '../src/game/units';
 import { sonicHit } from '../src/game/howl';
-import { cowed } from '../src/game/moods';
+import { cowed, hum, humming } from '../src/game/moods';
 import { MOVE_RULES } from '../src/world/moveClasses';
 
 const DT = 1 / 30;
@@ -44,9 +44,35 @@ describe('Howl: sound as a weapon', () => {
     run(game, 1);
     const tankMoved = game.world.req(tank, Transform).x - before.tank;
     const titanMoved = game.world.req(titan, Transform).x - before.titan;
-    expect(tankMoved).toBeGreaterThan(SONIC.shoves! * 0.8);
+    expect(tankMoved).toBeGreaterThan(SONIC.shoves! * 0.5);
     expect(titanMoved).toBeGreaterThan(0);
     expect(titanMoved).toBeLessThan(tankMoved * 0.7);
+  });
+
+  it('a humming tank is thrown much further and hurt more, and the hit spends the hum', () => {
+    const game = emptyGame();
+    const base = game.field.baseSites[0];
+    const plain = dummy(game, 'tank', 1, base.x + 10, base.z);
+    const primed = dummy(game, 'tank', 1, base.x + 10, base.z + 12);
+    hum(game.world, primed, 6);
+    const x0 = { plain: game.world.req(plain, Transform).x, primed: game.world.req(primed, Transform).x };
+    sonicHit(game.world, game.ctx, SONIC, by, base.x, base.z, base.x + 10, base.z, new Set([plain]));
+    sonicHit(game.world, game.ctx, SONIC, by, base.x, base.z + 12, base.x + 10, base.z + 12, new Set([primed]));
+    expect(humming(game.world, primed)).toBe(false);
+    expect(game.world.req(primed, Health).hp).toBeLessThan(game.world.req(plain, Health).hp);
+    run(game, 1.5);
+    const plainMoved = game.world.req(plain, Transform).x - x0.plain;
+    const primedMoved = game.world.req(primed, Transform).x - x0.primed;
+    expect(primedMoved).toBeGreaterThan(plainMoved * 2);
+  });
+
+  it('a subwoofer note sets tanks and soldiers humming', () => {
+    const game = emptyGame();
+    const base = game.field.baseSites[0];
+    const tank = dummy(game, 'tank', 1, base.x + 10, base.z);
+    const sub = UNIT_DEFS.loudspeakerTruck.weapon;
+    sonicHit(game.world, game.ctx, sub, { source: 'loudspeakerTruck', faction: 0, weapon: sub.name }, base.x, base.z, base.x + 10, base.z, new Set([tank]));
+    expect(humming(game.world, tank)).toBe(true);
   });
 
   it('a tank shoved off the shore into deep water drowns', () => {

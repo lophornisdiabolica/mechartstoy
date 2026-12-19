@@ -600,14 +600,19 @@ A map style re-roll gives most maps a trait or two (the link key is
   - *Howl:* sound (`game/howl.ts`, `game/moods.ts`), in Pewter Assembly
     colours (pewter with a magenta trim). Its **sonic cannons** (from the
     factory and its **Echo Hall**) are tanks with a great horn for a gun:
-    each pulse hurts and throws the vehicles it hits back from the cannon,
+    each pulse hurts and nudges the vehicles it hits back from the cannon,
     small ones further than big ones, and a vehicle thrown off a bridge or
     a shore into deep water drowns (off a drop onto land it just falls).
-    Trains stay on their track. **Loudspeaker trucks** hang behind the line
-    and blast enemy squads with noise: soldiers caught in it are
-    intimidated, drawn down flat on the ground, and for a few seconds they
-    don't move and reload at 40% speed; once they're up, the noise doesn't
-    take again for a while. Battle tanks, flak tanks, scout copters and
+    Trains stay on their track. **Subwoofer trucks** (a turning speaker
+    cabinet on the bed, a light machine gun on the cab) hang behind the
+    line and send a long, wide low note over the enemy: everything on the
+    ground it catches hums for 6 seconds, drawn shivering, and the next
+    sonic cannon or Shatterbird hit on a humming unit sets the hum off,
+    throwing it three times as far as a plain hit and hurting it 60% more
+    (a pink burst). Soldiers caught in the note are also intimidated,
+    drawn down flat on the ground, and for a few seconds they don't move
+    and reload at 40% speed; once they're up, the noise doesn't take again
+    for a while. Battle tanks, flak tanks, scout copters and
     ordinary rifle squads fight beside them. Super unit: the Shatterbird,
     a delta-winged plane that stays over its own army's front and makes
     runs along it, dropping a line of sonic booms that shove vehicles and

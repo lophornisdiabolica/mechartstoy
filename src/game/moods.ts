@@ -7,6 +7,9 @@ import { Moods, Unit } from './components';
  * - Intimidated (Howl's sound; see howl.ts): infantry go to ground where
  *   they are, don't move, and fire slower (COWED_PACE), then get up and
  *   carry on. For `calm` seconds after, the noise doesn't take again.
+ * - Humming (Howl's subwoofers): any ground unit, primed so the next sonic
+ *   hit throws it further and hurts more (see howl.ts). No calm after: the
+ *   hit that spends it is the limit.
  * The page reads Moods (it's copied in sim/mirror.ts) to draw the squad
  * flat on the ground.
  */
@@ -17,7 +20,21 @@ export const COWED_PACE = 0.4;
 const CALM_SHARE = 1.5;
 
 function moodsOf(world: World, e: Entity): Moods {
-  return world.get(e, Moods) ?? world.add(e, Moods, { cowed: 0, calm: 0 });
+  return world.get(e, Moods) ?? world.add(e, Moods, { cowed: 0, calm: 0, hums: 0 });
+}
+
+/** Set a unit humming for `seconds` (or longer, if it already is). */
+export function hum(world: World, e: Entity, seconds: number): void {
+  const mood = moodsOf(world, e);
+  mood.hums = Math.max(mood.hums, world.time + seconds);
+}
+
+/** Whether a unit hums right now; `spend` stops it. */
+export function humming(world: World, e: Entity, spend = false): boolean {
+  const m = world.get(e, Moods);
+  if (!m || m.hums <= world.time) return false;
+  if (spend) m.hums = 0;
+  return true;
 }
 
 /** Intimidate a soldier for `seconds`, unless it's still calm from the last time. Only infantry; returns whether it took. */
@@ -54,7 +71,7 @@ export function moodsSystem(): System {
       const done: Entity[] = [];
       for (const e of world.query(Moods)) {
         const m = world.req(e, Moods);
-        if (m.cowed <= world.time && m.calm <= world.time) done.push(e);
+        if (m.cowed <= world.time && m.calm <= world.time && m.hums <= world.time) done.push(e);
       }
       for (const e of done) world.remove(e, Moods);
     },
