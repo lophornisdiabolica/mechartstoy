@@ -88,20 +88,24 @@ replays, the page's view of the worker's battle, and who fights whom.
   vehicles it hit or caught in its splash away from the shooter (a dash
   with `drowns`, carried by `dashSystem`: off a bridge or a shore into
   deep water it drowns, off a drop it falls to the ground below) and
-  intimidates the infantry. A timed state on a unit is a field in `Moods`
-  (copied to the page) with a cooldown after it (intimidation; Serum's
-  enrage, `enrage` in `moods.ts`): add the next one there, and have the
-  systems it changes read it (reload pace in `systems/weapons.ts`, speed
-  in `systems/movement.ts`, the look in `render/entityView.ts`).
+  intimidates the infantry. A weapon with `primes` (the subwoofer truck)
+  sets what it catches humming (`Moods.hums`); the next shoving hit on a
+  humming unit spends it for a far bigger throw and extra damage, and a
+  shove on one that isn't humming is only part of the full one. A timed
+  state on a unit is a field in `Moods` (copied to the page) with a
+  cooldown after it (intimidation; Serum's enrage, `enrage` in
+  `moods.ts`): add the next one there, and have the systems it changes
+  read it (reload pace in `systems/weapons.ts`, speed in
+  `systems/movement.ts`, the look in `render/entityView.ts`).
 - **Shots for your own side** (`WeaponDef.heals`, `game/serum.ts`):
   targeting picks the ally in range with the most health missing
   (`patient`), and the projectile system mends it where the shot lands
   (`dose`) instead of hurting anything. Such a weapon counts in a side's
   strength by what it mends (`offensive.ts`), and its truck is hunted like
   a long gun while it's dosing (`commander/hunts.ts`). A weapon that
-  hardly hurts but intimidates counts in a side's strength by
+  hardly hurts but intimidates or primes counts in a side's strength by
   `INTIMIDATION_WORTH` (`offensive.ts`), so the Commander doesn't take an
-  army of loudspeaker trucks for nothing.
+  army of subwoofer trucks for nothing.
 - **Spotting for long guns** (`systems/targeting.ts`): a weapon whose
   range is more than its unit's sight shoots past its sight only at what
   an allied spotter sees. A spotter is a building with `spots`, a unit with

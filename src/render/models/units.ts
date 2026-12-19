@@ -4993,7 +4993,7 @@ registerModel('eye', (faction) => {
   });
 });
 
-// Howl: the loudspeaker truck (a cluster of horns on a post over the bed), the sonic cannon (a tank with one
+// Howl: the subwoofer truck (a turning speaker cabinet on the bed, a light gun on the cab), the sonic cannon (a tank with one
 // great ribbed horn for a gun) and the Shatterbird (a delta-winged plane with horn pods under its wings).
 /** A horn lying along +x, its throat at `x` and its mouth `length` further on. */
 function horn(mouth: number, throat: number, length: number, color: number, x: number, y = 0, z = 0): THREE.Mesh {
@@ -5012,14 +5012,19 @@ registerModel('loudspeakerTruck', (faction) => {
   root.add(box(0.5, 0.12, 0.8, DARK, -0.7, 1.0, 0));
   const turret = new THREE.Group();
   turret.position.set(-0.45, 1.0, 0);
-  turret.add(box(0.4, 0.14, 0.4, DARK, 0, 0, 0)); // the turntable
-  turret.add(box(0.14, 0.5, 0.14, METAL, 0, 0.3, 0)); // the post
-  const horns = barrelPivot('loudspeakerTruck', turret);
-  horns.add(box(0.3, 0.5, 0.62, secondary, 0.05, 0, 0)); // the frame the horns hang in
-  for (const y of [-0.13, 0.13]) for (const z of [-0.16, 0.16]) horns.add(horn(0.12, 0.05, 0.55, METAL, 0.17, y, z));
-  horns.add(box(0.5, 0.08, 0.08, DARK, 0.47, 0, 0)); // the siren in the middle
+  turret.add(box(0.5, 0.14, 0.5, DARK, 0, 0, 0)); // the turntable
+  const cabinet = barrelPivot('loudspeakerTruck', turret);
+  cabinet.add(box(0.7, 0.72, 0.92, secondary, 0, 0, 0)); // the subwoofer cabinet
+  cabinet.add(box(0.05, 0.62, 0.82, DARK, 0.36, 0, 0)); // its grille
+  for (const z of [-0.2, 0.2]) cabinet.add(horn(0.19, 0.07, 0.1, METAL, 0.31, 0, z)); // two big cones
   root.add(turret);
-  return setRig(root, { turret, ...mounted('loudspeakerTruck', root, turret, [horns]) });
+  // A light machine gun on the cab roof.
+  const gun = ownMount(root, 'loudspeakerTruck#gun', (t) => {
+    t.add(box(0.26, 0.14, 0.26, METAL, 0, 0.07, 0));
+  }, (pivot) => {
+    pivot.add(box(0.5, 0.06, 0.06, DARK, 0.25, 0, 0));
+  });
+  return setRig(root, { turret, ...mounted('loudspeakerTruck', root, turret, [cabinet]), mounts: [gun] });
 });
 registerModel('sonicCannon', (faction) => {
   const { primary, secondary } = factionColors(faction);

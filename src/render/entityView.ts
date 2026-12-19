@@ -72,6 +72,8 @@ interface ViewEntry {
 }
 
 
+/** How far a humming unit shivers from where it stands (see game/howl.ts). */
+const HUM_SHIVER = 0.06;
 /** How tall an intimidated soldier is drawn, down on the ground (see game/moods.ts). */
 const COWED_HEIGHT = 0.45;
 /** How much bigger an enraged unit is drawn (see game/moods.ts). */
@@ -419,6 +421,11 @@ export class EntityView {
         obj.scale.x *= swell;
         obj.scale.z *= swell;
         obj.scale.y *= swell * (1 + (COWED_HEIGHT - 1) * entry.down);
+      }
+      // Something humming with a subwoofer's note (game/howl.ts) shivers where it stands.
+      if (moods && moods.hums > w.time) {
+        obj.position.x += Math.sin(w.time * 53 + e) * HUM_SHIVER;
+        obj.position.z += Math.cos(w.time * 47 + e * 3) * HUM_SHIVER;
       }
       const veiled = w.get(e, Veiled)?.hidden === true;
       entry.hiddenFor = veiled ? entry.hiddenFor + dt : 0;

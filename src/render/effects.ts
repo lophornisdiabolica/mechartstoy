@@ -200,6 +200,7 @@ export class Effects {
     events.on('impact', (e) => this.impact(e.x, e.y, e.z, e.kind, e.splash));
     events.on('struck', (e) => this.blow(e));
     events.on('shatter', (e) => this.shatter(e.x, e.y, e.z));
+    events.on('resonated', (e) => this.resonated(e.x, e.y, e.z));
     events.on('cable', (e) => this.cable(e.fx, e.fy, e.fz, e.x, e.y, e.z));
     events.on('arc', (e) => this.arc(e.x, e.y, e.z));
     events.on('boarded', (e) => this.hacked(e.x, e.y, e.z, false));
@@ -497,6 +498,13 @@ export class Effects {
   }
 
   /** Frozen armour breaking up: a burst of pale shards and a glint. */
+  /** A sonic hit set off a subwoofer's hum (game/howl.ts): a bright ring and a tall pale one, bigger than a plain pulse. */
+  private resonated(x: number, y: number, z: number): void {
+    const g = this.groundAt(x, z, y);
+    this.shocks.spawn({ x, y: g + 0.2, z, life: 0.6, size: 0.4, endSize: 4, color: 0xf080d0, endColor: 0x000000 });
+    this.shocks.spawn({ x, y: g + 0.9, z, life: 0.8, size: 0.3, endSize: 2.6, color: 0xc8b8f8, endColor: 0x000000 });
+  }
+
   private shatter(x: number, y: number, z: number): void {
     this.flashes.spawn({ x, y, z, life: 0.15, size: 0.5, endSize: 0.1, color: 0xffffff, endColor: 0x9fe3ff });
     for (let i = 0; i < 8; i++) {

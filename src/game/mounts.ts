@@ -204,7 +204,8 @@ export const MOUNTS: Record<string, Mount> = {
   pivotApc: { turret: [0.25, 1.02, 0], pivot: [0.1, 0.18, 0], muzzles: pair(0.8, 0, 0.12), elev: AA },
   pivotApcLegs: { turret: [0.25, 1.62, 0], pivot: [0.1, 0.18, 0], muzzles: pair(0.8, 0, 0.12), elev: AA },
   // Howl: a truck with a cluster of loudspeaker horns, a tank with one great horn, and the Shatterbird.
-  loudspeakerTruck: { turret: [-0.45, 1.0, 0], pivot: [0, 0.5, 0], muzzles: [[0.72, 0, 0]], elev: GUN },
+  loudspeakerTruck: { turret: [-0.45, 1.0, 0], pivot: [0, 0.42, 0], muzzles: [[0.385, 0, 0]], elev: GUN },
+  'loudspeakerTruck#gun': { turret: [0.85, 1.25, 0], pivot: [0.05, 0.12, 0], muzzles: [[0.5, 0, 0]], elev: GUN },
   sonicCannon: { turret: [-0.1, 0.83, 0], pivot: [0.35, 0.3, 0], muzzles: [[1.3, 0, 0]], elev: GUN },
   shatterbird: { turret: [0.3, -0.05, 0], muzzles: [[0.5, 0.27, 0]], hull: true },
   // Serum: beasts that bite from the snout, a pen truck with a cab-roof machine gun, the dart truck (a lobbing

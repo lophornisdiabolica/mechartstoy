@@ -72,6 +72,7 @@ const EVENT_TYPES: Record<keyof GameEvents, true> = {
   switched: true,
   shoved: true,
   dosed: true,
+  resonated: true,
   spotted: true,
   trackBroken: true,
   hooked: true,

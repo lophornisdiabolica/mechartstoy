@@ -458,6 +458,8 @@ export interface Moods {
   calm: number;
   raged: number;
   rageCalm: number;
+  /** Until when it hums with a subwoofer's note, primed for the next sonic hit (see howl.ts). */
+  hums: number;
 }
 export const Moods = defineComponent<Moods>('Moods');
 
