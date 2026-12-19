@@ -68,6 +68,19 @@ describe('Serum: darts that mend and enrage', () => {
     expect(game.world.req(foe, Health).hp).toBeLessThanOrEqual(1e6 - 100);
   });
 
+  it('never darts a machine: a hurt tank beside it is left alone', () => {
+    const game = emptyGame();
+    const base = game.field.baseSites[0];
+    const truck = spawnUnit(game.world, game.ctx, UNIT_DEFS.dartTruck, 0, base.x, base.z);
+    game.world.remove(truck, Ai);
+    const tank = still(game, 'tank', 0, base.x + 5, base.z);
+    game.world.req(tank, Health).hp -= 60;
+    let darts = 0;
+    game.events.on('dosed', () => darts++);
+    run(game, 4);
+    expect(darts).toBe(0);
+  });
+
   it('a pen truck lets a tiger out', () => {
     const s = defaultSettings();
     s.factions[0].doctrine = 'serum';

@@ -613,14 +613,15 @@ A map style re-roll gives most maps a trait or two (the link key is
     runs along it, dropping a line of sonic booms that shove vehicles and
     flatten infantry. Only anti-air can hit it.
   - *Serum:* beasts (`game/serum.ts`, `game/moods.ts`), in Carnelian
-    Menagerie colours (carnelian with a toxic green trim). Its **Kennels**
+    Menagerie colours (burnt orange with a collar-red trim). Its **Kennels**
     let out packs of four **mutant wolves**, fast and fragile melee
     beasts at half an infantry slot each. Its factory makes **pen trucks**,
     which drive up to the fight and let a **mutant tiger** out (a heavy
     melee beast that claws soldiers and vehicles alike, two infantry
     slots), then grow another, and **dart trucks**, which hang behind the
     beasts and fire a stimulant dart every few seconds into whichever of
-    their own units in reach (range 14) has the most health missing: it
+    their own beasts and soldiers in reach (range 14; never a vehicle) has
+    the most health missing: it
     mends 30 health and sends the unit into a rage for 6 seconds, drawn
     swollen and flushed red, moving 30% faster and striking or firing 50%
     faster; it can't be enraged again for 6 seconds after. A dart truck

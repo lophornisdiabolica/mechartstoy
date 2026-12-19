@@ -5072,18 +5072,23 @@ registerModel('shatterbird', (faction) => {
 // Serum: mutant beasts in a harness of the side's colour, the pen truck (a cage on the back), the dart truck and
 // the giant gorilla. A raging beast is drawn swollen and red by the entity view (see game/moods.ts).
 const FUR = 0x6a625a;
-const TIGER = 0xd07a2a;
 /** A four-legged beast along +x: body `len` long at `h` up, head and snout in front, a harness band and a tail. */
-function beast(faction: number, k: number, fur: number, stripes: boolean): { root: THREE.Group; rig: Partial<ModelRig> } {
+// A Serum beast. The wolf is grey in a harness and saddle cloth of its side's colour; the tiger's fur
+// is its side's colour (a mutant: orange for the Carnelian Menagerie), its harness the trim, so two
+// Serum sides' beasts tell apart at a glance.
+function beast(faction: number, k: number, tiger: boolean): { root: THREE.Group; rig: Partial<ModelRig> } {
   const { primary, secondary } = factionColors(faction);
+  const fur = tiger ? primary : FUR;
+  const strap = tiger ? secondary : primary;
   const root = new THREE.Group();
   const body = new THREE.Group();
   body.position.y = 0.45 * k;
   root.add(body);
   body.add(box(0.7 * k, 0.26 * k, 0.26 * k, fur, 0, 0, 0));
-  body.add(box(0.12 * k, 0.3 * k, 0.3 * k, primary, 0.2 * k, 0, 0)); // harness
+  body.add(box(0.12 * k, 0.3 * k, 0.3 * k, strap, 0.2 * k, 0, 0)); // harness
+  body.add(box(0.34 * k, 0.04 * k, 0.32 * k, strap, -0.05 * k, 0.16 * k, 0)); // saddle cloth over the back
   for (const x of [-0.2, 0, 0.2]) body.add(box(0.06 * k, 0.08 * k, 0.04 * k, secondary, (x - 0.05) * k, 0.15 * k, 0)); // spines down its back
-  if (stripes) for (const x of [-0.28, -0.12, 0.05]) body.add(box(0.04 * k, 0.27 * k, 0.27 * k, DARK, x * k, 0, 0));
+  if (tiger) for (const x of [-0.28, -0.12, 0.05]) body.add(box(0.04 * k, 0.27 * k, 0.27 * k, DARK, x * k, 0, 0));
   const tail = box(0.3 * k, 0.05 * k, 0.05 * k, fur, -0.45 * k, 0.06 * k, 0);
   tail.rotation.z = 0.35;
   body.add(tail);
@@ -5110,12 +5115,12 @@ function beast(faction: number, k: number, fur: number, stripes: boolean): { roo
   };
 }
 registerModel('wolf', (faction) => {
-  const { root, rig } = beast(faction, 1, FUR, false);
+  const { root, rig } = beast(faction, 1, false);
   return setRig(root, { ...rig, ...mounted('wolf', root, null) });
 });
 registerModel('tiger', (faction) => {
   // The wolf's shape at 1.7 times the size, striped (its snout's tip is at 1.2, 0.75: its mount's muzzle).
-  const { root, rig } = beast(faction, 1.69, TIGER, true);
+  const { root, rig } = beast(faction, 1.69, true);
   return setRig(root, { ...rig, ...mounted('tiger', root, null) });
 });
 registerModel('penTruck', (faction) => {
@@ -5129,7 +5134,7 @@ registerModel('penTruck', (faction) => {
   for (const x of [-1.05, -0.75, -0.45, -0.15, 0.25]) for (const z of [-0.44, 0.44]) root.add(box(0.06, 0.72, 0.06, DARK, x, 1.1, z)); // bars
   for (const z of [-0.2, 0, 0.2]) root.add(box(0.06, 0.72, 0.06, DARK, -1.05, 1.1, z)); // the gate
   root.add(box(1.4, 0.08, 0.95, secondary, -0.4, 1.48, 0)); // the lid
-  root.add(box(0.5, 0.3, 0.4, TIGER, -0.4, 0.9, 0)); // what's inside
+  root.add(box(0.5, 0.3, 0.4, primary, -0.4, 0.9, 0)); // what's inside (a tiger, in its side's colour)
   const turret = new THREE.Group();
   turret.position.set(0.85, 1.25, 0);
   turret.add(box(0.3, 0.2, 0.3, secondary, 0, 0.1, 0));

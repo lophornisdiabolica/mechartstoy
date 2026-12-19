@@ -406,6 +406,11 @@ export interface UnitDef {
    * round it, friend or foe, like a fuel depot, and leaves the ground burning (Firestorm).
    */
   explodes?: { damage: number; radius: number };
+  /**
+   * Flesh and blood though not infantry (Serum's gorilla): Serum's darts dose it. Infantry always
+   * count as living; vehicles, mechs and aircraft don't (see serum.ts).
+   */
+  living?: boolean;
   /** A plane: it can't hover, so it never stops (see Mover.cruise), and attacks in runs over its target. */
   fixedWing?: boolean;
   /**
@@ -4971,6 +4976,7 @@ export const UNIT_DEFS = {
     id: 'gorilla',
     name: 'Giant Gorilla',
     class: 'mech',
+    living: true,
     category: 'super',
     move: 'walker',
     role: 'frontline',

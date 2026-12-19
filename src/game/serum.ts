@@ -4,12 +4,13 @@ import { SimContext } from './context';
 import { enrage } from './moods';
 import { canHit, distanceToTarget } from './systems/targeting';
 import * as D from '../core/dmath';
+import { UnitDef } from './units';
 
 /*
  * Serum: beasts, and the trucks that dose them. A weapon with
  * `WeaponDef.heals` (the dart truck's launcher) aims at its own side: the
- * ally in range with the most health missing (a beast, usually, but a
- * soldier or a vehicle as well). Its dart mends that much health where it
+ * living ally in range with the most health missing (a beast or a soldier;
+ * never a vehicle, mech or aircraft: see `alive`). Its dart mends that much health where it
  * lands and, with `enrages`, sends the ally into a rage for a few seconds
  * (see moods.ts): faster, quicker to strike, drawn swollen and red. Then a
  * cooldown before it can be enraged again; darts still mend it meanwhile.
@@ -28,6 +29,7 @@ export function patient(world: World, ctx: SimContext, e: Entity, armed: Armed):
   let most = WORTH_A_DART;
   ctx.grid.forEachNear(t.x, t.z, armed.weapon.range + 2, (other) => {
     if (other === e || !world.has(other, Unit) || world.has(other, Building) || !world.has(other, Targetable)) return;
+    if (!alive(world.req(other, Unit).def)) return;
     if (!ctx.sides.allied(faction, world.req(other, Faction).id) || !canHit(world, armed, other)) return;
     const h = world.get(other, Health);
     if (!h || h.hp <= 0) return;
@@ -38,6 +40,11 @@ export function patient(world: World, ctx: SimContext, e: Entity, armed: Armed):
     most = missing;
   });
   return best;
+}
+
+/** Darts are for flesh: soldiers, beasts and the gorilla, never vehicles, mechs or aircraft. */
+export function alive(def: UnitDef): boolean {
+  return def.class === 'infantry' || def.living === true;
 }
 
 /** A dart lands on an ally: mend it, and enrage it if the weapon does. */

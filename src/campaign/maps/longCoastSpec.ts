@@ -68,7 +68,7 @@ const ROWS: Row[] = [
   ['patchwork', 'Rust Commune', 'patchwork', null, 'scrap', 655, 445, 'raider', 0xa0461e],
   ['myriad', 'Umber Hegemony', 'myriad', null, 'highland', 795, 480, 'aggressive', 0x6b4a2e],
   ['talon', 'Violet Covenant', 'talon', null, 'highland', 695, 535, 'balanced'],
-  ['bio', 'Carnelian Menagerie', 'serum', null, 'forest', 250, 470, 'aggressive', 0xb0302a],
+  ['bio', 'Carnelian Menagerie', 'serum', null, 'forest', 250, 470, 'aggressive', 0xd8641e],
   ['nomad', 'Sienna Caravan', 'nomad', null, 'desert', 855, 560, 'raider'],
   ['leviathan', 'Abyssal Cult', 'leviathan', null, 'scrap', 725, 420, 'aggressive'],
 ];
