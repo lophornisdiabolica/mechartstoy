@@ -413,10 +413,12 @@ export interface UnitDef {
    */
   explodes?: { damage: number; radius: number };
   /**
-   * Flesh and blood though not infantry (Serum's gorilla): Serum's darts dose it. Infantry always
-   * count as living; vehicles, mechs and aircraft don't (see serum.ts).
+   * Flesh and blood, or not: what Serum's darts dose (and, later, what gas can choke). Unset, it
+   * follows the class: infantry are organic, vehicles, mechs and aircraft aren't. Set it to say
+   * otherwise (Serum's gorilla is an organic mech-class giant; a robot squad would be `false`).
+   * Read it through `organic()`.
    */
-  living?: boolean;
+  organic?: boolean;
   /** A plane: it can't hover, so it never stops (see Mover.cruise), and attacks in runs over its target. */
   fixedWing?: boolean;
   /**
@@ -4964,7 +4966,7 @@ export const UNIT_DEFS = {
     category: 'vehicle',
     move: 'wheeled',
     role: 'support',
-    escorts: { alone: true, trail: 5 },
+    escorts: { alone: true, trail: 4, follows: ['tiger', 'gorilla', 'wolf'] },
     model: 'dartTruck',
     hp: 140,
     armor: 3,
@@ -4974,7 +4976,7 @@ export const UNIT_DEFS = {
     sight: 16,
     turret: true,
     turretTurnRate: 3,
-    weapon: weapon({ name: 'Dart launcher', range: 14, damage: 0, cooldown: 2.6, projectile: 'dart', speed: 22, spread: 0.02, arc: true, muzzleHeight: 1.5, heals: 30, enrages: 6 }),
+    weapon: weapon({ name: 'Dart launcher', range: 14, damage: 0, cooldown: 2.6, projectile: 'dart', speed: 22, spread: 0.02, arc: true, muzzleHeight: 1.5, heals: 30, enrages: 10 }),
     // A mediocre long cannon for the enemy, on a mount of its own.
     mounts: [{ weapon: weapon({ name: 'Long cannon', range: 17, damage: 24, cooldown: 4.5, projectile: 'shell', speed: 34, splash: 0.8, spread: 0.06, muzzleHeight: 1.3 }), mount: 'dartTruck#gun', turnRate: 1.6 }],
     wreckTime: 15,
@@ -4985,7 +4987,7 @@ export const UNIT_DEFS = {
     id: 'gorilla',
     name: 'Giant Gorilla',
     class: 'mech',
-    living: true,
+    organic: true,
     category: 'super',
     move: 'walker',
     role: 'frontline',
@@ -5008,4 +5010,9 @@ export type UnitId = keyof typeof UNIT_DEFS;
 
 export function unitDef(id: UnitId): UnitDef {
   return UNIT_DEFS[id];
+}
+
+/** Whether a unit is flesh and blood (UnitDef.organic, else infantry are and nothing else is). */
+export function organic(def: UnitDef): boolean {
+  return def.organic ?? def.class === 'infantry';
 }

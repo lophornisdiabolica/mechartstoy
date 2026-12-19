@@ -623,13 +623,13 @@ A map style re-roll gives most maps a trait or two (the link key is
     beasts at half an infantry slot each. Its factory makes **pen trucks**,
     which drive up to the fight and let a **mutant tiger** out (a heavy
     melee beast that claws soldiers and vehicles alike, two infantry
-    slots), then grow another, and **dart trucks**, which hang behind the
-    beasts and fire a stimulant dart every few seconds into whichever of
+    slots), then grow another, and **dart trucks**, which follow the
+    beasts into the fight (a tiger, the gorilla or a wolf before anyone
+    else) and fire a stimulant dart every few seconds into whichever of
     their own beasts and soldiers in reach (range 14; never a vehicle) has
-    the most health missing: it
-    mends 30 health and sends the unit into a rage for 6 seconds, drawn
+    the most health missing: it mends 30 health and sends the unit into a rage for 10 seconds, drawn
     swollen and flushed red, moving 30% faster and striking or firing 50%
-    faster; it can't be enraged again for 6 seconds after. A dart truck
+    faster; it can't be enraged again for 10 seconds after. A dart truck
     also carries a long, light cannon for the enemy, and it's hunted by
     the enemy's gun hunts while it's dosing. Ordinary troopers and AT
     troopers come from the barracks (with scout copters, its only
