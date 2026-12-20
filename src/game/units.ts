@@ -991,6 +991,7 @@ export const UNIT_DEFS = {
     weapon: weapon({ name: 'Rocket rack', range: 17, minRange: 4, damage: 24, cooldown: 6.2, burst: 4, burstGap: 0.18, projectile: 'missile', speed: 24, splash: 1.4, spread: 0.08, arc: true, muzzleHeight: 2.2, targets: 'ground' }),
     capCost: 0,
     wreckTime: 20,
+    siege: false,
   },
   landTrainTailCar: {
     id: 'landTrainTailCar',
@@ -1011,6 +1012,7 @@ export const UNIT_DEFS = {
     weapon: weapon({ name: 'Rocket rack', range: 17, minRange: 4, damage: 24, cooldown: 6.2, burst: 4, burstGap: 0.18, projectile: 'missile', speed: 24, splash: 1.4, spread: 0.08, arc: true, muzzleHeight: 2.2, targets: 'ground' }),
     capCost: 0,
     wreckTime: 20,
+    siege: false,
   },
   // Nobody's doctrine: the rail line trait's train (see rail.ts), put on the line for whoever holds a station.
   armouredTrain: {

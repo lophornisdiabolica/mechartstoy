@@ -114,6 +114,10 @@ export const BOUNDED: Record<string, string> = {
   'game.ctx.offensive.plans[*].roster': 'Offensive.plans',
   // Health of each unit massing at a rally point, rebuilt from scratch at each Bleeding update: no bigger than the army, and a big army massing at the last sample looks like growth.
   'game.ctx.commander.bleeding.hp': 'Bleeding.update',
+  // What each unit was charged against its side's pool: the dead are pruned whenever it doubles (Pools.charge), so it's no more than twice the living units.
+  'game.ctx.pools.paid': 'Pools.charge',
+  // Each infantry squad's members, dropped when the squad is wiped out (territory.ts): no more than the living infantry.
+  'game.ctx.rosters[*].units': 'territory rosters',
   // A route search's open cells, emptied when the next search starts: what's left is whatever the last search left, no more than the grid's cells.
   'game.ctx.navs.grids[*].open.items': 'NavGrid.findPath',
   // Cells with wreckage on them: no more than the map's wreckage cells, and it rusts away (WreckageField). It fills up over a long battle as the fighting spreads.

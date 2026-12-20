@@ -119,6 +119,7 @@ export class Pools {
   readonly sides: SidePool[];
   /** What each unit built was charged, and to whom. */
   private readonly paid = new Map<Entity, { side: number; cost: number }>();
+  private pruneAt = 64;
   private sized = false;
   /** What a full army of each side's is worth (see armyValue), once the battle's started. */
   readonly armies: number[];
@@ -129,11 +130,16 @@ export class Pools {
   }
 
   /** Charge a side for a unit it's just built (see spawn.ts). */
-  charge(ctx: SimContext, e: Entity, def: UnitDef, faction: number): void {
+  charge(world: World, ctx: SimContext, e: Entity, def: UnitDef, faction: number): void {
     const side = this.sides[faction];
     if (!side) return;
     const cost = unitCost(ctx.units[def.id as UnitId] ?? def);
     side.spent += cost;
+    // Forget the dead now and then (they're worth nothing), so a long battle doesn't keep every unit it ever built.
+    if (this.paid.size >= this.pruneAt) {
+      for (const k of this.paid.keys()) if (!world.isAlive(k)) this.paid.delete(k);
+      this.pruneAt = Math.max(64, this.paid.size * 2);
+    }
     this.paid.set(e, { side: faction, cost });
   }
 
