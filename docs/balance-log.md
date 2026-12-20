@@ -16,6 +16,14 @@ history, not a baseline.
 
 ---
 
+### 2026-12-20 · Land-train redesign PC passes (branch `claude/project-thread-o4lfz4`) · PC · ~1,700 battles
+
+Question: what makes the three-car Land-train so much stronger than the old one, and which version fits? `npm run sims -- --latin --involving raiders --only 1v1 --maps medium,dry,hilly --niche`, 99 battles per seed set, seeds 0 and offset 10000.
+- Main (69b5194): Raiders **55% ±7** over both sets. Redesign with the next car taking over (5dcf259): **77% ±6**.
+- No change below moved it out of noise: rocket cars 440 -> 280 hp, racks 30 -> 24 dmg and range 20 -> 17, lead 420 -> 340 hp, a train holding the whole super slot to its last car, main's build clock, rocket cars without `siege` (kept: they kill far more units), no side-on turn + speed 2.4 (70% ±6).
+- Cars dying with the lead: 66% ±7, the biggest single part. Raiders vehicle cap 1.5 dropped unrun (Jbt: weaken the train, not the trucks).
+- With the lead taking the cars with it plus no side-on turn and speed 2.4: **60% ±7**. Shipped (49be217): same but side-on turn kept, **59% ±7** (medium 59, dry 67, hilly 51); per-car firing time unchanged by the turn (31-37%).
+
 ### 2026-12-18 · Land-train redesign duels (branch `claude/project-thread-o4lfz4`) · cloud · 60-round duels
 
 Question: is the three-car Land-train (no locomotive, next car takes the wheel) about as strong as the old one? `npm run sims -- --duel "landTrain*1 vs X" --rounds 60`.
