@@ -11,7 +11,7 @@ import { UNIT_DEFS, UnitDef, UnitId } from '../game/units';
 import { MOVE_RULES, MoveClass } from '../world/moveClasses';
 import { CameraRig } from '../render/cameraRig';
 import { EntityView } from '../render/entityView';
-import { setFactionPalette } from '../render/models';
+import { modelKeys, setFactionPalette } from '../render/models';
 import '../render/models/buildings';
 import '../render/models/projectiles';
 import '../render/models/units';
@@ -32,7 +32,8 @@ import { assemble, sampleKits } from '../game/kits';
  * picture again (see scripts/shot.mjs).
  *
  * Link options: `doctrine` (a doctrine id, `all`, `kits` for a sample of
- * Patchwork's welded kits, or `buildings`), `unit`
+ * Patchwork's welded kits, `variants` for the model variants up for a
+ * pick, each beside the model it would replace, or `buildings`), `unit`
  * (just that one), `slope` (degrees), `aim` and `elev` (degrees, aim
  * relative to the hull), `spin` (turntable, 0 or 1), `walk`, `wreck`,
  * `ghost` (stealth fade), `pose` (which of the wreck poses), `labels`.
@@ -40,7 +41,7 @@ import { assemble, sampleKits } from '../game/kits';
 
 /** What the viewer shows, all of it in the link. */
 export interface ViewerOptions {
-  doctrine: DoctrineId | 'all' | 'buildings' | 'kits';
+  doctrine: DoctrineId | 'all' | 'buildings' | 'kits' | 'variants';
   unit: string | null;
   slope: number;
   aim: number;
@@ -61,7 +62,7 @@ export function viewerOptions(params: URLSearchParams): ViewerOptions {
   const flag = (k: string, d: boolean) => (params.has(k) ? params.get(k) !== '0' : d);
   const d = params.get('doctrine');
   return {
-    doctrine: d === 'all' || d === 'buildings' || d === 'kits' || (d !== null && (DOCTRINE_IDS as string[]).includes(d)) ? (d as ViewerOptions['doctrine']) : 'armour',
+    doctrine: d === 'all' || d === 'buildings' || d === 'kits' || d === 'variants' || (d !== null && (DOCTRINE_IDS as string[]).includes(d)) ? (d as ViewerOptions['doctrine']) : 'armour',
     unit: params.get('unit'),
     slope: num('slope', 12),
     aim: num('aim', 0),
@@ -93,6 +94,17 @@ function viewerParams(o: ViewerOptions): URLSearchParams {
 export function viewerList(doctrine: ViewerOptions['doctrine']): ({ kind: 'unit'; def: UnitDef } | { kind: 'building'; def: BuildingDef })[] {
   // A sample of Patchwork's welded kits: every hull with every gun and system on it somewhere.
   if (doctrine === 'kits') return sampleKits().map((kit) => ({ kind: 'unit' as const, def: assemble(UNIT_DEFS.scrapTank, kit) }));
+  // Model variants up for a pick (a model registered as 'unitModel~a'), each group led by the model it would replace.
+  if (doctrine === 'variants') {
+    const keys = modelKeys().filter((k) => k.includes('~')).sort();
+    const bases = [...new Set(keys.map((k) => k.slice(0, k.indexOf('~'))))].filter((b) => b in UNIT_DEFS);
+    return bases.flatMap((b) => {
+      const def = UNIT_DEFS[b as UnitId] as UnitDef;
+      const now = { kind: 'unit' as const, def: { ...def, name: `${def.name} (now)` } };
+      const others = keys.filter((k) => k.startsWith(b + '~')).map((k) => ({ kind: 'unit' as const, def: { ...def, model: k, name: `${def.name} ${k.slice(k.indexOf('~') + 1).toUpperCase()}` } }));
+      return [now, ...others];
+    });
+  }
   if (doctrine === 'buildings') return Object.values(BUILDING_DEFS as Record<string, BuildingDef>).map((def) => ({ kind: 'building' as const, def }));
   const ids: UnitId[] = doctrine === 'all' ? (Object.keys(UNIT_DEFS) as UnitId[]) : doctrineUnits(DOCTRINES[doctrine]);
   return ids.map((id) => ({ kind: 'unit' as const, def: UNIT_DEFS[id] as UnitDef }));
@@ -217,14 +229,21 @@ export class ModelViewer {
     this.ground.rotation.z = this.opts.slope * DEG;
     let list = viewerList(this.opts.doctrine);
     if (this.opts.unit) list = list.filter((m) => m.def.id === this.opts.unit);
-    // Biggest first, so each row holds models of about one size.
-    list = [...list].sort((a, b) => b.def.radius - a.def.radius);
-    const faction = this.opts.doctrine === 'all' || this.opts.doctrine === 'buildings' ? 0 : this.opts.doctrine === 'kits' ? DOCTRINE_IDS.indexOf('patchwork') : DOCTRINE_IDS.indexOf(this.opts.doctrine);
+    // Biggest first, so each row holds models of about one size (variants keep their groups).
+    if (this.opts.doctrine !== 'variants') list = [...list].sort((a, b) => b.def.radius - a.def.radius);
+    const faction = this.opts.doctrine === 'all' || this.opts.doctrine === 'buildings' || this.opts.doctrine === 'variants' ? 0 : this.opts.doctrine === 'kits' ? DOCTRINE_IDS.indexOf('patchwork') : DOCTRINE_IDS.indexOf(this.opts.doctrine);
     const across = Math.max(1, Math.ceil(Math.sqrt(list.length * 1.6)));
     const size = (def: UnitDef | BuildingDef) => def.radius * 2 + GAP;
     // Rows along z, columns up the slope (x), each as wide as its widest model.
     const rows: (typeof list)[] = [];
-    list.forEach((m, i) => (rows[Math.floor(i / across)] ??= []).push(m));
+    if (this.opts.doctrine === 'variants') {
+      // A row for each unit's variants.
+      for (const m of list) {
+        const last = rows[rows.length - 1];
+        if (last && last[0].def.id === m.def.id) last.push(m);
+        else rows.push([m]);
+      }
+    } else list.forEach((m, i) => (rows[Math.floor(i / across)] ??= []).push(m));
     const rowDepth = rows.map((r) => Math.max(...r.map((m) => size(m.def))));
     let z = -rowDepth.reduce((a, b) => a + b, 0) / 2;
     // Burn through entity ids so a pose number gives another set of wreck poses (they're picked from the id).
@@ -235,7 +254,7 @@ export class ModelViewer {
       let x = -width / 2;
       for (const m of row) {
         x += size(m.def) / 2;
-        this.slots.push(this.place(m.kind, m.def, faction, x, z));
+        this.slots.push(this.place(m.kind, m.def, this.opts.doctrine === 'variants' ? ownerOf(m.def.id) : faction, x, z));
         x += size(m.def) / 2;
       }
       z += rowDepth[j] / 2;
@@ -398,7 +417,7 @@ export class ModelViewer {
       body.append(r);
     };
     const select = el('select', { 'aria-label': 'Doctrine' });
-    for (const [value, label] of [...DOCTRINE_IDS.map((d) => [d, DOCTRINES[d].name] as const), ['all', 'Every unit'] as const, ['kits', 'Patchwork kits'] as const, ['buildings', 'Buildings'] as const]) {
+    for (const [value, label] of [...DOCTRINE_IDS.map((d) => [d, DOCTRINES[d].name] as const), ['all', 'Every unit'] as const, ['kits', 'Patchwork kits'] as const, ['variants', 'Model variants'] as const, ['buildings', 'Buildings'] as const]) {
       const opt = el('option', { value }, label);
       if (value === o.doctrine) opt.selected = true;
       select.append(opt);
@@ -458,4 +477,10 @@ export class ModelViewer {
 function width(slots: Slot[], axis: 'x' | 'z'): number {
   const v = slots.map((s) => s[axis]);
   return Math.max(...v) - Math.min(...v);
+}
+
+/** The faction slot of the first doctrine that fields a unit, so a variant shows in that doctrine's colours. */
+function ownerOf(id: string): number {
+  const at = DOCTRINE_IDS.findIndex((d) => doctrineUnits(DOCTRINES[d]).includes(id as UnitId));
+  return Math.max(0, at);
 }

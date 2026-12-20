@@ -5073,3 +5073,179 @@ registerModel('shatterbird', (faction) => {
   root.add(turret);
   return setRig(root, { turret, ...mounted('shatterbird', root, turret), bank: 0.9, flies: true });
 });
+
+// ---------------------------------------------------------------------------
+// Model variants up for a pick: each is registered as '<model>~<letter>' and
+// shown beside the model it would replace by the model viewer's "Model
+// variants" list (?models&doctrine=variants). The winner replaces its model
+// and the rest are deleted.
+// ---------------------------------------------------------------------------
+
+/** A flat triangle, one corner pointing along `heading` (0 = +x), `r` from its middle to a corner, stretched `wide` across and `long` along. */
+function tri(r: number, thick: number, color: number, x: number, y: number, z: number, heading = 0, wide = 1, long = 1): THREE.Mesh {
+  const t = cylinder(r, r, thick, 3, color, x, y, z);
+  t.scale.set(wide, 1, long);
+  t.rotation.y = Math.PI / 2 + heading;
+  return t;
+}
+
+/** A strip from (x1, z1) to (x2, z2) at height y. */
+function strip(x1: number, z1: number, x2: number, z2: number, w: number, h: number, color: number, y: number): THREE.Mesh {
+  const len = Math.hypot(x2 - x1, z2 - z1);
+  const s = box(len, h, w, color, (x1 + x2) / 2, y, (z1 + z2) / 2);
+  s.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
+  return s;
+}
+
+/** A trim strip along the leading edge of `tri(r, .., x, y, 0, 0, wide, long)` on `side`, inset a little. */
+function edgeTrim(r: number, wide: number, long: number, x: number, y: number, side: number, color: number): THREE.Mesh {
+  const nose = [x + r * long, 0];
+  const tip = [x - 0.5 * r * long, side * 0.866 * r * wide];
+  const at = (t: number) => [nose[0] + (tip[0] - nose[0]) * t - 0.08, nose[1] + (tip[1] - nose[1]) * t];
+  const [a, b] = [at(0.08), at(0.9)];
+  return strip(a[0], a[1], b[0], b[1], 0.14, 0.04, color, y);
+}
+
+/** The Shatterbird's belly turret, where the booms leave from (as its mount says). */
+function shatterTurret(root: THREE.Group): THREE.Group {
+  const turret = new THREE.Group();
+  turret.position.set(0.3, -0.05, 0);
+  turret.add(box(0.4, 0.2, 0.4, DARK, 0, 0.36, 0));
+  root.add(turret);
+  return turret;
+}
+
+// A: a flying wing, after the stealth bombers: one wide chevron, a hump down the middle for the cockpit and
+// intakes, a sawtooth trailing edge, horn pods tucked under the wing roots.
+registerModel('shatterbird~a', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(tri(2, 0.14, primary, 0.1, 0.45, 0, 0, 1.9, 0.72)); // the wing: nose at x 1.5, tips at z +-3.3
+  [-1.3, 0, 1.3].forEach((z, i) => root.add(tri(0.75, 0.12 + i * 0.01, primary, -0.55 + i * 0.03, 0.44 - i * 0.004, z, Math.PI, 1.3, 1))); // the sawtooth trailing edge
+  root.add(tri(1.1, 0.3, primary, 0.2, 0.62, 0, 0, 0.5, 1.2)); // the hump
+  root.add(box(0.45, 0.1, 0.34, GLASS, 0.85, 0.74, 0)); // cockpit windows
+  for (const side of [-1, 1]) {
+    root.add(box(0.4, 0.12, 0.22, DARK, -0.05, 0.75, side * 0.36)); // intakes on the hump
+    root.add(edgeTrim(2, 1.9, 0.72, 0.1, 0.525, side, secondary)); // leading-edge trim
+    root.add(horn(0.2, 0.08, 0.55, METAL, -0.3, 0.3, side * 0.85)); // horn pods under the wing roots
+  }
+  shatterTurret(root);
+  const turret = root.children[root.children.length - 1] as THREE.Group;
+  return setRig(root, { turret, ...mounted('shatterbird', root, turret), bank: 0.9, flies: true });
+});
+
+// B: an arrowhead: a slimmer, longer delta with a knife-edge spine, a needle nose, two canted fins, and
+// horn pods out at the wingtips.
+registerModel('shatterbird~b', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(tri(2.2, 0.12, primary, 0, 0.45, 0, 0, 1.15, 0.9)); // the wing
+  root.add(tri(0.7, 0.36, primary, 0.15, 0.58, 0, 0, 0.5, 3)); // the spine
+  const nose = cylinder(0.02, 0.18, 0.7, 8, primary, 2.35, 0.56, 0);
+  nose.rotation.z = -Math.PI / 2;
+  root.add(nose);
+  root.add(box(0.5, 0.1, 0.2, GLASS, 1.1, 0.74, 0)); // canopy
+  for (const side of [-1, 1]) {
+    root.add(tri(0.5, 0.1, primary, -0.75, 0.44, side * 0.75, Math.PI, 1.2, 1)); // sawtooth
+    root.add(edgeTrim(2.2, 1.15, 0.9, 0, 0.52, side, secondary)); // leading-edge trim
+    const fin = box(0.7, 0.55, 0.07, secondary, -0.75, 0.85, side * 0.35);
+    fin.rotation.x = -side * 0.4;
+    root.add(fin);
+    root.add(horn(0.16, 0.06, 0.5, METAL, -0.6, 0.38, side * 1.75)); // wingtip horn pods
+  }
+  shatterTurret(root);
+  const turret = root.children[root.children.length - 1] as THREE.Group;
+  return setRig(root, { turret, ...mounted('shatterbird', root, turret), bank: 0.9, flies: true });
+});
+
+// C: a bat wing: a chevron with a deep, scalloped trailing edge of four big teeth, a short canopy ridge, and
+// one great horn in the tail pointing back, so the booms trail out behind it.
+registerModel('shatterbird~c', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(tri(1.9, 0.14, primary, 0.2, 0.45, 0, 0, 1.55, 0.85)); // the wing
+  [-1.75, -0.65, 0.65, 1.75].forEach((z, i) => root.add(tri(0.7, 0.12 + i * 0.01, primary, -0.75 + i * 0.03, 0.44 - i * 0.004, z, Math.PI, 1.1, 1.15))); // its teeth
+  root.add(tri(0.9, 0.3, primary, 0.5, 0.6, 0, 0, 0.45, 1.4)); // the canopy ridge
+  root.add(box(0.4, 0.1, 0.24, GLASS, 1.15, 0.72, 0));
+  for (const side of [-1, 1]) root.add(edgeTrim(1.9, 1.55, 0.85, 0.2, 0.525, side, secondary));
+  root.add(box(1.1, 0.34, 0.5, primary, -0.75, 0.5, 0)); // the tail
+  const tail = cylinder(0.3, 0.1, 0.6, 12, METAL, -1.5, 0.5, 0);
+  tail.rotation.z = Math.PI / 2; // its mouth faces back
+  root.add(tail);
+  root.add(box(0.14, 0.38, 0.54, secondary, -1.05, 0.5, 0)); // a band round the tail
+  shatterTurret(root);
+  const turret = root.children[root.children.length - 1] as THREE.Group;
+  return setRig(root, { turret, ...mounted('shatterbird', root, turret), bank: 0.9, flies: true });
+});
+
+/** The sonic cannon's tracks and hull, with side skirts in the trim. */
+function sonicHull(root: THREE.Group, primary: number, secondary: number): void {
+  root.add(...tracks(2.3, 0.4, 0.45, 0.6));
+  root.add(box(2.1, 0.45, 1.1, primary, 0, 0.6, 0));
+  root.add(box(0.5, 0.25, 1.16, secondary, 0.85, 0.5, 0));
+  for (const side of [-1, 1]) root.add(box(1.5, 0.14, 0.05, secondary, -0.1, 0.72, side * 0.575)); // skirt stripe
+}
+
+// A: the horn in a collar. A mantlet plate joins the gun to the turret, a collar in the trim rings the horn's
+// throat, and the drum on top is gone: an amplifier stack sits on the turret's back instead.
+registerModel('sonicCannon~a', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  sonicHull(root, primary, secondary);
+  const turret = new THREE.Group();
+  turret.position.set(-0.1, 0.83, 0);
+  turret.add(box(1.1, 0.42, 0.9, primary, -0.05, 0.21, 0));
+  turret.add(box(0.36, 0.46, 0.95, secondary, -0.6, 0.23, 0)); // the amplifier stack
+  for (const y of [0.12, 0.24, 0.36]) turret.add(box(0.05, 0.05, 0.7, DARK, -0.79, y, 0)); // its vents
+  turret.add(box(0.2, 0.06, 0.2, DARK, -0.15, 0.44, 0.2)); // hatch
+  const gun = barrelPivot('sonicCannon', turret);
+  gun.add(box(0.3, 0.4, 0.62, secondary, 0.1, 0, 0)); // the mantlet
+  gun.add(cylinder(0.14, 0.14, 0.5, 12, DARK, 0.4, 0, 0).rotateZ(-Math.PI / 2)); // the throat
+  gun.add(cylinder(0.22, 0.22, 0.12, 12, secondary, 0.62, 0, 0).rotateZ(-Math.PI / 2)); // the collar
+  gun.add(horn(0.45, 0.13, 0.66, METAL, 0.64));
+  for (const x of [0.92, 1.12]) gun.add(cylinder(0.33 + (x - 0.92) * 0.45, 0.33 + (x - 0.92) * 0.45, 0.06, 12, secondary, x, 0, 0).rotateZ(-Math.PI / 2));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('sonicCannon', root, turret, [gun]) });
+});
+
+// B: the throat housed. The horn's throat runs back into a boxy housing that's part of the gun and pitches
+// with it; two capacitor banks in the trim lie along the turret's top.
+registerModel('sonicCannon~b', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  sonicHull(root, primary, secondary);
+  const turret = new THREE.Group();
+  turret.position.set(-0.1, 0.83, 0);
+  turret.add(box(1.0, 0.4, 0.85, primary, -0.1, 0.2, 0));
+  for (const z of [-0.28, 0.28]) turret.add(cylinder(0.1, 0.1, 0.7, 10, secondary, -0.15, 0.44, z).rotateZ(-Math.PI / 2)); // capacitor banks
+  const gun = barrelPivot('sonicCannon', turret);
+  gun.add(box(0.75, 0.38, 0.56, primary, 0.1, 0, 0)); // the housing
+  gun.add(box(0.12, 0.42, 0.6, secondary, 0.42, 0, 0)); // its front band
+  gun.add(horn(0.45, 0.15, 0.85, METAL, 0.45));
+  gun.add(cylinder(0.4, 0.4, 0.06, 12, secondary, 1.05, 0, 0).rotateZ(-Math.PI / 2)); // a rib
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('sonicCannon', root, turret, [gun]) });
+});
+
+// C: the braced horn. The drum turns into a resonance chamber lying along the gun behind the horn, and two
+// struts brace the horn's rim back to it, so gun and turret read as one machine.
+registerModel('sonicCannon~c', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  sonicHull(root, primary, secondary);
+  const turret = new THREE.Group();
+  turret.position.set(-0.1, 0.83, 0);
+  turret.add(box(1.0, 0.4, 0.85, primary, -0.05, 0.2, 0));
+  const front = box(0.3, 0.3, 0.84, primary, 0.5, 0.24, 0);
+  front.rotation.z = -0.5; // a sloped front plate
+  turret.add(front);
+  turret.add(box(0.5, 0.1, 0.87, secondary, -0.35, 0.3, 0)); // a band round the back
+  const gun = barrelPivot('sonicCannon', turret);
+  gun.add(cylinder(0.22, 0.22, 0.6, 12, secondary, 0.15, 0, 0).rotateZ(-Math.PI / 2)); // the resonance chamber
+  for (const x of [0.0, 0.3]) gun.add(cylinder(0.24, 0.24, 0.05, 12, DARK, x, 0, 0).rotateZ(-Math.PI / 2)); // its bands
+  gun.add(horn(0.45, 0.14, 0.75, METAL, 0.55));
+  for (const side of [-1, 1]) gun.add(strip(0.3, side * 0.2, 1.15, side * 0.4, 0.05, 0.05, DARK, 0)); // struts to the rim
+  gun.add(cylinder(0.43, 0.43, 0.06, 12, secondary, 1.15, 0, 0).rotateZ(-Math.PI / 2)); // the rim
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('sonicCannon', root, turret, [gun]) });
+});

@@ -71,7 +71,7 @@ interface ViewEntry {
 
 
 /** How far a rattled unit shivers from where it stands (see game/moods.ts). */
-const RATTLE_SHIVER = 0.025;
+const RATTLE_SHIVER = 0.045;
 /** How tall an intimidated soldier is drawn, down on the ground (see game/moods.ts). */
 const COWED_HEIGHT = 0.45;
 /**
