@@ -264,6 +264,13 @@ export interface UnitDef {
    */
   capCost?: number;
   /**
+   * Set only on the car that takes over a super train whose front died (see
+   * segments.ts handOver): the super it was part of. It counts as that
+   * super's share per car still running against the super cap, and slows
+   * the next super's build while it lives (see caps.ts, production.ts).
+   */
+  heirOf?: UnitId;
+  /**
    * A small cap of its own instead of a share of its category's: at most
    * this many alive per side (times its strength, see Sides.strength), and
    * none of the category cap taken (Quartermaster's supply trucks).
@@ -287,6 +294,11 @@ export interface UnitDef {
    * the body sweeps round and every segment's guns bear.
    */
   circles?: boolean;
+  /**
+   * In a fight it pulls up alongside what it's fighting and stops side on,
+   * so the guns on every car bear (the Land-train; see systems/ai.ts broadside).
+   */
+  broadside?: boolean;
   model: string;
   hp: number;
   /**
@@ -945,7 +957,7 @@ export const UNIT_DEFS = {
     category: 'super',
     move: 'tracked',
     role: 'frontline',
-    model: 'ltM1Lead',
+    model: 'landTrain',
     hp: 420,
     armor: 14,
     speed: 2.8,
@@ -955,7 +967,8 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 4,
     weapon: weapon({ name: 'Twin machine guns', range: 12, damage: 8, cooldown: 1.1, burst: 8, burstGap: 0.07, projectile: 'bullet', speed: 60, spread: 0.07, muzzleHeight: 1.9, targets: 'both' }),
-    chain: { cars: ['landTrainRocketCar', 'landTrainTailCar'], spacing: 3.45, track: true, road: true, promote: true },
+    chain: { cars: ['landTrainRocketCar', 'landTrainTailCar'], spacing: 3.6, track: true, road: true, promote: true },
+    broadside: true,
     wreckTime: 30,
     siege: true,
   },
@@ -966,7 +979,7 @@ export const UNIT_DEFS = {
     category: 'vehicle',
     move: 'tracked',
     role: 'frontline',
-    model: 'ltM1Mid',
+    model: 'landTrainRocketCar',
     hp: 440,
     armor: 14,
     speed: 2.8,
@@ -975,7 +988,7 @@ export const UNIT_DEFS = {
     sight: 18,
     turret: true,
     turretTurnRate: 1.6,
-    weapon: weapon({ name: 'Rocket rack', range: 20, damage: 30, cooldown: 3.8, burst: 4, burstGap: 0.18, projectile: 'missile', speed: 24, splash: 1.4, spread: 0.08, muzzleHeight: 2.2, targets: 'ground' }),
+    weapon: weapon({ name: 'Rocket rack', range: 20, minRange: 4, damage: 30, cooldown: 6.2, burst: 4, burstGap: 0.18, projectile: 'missile', speed: 24, splash: 1.4, spread: 0.08, arc: true, muzzleHeight: 2.2, targets: 'ground' }),
     capCost: 0,
     wreckTime: 20,
     siege: true,
@@ -987,7 +1000,7 @@ export const UNIT_DEFS = {
     category: 'vehicle',
     move: 'tracked',
     role: 'frontline',
-    model: 'ltM1Tail',
+    model: 'landTrainTailCar',
     hp: 440,
     armor: 14,
     speed: 2.8,
@@ -996,7 +1009,7 @@ export const UNIT_DEFS = {
     sight: 18,
     turret: true,
     turretTurnRate: 1.6,
-    weapon: weapon({ name: 'Rocket rack', range: 20, damage: 30, cooldown: 3.8, burst: 4, burstGap: 0.18, projectile: 'missile', speed: 24, splash: 1.4, spread: 0.08, muzzleHeight: 2.2, targets: 'ground' }),
+    weapon: weapon({ name: 'Rocket rack', range: 20, minRange: 4, damage: 30, cooldown: 6.2, burst: 4, burstGap: 0.18, projectile: 'missile', speed: 24, splash: 1.4, spread: 0.08, arc: true, muzzleHeight: 2.2, targets: 'ground' }),
     capCost: 0,
     wreckTime: 20,
     siege: true,

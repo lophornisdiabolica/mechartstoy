@@ -4,7 +4,7 @@ import { SimContext } from '../context';
 import { newSquad, spawnUnit } from '../spawn';
 import { outpostBonus } from '../outposts';
 import { tide } from '../tide';
-import { berthFree, canBuild, countBoats, countByCategory, countFlagships, flagshipFree, isBoat, isFlagship, capCost } from '../caps';
+import { berthFree, canBuild, capFor, countBoats, countByCategory, countFlagships, flagshipFree, isBoat, isFlagship, capCost } from '../caps';
 import { recordSquad } from '../territory';
 import { UnitDef, UnitId } from '../units';
 import { MoveClass } from '../../world/moveClasses';
@@ -164,7 +164,11 @@ export function productionSystem(ctx: SimContext): System {
         const lift = 1 + air * share;
         const rate = armies.production * strength * band * tide(world.time, ctx.sides.phase[faction], ctx.tide, ctx.escalation.tide) * ctx.god.production(faction, world.time);
         const dry = ctx.pools ? ctx.pools.buildRate(ctx, faction) : 1;
-        producer.timer -= dt * rate * lift * dry;
+        // The next super comes slower while cars of a super train whose front died still run (UnitDef.heirOf):
+        // at a third of the pace with two of three cars left, two thirds with one, full pace once they're gone.
+        const remnant = counts[faction].remnant ?? 0;
+        const slow = remnant > 0 && producer.table.some((p) => ctx.units[p.unit].category === 'super') ? Math.max(0, 1 - remnant / Math.max(1, capFor(ctx, faction, 'super'))) : 1;
+        producer.timer -= dt * rate * lift * dry * slow;
         if (producer.flagship !== undefined && producer.flagshipTimer !== undefined) {
           producer.flagshipTimer -= dt * rate * dry * (share >= 1 ? lift : 1);
           if (producer.flagshipTimer <= 0) launchFlagship(world, ctx, e, producer, faction, flagships);

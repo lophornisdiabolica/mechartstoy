@@ -397,8 +397,9 @@ A map style re-roll gives most maps a trait or two (the link key is
     three cars with no locomotive, twin machine guns on the lead car and a
     rocket rack on each of the others. Each car has its own health, and
     when the lead car is lost the next one takes the wheel, so it takes all
-    three to stop it; the motor pool can't build another until the last car
-    is gone.
+    three to stop it. Once a car is lost the motor pool starts the next
+    one, slower while the old cars still run. In a fight it pulls up side
+    on to what it's fighting, so all three cars fire.
   - *Legion:* big squads with two AT troopers each and mortar teams from
     the barracks and a **barracks block**, light tanks and squad carriers
     from the factory; 1.7× infantry cap, 0.8× vehicles. Its engineers dig

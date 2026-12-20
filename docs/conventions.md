@@ -57,9 +57,14 @@ replays, the page's view of the worker's battle, and who fights whom.
   front dies: the first car left becomes the front (`handOver`, called by
   the segment and death systems while the dying front still has its `Ai`),
   and if the front was a super, the new front's `Unit.def` becomes a super
-  copy of its car so what's left keeps the side's super slot. A train with
-  `chain.road` (off the rails) keeps each car a full spacing behind the one
-  in front and bent at most `ROAD_BEND` off it, so it may cut a corner.
+  copy of its car (`UnitDef.heirOf`). Such a train takes the super cap by
+  the car (`trainShare` in `caps.ts`): a whole one a full slot, a broken one
+  its share, so the next can start once a car is lost; the mech bay builds
+  it slower while the old cars run (`remnant`, `production.ts`), and their
+  dying doesn't restart the build. A train with `chain.road` (off the
+  rails) keeps each car a full spacing behind the one in front and bent at
+  most `ROAD_BEND` off it, so it may cut a corner; its cars' necks
+  (`rig.neck`, a coupling's bellows) turn toward the car ahead.
   Friendly units take most of an overlap with a segment at once (it never
   gives way). A segment model can give its neck as `rig.neck`: it is turned
   and pitched toward the piece in front from `Segment.bend` and `lift`

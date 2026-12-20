@@ -105,7 +105,8 @@ export function deathSystem(ctx: SimContext): System {
           // So does a boarding party fighting aboard a vehicle that's wrecked under it.
           if (world.has(e, BoardFight)) bailOut(world, ctx, e);
           // Losing a super unit is a real setback: the next one takes a full build from now.
-          if (unit.def.category === 'super' && faction >= 0 && !world.has(e, Guard)) restartSuperBuilds(world, ctx, faction, unit.def);
+          // What's left of a super train going doesn't start the build over: it just stops slowing it (see production.ts).
+          if (unit.def.category === 'super' && !unit.def.heirOf && faction >= 0 && !world.has(e, Guard)) restartSuperBuilds(world, ctx, faction, unit.def);
           // Fuel tanks go up, and the spilt fuel burns (see UnitDef.explodes).
           if (unit.def.explodes) {
             explode(world, ctx, t, unit.def.explodes, killer, e);

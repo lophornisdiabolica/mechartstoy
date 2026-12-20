@@ -99,7 +99,7 @@ describe('segmented units', () => {
     segs.forEach((e, k) => expect(Math.abs(game.world.req(e, Transform).x - before[k])).toBeLessThan(0.5));
   });
 
-  it('a Land-train never folds into itself, and what is left of it holds the super slot', () => {
+  it('a Land-train never folds into itself, and what is left of it takes its share of the super slot', () => {
     const game = new Game(4, { settings: defaultSettings(), populate: false });
     const def = game.ctx.units.landTrain;
     let x = -20;
@@ -132,8 +132,10 @@ describe('segmented units', () => {
     applyDamage(game.world, game.ctx, head, 100000);
     game.step(DT);
     game.step(DT);
+    // Two cars of three left: two thirds of the slot, so the next can be started (slower while they run).
     const counts = countByCategory(game.world, game.ctx.sides.count)[0];
-    expect(counts.super).toBe(1);
+    expect(counts.super).toBeCloseTo(2 / 3);
+    expect(counts.remnant).toBeCloseTo(2 / 3);
     expect(counts.vehicle).toBe(0);
     expect(game.world.has(segs[0], Ai)).toBe(true);
   });

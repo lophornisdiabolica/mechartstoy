@@ -22,6 +22,7 @@ Question: is the three-car Land-train (no locomotive, next car takes the wheel) 
 - Old one-piece train (20 rounds): vs tank*4 **90%**, vs trooper*16 100%, vs titan 100%.
 - New, with the cars circling what they fight (as Myriad does): vs tank*4 38%, lancer*3 12%, trooper*16 83%. Without circling: 60%, 17%, 95%. Circling dropped.
 - Shipped (rocket racks 30 dmg / 3.8 s, rocket cars 380 hp armour 14): vs tank*4 **82% ±10**, lancer*3 47% ±13. Owed: a PC `--latin --involving raiders` pass, and quick-resolve refit with the wave-4 one.
+- 12-20 round 3 (broadside, lobbed racks range 20 minRange 4, 30 dmg / 6.2 s, cars 440 hp, spacing 3.6, couplings bend 0.9): vs tank*4 **92% ±7**, lancer*3 **25% ±11**, trooper*16 100%. With flat-fire racks the broadside train blocked its own shots (15% vs tanks); lobbed at 30 dmg / 3.8 s it won 100% / 85%. Lancers swing hard with the rack's pace (8% to 63%).
 - 12-20 round 2 (bigger cars spaced 3.45, couplings bend at most 0.6 rad, what's left keeps the super slot; racks range 20, rocket cars 440 hp): vs tank*4 **82% ±10**, lancer*3 **20% ±10**. Spacing 2.75 with the rest the same gave lancers 28-33%; most of the drop from 47% looks like noise plus the rear car standing further back.
 
 ### 2026-12-16 · Overwatch PC pass, then review changes (branch `-dc541r-overwatch`) · PC + cloud · 352 battles

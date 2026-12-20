@@ -28,8 +28,7 @@ import * as D from '../core/dmath';
  * once the front is gone and fight on where they stand. With `promote` (a
  * Land-train, whose every car drives itself) the first car left takes over
  * as the front when the front dies, and the rest follow it (see handOver);
- * what's left is still the super, holding the side's super slot until the
- * last car is gone.
+ * what's left is still a super, taking its cars' share of the super slot.
  *
  * Segments have no AI and count nothing against the cap: the front stands
  * for the whole unit there. They do target and fire like any unit.
@@ -43,8 +42,12 @@ const CATCH_UP = 1.6;
 const BEND = 0.5;
 const BEND_COS = D.cos(BEND);
 const BEND_SIN = D.sin(BEND);
-/** Most an off-rails train (chain.road) bends at each coupling, radians: enough to follow a road round a corner, too little for one car's corner to swing into the next. */
-const ROAD_BEND = 0.6;
+/**
+ * Most an off-rails train (chain.road) bends at each coupling, radians: free enough that a turn
+ * at the front doesn't swing the whole line round at once, little enough that the cars themselves
+ * (not their couplings, which the neck covers) only just touch at the inside of a tight bend.
+ */
+const ROAD_BEND = 0.9;
 const ROAD_COS = D.cos(ROAD_BEND);
 const ROAD_SIN = D.sin(ROAD_BEND);
 
@@ -163,20 +166,21 @@ export function handOver(world: World, head: Entity): void {
     trail.push(t.x, t.z);
   }
   split(world, head, { ...c, trail }, alive);
-  // What's left is still the super unit: it holds the side's super slot (so the next one isn't
-  // built until the last car is gone) and is treated as a super by the Commander.
+  // What's left is still a super to the Commander, and takes its cars' share of the super slot:
+  // the next can be built, slower while this lives (see caps.ts trainShare, production.ts).
   const unit = world.get(alive[0], Unit);
   const lead = world.get(head, Unit)?.def;
   if (unit && lead?.category === 'super') unit.def = heirOf(unit.def, lead);
 }
 
 const heirs = new WeakMap<UnitDef, UnitDef>();
-/** A car's def as the front of what's left of a super: a super, costing what the lost front did. */
+/** A car's def as the front of what's left of a super: a super, taking a car's share of the lost front's slot (see caps.ts). */
 function heirOf(car: UnitDef, lead: UnitDef): UnitDef {
-  if (car.category === 'super') return car;
+  if (car.heirOf) return car;
   let d = heirs.get(car);
   if (!d) {
-    d = { ...car, category: 'super', capCost: lead.capCost };
+    const cars = lead.chain ? 1 + (lead.chain.count ?? lead.chain.cars.length) : 1;
+    d = { ...car, category: 'super', capCost: (lead.capCost ?? 1) / cars, heirOf: lead.id as UnitId, ...(lead.broadside ? { broadside: true } : {}) };
     heirs.set(car, d);
   }
   return d;
@@ -203,6 +207,7 @@ function follow(world: World, c: Chain, ht: Transform, step: number): void {
   let aheadX = ht.x;
   let aheadZ = ht.z;
   let aheadHeading = ht.heading;
+  let aheadY = ht.y;
   for (let i = 0; i < c.segs.length; i++) {
     const want = (i + 1) * c.spacing;
     let gx = px;
@@ -269,9 +274,12 @@ function follow(world: World, c: Chain, ht: Transform, step: number): void {
     const fx = aheadX - t.x;
     const fz = aheadZ - t.z;
     if (fx * fx + fz * fz > 0.01) t.heading = D.atan2(-fz, fx);
+    // An off-rails train's coupling necks turn toward the car ahead (a train on rails has none).
+    if (c.road) bent(world, s, t, aheadHeading, aheadY, c.spacing);
     aheadX = t.x;
     aheadZ = t.z;
     aheadHeading = t.heading;
+    aheadY = t.y;
     const m = world.get(s, Mover);
     if (m) {
       m.targetX = null;
