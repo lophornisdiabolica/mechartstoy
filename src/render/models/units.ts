@@ -5760,3 +5760,175 @@ registerModel('sonicCannon~f', (faction) => {
   root.add(turret);
   return setRig(root, { turret, ...mounted('sonicCannon', root, turret, [gun]) });
 });
+
+// Round 2 of the dart truck: A's box van, with the dart launcher (the serum gun, its magazine in vial red)
+// at the back by the canisters and a cab gun with a dark base and a muzzle brake.
+
+/** The round-2 guns: the dart launcher on the roof, and the cab gun on a dark ring base with a muzzle brake (and a shield if `shield`). */
+function dartGuns2(root: THREE.Group, key: string, secondary: number, shield = false): { turret: THREE.Group; tube: THREE.Group; gun: ReturnType<typeof ownMount> } {
+  const turret = new THREE.Group();
+  turret.position.set(...mountOf(key)!.turret);
+  turret.add(box(0.5, 0.2, 0.5, secondary, 0, 0.1, 0));
+  const tube = barrelPivot(key, turret);
+  tube.add(box(0.7, 0.14, 0.14, METAL, 0.35, 0, 0)); // the dart launcher
+  tube.add(box(0.3, 0.24, 0.3, 0xc04050, -0.05, 0, 0)); // its magazine
+  root.add(turret);
+  const gun = ownMount(root, `${key}#gun`, (t) => {
+    t.add(cylinder(0.24, 0.26, 0.08, 10, DARK, 0, 0.04, 0)); // the dark ring base
+    t.add(box(0.34, 0.16, 0.34, secondary, 0, 0.15, 0));
+  }, (pivot) => {
+    pivot.add(box(0.95, 0.09, 0.09, DARK, 0.5, 0, 0)); // the long cannon
+    pivot.add(box(0.14, 0.14, 0.15, DARK, 1.0, 0, 0)); // its muzzle brake
+    pivot.add(box(0.2, 0.13, 0.13, METAL, 0.05, 0, 0)); // breech
+    if (shield) pivot.add(box(0.05, 0.22, 0.36, secondary, 0.25, 0.02, 0)); // a small gun shield
+  });
+  return { turret, tube, gun };
+}
+
+/** A's van: three axles, chassis, cab, box body with its band, and a red-cross-style vial mark. */
+function dartVan(root: THREE.Group, primary: number, secondary: number, axles = [-0.8, 0.05, 0.85]): void {
+  root.add(...wheels(axles, 0.5, 0.5));
+  root.add(box(2.5, 0.25, 1.0, METAL, 0, 0.55, 0));
+  root.add(box(0.7, 0.75, 1.02, primary, 0.88, 1.02, 0)); // cab
+  root.add(box(0.06, 0.3, 0.8, GLASS, 1.24, 1.15, 0));
+  root.add(box(1.7, 1.0, 1.06, primary, -0.35, 1.17, 0)); // the van body
+  root.add(box(1.72, 0.18, 1.08, secondary, -0.35, 1.25, 0)); // its band
+}
+
+/** The ambulance's rack of serum canisters, on a shelf behind the van. */
+function canisterRack(root: THREE.Group): void {
+  root.add(box(0.32, 0.06, 0.94, METAL, -1.33, 0.72, 0)); // the shelf
+  for (const z of [-0.3, 0, 0.3]) root.add(cylinder(0.11, 0.11, 0.5, 8, 0xc04050, -1.36, 1.01, z));
+  root.add(box(0.06, 0.1, 0.94, METAL, -1.46, 1.1, 0)); // the rail holding them in
+}
+
+// D: A with the canister rack on its back, the dart launcher moved back over it.
+registerModel('dartTruck~d', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  dartVan(root, primary, secondary);
+  canisterRack(root);
+  root.add(box(0.34, 0.34, 1.1, 0xc04050, -0.3, 0.95, 0)); // the vial-red mark
+  const { turret, tube, gun } = dartGuns2(root, 'dartTruck~d', secondary);
+  return setRig(root, { turret, ...mounted('dartTruck~d', root, turret, [tube]), mounts: [gun] });
+});
+
+// E: canisters lying in a roof rack either side of the launcher at the back, a small shield on the cab gun,
+// dark armour panels low on the van's sides.
+registerModel('dartTruck~e', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  dartVan(root, primary, secondary);
+  for (const side of [-1, 1]) {
+    root.add(box(1.2, 0.08, 0.3, METAL, -0.48, 1.71, side * 0.36)); // roof rack
+    for (const x of [-0.8, -0.3]) root.add(cylinder(0.1, 0.1, 0.42, 8, 0xc04050, x, 1.85, side * 0.36).rotateZ(Math.PI / 2)); // canisters, lying
+    root.add(box(1.3, 0.22, 0.05, DARK, -0.4, 0.85, side * 0.545)); // armour panel
+  }
+  root.add(box(0.12, 0.26, 0.9, DARK, 1.27, 0.65, 0)); // bumper
+  const { turret, tube, gun } = dartGuns2(root, 'dartTruck~e', secondary, true);
+  return setRig(root, { turret, ...mounted('dartTruck~e', root, turret, [tube]), mounts: [gun] });
+});
+
+// F: heavier: twin rear axles, the canister rack behind, a dark bumper and roll bars over the cab.
+registerModel('dartTruck~f', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  dartVan(root, primary, secondary, [-0.95, -0.4, 0.85]);
+  canisterRack(root);
+  root.add(box(0.14, 0.3, 0.96, DARK, 1.27, 0.7, 0)); // bumper
+  root.add(box(0.34, 0.34, 1.1, 0xc04050, -0.3, 0.95, 0)); // the vial-red mark
+  for (const side of [-1, 1]) root.add(box(0.5, 0.06, 0.06, DARK, 0.88, 1.43, side * 0.44)); // roll bars over the cab
+  const { turret, tube, gun } = dartGuns2(root, 'dartTruck~f', secondary);
+  return setRig(root, { turret, ...mounted('dartTruck~f', root, turret, [tube]), mounts: [gun] });
+});
+
+// Round 2 of the Giant Gorilla: the fitted plate of C, without helmet or collar, on the knuckle-walker's
+// leaning torso lowered to meet its legs; gauntlets stop at the wrist, the shoulder plates carry trim ridges,
+// and the serum tank rides on the spine plate.
+
+/** A leaning ape's body: torso sunk to meet the legs, head raised a little, short legs under it. */
+function apeBody2(root: THREE.Group, lean: number, headY: number): THREE.Group {
+  const body = new THREE.Group();
+  body.position.y = 2.2;
+  root.add(body);
+  const torso = box(1.6, 1.7, 1.8, FUR, 0.05, -0.15, 0);
+  torso.rotation.z = -lean;
+  body.add(torso);
+  body.add(box(0.7, 0.65, 0.75, FUR, 0.98, headY, 0)); // head
+  body.add(box(0.12, 0.4, 0.5, 0x3a3430, 1.35, headY - 0.05, 0)); // face
+  return body;
+}
+
+/** Fitted-plate arms: a shoulder plate with ridges in the trim, a gauntlet over the forearm stopping at the wrist. */
+function apeArms2(body: THREE.Group, primary: number, secondary: number, y: number, lean: number, ridges: 'bars' | 'stacked' | 'crest'): THREE.Group[] {
+  return [-1, 1].map((side) => {
+    const { shoulder, fore } = apeArm(side, 0.5, y, 1.1, lean, FUR);
+    shoulder.add(box(0.85, 0.3, 0.82, primary, 0.02, 0.14, 0)); // shoulder plate
+    if (ridges === 'bars') for (const x of [-0.22, 0.28]) shoulder.add(box(0.1, 0.1, 0.86, secondary, x, 0.32, 0));
+    if (ridges === 'stacked') shoulder.add(box(0.6, 0.18, 0.86, secondary, -0.05, 0.36, 0)), shoulder.add(box(0.35, 0.14, 0.88, primary, -0.05, 0.5, 0));
+    if (ridges === 'crest') shoulder.add(box(0.7, 0.24, 0.12, secondary, 0.02, 0.38, side * 0.18));
+    fore.add(box(0.68, 0.72, 0.68, primary, 0.02, -0.42, 0)); // gauntlet, to the wrist
+    fore.add(box(0.7, 0.1, 0.7, secondary, 0.02, -0.74, 0)); // its cuff at the wrist
+    body.add(shoulder);
+    return shoulder;
+  });
+}
+
+/** A tank of serum lying along the spine plate, strapped to it. */
+function backTank(body: THREE.Group, primary: number, x: number, y: number, tilt: number): void {
+  const tank = new THREE.Group();
+  tank.position.set(x, y, 0);
+  tank.rotation.z = tilt;
+  tank.add(cylinder(0.3, 0.3, 1.0, 10, 0xc04050, 0, 0, 0).rotateZ(Math.PI / 2));
+  for (const dx of [-0.3, 0.3]) tank.add(cylinder(0.33, 0.33, 0.08, 10, primary, dx, 0, 0).rotateZ(Math.PI / 2)); // straps
+  body.add(tank);
+}
+
+// D: the knuckle-walker's lean, a long spine plate with the tank lying on it, shoulder plates with two trim bars.
+registerModel('gorilla~d', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = apeBody2(root, 0.3, 0.65);
+  const spine = box(1.5, 0.2, 1.0, primary, -0.25, 0.72, 0);
+  spine.rotation.z = -0.3 + 0.05;
+  body.add(spine);
+  backTank(body, primary, -0.35, 1.0, -0.25);
+  const arms = apeArms2(body, primary, secondary, 0.4, 0.25, 'bars');
+  return apeRig(root, body, arms, FUR);
+});
+
+// E: a little less lean, injector cans down the spine plate and the tank standing upright on its back end,
+// stacked shoulder plates.
+registerModel('gorilla~e', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = apeBody2(root, 0.2, 0.75);
+  const spine = box(1.4, 0.2, 0.95, primary, -0.25, 0.8, 0);
+  spine.rotation.z = -0.15;
+  body.add(spine);
+  for (const x of [0.05, 0.35]) body.add(cylinder(0.11, 0.11, 0.26, 8, 0xc04050, x, 0.95 - x * 0.15, 0)); // injector cans
+  backTank(body, primary, -0.75, 0.75, Math.PI / 2 - 0.2);
+  const arms = apeArms2(body, primary, secondary, 0.45, 0.22, 'stacked');
+  return apeRig(root, body, arms, FUR);
+});
+
+// F: the deepest lean, the spine in three overlapping plates, a chest plate in the faction colour so more
+// of it shows, the tank lying across the shoulders, crests on the shoulder plates.
+registerModel('gorilla~f', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = apeBody2(root, 0.38, 0.6);
+  [-0.85, -0.35, 0.15].forEach((x, i) => {
+    const plate = box(0.62, 0.2 + i * 0.02, 0.95, primary, x, 0.5 + (x + 0.85) * 0.38, 0);
+    plate.rotation.z = -0.38;
+    body.add(plate);
+  });
+  const chest = box(0.12, 1.0, 1.1, primary, 0.85, -0.45, 0);
+  chest.rotation.z = -0.38;
+  body.add(chest);
+  const tank = cylinder(0.26, 0.26, 1.3, 10, 0xc04050, -0.3, 1.08, 0).rotateX(Math.PI / 2); // across the shoulders
+  body.add(tank);
+  for (const z of [-0.35, 0.35]) body.add(cylinder(0.29, 0.29, 0.08, 10, secondary, -0.3, 1.08, z).rotateX(Math.PI / 2));
+  const arms = apeArms2(body, primary, secondary, 0.35, 0.28, 'crest');
+  return apeRig(root, body, arms, FUR);
+});
