@@ -25,10 +25,8 @@ import * as D from '../core/dmath';
  * leading (see split). A train's cars close up instead. A front with `shed`
  * passes its hits to the last segment while it has one, so a myriad gets
  * shorter instead of dying; without it, the segments stop where they are
- * once the front is gone and fight on where they stand. With `promote` (a
- * Land-train, whose every car drives itself) the first car left takes over
- * as the front when the front dies, and the rest follow it (see handOver);
- * what's left is still a super, taking its cars' share of the super slot.
+ * once the front is gone and fight on where they stand. With `perish` (a
+ * Land-train) they go with the front instead (see perish).
  *
  * Segments have no AI and count nothing against the cap: the front stands
  * for the whole unit there. They do target and fire like any unit.
@@ -65,7 +63,7 @@ export function spawnSegments(world: World, ctx: SimContext, head: Entity, def: 
     world.add(e, Segment, { head, bend: 0, lift: 0 });
     segs.push(e);
   }
-  world.add(head, Chain, { segs, trail: [t.x, t.z], spacing: chain.spacing, shed: chain.shed === true, track: chain.track === true, promote: chain.promote === true, road: chain.road === true });
+  world.add(head, Chain, { segs, trail: [t.x, t.z], spacing: chain.spacing, shed: chain.shed === true, track: chain.track === true, perish: chain.perish === true, road: chain.road === true });
 }
 
 /** Who takes a hit meant for `e`: the last segment, if `e` is a front that sheds them, otherwise `e`. */
@@ -103,11 +101,8 @@ export function segmentSystem(_ctx: SimContext): System {
         }
         for (let k = c.segs.length - 1; k >= 0; k--) if (dead(c.segs[k])) c.segs.splice(k, 1);
         if ((world.get(head, Health)?.hp ?? 0) <= 0) {
-          // A Land-train's next car takes the wheel (the death system does it for a front killed later in the tick).
-          if (c.promote) {
-            handOver(world, head);
-            continue;
-          }
+          // A Land-train's cars go with its lead car: the death system sees to it (see perish).
+          if (c.perish) continue;
           // The front is gone: what's left stops where it is.
           for (const s of c.segs) if (world.isAlive(s)) world.remove(s, Segment);
           world.remove(head, Chain);
@@ -142,48 +137,32 @@ function split(world: World, head: Entity, c: Chain, rest: Entity[]): void {
   const t = world.req(front, Transform);
   if (rest.length > 1) {
     for (const s of rest.slice(1)) world.req(s, Segment).head = front;
-    // A train handed over (see handOver) keeps to its trail; a creature's broken-off half hangs behind its new head.
-    const trail = c.track ? c.trail : [t.x, t.z];
-    world.add(front, Chain, { segs: rest.slice(1), trail, spacing: c.spacing, shed: c.shed, track: c.track, promote: c.promote, road: c.road });
+    world.add(front, Chain, { segs: rest.slice(1), trail: [t.x, t.z], spacing: c.spacing, shed: c.shed, track: c.track, perish: c.perish, road: c.road });
   }
 }
 
 /**
- * The front `head` of a chain with `promote` is dying (called by the death
- * system before it takes the front's mind away): the first car still going
- * becomes the front, with the old front's mind, and the others follow it
- * along a trail laid through where they stand, so none of them moves up.
+ * The front `head` of a chain with `perish` is dying (called by the death
+ * system): the cars still going die with it, credited to whoever killed the
+ * front. Returns whether the train was still whole, so the death system
+ * knows whether this was a whole super lost (the next starts a full build
+ * over) or the last of one that had already lost cars (a build that's
+ * already under way just stops being slowed; see caps.ts trainShare).
  */
-export function handOver(world: World, head: Entity): void {
+export function perish(world: World, head: Entity): boolean {
   const c = world.get(head, Chain);
-  if (!c?.promote) return;
+  if (!c?.perish) return true;
   const alive = c.segs.filter((s) => world.isAlive(s) && (world.get(s, Health)?.hp ?? 0) > 0);
+  const chain = world.get(head, Unit)?.def.chain;
+  const whole = !chain || alive.length >= (chain.count ?? chain.cars.length);
+  const killer = world.get(head, Health)?.lastHit ?? null;
+  for (const s of alive) {
+    const h = world.req(s, Health);
+    h.hp = 0;
+    if (killer !== null) h.lastHit = killer;
+  }
   world.remove(head, Chain);
-  if (alive.length === 0) return;
-  const trail: number[] = [];
-  for (let k = alive.length - 1; k >= 0; k--) {
-    const t = world.req(alive[k], Transform);
-    trail.push(t.x, t.z);
-  }
-  split(world, head, { ...c, trail }, alive);
-  // What's left is still a super to the Commander, and takes its cars' share of the super slot:
-  // the next can be built, slower while this lives (see caps.ts trainShare, production.ts).
-  const unit = world.get(alive[0], Unit);
-  const lead = world.get(head, Unit)?.def;
-  if (unit && lead?.category === 'super') unit.def = heirOf(unit.def, lead);
-}
-
-const heirs = new WeakMap<UnitDef, UnitDef>();
-/** A car's def as the front of what's left of a super: a super, taking a car's share of the lost front's slot (see caps.ts). */
-function heirOf(car: UnitDef, lead: UnitDef): UnitDef {
-  if (car.heirOf) return car;
-  let d = heirs.get(car);
-  if (!d) {
-    const cars = lead.chain ? 1 + (lead.chain.count ?? lead.chain.cars.length) : 1;
-    d = { ...car, category: 'super', capCost: (lead.capCost ?? 1) / cars, heirOf: lead.id as UnitId, ...(lead.broadside ? { broadside: true } : {}) };
-    heirs.set(car, d);
-  }
-  return d;
+  return whole;
 }
 
 /** Put the front's position on its trail when it has moved far enough, and forget what's further back than the line reaches. */

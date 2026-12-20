@@ -7,6 +7,9 @@ import { applyDamage } from '../src/game/systems/projectiles';
 import { UNIT_DEFS, UnitDef } from '../src/game/units';
 import { countByCategory } from '../src/game/caps';
 
+/** Still a unit in the fight (a wreck lingers as an entity, without Health). */
+const standing = (game: Game, e: number) => game.world.isAlive(e) && (game.world.get(e, Health)?.hp ?? 0) > 0;
+
 /* Segmented units: segments follow the front's path, close up, and shed hits (see segments.ts). */
 
 const DT = 1 / 30;
@@ -73,33 +76,15 @@ describe('segmented units', () => {
     }
   });
 
-  it('with promote (a Land-train), the next car takes over as the front and the rest stay where they are', () => {
-    const { game, head, ai } = setup(false, { track: true, promote: true });
+  it('with perish (a Land-train), the cars go with the front', () => {
+    const { game, head } = setup(false, { track: true, perish: true });
     const segs = game.world.req(head, Chain).segs.slice();
-    // Spread the cars out along x first, as a train in motion.
-    const m = game.world.req(head, Mover);
-    const hx = game.world.req(head, Transform).x;
-    for (let i = 0; i < 6 / DT; i++) {
-      m.targetX = hx + 20;
-      m.targetZ = 0;
-      game.step(DT);
-    }
-    const before = segs.map((e) => game.world.req(e, Transform).x);
-    game.world.add(head, Ai, ai);
     applyDamage(game.world, game.ctx, head, 10000);
-    game.step(DT);
-    const front = segs[0];
-    expect(game.world.has(front, Segment)).toBe(false);
-    expect(game.world.has(front, Ai)).toBe(true);
-    const chain = game.world.req(front, Chain);
-    expect(chain.segs).toEqual(segs.slice(1));
-    expect(chain.track && chain.promote).toBe(true);
-    for (const s of segs.slice(1)) expect(game.world.req(s, Segment).head).toBe(front);
-    // Nobody closes up on the new front: each car is still about where it was.
-    segs.forEach((e, k) => expect(Math.abs(game.world.req(e, Transform).x - before[k])).toBeLessThan(0.5));
+    for (let i = 0; i < 3; i++) game.step(DT);
+    for (const e of [head, ...segs]) expect(standing(game, e)).toBe(false);
   });
 
-  it('a Land-train never folds into itself, and what is left of it takes its share of the super slot', () => {
+  it('a Land-train never folds into itself, takes the super slot by the car, and is lost with its lead car', () => {
     const game = new Game(4, { settings: defaultSettings(), populate: false });
     const def = game.ctx.units.landTrain;
     let x = -20;
@@ -126,17 +111,21 @@ describe('segmented units', () => {
       }
     }
     expect(closest).toBeGreaterThan(spacing * 0.9);
-    // The super slot: the lead, then the car that takes over from it.
+    // The super slot, by the car: a whole train takes all of it.
     expect(countByCategory(game.world, game.ctx.sides.count)[0].super).toBe(1);
-    game.world.add(head, Ai, ai);
-    applyDamage(game.world, game.ctx, head, 100000);
+    // Lose the tail car: two thirds of the slot, so the next can be started (slower while this runs).
+    applyDamage(game.world, game.ctx, segs[1], 100000);
     game.step(DT);
     game.step(DT);
-    // Two cars of three left: two thirds of the slot, so the next can be started (slower while they run).
     const counts = countByCategory(game.world, game.ctx.sides.count)[0];
     expect(counts.super).toBeCloseTo(2 / 3);
     expect(counts.remnant).toBeCloseTo(2 / 3);
     expect(counts.vehicle).toBe(0);
-    expect(game.world.has(segs[0], Ai)).toBe(true);
+    // Lose the lead and the rocket car goes with it.
+    game.world.add(head, Ai, ai);
+    applyDamage(game.world, game.ctx, head, 100000);
+    for (let i = 0; i < 3; i++) game.step(DT);
+    expect(standing(game, segs[0])).toBe(false);
+    expect(countByCategory(game.world, game.ctx.sides.count)[0].super).toBe(0);
   });
 });

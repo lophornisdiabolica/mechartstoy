@@ -21,7 +21,7 @@ import { doctrineOf } from './doctrines';
 export const CATEGORIES: UnitCategory[] = ['infantry', 'vehicle', 'air', 'super'];
 
 /** Cap used per category; `fleet` counts units with a cap of their own (UnitDef.fleet) by type. */
-/** `remnant`: the part of the super cap taken by what's left of super trains whose front died (UnitDef.heirOf). */
+/** `remnant`: the part of the super cap taken by super trains that have lost cars (see trainShare). */
 export type CategoryCounts = Record<UnitCategory, number> & { fleet?: Record<string, number>; remnant?: number };
 
 /**
@@ -42,23 +42,22 @@ export function countByCategory(world: World, sides: number): CategoryCounts[] {
       fleet[def.id] = (fleet[def.id] ?? 0) + 1;
       continue;
     }
-    out[f][def.category] += trainShare(world, e, def) ?? capCost(def);
-    if (def.heirOf) out[f].remnant = (out[f].remnant ?? 0) + (trainShare(world, e, def) ?? 0);
+    const share = trainShare(world, e, def);
+    out[f][def.category] += share ?? capCost(def);
+    if (share !== null && share < capCost(def) - 1e-9) out[f].remnant = (out[f].remnant ?? 0) + share;
   }
   return out;
 }
 
 /**
- * A super train that hands over (UnitDef.chain.promote) takes its slot by
- * the car: a whole one takes all of it, one that's lost cars only their
- * share, so the next can be started once a car is gone. The car that took
- * over (UnitDef.heirOf) carries a car's share in its capCost.
+ * A super train whose cars go with its front (UnitDef.chain.perish) takes
+ * its slot by the car: a whole one takes all of it, one that's lost cars
+ * only their share, so the next can be started once a car is gone.
  */
 function trainShare(world: World, e: number, def: UnitDef): number | null {
-  const running = 1 + (world.get(e, Chain)?.segs.length ?? 0);
-  if (def.heirOf) return capCost(def) * running;
   const chain = def.chain;
-  if (!chain?.promote) return null;
+  if (!chain?.perish) return null;
+  const running = 1 + (world.get(e, Chain)?.segs.length ?? 0);
   return (capCost(def) * running) / (1 + (chain.count ?? chain.cars.length));
 }
 

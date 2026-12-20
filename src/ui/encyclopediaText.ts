@@ -100,7 +100,7 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   mgTruck: 'A fast truck with a machine gun on the back. Shreds infantry and light aircraft, and comes in pairs.',
   rocketTruck: 'Light artillery on wheels: rocket salvoes from well back, good against groups and buildings.',
   buggy: 'A very fast, fragile buggy with a recoilless rifle, the Raiders’ way of hurting armour in numbers.',
-  landTrain: 'Raiders’ super unit: a Railhead train they stole and put on truck axles, three cars with no locomotive. The lead car, cut down to a flatbed, has twin machine guns behind sandbags and a ram; every car drives itself, so when the lead is lost the next car takes the wheel.',
+  landTrain: 'Raiders’ super unit: a Railhead train they stole and put on truck axles, three cars with no locomotive. The lead car, cut down to a flatbed, has twin machine guns behind sandbags and a ram. Lose the lead car and the whole train goes with it.',
   landTrainRocketCar: 'A Land-train car with a rocket rack cut into its roof. If the cars in front are lost, it drives on alone.',
   landTrainTailCar: 'The Land-train\'s last car: another rocket rack, and tail lamps.',
   // Legion

@@ -264,13 +264,6 @@ export interface UnitDef {
    */
   capCost?: number;
   /**
-   * Set only on the car that takes over a super train whose front died (see
-   * segments.ts handOver): the super it was part of. It counts as that
-   * super's share per car still running against the super cap, and slows
-   * the next super's build while it lives (see caps.ts, production.ts).
-   */
-  heirOf?: UnitId;
-  /**
    * A small cap of its own instead of a share of its category's: at most
    * this many alive per side (times its strength, see Sides.strength), and
    * none of the category cap taken (Quartermaster's supply trucks).
@@ -441,7 +434,7 @@ export interface UnitDef {
    * very path the front took (a train's cars on its rails); without it they
    * hang one behind another like a creature's body.
    */
-  chain?: { cars: string[]; count?: number; spacing: number; shed?: boolean; bridges?: boolean; track?: boolean; promote?: boolean; road?: boolean };
+  chain?: { cars: string[]; count?: number; spacing: number; shed?: boolean; bridges?: boolean; track?: boolean; perish?: boolean; road?: boolean };
   /**
    * Death throes (a Myriad tech, `DEATH_THROES` in myriad.ts): as it dies it lets go one
    * last shot, this weapon's, at the nearest enemy in its range. A shot of its
@@ -947,8 +940,7 @@ export const UNIT_DEFS = {
   },
   // Raiders' super: a Railhead train they stole and put on truck axles. Three cars and no locomotive, each its own unit
   // with its own gun and health (segments.ts): a flatbed lead car with twin machine guns and a ram, then two rocket cars.
-  // Every car drives itself, so when the lead is lost the next car takes the wheel (chain.promote) and what's left is
-  // still the super, holding the super slot: it takes all three to stop it. Off the rails, its couplings bend only so
+  // Lose the lead car and the train is lost: the cars behind go with it (chain.perish). Off the rails, its couplings bend only so
   // far (chain.road), so it never folds into itself round an obstacle.
   landTrain: {
     id: 'landTrain',
@@ -967,7 +959,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 4,
     weapon: weapon({ name: 'Twin machine guns', range: 12, damage: 8, cooldown: 1.1, burst: 8, burstGap: 0.07, projectile: 'bullet', speed: 60, spread: 0.07, muzzleHeight: 1.9, targets: 'both' }),
-    chain: { cars: ['landTrainRocketCar', 'landTrainTailCar'], spacing: 3.6, track: true, road: true, promote: true },
+    chain: { cars: ['landTrainRocketCar', 'landTrainTailCar'], spacing: 3.6, track: true, road: true, perish: true },
     broadside: true,
     wreckTime: 30,
     siege: true,

@@ -750,8 +750,8 @@ export interface Chain {
   shed: boolean;
   /** The segments keep to the front's own path (UnitDef.chain.track), rather than hanging behind it like a rope. */
   track: boolean;
-  /** When the front dies the first car left takes over as the front (UnitDef.chain.promote: a Land-train has no locomotive). */
-  promote?: boolean;
+  /** When the front dies the cars behind it die too (UnitDef.chain.perish: a Land-train is lost with its lead car). */
+  perish?: boolean;
   /** An off-rails train (UnitDef.chain.road): each car keeps a full spacing behind the one in front and bends at most ROAD_BEND off it, so the line never folds into itself round a corner. */
   road?: boolean;
 }

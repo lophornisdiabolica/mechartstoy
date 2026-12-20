@@ -53,16 +53,14 @@ replays, the page's view of the worker's battle, and who fights whom.
   and a train (`chain.track`) can't be turned. A creature broken in the
   middle splits, the piece behind the gap becoming a front with a copy of
   the old front's `Ai`, so don't keep a front's segment list anywhere else.
-  A train with `chain.promote` (the Land-train) does the same when its
-  front dies: the first car left becomes the front (`handOver`, called by
-  the segment and death systems while the dying front still has its `Ai`),
-  and if the front was a super, the new front's `Unit.def` becomes a super
-  copy of its car (`UnitDef.heirOf`). Such a train takes the super cap by
-  the car (`trainShare` in `caps.ts`): a whole one a full slot, a broken one
-  its share, so the next can start once a car is lost; the mech bay builds
-  it slower while the old cars run (`remnant`, `production.ts`: cars pooled
-  by the slot whatever the cap, so 7 cars in a cap of 3 build the third
-  train as one car does in a cap of 1), and their dying doesn't restart it. A train with `chain.road` (off the
+  A train with `chain.perish` (the Land-train) loses its cars with its
+  front: the death system kills them (`perish`, credited to the front's
+  killer). Such a train takes the super cap by the car (`trainShare` in
+  `caps.ts`): a whole one a full slot, one that's lost cars its share, so
+  the next can start once a car is lost; the mech bay builds it slower
+  while the broken train runs (`remnant`, `production.ts`: cars pooled by
+  the slot whatever the cap, so 7 cars in a cap of 3 build the third train
+  as one car does in a cap of 1), and its end doesn't restart the build. A train with `chain.road` (off the
   rails) keeps each car a full spacing behind the one in front and bent at
   most `ROAD_BEND` off it, so it may cut a corner; its cars' necks
   (`rig.neck`, a coupling's bellows) turn toward the car ahead.
