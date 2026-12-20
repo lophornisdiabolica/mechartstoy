@@ -4,7 +4,7 @@ import { SimContext } from '../context';
 import { newSquad, spawnUnit } from '../spawn';
 import { outpostBonus } from '../outposts';
 import { tide } from '../tide';
-import { berthFree, canBuild, capFor, countBoats, countByCategory, countFlagships, flagshipFree, isBoat, isFlagship, capCost } from '../caps';
+import { berthFree, canBuild, countBoats, countByCategory, countFlagships, flagshipFree, isBoat, isFlagship, capCost } from '../caps';
 import { recordSquad } from '../territory';
 import { UnitDef, UnitId } from '../units';
 import { MoveClass } from '../../world/moveClasses';
@@ -164,10 +164,12 @@ export function productionSystem(ctx: SimContext): System {
         const lift = 1 + air * share;
         const rate = armies.production * strength * band * tide(world.time, ctx.sides.phase[faction], ctx.tide, ctx.escalation.tide) * ctx.god.production(faction, world.time);
         const dry = ctx.pools ? ctx.pools.buildRate(ctx, faction) : 1;
-        // The next super comes slower while cars of a super train whose front died still run (UnitDef.heirOf):
-        // at a third of the pace with two of three cars left, two thirds with one, full pace once they're gone.
+        // The next super comes slower while cars of a super train whose front died still run (UnitDef.heirOf).
+        // Cars are pooled by the slot, whatever the cap: two cars over whole trains' worth take two thirds of a
+        // slot, so the next goes at a third of the pace; one car, two thirds; none (or whole trains), full pace.
         const remnant = counts[faction].remnant ?? 0;
-        const slow = remnant > 0 && producer.table.some((p) => ctx.units[p.unit].category === 'super') ? Math.max(0, 1 - remnant / Math.max(1, capFor(ctx, faction, 'super'))) : 1;
+        const part = remnant - Math.floor(remnant + 1e-6);
+        const slow = part > 1e-6 && producer.table.some((p) => ctx.units[p.unit].category === 'super') ? 1 - part : 1;
         producer.timer -= dt * rate * lift * dry * slow;
         if (producer.flagship !== undefined && producer.flagshipTimer !== undefined) {
           producer.flagshipTimer -= dt * rate * dry * (share >= 1 ? lift : 1);

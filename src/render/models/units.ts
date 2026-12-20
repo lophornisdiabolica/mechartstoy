@@ -571,8 +571,8 @@ function ltCar(key: string, faction: number, tail: boolean) {
   // The neck: a gangway bellows over a drawbar, hinged at the front and reaching back to the car ahead.
   const neck = new THREE.Group();
   neck.position.set(L / 2 - 0.08, 0, 0);
-  neck.add(box(0.75, 0.62, 1.1, DARK, 0.33, 1.2, 0)); // bellows
-  for (const x of [0.12, 0.32, 0.52]) neck.add(box(0.06, 0.68, 1.16, METAL, x, 1.2, 0)); // its folds
+  neck.add(box(0.75, 0.36, 0.62, DARK, 0.33, 1.05, 0)); // bellows
+  for (const x of [0.15, 0.45]) neck.add(box(0.06, 0.4, 0.66, METAL, x, 1.05, 0)); // its folds
   neck.add(box(0.75, 0.14, 0.18, METAL, 0.33, 0.62, 0)); // drawbar
   root.add(neck);
   const turret = new THREE.Group();

@@ -60,8 +60,9 @@ replays, the page's view of the worker's battle, and who fights whom.
   copy of its car (`UnitDef.heirOf`). Such a train takes the super cap by
   the car (`trainShare` in `caps.ts`): a whole one a full slot, a broken one
   its share, so the next can start once a car is lost; the mech bay builds
-  it slower while the old cars run (`remnant`, `production.ts`), and their
-  dying doesn't restart the build. A train with `chain.road` (off the
+  it slower while the old cars run (`remnant`, `production.ts`: cars pooled
+  by the slot whatever the cap, so 7 cars in a cap of 3 build the third
+  train as one car does in a cap of 1), and their dying doesn't restart it. A train with `chain.road` (off the
   rails) keeps each car a full spacing behind the one in front and bent at
   most `ROAD_BEND` off it, so it may cut a corner; its cars' necks
   (`rig.neck`, a coupling's bellows) turn toward the car ahead.
