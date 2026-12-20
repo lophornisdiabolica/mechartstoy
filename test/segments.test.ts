@@ -98,4 +98,43 @@ describe('segmented units', () => {
     // Nobody closes up on the new front: each car is still about where it was.
     segs.forEach((e, k) => expect(Math.abs(game.world.req(e, Transform).x - before[k])).toBeLessThan(0.5));
   });
+
+  it('a Land-train never folds into itself, and what is left of it holds the super slot', () => {
+    const game = new Game(4, { settings: defaultSettings(), populate: false });
+    const def = game.ctx.units.landTrain;
+    let x = -20;
+    while (!game.ctx.nav.fitsAt(x, 0, 5) || game.field.isWater(x, 0)) x += 2;
+    const head = spawnUnit(game.world, game.ctx, def, 0, x, 0);
+    const ai = { ...game.world.req(head, Ai) };
+    game.world.remove(head, Ai);
+    const segs = game.world.req(head, Chain).segs.slice();
+    const m = game.world.req(head, Mover);
+    const spacing = def.chain!.spacing;
+    // Out along x, then hard round and back: every car stays a coupling's length from the one in front.
+    let closest = Infinity;
+    for (let i = 0; i < 16 / DT; i++) {
+      const back = i * DT > 6;
+      m.targetX = back ? x - 10 : x + 20;
+      m.targetZ = back ? 6 : 0;
+      game.step(DT);
+      if (i * DT < 3) continue;
+      let ahead = game.world.req(head, Transform);
+      for (const s of segs) {
+        const t = game.world.req(s, Transform);
+        closest = Math.min(closest, Math.hypot(t.x - ahead.x, t.z - ahead.z));
+        ahead = t;
+      }
+    }
+    expect(closest).toBeGreaterThan(spacing * 0.9);
+    // The super slot: the lead, then the car that takes over from it.
+    expect(countByCategory(game.world, game.ctx.sides.count)[0].super).toBe(1);
+    game.world.add(head, Ai, ai);
+    applyDamage(game.world, game.ctx, head, 100000);
+    game.step(DT);
+    game.step(DT);
+    const counts = countByCategory(game.world, game.ctx.sides.count)[0];
+    expect(counts.super).toBe(1);
+    expect(counts.vehicle).toBe(0);
+    expect(game.world.has(segs[0], Ai)).toBe(true);
+  });
 });

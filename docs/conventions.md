@@ -55,7 +55,11 @@ replays, the page's view of the worker's battle, and who fights whom.
   the old front's `Ai`, so don't keep a front's segment list anywhere else.
   A train with `chain.promote` (the Land-train) does the same when its
   front dies: the first car left becomes the front (`handOver`, called by
-  the segment and death systems while the dying front still has its `Ai`).
+  the segment and death systems while the dying front still has its `Ai`),
+  and if the front was a super, the new front's `Unit.def` becomes a super
+  copy of its car so what's left keeps the side's super slot. A train with
+  `chain.road` (off the rails) keeps each car a full spacing behind the one
+  in front and bent at most `ROAD_BEND` off it, so it may cut a corner.
   Friendly units take most of an overlap with a segment at once (it never
   gives way). A segment model can give its neck as `rig.neck`: it is turned
   and pitched toward the piece in front from `Segment.bend` and `lift`

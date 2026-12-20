@@ -502,10 +502,10 @@ registerModel('armouredTrain', (faction) => {
 /*
  * The Land-train (Raiders' super): a Railhead train they stole and took
  * off the rails, three cars and no locomotive. Lead car: twin machine
- * guns and a ram; the two cars behind it: the rocket truck's rack. Three
- * looks while the owner picks one: A (road train, truck axles and a
- * welded-on cab) is the one the unit uses; B (half-track flatbeds) and C
- * (Railhead's cars kept whole, on tracks) go once the pick is made.
+ * guns and a ram; the two cars behind it: the rocket truck's rack.
+ * Round 1 looks: A (road train), B (half-track flatbeds), C (Railhead's
+ * cars kept whole, on tracks). Round 2 below (ltM1*, ltM2*, ltM3*: steel, dark and red roof plates; ltM1 used by the unit) mixes
+ * them; all of these but the pick go once the owner chooses.
  */
 /** A Raider twin machine gun on a post, with a shield (as on the MG truck, doubled). */
 function ltTwinMg(key: string, turret: THREE.Group, primary: number) {
@@ -5139,3 +5139,57 @@ registerModel('eye', (faction) => {
     mounts: [guns],
   });
 });
+
+// Round 2 mock-ups: a flatbed lead car with the machine guns emplaced on it, two closed road-train cars, all on truck axles, bigger.
+const SANDBAG = 0x9a8a66;
+function lt2Chassis(root: THREE.Group, secondary: number, L: number) {
+  root.add(...wheels([-L * 0.33, 0, L * 0.33], 0.66, 0.6));
+  root.add(box(L, 0.2, 1.2, DARK, 0, 0.62, 0)); // chassis
+  for (const s of [-1, 1]) root.add(box(0.3, 0.14, 0.18, METAL, s * (L / 2 + 0.1), 0.62, 0)); // tow bars
+  root.add(box(L - 0.05, 0.14, 1.55, secondary, 0, 0.79, 0)); // the deck, beige like the half-tracks'
+}
+function lt2Lead(key: string, faction: number, roof: (p: number) => number) {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const L = 3.0;
+  lt2Chassis(root, secondary, L);
+  for (const z of [-0.74, 0.74]) root.add(box(L - 0.95, 0.32, 0.07, primary, -0.45, 1.02, z)); // sideboards
+  root.add(box(0.07, 0.32, 1.4, primary, -L / 2 + 0.06, 1.02, 0)); // tailboard
+  root.add(box(0.85, 0.85, 1.5, primary, 1.0, 1.285, 0)); // cab
+  root.add(box(0.06, 0.24, 1.1, GLASS, 1.43, 1.45, 0)); // vision slit
+  root.add(box(0.75, 0.1, 1.38, roof(primary), 1.0, 1.76, 0)); // armour plate on the cab roof
+  root.add(box(0.2, 0.55, 1.65, METAL, 1.62, 0.65, 0)); // ram
+  for (const z of [-0.5, 0.5]) root.add(box(0.4, 0.1, 0.1, METAL, 1.85, 0.55, z)); // its teeth
+  // The machine guns' emplacement: a ring of sandbags on the bed.
+  root.add(box(0.24, 0.22, 0.8, SANDBAG, -1.05, 0.97, 0));
+  for (const z of [-0.5, 0.5]) root.add(box(0.6, 0.22, 0.22, SANDBAG, -0.6, 0.97, z));
+  const turret = new THREE.Group();
+  turret.position.set(-0.45, 1.05, 0);
+  turret.add(box(0.22, 0.39, 0.22, DARK, 0, -0.005, 0)); // a post up from the bed, so the guns clear the sandbags
+  turret.add(box(0.44, 0.08, 0.44, METAL, 0, -0.16, 0)); // its foot
+  const gun = ltTwinMg(key, turret, primary);
+  root.add(turret);
+  return setRig(root, { turret, ...mounted(key, root, turret, [gun]) });
+}
+function lt2Car(key: string, faction: number, roof: (p: number) => number, tail: boolean) {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const L = 3.0;
+  lt2Chassis(root, secondary, L);
+  root.add(box(L - 0.15, 0.85, 1.5, primary, 0, 1.285, 0)); // the car's armoured body
+  for (const z of [-0.76, 0.76]) root.add(box(L - 0.4, 0.08, 0.03, DARK, 0, 1.4, z)); // riveted band
+  root.add(box(L - 0.35, 0.12, 1.36, roof(primary), 0, 1.77, 0)); // armour plate roof
+  root.add(box(0.45, 0.28, 0.9, METAL, -1.05, 1.97, 0)); // ammunition box
+  if (tail) for (const z of [-0.5, 0.5]) root.add(glowBox(0.04, 0.12, 0.2, 0xff5a3c).translateX(-L / 2 + 0.06).translateY(1.2).translateZ(z)); // tail lamps
+  const turret = new THREE.Group();
+  turret.position.set(0.3, 1.83, 0);
+  const rack = ltRack(key, turret, primary, secondary);
+  root.add(turret);
+  return setRig(root, { turret, ...mounted(key, root, turret, [rack]) });
+}
+const LT2_ROOFS: Record<string, (p: number) => number> = { M1: () => METAL, M2: () => DARK, M3: (p) => p };
+for (const [v, roof] of Object.entries(LT2_ROOFS)) {
+  registerModel(`lt${v}Lead`, (f) => lt2Lead(`lt${v}Lead`, f, roof));
+  registerModel(`lt${v}Mid`, (f) => lt2Car(`lt${v}Mid`, f, roof, false));
+  registerModel(`lt${v}Tail`, (f) => lt2Car(`lt${v}Tail`, f, roof, true));
+}

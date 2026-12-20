@@ -27,7 +27,9 @@ import * as D from '../core/dmath';
  * shorter instead of dying; without it, the segments stop where they are
  * once the front is gone and fight on where they stand. With `promote` (a
  * Land-train, whose every car drives itself) the first car left takes over
- * as the front when the front dies, and the rest follow it (see handOver).
+ * as the front when the front dies, and the rest follow it (see handOver);
+ * what's left is still the super, holding the side's super slot until the
+ * last car is gone.
  *
  * Segments have no AI and count nothing against the cap: the front stands
  * for the whole unit there. They do target and fire like any unit.
@@ -41,6 +43,10 @@ const CATCH_UP = 1.6;
 const BEND = 0.5;
 const BEND_COS = D.cos(BEND);
 const BEND_SIN = D.sin(BEND);
+/** Most an off-rails train (chain.road) bends at each coupling, radians: enough to follow a road round a corner, too little for one car's corner to swing into the next. */
+const ROAD_BEND = 0.6;
+const ROAD_COS = D.cos(ROAD_BEND);
+const ROAD_SIN = D.sin(ROAD_BEND);
 
 /** Make a new unit's segments, bunched up where it is (see spawnUnit). */
 export function spawnSegments(world: World, ctx: SimContext, head: Entity, def: UnitDef, faction: number, squad: number): void {
@@ -56,7 +62,7 @@ export function spawnSegments(world: World, ctx: SimContext, head: Entity, def: 
     world.add(e, Segment, { head, bend: 0, lift: 0 });
     segs.push(e);
   }
-  world.add(head, Chain, { segs, trail: [t.x, t.z], spacing: chain.spacing, shed: chain.shed === true, track: chain.track === true, promote: chain.promote === true });
+  world.add(head, Chain, { segs, trail: [t.x, t.z], spacing: chain.spacing, shed: chain.shed === true, track: chain.track === true, promote: chain.promote === true, road: chain.road === true });
 }
 
 /** Who takes a hit meant for `e`: the last segment, if `e` is a front that sheds them, otherwise `e`. */
@@ -135,7 +141,7 @@ function split(world: World, head: Entity, c: Chain, rest: Entity[]): void {
     for (const s of rest.slice(1)) world.req(s, Segment).head = front;
     // A train handed over (see handOver) keeps to its trail; a creature's broken-off half hangs behind its new head.
     const trail = c.track ? c.trail : [t.x, t.z];
-    world.add(front, Chain, { segs: rest.slice(1), trail, spacing: c.spacing, shed: c.shed, track: c.track, promote: c.promote });
+    world.add(front, Chain, { segs: rest.slice(1), trail, spacing: c.spacing, shed: c.shed, track: c.track, promote: c.promote, road: c.road });
   }
 }
 
@@ -157,6 +163,23 @@ export function handOver(world: World, head: Entity): void {
     trail.push(t.x, t.z);
   }
   split(world, head, { ...c, trail }, alive);
+  // What's left is still the super unit: it holds the side's super slot (so the next one isn't
+  // built until the last car is gone) and is treated as a super by the Commander.
+  const unit = world.get(alive[0], Unit);
+  const lead = world.get(head, Unit)?.def;
+  if (unit && lead?.category === 'super') unit.def = heirOf(unit.def, lead);
+}
+
+const heirs = new WeakMap<UnitDef, UnitDef>();
+/** A car's def as the front of what's left of a super: a super, costing what the lost front did. */
+function heirOf(car: UnitDef, lead: UnitDef): UnitDef {
+  if (car.category === 'super') return car;
+  let d = heirs.get(car);
+  if (!d) {
+    d = { ...car, category: 'super', capCost: lead.capCost };
+    heirs.set(car, d);
+  }
+  return d;
 }
 
 /** Put the front's position on its trail when it has moved far enough, and forget what's further back than the line reaches. */
@@ -179,6 +202,7 @@ function follow(world: World, c: Chain, ht: Transform, step: number): void {
   let walked = 0;
   let aheadX = ht.x;
   let aheadZ = ht.z;
+  let aheadHeading = ht.heading;
   for (let i = 0; i < c.segs.length; i++) {
     const want = (i + 1) * c.spacing;
     let gx = px;
@@ -208,6 +232,28 @@ function follow(world: World, c: Chain, ht: Transform, step: number): void {
       pz = qz;
       k -= 2;
     }
+    if (c.road) {
+      // Off the rails: keep the spot's direction from the car in front, but a full spacing away and bent at most ROAD_BEND off that car's line.
+      const bx = -D.cos(aheadHeading);
+      const bz = D.sin(aheadHeading);
+      let ux = gx - aheadX;
+      let uz = gz - aheadZ;
+      const u = D.hypot(ux, uz);
+      if (u < 1e-4) {
+        ux = bx;
+        uz = bz;
+      } else {
+        ux /= u;
+        uz /= u;
+      }
+      if (bx * ux + bz * uz < ROAD_COS) {
+        const side = bx * uz - bz * ux < 0 ? -1 : 1;
+        ux = bx * ROAD_COS - bz * ROAD_SIN * side;
+        uz = bz * ROAD_COS + bx * ROAD_SIN * side;
+      }
+      gx = aheadX + ux * c.spacing;
+      gz = aheadZ + uz * c.spacing;
+    }
     const s = c.segs[i];
     const t = world.req(s, Transform);
     const dx = gx - t.x;
@@ -225,6 +271,7 @@ function follow(world: World, c: Chain, ht: Transform, step: number): void {
     if (fx * fx + fz * fz > 0.01) t.heading = D.atan2(-fz, fx);
     aheadX = t.x;
     aheadZ = t.z;
+    aheadHeading = t.heading;
     const m = world.get(s, Mover);
     if (m) {
       m.targetX = null;
