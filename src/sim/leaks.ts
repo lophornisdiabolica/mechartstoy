@@ -112,6 +112,8 @@ export const BOUNDED: Record<string, string> = {
   'game.ctx.navs.land.obstacles.log': 'NavObstacles.record',
   // The units in a team's attack, cleared when it's spent (Offensive): no bigger than the army. Empty at the first sample and full at the last, it looks like growth.
   'game.ctx.offensive.plans[*].roster': 'Offensive.plans',
+  // Health of each unit massing at a rally point, rebuilt from scratch at each Bleeding update: no bigger than the army, and a big army massing at the last sample looks like growth.
+  'game.ctx.commander.bleeding.hp': 'Bleeding.update',
   // A route search's open cells, emptied when the next search starts: what's left is whatever the last search left, no more than the grid's cells.
   'game.ctx.navs.grids[*].open.items': 'NavGrid.findPath',
   // Cells with wreckage on them: no more than the map's wreckage cells, and it rusts away (WreckageField). It fills up over a long battle as the fighting spreads.
