@@ -16,6 +16,10 @@ history, not a baseline.
 
 ---
 
+### 2026-12-20 · Serum: more beasts, fewer pen trucks (branch `-4nmxd2-serum`) · cloud · 105 battles
+
+Pen truck weight 1.7 (2.4), a tiger every 19 s (26), kennels every 17 s (22). Cloud `--latin --involving serum --only 1v1 --maps medium,wet,hilly --niche`: **55% ±10** (medium 63, wet 41, hilly 60), strength 1.06x; per battle 217 wolves (185), 25 pen trucks (33). A PC 5-ground pass should confirm.
+
 ### 2026-12-19 · Howl subwoofer trucks, rattled crews (branch `-4nmxd2-howl`) · cloud · 102 + 100 battles
 
 Question: do subwoofer trucks keep Howl in band? Cloud `--latin --involving howl --only 1v1 --maps medium,hilly,dry --niche`, factory tank 2.1 / sonic cannon 1.5 / truck 1.7 (last PC pass: 59 / 42 / 36 on these grounds).

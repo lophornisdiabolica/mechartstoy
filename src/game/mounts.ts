@@ -216,6 +216,13 @@ export const MOUNTS: Record<string, Mount> = {
   dartTruck: { turret: [-0.45, 0.95, 0], pivot: [0, 0.3, 0], muzzles: [[0.7, 0, 0]], elev: [-0.1, 0.9], rest: 0.3 },
   'dartTruck#gun': { turret: [0.85, 1.25, 0], pivot: [0.05, 0.12, 0], muzzles: [[1.0, 0, 0]], elev: GUN },
   gorilla: { turret: [0, 0, 0], muzzles: [[1.3, 0.4, -1.05]], hull: true },
+  // Model variants up for a pick (see the end of render/models/units.ts); the losers go when one is picked.
+  'dartTruck~a': { turret: [-0.6, 1.67, 0], pivot: [0, 0.28, 0], muzzles: [[0.7, 0, 0]], elev: [-0.1, 0.9], rest: 0.3 },
+  'dartTruck~a#gun': { turret: [0.9, 1.395, 0], pivot: [0.05, 0.12, 0], muzzles: [[1.0, 0, 0]], elev: GUN },
+  'dartTruck~b': { turret: [0.25, 0.88, 0], pivot: [0, 0.72, 0], muzzles: [[0.7, 0, 0]], elev: [-0.1, 0.9], rest: 0.3 },
+  'dartTruck~b#gun': { turret: [1.0, 1.475, 0], pivot: [0.05, 0.12, 0], muzzles: [[1.0, 0, 0]], elev: GUN },
+  'dartTruck~c': { turret: [-0.45, 1.3, 0], pivot: [0, 0.28, 0], muzzles: [[0.7, 0, 0]], elev: [-0.1, 0.9], rest: 0.3 },
+  'dartTruck~c#gun': { turret: [0.55, 1.3, 0], pivot: [0.05, 0.12, 0], muzzles: [[1.0, 0, 0]], elev: GUN },
   janus: { turret: [0, 3.0, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },
   janusTank: { turret: [0, 1.3, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },
   'janus#flak': { turret: [-0.2, 4.75, 1.05], pivot: [0, 0, 0], muzzles: pair(0.45, 0, 0.1), elev: AA, rides: true },

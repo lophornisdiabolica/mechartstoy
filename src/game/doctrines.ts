@@ -888,7 +888,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
       barracksBlock: { table: [rifleSquad(4, 1)] },
       factory: {
         table: [
-          { unit: 'penTruck', weight: 2.4, count: 1 },
+          { unit: 'penTruck', weight: 1.7, count: 1 },
           { unit: 'dartTruck', weight: 1.6, count: 1 },
           { unit: 'scout', weight: 0.7, count: 1 },
         ],

@@ -4953,7 +4953,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 3,
     weapon: weapon({ name: 'Machine gun', range: 10, damage: 5, cooldown: 1.2, burst: 3, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 1.5 }),
-    carries: { squad: [{ unit: 'tiger', count: 1 }], every: 26 },
+    carries: { squad: [{ unit: 'tiger', count: 1 }], every: 19 },
     wreckTime: 15,
     siege: false,
   },
