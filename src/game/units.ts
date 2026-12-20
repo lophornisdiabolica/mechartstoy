@@ -1001,7 +1001,7 @@ export const UNIT_DEFS = {
     move: 'tracked',
     role: 'frontline',
     model: 'landTrainTailCar',
-    hp: 340,
+    hp: 280,
     armor: 14,
     speed: 2.8,
     turnRate: 1.4,
