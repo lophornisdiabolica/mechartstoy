@@ -5160,12 +5160,12 @@ registerModel('shatterbird~m', (faction) => {
 });
 
 /** M's wing and fins with a framed cockpit: the body's tip is a dark wedge, the glass block sits on body and wedge, a dark U `frame` tall hugs its back and sides. */
-function shatterFramed(root: THREE.Group, primary: number, secondary: number, frame: number): void {
+function shatterFramed(root: THREE.Group, primary: number, secondary: number, frame: number, rim = 0.1): void {
   shatterWing5(root, primary, secondary);
   root.add(plate([[0.39, 0], [0.39, 0.51], [0.3, 0.6], [-0.8, 0.6], [-0.8, 0]], 0.25, 0, primary, 0.59)); // the body
   root.add(plate([[0.95, 0], [0.4, 0.508], [0.4, 0]], 0.26, 0, DARK, 0.585)); // the dark wedge at its tip
   root.add(plate([[0.78, 0], [0.5, 0.26], [0.12, 0.26], [0.12, 0]], 0.14, 0, GLASS, 0.835)); // the cockpit
-  root.add(plate([[0.11, 0], [0.11, 0.25], [0.5, 0.25], [0.56, 0.35], [0.03, 0.35], [0.03, 0]], frame, 0, DARK, 0.83)); // the U frame
+  root.add(plate([[0.11, 0], [0.11, 0.25], [0.5, 0.25], [0.5 + rim * 0.6, 0.25 + rim], [0.11 - rim * 0.8, 0.25 + rim], [0.11 - rim * 0.8, 0]], frame, 0, DARK, 0.83)); // the U frame, `rim` wide
   for (const side of [-1, 1]) {
     root.add(box(1.25, 0.07, 0.2, DARK, -0.3, 0.63, side * 1.6)); // base rail
     root.add(finPlate(secondary, 0.25, 0.65, side * 1.6, 0, 1.0, 0.9));
@@ -5182,11 +5182,11 @@ registerModel('shatterbird~p', (faction) => {
   return setRig(root, { turret, ...mounted('shatterbird', root, turret), bank: 0.9, flies: true });
 });
 
-// Q: the same with a lower U, so more of the glass stands proud of it.
+// Q: the same with a lower, wider U, so more of the glass stands proud of it.
 registerModel('shatterbird~q', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
-  shatterFramed(root, primary, secondary, 0.09);
+  shatterFramed(root, primary, secondary, 0.09, 0.17);
   const turret = shatterTurret(root);
   return setRig(root, { turret, ...mounted('shatterbird', root, turret), bank: 0.9, flies: true });
 });
