@@ -5110,22 +5110,27 @@ registerModel('tiger', (faction) => {
   return setRig(root, { ...rig, ...mounted('tiger', root, null) });
 });
 registerModel('penTruck', (faction) => {
+  // A big two-axle stake truck in the shape of the old supply truck: a tall cab with a ring-mounted machine gun
+  // on its roof, and on the bed a barred cage under a lid in the trim, with a tiger (in its side's colour) in it.
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
-  root.add(...wheels([-0.75, 0.15, 0.85], 0.48, 0.46));
-  root.add(box(2.3, 0.25, 1.0, METAL, 0, 0.52, 0));
-  root.add(box(0.6, 0.6, 0.98, primary, 0.85, 0.95, 0)); // cab
-  root.add(box(0.06, 0.25, 0.7, GLASS, 1.16, 1.05, 0));
-  root.add(box(1.4, 0.1, 0.95, METAL, -0.4, 0.7, 0)); // the cage floor
-  for (const x of [-1.05, -0.75, -0.45, -0.15, 0.25]) for (const z of [-0.44, 0.44]) root.add(box(0.06, 0.72, 0.06, DARK, x, 1.1, z)); // bars
-  for (const z of [-0.2, 0, 0.2]) root.add(box(0.06, 0.72, 0.06, DARK, -1.05, 1.1, z)); // the gate
-  root.add(box(1.4, 0.08, 0.95, secondary, -0.4, 1.48, 0)); // the lid
-  root.add(box(0.5, 0.3, 0.4, primary, -0.4, 0.9, 0)); // what's inside (a tiger, in its side's colour)
+  root.add(...wheels([-0.85, 0.85], 0.62, 0.56));
+  root.add(box(2.7, 0.3, 1.16, METAL, 0, 0.66, 0)); // chassis
+  root.add(box(0.8, 0.75, 1.14, primary, 0.88, 1.17, 0)); // cab
+  root.add(box(0.06, 0.32, 0.84, GLASS, 1.29, 1.32, 0)); // windscreen
+  root.add(box(0.06, 0.24, 0.7, DARK, 1.29, 0.95, 0)); // grille
+  root.add(box(1.75, 0.1, 1.12, METAL, -0.45, 0.86, 0)); // the cage floor
+  for (const x of [-1.3, -0.88, -0.45, -0.02, 0.4]) for (const z of [-0.53, 0.53]) root.add(box(0.06, 0.95, 0.06, DARK, x, 1.385, z)); // bars
+  for (const z of [-0.27, 0, 0.27]) root.add(box(0.06, 0.95, 0.06, DARK, -1.3, 1.385, z)); // the gate
+  root.add(box(1.8, 0.1, 1.2, secondary, -0.45, 1.88, 0)); // the lid
+  root.add(box(0.8, 0.45, 0.55, primary, -0.45, 1.14, 0)); // what's inside
   const turret = new THREE.Group();
-  turret.position.set(0.85, 1.25, 0);
-  turret.add(box(0.3, 0.2, 0.3, secondary, 0, 0.1, 0));
+  turret.position.set(...mountOf('penTruck')!.turret);
+  turret.add(cylinder(0.24, 0.28, 0.1, 8, METAL, 0, 0.05, 0)); // the ring mount
+  turret.add(box(0.1, 0.22, 0.1, DARK, 0, 0.2, 0)); // its post
   const gun = barrelPivot('penTruck', turret);
-  gun.add(box(0.5, 0.07, 0.07, DARK, 0.25, 0, 0));
+  gun.add(box(0.3, 0.12, 0.14, DARK, 0.03, 0.01, 0)); // receiver
+  gun.add(box(0.58, 0.06, 0.06, DARK, 0.33, 0, 0)); // barrel
   root.add(turret);
   return setRig(root, { turret, ...mounted('penTruck', root, turret, [gun]) });
 });
