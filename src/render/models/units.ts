@@ -5159,37 +5159,34 @@ registerModel('shatterbird~m', (faction) => {
   return setRig(root, { turret, ...mounted('shatterbird', root, turret), bank: 0.9, flies: true });
 });
 
-// N: a stepped body, low at the nose and taller behind; the glass sits on the low step against the tall one's
-// face, the dark plate on top behind it. Fins further out, on a dark base plate.
-registerModel('shatterbird~n', (faction) => {
+/** M's wing and fins with a framed cockpit: the body's tip is a dark wedge, the glass block sits on body and wedge, a dark U `frame` tall hugs its back and sides. */
+function shatterFramed(root: THREE.Group, primary: number, secondary: number, frame: number): void {
+  shatterWing5(root, primary, secondary);
+  root.add(plate([[0.39, 0], [0.39, 0.51], [0.3, 0.6], [-0.8, 0.6], [-0.8, 0]], 0.25, 0, primary, 0.59)); // the body
+  root.add(plate([[0.95, 0], [0.4, 0.508], [0.4, 0]], 0.26, 0, DARK, 0.585)); // the dark wedge at its tip
+  root.add(plate([[0.78, 0], [0.5, 0.26], [0.12, 0.26], [0.12, 0]], 0.14, 0, GLASS, 0.835)); // the cockpit
+  root.add(plate([[0.11, 0], [0.11, 0.25], [0.5, 0.25], [0.56, 0.35], [0.03, 0.35], [0.03, 0]], frame, 0, DARK, 0.83)); // the U frame
+  for (const side of [-1, 1]) {
+    root.add(box(1.25, 0.07, 0.2, DARK, -0.3, 0.63, side * 1.6)); // base rail
+    root.add(finPlate(secondary, 0.25, 0.65, side * 1.6, 0, 1.0, 0.9));
+  }
+}
+
+// P: M with the cockpit framed: the U stands a little taller than the glass, so the glass sits in it at the
+// back and sticks out of it at the front, over the dark wedge.
+registerModel('shatterbird~p', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
-  shatterWing5(root, primary, secondary);
-  root.add(plate([[1.05, 0], [0.3, 0.55], [-0.05, 0.55], [-0.05, 0]], 0.14, 0, primary, 0.59)); // low step
-  root.add(plate([[0.02, 0], [0.02, 0.62], [-0.8, 0.62], [-0.8, 0]], 0.3, 0, primary, 0.595)); // tall step
-  root.add(plate([[-0.06, 0], [-0.06, 0.45], [-0.66, 0.45], [-0.66, 0]], 0.05, 0, DARK, 0.885)); // dark plate
-  root.add(plate([[0.75, 0], [0.45, 0.26], [0.04, 0.26], [0.04, 0]], 0.12, 0, GLASS, 0.72)); // the cockpit
-  for (const side of [-1, 1]) {
-    root.add(box(1.1, 0.06, 0.3, DARK, -0.4, 0.62, side * 2.0)); // base plate
-    root.add(finPlate(secondary, 0.1, 0.64, side * 2.0, 0, 0.95, 0.85));
-  }
+  shatterFramed(root, primary, secondary, 0.19);
   const turret = shatterTurret(root);
   return setRig(root, { turret, ...mounted('shatterbird', root, turret), bank: 0.9, flies: true });
 });
 
-// O: no raised body: a dark metal spine along the back of the wing and the glass cockpit on the wing ahead
-// of it. Fins standing on low dark plinths.
-registerModel('shatterbird~o', (faction) => {
+// Q: the same with a lower U, so more of the glass stands proud of it.
+registerModel('shatterbird~q', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
-  shatterWing5(root, primary, secondary);
-  root.add(plate([[0.3, 0], [0.3, 0.36], [-0.85, 0.36], [-0.85, 0]], 0.2, 0, DARK, 0.59)); // the spine
-  root.add(plate([[1.0, 0], [0.55, 0.3], [0.33, 0.3], [0.33, 0]], 0.16, 0, GLASS, 0.59)); // the cockpit
-  root.add(plate([[0.98, 0], [0.75, 0.16], [0.6, 0.16], [0.6, 0]], 0.04, 0, primary, 0.745)); // a frame across its top
-  for (const side of [-1, 1]) {
-    root.add(box(1.15, 0.16, 0.24, DARK, -0.3, 0.67, side * 1.6)); // plinth
-    root.add(finPlate(secondary, 0.25, 0.74, side * 1.6, 0, 1.0, 0.85));
-  }
+  shatterFramed(root, primary, secondary, 0.09);
   const turret = shatterTurret(root);
   return setRig(root, { turret, ...mounted('shatterbird', root, turret), bank: 0.9, flies: true });
 });
