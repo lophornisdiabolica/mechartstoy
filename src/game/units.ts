@@ -287,6 +287,11 @@ export interface UnitDef {
    * the body sweeps round and every segment's guns bear.
    */
   circles?: boolean;
+  /**
+   * In a fight it pulls up alongside what it's fighting and stops side on,
+   * so the guns on every car bear (the Land-train; see systems/ai.ts broadside).
+   */
+  broadside?: boolean;
   model: string;
   hp: number;
   /**
@@ -429,7 +434,7 @@ export interface UnitDef {
    * very path the front took (a train's cars on its rails); without it they
    * hang one behind another like a creature's body.
    */
-  chain?: { cars: string[]; count?: number; spacing: number; shed?: boolean; bridges?: boolean; track?: boolean };
+  chain?: { cars: string[]; count?: number; spacing: number; shed?: boolean; bridges?: boolean; track?: boolean; perish?: boolean; road?: boolean };
   /**
    * Death throes (a Myriad tech, `DEATH_THROES` in myriad.ts): as it dies it lets go one
    * last shot, this weapon's, at the nearest enemy in its range. A shot of its
@@ -933,6 +938,10 @@ export const UNIT_DEFS = {
     wreckTime: 15,
     siege: true,
   },
+  // Raiders' super: a Railhead train they stole and put on truck axles. Three cars and no locomotive, each its own unit
+  // with its own gun and health (segments.ts): a flatbed lead car with twin machine guns and a ram, then two rocket cars.
+  // Lose the lead car and the train is lost: the cars behind go with it (chain.perish). Off the rails, its couplings bend only so
+  // far (chain.road), so it never folds into itself round an obstacle.
   landTrain: {
     id: 'landTrain',
     name: 'Land-train',
@@ -941,32 +950,61 @@ export const UNIT_DEFS = {
     move: 'tracked',
     role: 'frontline',
     model: 'landTrain',
-    hp: 900,
-    armor: 18,
+    hp: 340,
+    armor: 14,
     speed: 2.4,
-    turnRate: 0.9,
-    radius: 1.7,
+    turnRate: 1.4,
+    radius: 1.6,
     sight: 20,
     turret: true,
-    turretTurnRate: 1.4,
-    weapon: {
-      name: 'Rocket batteries',
-      range: 18,
-      minRange: 0,
-      damage: 30,
-      cooldown: 3.5,
-      burst: 4,
-      burstGap: 0.2,
-      projectile: 'missile',
-      speed: 24,
-      splash: 1.6,
-      spread: 0.08,
-      arc: false,
-      muzzleHeight: 1.8,
-      targets: 'ground',
-    },
-    wreckTime: 35,
+    turretTurnRate: 4,
+    weapon: weapon({ name: 'Twin machine guns', range: 12, damage: 8, cooldown: 1.1, burst: 8, burstGap: 0.07, projectile: 'bullet', speed: 60, spread: 0.07, muzzleHeight: 1.9, targets: 'both' }),
+    chain: { cars: ['landTrainRocketCar', 'landTrainTailCar'], spacing: 3.6, track: true, road: true, perish: true },
+    broadside: true,
+    wreckTime: 30,
     siege: true,
+  },
+  landTrainRocketCar: {
+    id: 'landTrainRocketCar',
+    name: 'Land-train Rocket Car',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'landTrainRocketCar',
+    hp: 280,
+    armor: 14,
+    speed: 2.4,
+    turnRate: 1.4,
+    radius: 1.6,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 1.6,
+    weapon: weapon({ name: 'Rocket rack', range: 17, minRange: 4, damage: 24, cooldown: 6.2, burst: 4, burstGap: 0.18, projectile: 'missile', speed: 24, splash: 1.4, spread: 0.08, arc: true, muzzleHeight: 2.2, targets: 'ground' }),
+    capCost: 0,
+    wreckTime: 20,
+    siege: false,
+  },
+  landTrainTailCar: {
+    id: 'landTrainTailCar',
+    name: 'Land-train Rocket Car',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'landTrainTailCar',
+    hp: 280,
+    armor: 14,
+    speed: 2.4,
+    turnRate: 1.4,
+    radius: 1.6,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 1.6,
+    weapon: weapon({ name: 'Rocket rack', range: 17, minRange: 4, damage: 24, cooldown: 6.2, burst: 4, burstGap: 0.18, projectile: 'missile', speed: 24, splash: 1.4, spread: 0.08, arc: true, muzzleHeight: 2.2, targets: 'ground' }),
+    capCost: 0,
+    wreckTime: 20,
+    siege: false,
   },
   // Nobody's doctrine: the rail line trait's train (see rail.ts), put on the line for whoever holds a station.
   armouredTrain: {
@@ -1874,7 +1912,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 4,
     // Lumen's anti-air: a quick laser that builds up on an aircraft like the other beams.
-    weapon: weapon({ name: 'Halo laser', range: 15, damage: 8, cooldown: 0.6, projectile: 'ray', speed: 140, spread: 0.02, muzzleHeight: 1.9, targets: 'both', ramps: { most: 1.8, time: 3 } }),
+    weapon: weapon({ name: 'Halo laser', range: 15, damage: 8, cooldown: 0.6, projectile: 'ray', speed: 140, spread: 0.02, muzzleHeight: 1.7, targets: 'both', ramps: { most: 1.8, time: 3 } }),
     // And the ring of lasers on its bed flicks shells out of the air over the army.
     pointDefence: { range: 13, reload: 0.9 },
     escorts: { alone: true, trail: 0.6 },
@@ -2427,7 +2465,7 @@ export const UNIT_DEFS = {
     // One great missile at a time, that splits into six warheads over the enemy.
     weapon: weapon({ name: 'Starfall rail', range: 40, minRange: 10, damage: 0, cooldown: 14, projectile: 'missile', speed: 6, arc: true, muzzleHeight: 2.6, launches: 'starfallMissile' }),
     // A twin autocannon turret on the front deck, for whatever comes close (aircraft too).
-    mounts: [{ weapon: weapon({ name: 'Twin autocannon', range: 16, damage: 12, cooldown: 1.4, burst: 2, burstGap: 0.15, projectile: 'shell', speed: 50, splash: 0.4, spread: 0.06, muzzleHeight: 1.9, targets: 'both' }), mount: 'starfall#gun', turnRate: 2.4 }],
+    mounts: [{ weapon: weapon({ name: 'Twin autocannon', range: 16, damage: 12, cooldown: 1.4, burst: 2, burstGap: 0.15, projectile: 'shell', speed: 50, splash: 0.4, spread: 0.06, muzzleHeight: 1.7, targets: 'both' }), mount: 'starfall#gun', turnRate: 2.4 }],
     wreckTime: 35,
     siege: true,
   },
@@ -3112,7 +3150,7 @@ export const UNIT_DEFS = {
     sight: 18,
     turret: true,
     turretTurnRate: 2.6,
-    weapon: weapon({ name: 'Flak gun', range: 14, damage: 9, cooldown: 2.2, burst: 4, burstGap: 0.14, projectile: 'shell', speed: 42, splash: 1.2, spread: 0.11, muzzleHeight: 1.9, targets: 'both' }),
+    weapon: weapon({ name: 'Flak gun', range: 14, damage: 9, cooldown: 2.2, burst: 4, burstGap: 0.14, projectile: 'shell', speed: 42, splash: 1.2, spread: 0.11, muzzleHeight: 1.7, targets: 'both' }),
     carries: { squad: [{ unit: 'mantisTrooper', count: 3 }, { unit: 'shoulderTrooper', count: 1 }], every: 60 },
     modes: { to: 'pivotApc', time: 1.5, hold: 6, kind: 'legs', pose: 1 },
     wreckTime: 20,

@@ -1,5 +1,5 @@
 import { World } from '../core/ecs';
-import { Faction, Guard, Unit } from './components';
+import { Chain, Faction, Guard, Unit } from './components';
 import { SimContext } from './context';
 import { outpostBonus, outpostsHeldBy } from './outposts';
 import { UnitCategory, UnitDef } from './units';
@@ -21,7 +21,8 @@ import { doctrineOf } from './doctrines';
 export const CATEGORIES: UnitCategory[] = ['infantry', 'vehicle', 'air', 'super'];
 
 /** Cap used per category; `fleet` counts units with a cap of their own (UnitDef.fleet) by type. */
-export type CategoryCounts = Record<UnitCategory, number> & { fleet?: Record<string, number> };
+/** `remnant`: the part of the super cap taken by super trains that have lost cars (see trainShare). */
+export type CategoryCounts = Record<UnitCategory, number> & { fleet?: Record<string, number>; remnant?: number };
 
 /**
  * Units alive per side and category. Outpost guards don't count: they stay
@@ -41,9 +42,23 @@ export function countByCategory(world: World, sides: number): CategoryCounts[] {
       fleet[def.id] = (fleet[def.id] ?? 0) + 1;
       continue;
     }
-    out[f][def.category] += capCost(def);
+    const share = trainShare(world, e, def);
+    out[f][def.category] += share ?? capCost(def);
+    if (share !== null && share < capCost(def) - 1e-9) out[f].remnant = (out[f].remnant ?? 0) + share;
   }
   return out;
+}
+
+/**
+ * A super train whose cars go with its front (UnitDef.chain.perish) takes
+ * its slot by the car: a whole one takes all of it, one that's lost cars
+ * only their share, so the next can be started once a car is gone.
+ */
+function trainShare(world: World, e: number, def: UnitDef): number | null {
+  const chain = def.chain;
+  if (!chain?.perish) return null;
+  const running = 1 + (world.get(e, Chain)?.segs.length ?? 0);
+  return (capCost(def) * running) / (1 + (chain.count ?? chain.cars.length));
 }
 
 /** How much of its category's cap a unit takes (see UnitDef.capCost). */

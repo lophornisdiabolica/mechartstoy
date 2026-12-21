@@ -204,7 +204,7 @@ export function spawnUnit(world: World, ctx: SimContext, def: UnitDef, faction: 
   // A segmented unit's line (see segments.ts).
   if (def.chain) spawnSegments(world, ctx, e, def, faction, squad);
   if (faction >= 0 && ctx.pools) {
-    if (!free) ctx.pools.charge(ctx, e, def, faction);
+    if (!free) ctx.pools.charge(world, ctx, e, def, faction);
     leaveAtOnce(world, ctx, e, faction);
   }
   ctx.events.emit('spawned', { entity: e, def, faction });

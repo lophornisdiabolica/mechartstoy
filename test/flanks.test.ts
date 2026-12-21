@@ -11,7 +11,10 @@ describe('the reserve and the flank ping', () => {
     g.ctx.events.on('flank', (e) => pings.push(e));
     let held = 0;
     while (g.world.time < 8 * 60 && !g.outcome) {
-      for (let i = 0; i < 60; i++) g.step(1 / 30);
+      // Check just after the Commander plans the reserves (every PICTURE_INTERVAL): between plans an
+      // attack can end (the offensive decides every second) before the reserve hears of it.
+      const planned = g.ctx.commander.updatedAt;
+      while (g.ctx.commander.updatedAt === planned && g.world.time < 8 * 60 && !g.outcome) g.step(1 / 30);
       for (const f of g.ctx.commander.flanks.flanks) {
         held++;
         // A reserve, not the attack: only some of the side's squads.

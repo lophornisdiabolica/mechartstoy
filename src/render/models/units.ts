@@ -493,7 +493,6 @@ registerModel('rocketTruck', (faction) => {
   return setRig(root, { turret, ...mounted('rocketTruck', root, turret, [rack]) });
 });
 
-// The Land-train: an armoured tractor hauling two armoured cars, rocket batteries on the first.
 /** The rail line's armoured train: a long armoured car on bogies, a gun turret amidships, an MG cupola and a cowcatcher at each end. */
 registerModel('armouredTrain', (faction) => {
   const { primary, secondary } = factionColors(faction);
@@ -513,25 +512,90 @@ registerModel('armouredTrain', (faction) => {
   return setRig(root, { turret, ...mounted('armouredTrain', root, turret, [gun]) });
 });
 
+/*
+ * The Land-train (Raiders' super): a Railhead train they stole and put on
+ * truck axles, three cars and no locomotive. The lead car is cut down to a
+ * flatbed with twin machine guns emplaced behind sandbags and a ram; the
+ * two closed cars behind it carry the rocket truck's rack. Armour plate on
+ * the roofs, beige decks like the Raiders' half-track beds. Each car behind
+ * the lead has a neck (rig.neck): a gangway bellows and drawbar hinged at
+ * its front that turns toward the car ahead, to cover the gap as it bends.
+ */
+const SANDBAG = 0x9a8a66;
+/** A Raider twin machine gun on a post, with a shield (as on the MG truck, doubled). */
+function ltTwinMg(key: string, turret: THREE.Group, primary: number) {
+  turret.add(box(0.14, 0.4, 0.14, DARK, 0, 0.2, 0));
+  const gun = barrelPivot(key, turret);
+  for (const z of [-0.1, 0.1]) gun.add(box(0.8, 0.09, 0.09, DARK, 0.35, 0, z));
+  gun.add(box(0.08, 0.32, 0.56, primary, 0.1, 0, 0)); // gun shield
+  return gun;
+}
+/** A Raider rocket rack (the rocket truck's) on a turntable. */
+function ltRack(key: string, turret: THREE.Group, primary: number, secondary: number) {
+  turret.add(box(0.5, 0.2, 0.5, primary, 0, 0.1, 0));
+  turret.add(box(0.12, 0.3, 0.12, DARK, 0, 0.3, 0)); // the rack's post, up to its pivot
+  const rack = barrelPivot(key, turret);
+  rack.add(box(1.2, 0.45, 0.8, secondary));
+  rack.add(box(0.05, 0.35, 0.65, DARK, 0.6, 0, 0));
+  return rack;
+}
+const LT_LENGTH = 3.0;
+/** Truck axles, chassis, tow bar at the back (and the front, on the lead), and the beige deck. */
+function ltChassis(root: THREE.Group, secondary: number, lead: boolean) {
+  const L = LT_LENGTH;
+  root.add(...wheels([-L * 0.33, 0, L * 0.33], 0.66, 0.6));
+  root.add(box(L, 0.2, 1.2, DARK, 0, 0.62, 0)); // chassis
+  for (const s of lead ? [-1, 1] : [-1]) root.add(box(0.3, 0.14, 0.18, METAL, s * (L / 2 + 0.1), 0.62, 0)); // tow bars
+  root.add(box(L - 0.05, 0.14, 1.55, secondary, 0, 0.79, 0)); // deck
+}
 registerModel('landTrain', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
-  root.add(box(1.4, 0.45, 1.5, DARK, 1.55, 0.23, 0)); // running gear under each car
-  root.add(box(1.8, 0.45, 1.5, DARK, -0.25, 0.23, 0));
-  root.add(box(1.5, 0.45, 1.5, DARK, -2.05, 0.23, 0));
-  root.add(box(1.3, 1.0, 1.3, primary, 1.55, 0.95, 0)); // tractor
-  root.add(box(0.06, 0.3, 0.9, GLASS, 2.21, 1.2, 0));
-  root.add(box(1.7, 0.9, 1.36, secondary, -0.25, 0.9, 0)); // first car
-  root.add(box(1.4, 0.95, 1.32, primary, -2.05, 0.92, 0)); // second car
-  root.add(box(0.3, 0.2, 0.4, METAL, 0.75, 0.6, 0)); // couplings
-  root.add(box(0.3, 0.2, 0.4, METAL, -1.2, 0.6, 0));
+  const L = LT_LENGTH;
+  ltChassis(root, secondary, true);
+  for (const z of [-0.74, 0.74]) root.add(box(L - 0.95, 0.32, 0.07, primary, -0.45, 1.02, z)); // sideboards
+  root.add(box(0.07, 0.32, 1.4, primary, -L / 2 + 0.06, 1.02, 0)); // tailboard
+  root.add(box(0.85, 0.85, 1.5, primary, 1.0, 1.285, 0)); // cab
+  root.add(box(0.06, 0.24, 1.1, GLASS, 1.43, 1.45, 0)); // vision slit
+  root.add(box(0.75, 0.1, 1.38, DARK, 1.0, 1.76, 0)); // armour plate on the cab roof
+  root.add(box(0.2, 0.55, 1.65, METAL, 1.62, 0.65, 0)); // ram
+  for (const z of [-0.5, 0.5]) root.add(box(0.4, 0.1, 0.1, METAL, 1.85, 0.55, z)); // its teeth
+  // The machine guns' emplacement: a ring of sandbags on the bed.
+  root.add(box(0.24, 0.22, 0.8, SANDBAG, -1.05, 0.97, 0));
+  for (const z of [-0.5, 0.5]) root.add(box(0.6, 0.22, 0.22, SANDBAG, -0.6, 0.97, z));
   const turret = new THREE.Group();
-  turret.position.set(-0.25, 1.35, 0);
-  turret.add(box(0.9, 0.45, 0.9, primary, 0, 0.23, 0));
-  turret.add(box(0.05, 0.32, 0.7, DARK, 0.47, 0.25, 0));
+  turret.position.set(-0.45, 1.05, 0);
+  turret.add(box(0.22, 0.39, 0.22, DARK, 0, -0.005, 0)); // a post up from the bed, so the guns clear the sandbags
+  turret.add(box(0.44, 0.08, 0.44, METAL, 0, -0.16, 0)); // its foot
+  const gun = ltTwinMg('landTrain', turret, primary);
   root.add(turret);
-  return setRig(root, { turret, ...mounted('landTrain', root, turret) });
+  return setRig(root, { turret, ...mounted('landTrain', root, turret, [gun]) });
 });
+function ltCar(key: string, faction: number, tail: boolean) {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const L = LT_LENGTH;
+  ltChassis(root, secondary, false);
+  root.add(box(L - 0.15, 0.85, 1.5, primary, 0, 1.285, 0)); // the car's armoured body
+  for (const z of [-0.76, 0.76]) root.add(box(L - 0.4, 0.08, 0.03, DARK, 0, 1.4, z)); // riveted band
+  root.add(box(L - 0.35, 0.12, 1.36, DARK, 0, 1.77, 0)); // armour plate roof
+  root.add(box(0.45, 0.28, 0.9, METAL, -1.05, 1.97, 0)); // ammunition box
+  if (tail) for (const z of [-0.5, 0.5]) root.add(glowBox(0.04, 0.12, 0.2, 0xff5a3c).translateX(-L / 2 + 0.06).translateY(1.2).translateZ(z)); // tail lamps
+  // The neck: a gangway bellows over a drawbar, hinged at the front and reaching back to the car ahead.
+  const neck = new THREE.Group();
+  neck.position.set(L / 2 - 0.08, 0, 0);
+  neck.add(box(0.75, 0.36, 0.62, DARK, 0.33, 1.05, 0)); // bellows
+  for (const x of [0.15, 0.45]) neck.add(box(0.06, 0.4, 0.66, METAL, x, 1.05, 0)); // its folds
+  neck.add(box(0.75, 0.14, 0.18, METAL, 0.33, 0.62, 0)); // drawbar
+  root.add(neck);
+  const turret = new THREE.Group();
+  turret.position.set(0.3, 1.83, 0);
+  const rack = ltRack(key, turret, primary, secondary);
+  root.add(turret);
+  return setRig(root, { turret, neck, ...mounted(key, root, turret, [rack]) });
+}
+registerModel('landTrainRocketCar', (f) => ltCar('landTrainRocketCar', f, false));
+registerModel('landTrainTailCar', (f) => ltCar('landTrainTailCar', f, true));
 
 // Legion doctrine.
 registerModel('lightTank', (faction) => {
