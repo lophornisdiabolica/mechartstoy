@@ -5054,32 +5054,6 @@ registerModel('sonicCannon', (faction) => {
   root.add(turret);
   return setRig(root, { turret, ...mounted('sonicCannon', root, turret, [gun]) });
 });
-registerModel('shatterbird', (faction) => {
-  const { primary, secondary } = factionColors(faction);
-  const root = new THREE.Group();
-  root.add(box(3.4, 0.5, 0.7, primary, 0, 0.5, 0)); // fuselage
-  const nose = cylinder(0.02, 0.32, 0.9, 10, primary, 2.1, 0.5, 0);
-  nose.rotation.z = -Math.PI / 2;
-  root.add(nose);
-  root.add(box(0.7, 0.2, 0.4, GLASS, 1.1, 0.8, 0)); // canopy
-  for (const side of [-1, 1]) {
-    const wing = box(2.2, 0.1, 1.9, primary, -0.5, 0.45, side * 1.3);
-    wing.rotation.y = side * 0.3;
-    root.add(wing);
-    root.add(box(1.0, 0.04, 0.16, secondary, -0.9, 0.51, side * 1.7)); // wing stripe
-    root.add(horn(0.22, 0.08, 0.6, METAL, -0.4, 0.3, side * 1.15)); // horn pods under the wings
-    const fin = box(0.6, 0.6, 0.08, secondary, -1.45, 0.95, side * 0.25);
-    fin.rotation.x = -side * 0.25;
-    root.add(fin);
-  }
-  root.add(box(0.3, 0.36, 0.5, DARK, -1.8, 0.5, 0)); // exhaust
-  // The booms leave from a "turret" under the belly, between the horn pods.
-  const turret = new THREE.Group();
-  turret.position.set(0.3, -0.05, 0);
-  turret.add(box(0.4, 0.12, 0.4, DARK, 0, 0.32, 0));
-  root.add(turret);
-  return setRig(root, { turret, ...mounted('shatterbird', root, turret), bank: 0.9, flies: true });
-});
 
 // Serum: mutant beasts in a harness of the side's colour, the pen truck (a cage on the back), the dart truck and
 // the giant gorilla. A raging beast is drawn swollen and red by the entity view (see game/moods.ts).
@@ -5288,13 +5262,6 @@ registerModel('gorilla', (faction) => {
   return apeRig(root, body, arms, FUR);
 });
 
-// ---------------------------------------------------------------------------
-// Model variants up for a pick: each is registered as '<model>~<letter>' and
-// shown beside the model it would replace by the model viewer's "Model
-// variants" list (?models&doctrine=variants). The winner replaces its model
-// and the rest are deleted.
-// ---------------------------------------------------------------------------
-
 /** The Shatterbird's belly turret, where the booms leave from (as its mount says). */
 function shatterTurret(root: THREE.Group): THREE.Group {
   const turret = new THREE.Group();
@@ -5303,11 +5270,6 @@ function shatterTurret(root: THREE.Group): THREE.Group {
   root.add(turret);
   return turret;
 }
-
-// Round 5 of the Shatterbird, from round 4's wing: the wing, its leading edge and the centre body are each one
-// flat shape cut to the plane's outline and laid edge to edge or one on the other, so nothing pokes through
-// anything. The leading edge is bevelled to a point in front of the wing; the wingtip horn pods close off the
-// wingtips; the tail ends at the tail horn's ring.
 
 /** A flat shape from points in (x, z), mirrored across z = 0, `depth` thick upward from y, its edges bevelled out by `bevel` (and as far up and down). */
 function plate(half: [number, number][], depth: number, bevel: number, color: number, y: number): THREE.Mesh {
@@ -5331,7 +5293,7 @@ function finPlate(color: number, x: number, y: number, z: number, cant: number, 
   return m;
 }
 
-/** The round-5 wing: wing (top at y 0.6), bevelled leading edge ending under the nacelles, nacelles with coned horns, the coned tail horn. */
+/** The wing: wing (top at y 0.6), bevelled leading edge ending under the nacelles, nacelles with coned horns, the coned tail horn. */
 function shatterWing5(root: THREE.Group, primary: number, secondary: number): void {
   root.add(plate([[1.3, 0], [-0.64, 3.2], [-1.0, 3.2], [-0.6, 2.35], [-1.1, 1.6], [-0.6, 0.95], [-0.9, 0.4], [-0.9, 0]], 0.3, 0, primary, 0.3));
   root.add(plate([[1.47, 0], [-0.5, 3.25], [-0.62, 3.18], [1.28, 0]], 0.02, 0.14, secondary, 0.31));
@@ -5349,24 +5311,7 @@ function shatterWing5(root: THREE.Group, primary: number, secondary: number): vo
   root.add(cylinder(0.02, 0.09, 0.18, 8, METAL, -1.55, 0.55, 0).rotateZ(Math.PI / 2));
 }
 
-// M: a straight-sided slab for the body, a dark plate on its back half, and a glass block sitting ahead of the
-// plate. Big upright fins out on the wing, each on a dark base rail.
-registerModel('shatterbird~m', (faction) => {
-  const { primary, secondary } = factionColors(faction);
-  const root = new THREE.Group();
-  shatterWing5(root, primary, secondary);
-  root.add(plate([[0.95, 0], [0.3, 0.6], [-0.8, 0.6], [-0.8, 0]], 0.25, 0, primary, 0.59)); // the body
-  root.add(plate([[0.08, 0], [-0.1, 0.4], [-0.62, 0.4], [-0.62, 0]], 0.06, 0, DARK, 0.83)); // dark plate
-  root.add(plate([[0.72, 0], [0.42, 0.26], [0.13, 0.26], [0.13, 0]], 0.13, 0, GLASS, 0.83)); // the cockpit
-  for (const side of [-1, 1]) {
-    root.add(box(1.25, 0.07, 0.2, DARK, -0.3, 0.63, side * 1.6)); // base rail
-    root.add(finPlate(secondary, 0.25, 0.65, side * 1.6, 0, 1.0, 0.9));
-  }
-  const turret = shatterTurret(root);
-  return setRig(root, { turret, ...mounted('shatterbird', root, turret), bank: 0.9, flies: true });
-});
-
-/** M's wing and fins with a framed cockpit: the body's tip is a dark wedge, the glass block sits on body and wedge, a dark U `frame` tall hugs its back and sides. */
+/** The airframe on top of the wing: body, fins, and a framed cockpit: the body's tip is a dark wedge, the glass block sits on body and wedge, a dark U `frame` tall hugs its back and sides. */
 function shatterFramed(root: THREE.Group, primary: number, secondary: number, frame: number, rim = 0.1): void {
   shatterWing5(root, primary, secondary);
   root.add(plate([[0.39, 0], [0.39, 0.51], [0.3, 0.6], [-0.8, 0.6], [-0.8, 0]], 0.25, 0, primary, 0.59)); // the body
@@ -5378,22 +5323,22 @@ function shatterFramed(root: THREE.Group, primary: number, secondary: number, fr
     root.add(finPlate(secondary, 0.25, 0.65, side * 1.6, 0, 1.0, 0.9));
   }
 }
-
-// P: M with the cockpit framed: the U stands a little taller than the glass, so the glass sits in it at the
-// back and sticks out of it at the front, over the dark wedge.
-registerModel('shatterbird~p', (faction) => {
-  const { primary, secondary } = factionColors(faction);
-  const root = new THREE.Group();
-  shatterFramed(root, primary, secondary, 0.19);
-  const turret = shatterTurret(root);
-  return setRig(root, { turret, ...mounted('shatterbird', root, turret), bank: 0.9, flies: true });
-});
-
-// Q: the same with a lower, wider U, so more of the glass stands proud of it.
-registerModel('shatterbird~q', (faction) => {
+// A flying wing after the stealth bombers. The wing, its leading edge and the body are each one flat shape cut
+// to the plane's outline and laid edge to edge or one on the other. The leading edge is bevelled to a point;
+// horn pods in dark nacelles close off the wingtips; a horn in the tail, its ring closing off the square tail;
+// the cockpit glass sits in a dark U frame over a dark nose wedge; two fins stand on dark rails out on the wing.
+// The booms leave from a "turret" under the belly.
+registerModel('shatterbird', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   shatterFramed(root, primary, secondary, 0.09, 0.17);
   const turret = shatterTurret(root);
   return setRig(root, { turret, ...mounted('shatterbird', root, turret), bank: 0.9, flies: true });
 });
+
+// ---------------------------------------------------------------------------
+// Model variants up for a pick: each is registered as '<model>~<letter>' and
+// shown beside the model it would replace by the model viewer's "Model
+// variants" list (?models&doctrine=variants). The winner replaces its model
+// and the rest are deleted.
+// ---------------------------------------------------------------------------
