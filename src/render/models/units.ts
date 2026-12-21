@@ -5304,10 +5304,10 @@ function shatterTurret(root: THREE.Group): THREE.Group {
   return turret;
 }
 
-// Round 4 of the Shatterbird: the wing, its leading edge and the centre body are each one flat shape cut to
-// the plane's outline and laid edge to edge or one on the other, so nothing pokes through anything. The
-// leading edge is bevelled to a point in front of the wing; the canopy sits on a dark plate; the wingtip horn
-// pods close off the wingtips; the tail ends at the tail horn's ring.
+// Round 5 of the Shatterbird, from round 4's wing: the wing, its leading edge and the centre body are each one
+// flat shape cut to the plane's outline and laid edge to edge or one on the other, so nothing pokes through
+// anything. The leading edge is bevelled to a point in front of the wing; the wingtip horn pods close off the
+// wingtips; the tail ends at the tail horn's ring.
 
 /** A flat shape from points in (x, z), mirrored across z = 0, `depth` thick upward from y, its edges bevelled out by `bevel` (and as far up and down). */
 function plate(half: [number, number][], depth: number, bevel: number, color: number, y: number): THREE.Mesh {
@@ -5331,61 +5331,72 @@ function finPlate(color: number, x: number, y: number, z: number, cant: number, 
   return m;
 }
 
-/** The round-4 airframe: wing (top at y 0.6), bevelled leading edge, centre body, the dark canopy plate and glass, wingtip nacelles with their horns, the tail horn. */
-function shatterFrame(root: THREE.Group, primary: number, secondary: number, cones: boolean, tailCone: boolean): void {
-  // The wing: a chevron, its tips cut square for the nacelles, a sawtooth either side of the tail.
-  root.add(plate([[1.3, 0], [-0.55, 3.05], [-0.95, 3.05], [-0.6, 2.35], [-1.1, 1.6], [-0.6, 0.95], [-0.9, 0.4], [-0.9, 0]], 0.3, 0, primary, 0.3));
-  // The leading edge, in front of the wing (its inner edge tucked just inside it), bevelled to a point.
-  root.add(plate([[1.47, 0], [-0.42, 3.12], [-0.56, 3.03], [1.28, 0]], 0.02, 0.14, secondary, 0.31));
-  // The centre body on top of the wing, its sides bevelled down.
-  root.add(plate([[1.05, 0], [0.05, 0.68], [-0.6, 0.68], [-0.8, 0.32], [-0.8, 0]], 0.12, 0.09, primary, 0.59));
-  // The canopy: a dark plate on the body, a faceted glass bubble on the plate.
-  root.add(plate([[0.95, 0], [0.55, 0.28], [0.15, 0.24], [0.15, 0]], 0.05, 0.03, DARK, 0.88));
-  root.add(plate([[0.85, 0], [0.6, 0.14], [0.32, 0.12], [0.32, 0]], 0.03, 0.08, GLASS, 0.97));
+/** The round-5 wing: wing (top at y 0.6), bevelled leading edge ending under the nacelles, nacelles with coned horns, the coned tail horn. */
+function shatterWing5(root: THREE.Group, primary: number, secondary: number): void {
+  root.add(plate([[1.3, 0], [-0.64, 3.2], [-1.0, 3.2], [-0.6, 2.35], [-1.1, 1.6], [-0.6, 0.95], [-0.9, 0.4], [-0.9, 0]], 0.3, 0, primary, 0.3));
+  root.add(plate([[1.47, 0], [-0.5, 3.25], [-0.62, 3.18], [1.28, 0]], 0.02, 0.14, secondary, 0.31));
   for (const side of [-1, 1]) {
-    root.add(cylinder(0.09, 0.17, 0.9, 10, DARK, -0.6, 0.45, side * 3.15).rotateZ(Math.PI / 2)); // the nacelle, tapering back
-    root.add(horn(0.3, 0.12, 0.6, METAL, -0.15, 0.45, side * 3.15)); // the horn pod, mouth forward
-    root.add(cylinder(0.32, 0.32, 0.05, 12, secondary, 0.43, 0.45, side * 3.15).rotateZ(-Math.PI / 2)); // its rim
-    if (cones) {
-      root.add(cylinder(0.26, 0.26, 0.02, 12, DARK, 0.46, 0.45, side * 3.15).rotateZ(-Math.PI / 2)); // dark mouth
-      root.add(cylinder(0.02, 0.09, 0.18, 8, METAL, 0.53, 0.45, side * 3.15).rotateZ(-Math.PI / 2)); // cone
-    }
+    const z = side * 3.32;
+    root.add(cylinder(0.09, 0.17, 0.9, 10, DARK, -0.6, 0.45, z).rotateZ(Math.PI / 2)); // the nacelle, tapering back
+    root.add(horn(0.3, 0.12, 0.6, METAL, -0.15, 0.45, z)); // the horn pod, mouth forward
+    root.add(cylinder(0.32, 0.32, 0.05, 12, secondary, 0.43, 0.45, z).rotateZ(-Math.PI / 2)); // its rim
+    root.add(cylinder(0.26, 0.26, 0.02, 12, DARK, 0.46, 0.45, z).rotateZ(-Math.PI / 2)); // dark mouth
+    root.add(cylinder(0.02, 0.09, 0.18, 8, METAL, 0.53, 0.45, z).rotateZ(-Math.PI / 2)); // cone
   }
-  // The tail horn: its ring closes off the wing and body's square tail, the horn opens behind.
-  root.add(cylinder(0.34, 0.34, 0.08, 12, secondary, -0.93, 0.55, 0).rotateZ(Math.PI / 2));
-  root.add(cylinder(0.3, 0.13, 0.5, 12, METAL, -1.22, 0.55, 0).rotateZ(Math.PI / 2)); // mouth back
-  if (tailCone) {
-    root.add(cylinder(0.25, 0.25, 0.02, 12, DARK, -1.475, 0.55, 0).rotateZ(Math.PI / 2));
-    root.add(cylinder(0.02, 0.09, 0.18, 8, METAL, -1.55, 0.55, 0).rotateZ(Math.PI / 2));
-  }
+  root.add(cylinder(0.34, 0.34, 0.08, 12, secondary, -0.93, 0.55, 0).rotateZ(Math.PI / 2)); // the tail horn's ring
+  root.add(cylinder(0.3, 0.13, 0.5, 12, METAL, -1.22, 0.55, 0).rotateZ(Math.PI / 2)); // the tail horn, mouth back
+  root.add(cylinder(0.25, 0.25, 0.02, 12, DARK, -1.475, 0.55, 0).rotateZ(Math.PI / 2));
+  root.add(cylinder(0.02, 0.09, 0.18, 8, METAL, -1.55, 0.55, 0).rotateZ(Math.PI / 2));
 }
 
-// J: fins standing on the wing either side of the body, canted in, horn cones on the wingtips.
-registerModel('shatterbird~j', (faction) => {
+// M: a straight-sided slab for the body, a dark plate on its back half, and a glass block sitting ahead of the
+// plate. Big upright fins out on the wing, each on a dark base rail.
+registerModel('shatterbird~m', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
-  shatterFrame(root, primary, secondary, true, false);
-  for (const side of [-1, 1]) root.add(finPlate(secondary, 0.0, 0.59, side * 1.15, -side * 0.3));
+  shatterWing5(root, primary, secondary);
+  root.add(plate([[0.95, 0], [0.3, 0.6], [-0.8, 0.6], [-0.8, 0]], 0.25, 0, primary, 0.59)); // the body
+  root.add(plate([[0.08, 0], [-0.1, 0.4], [-0.62, 0.4], [-0.62, 0]], 0.06, 0, DARK, 0.83)); // dark plate
+  root.add(plate([[0.72, 0], [0.42, 0.26], [0.13, 0.26], [0.13, 0]], 0.13, 0, GLASS, 0.83)); // the cockpit
+  for (const side of [-1, 1]) {
+    root.add(box(1.25, 0.07, 0.2, DARK, -0.3, 0.63, side * 1.6)); // base rail
+    root.add(finPlate(secondary, 0.25, 0.65, side * 1.6, 0, 1.0, 0.9));
+  }
   const turret = shatterTurret(root);
   return setRig(root, { turret, ...mounted('shatterbird', root, turret), bank: 0.9, flies: true });
 });
 
-// K: fins standing on the centre body's back, canted out, cones on all three horns.
-registerModel('shatterbird~k', (faction) => {
+// N: a stepped body, low at the nose and taller behind; the glass sits on the low step against the tall one's
+// face, the dark plate on top behind it. Fins further out, on a dark base plate.
+registerModel('shatterbird~n', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
-  shatterFrame(root, primary, secondary, true, true);
-  for (const side of [-1, 1]) root.add(finPlate(secondary, -0.05, 0.88, side * 0.42, side * 0.3, 0.65, 0.6));
+  shatterWing5(root, primary, secondary);
+  root.add(plate([[1.05, 0], [0.3, 0.55], [-0.05, 0.55], [-0.05, 0]], 0.14, 0, primary, 0.59)); // low step
+  root.add(plate([[0.02, 0], [0.02, 0.62], [-0.8, 0.62], [-0.8, 0]], 0.3, 0, primary, 0.595)); // tall step
+  root.add(plate([[-0.06, 0], [-0.06, 0.45], [-0.66, 0.45], [-0.66, 0]], 0.05, 0, DARK, 0.885)); // dark plate
+  root.add(plate([[0.75, 0], [0.45, 0.26], [0.04, 0.26], [0.04, 0]], 0.12, 0, GLASS, 0.72)); // the cockpit
+  for (const side of [-1, 1]) {
+    root.add(box(1.1, 0.06, 0.3, DARK, -0.4, 0.62, side * 2.0)); // base plate
+    root.add(finPlate(secondary, 0.1, 0.64, side * 2.0, 0, 0.95, 0.85));
+  }
   const turret = shatterTurret(root);
   return setRig(root, { turret, ...mounted('shatterbird', root, turret), bank: 0.9, flies: true });
 });
 
-// L: smaller fins out on the wing in line with the sawteeth, upright; plain horn mouths, to compare.
-registerModel('shatterbird~l', (faction) => {
+// O: no raised body: a dark metal spine along the back of the wing and the glass cockpit on the wing ahead
+// of it. Fins standing on low dark plinths.
+registerModel('shatterbird~o', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
-  shatterFrame(root, primary, secondary, false, false);
-  for (const side of [-1, 1]) root.add(finPlate(secondary, 0.1, 0.59, side * 1.6, 0, 0.8, 0.6));
+  shatterWing5(root, primary, secondary);
+  root.add(plate([[0.3, 0], [0.3, 0.36], [-0.85, 0.36], [-0.85, 0]], 0.2, 0, DARK, 0.59)); // the spine
+  root.add(plate([[1.0, 0], [0.55, 0.3], [0.33, 0.3], [0.33, 0]], 0.16, 0, GLASS, 0.59)); // the cockpit
+  root.add(plate([[0.98, 0], [0.75, 0.16], [0.6, 0.16], [0.6, 0]], 0.04, 0, primary, 0.745)); // a frame across its top
+  for (const side of [-1, 1]) {
+    root.add(box(1.15, 0.16, 0.24, DARK, -0.3, 0.67, side * 1.6)); // plinth
+    root.add(finPlate(secondary, 0.25, 0.74, side * 1.6, 0, 1.0, 0.85));
+  }
   const turret = shatterTurret(root);
   return setRig(root, { turret, ...mounted('shatterbird', root, turret), bank: 0.9, flies: true });
 });
