@@ -215,7 +215,7 @@ export const MOUNTS: Record<string, Mount> = {
   penTruck: { turret: [0.85, 1.25, 0], pivot: [0.05, 0.15, 0], muzzles: [[0.5, 0, 0]], elev: GUN },
   dartTruck: { turret: [-0.8, 1.67, 0], pivot: [0, 0.28, 0], muzzles: [[0.7, 0, 0]], elev: [-0.1, 0.9], rest: 0.3 },
   'dartTruck#gun': { turret: [0.9, 1.395, 0], pivot: [0.05, 0.16, 0], muzzles: [[1.05, 0, 0]], elev: GUN },
-  gorilla: { turret: [0, 0, 0], muzzles: [[1.3, 0.4, -1.05]], hull: true },
+  gorilla: { turret: [0, 0, 0], muzzles: [[1.46, 0.45, -1.1]], hull: true },
   // Model variants up for a pick (see the end of render/models/units.ts); the losers go when one is picked.
   janus: { turret: [0, 3.0, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },
   janusTank: { turret: [0, 1.3, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },
