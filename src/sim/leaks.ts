@@ -112,12 +112,20 @@ export const BOUNDED: Record<string, string> = {
   'game.ctx.navs.land.obstacles.log': 'NavObstacles.record',
   // The units in a team's attack, cleared when it's spent (Offensive): no bigger than the army. Empty at the first sample and full at the last, it looks like growth.
   'game.ctx.offensive.plans[*].roster': 'Offensive.plans',
+  // Health of each unit massing at a rally point, rebuilt from scratch at each Bleeding update: no bigger than the army, and a big army massing at the last sample looks like growth.
+  'game.ctx.commander.bleeding.hp': 'Bleeding.update',
+  // What each unit was charged against its side's pool: the dead are pruned whenever it doubles (Pools.charge), so it's no more than twice the living units.
+  'game.ctx.pools.paid': 'Pools.charge',
+  // Each infantry squad's members, dropped when the squad is wiped out (territory.ts): no more than the living infantry.
+  'game.ctx.rosters[*].units': 'territory rosters',
   // A route search's open cells, emptied when the next search starts: what's left is whatever the last search left, no more than the grid's cells.
   'game.ctx.navs.grids[*].open.items': 'NavGrid.findPath',
   // Cells with wreckage on them: no more than the map's wreckage cells, and it rusts away (WreckageField). It fills up over a long battle as the fighting spreads.
   'game.ctx.wreckage.active': 'WreckageField.add',
   // Each unit's current route's waypoints, replaced at each new route and dropped with the unit: no more than the units times a route. Units walking out to far guard posts make it rise and fall (113 then 45 on the long Eternal check).
   'game.world.stores[*].map[*].nav.path': 'nextWaypoint',
+  // A train's path behind its front, trimmed back to a little over the line's length each time it doubles (segments.ts record): a sawtooth per train, which looks like growth when one sample catches it short and the next long.
+  'game.world.stores[*].map[*].trail': 'record',
   // A component store's slots for the first EARLY ids: a fixed-size array per store, made when the store's window first moves past them (World's Store).
   'game.world.stores[*].early': 'Store.setOld',
   // A component store's live entities from before its window: only ever entities still alive (deleted with them), so no more than the battle has; a long battle's mid-battle buildings drift into it as the window moves on.

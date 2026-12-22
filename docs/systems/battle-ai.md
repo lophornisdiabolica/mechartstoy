@@ -53,7 +53,13 @@ reads the battle, so its decisions take effect next tick.
   segment's guns bear; but only while it has half its segments or more,
   and on gentle ground (rise over run 0.5 at most, under it, where it's
   going round to, and on the way: `sweeps` in `game/systems/ai.ts`).
-  Otherwise it stands and fights like anything else.
+  Otherwise it stands and fights like anything else. A unit with
+  `UnitDef.broadside` (the Land-train) drives round its target at 60 to
+  85% of its range until its front and last car both lie across the line
+  to it, then stops side on so every car's guns bear (`broadside` in
+  `game/systems/ai.ts`); its rocket racks lob, so the cars never block
+  each other's shots. A Land-train whose lead car died is led by the next
+  car, which keeps the broadside.
   Railhead's trains and track layers have none: `railhead.ts` drives them
   along the line. When the offensive counts whether a team fields enough of
   its army to attack, segments don't count as units (they go with their

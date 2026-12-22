@@ -18,7 +18,9 @@ import * as D from '../core/dmath';
  * so units are made close to the fight and the wounded heal there; packed,
  * it's a vehicle again. When the army's middle moves on far enough, forward
  * or back, the camp packs up and drives after it. A crawler never sets up
- * behind the start (nearer home than the base's edge plus a margin).
+ * behind the start (nearer home than the base's edge plus a margin), and
+ * never on or beside a bridge or in water: it shifts to the nearest dry
+ * ground clear of every crossing (see campGround).
  *
  * New crawlers come out of the side's crawler yard (its signature building),
  * up to MOST of them at a time, set up or not.
@@ -50,6 +52,11 @@ const HELD_DOWN = 6;
 const ARRIVED = 6;
 /** Seconds between checks. */
 const TICK = 0.5;
+/** Clear ground a camp keeps between its edge and a bridge (deck or ramp), so traffic still gets past. */
+const BRIDGE_CLEAR = 4;
+/** How far from the place it wants a camp looks for dry ground off any bridge, and in what steps. */
+const SHIFT_MOST = 18;
+const SHIFT_STEP = 2;
 
 /** Where a side's crawler in this slot should set up. */
 export function campSpot(ctx: SimContext, faction: number, slot: number): { x: number; z: number; dirX: number; dirZ: number } | null {
@@ -81,7 +88,33 @@ export function campSpot(ctx: SimContext, faction: number, slot: number): { x: n
   const back = slot === 0 ? 0 : 4;
   const x = home.x + dirX * (d - back) - dirZ * across * SPACING;
   const z = home.z + dirZ * (d - back) + dirX * across * SPACING;
-  return { x, z, dirX, dirZ };
+  const off = campGround(ctx, x, z);
+  return { x: off.x, z: off.z, dirX, dirZ };
+}
+
+/** Whether a camp can stand here: dry, and far enough off every bridge that it doesn't block the crossing. */
+export function campFits(ctx: SimContext, x: number, z: number): boolean {
+  const r = ctx.buildings.crawlerCamp?.radius ?? 2.4;
+  return !ctx.field.isWater(x, z) && !ctx.field.nearBridge(x, z, r + BRIDGE_CLEAR);
+}
+
+/**
+ * The nearest place a camp can stand (see campFits) to the one it wants,
+ * ring by ring outwards; the place itself if nowhere near will do. Without
+ * this a camp could unfold on a bridge, or at a ramp's foot, and shut its
+ * own side (and anyone else) in behind it.
+ */
+function campGround(ctx: SimContext, x: number, z: number): { x: number; z: number } {
+  if (campFits(ctx, x, z)) return { x, z };
+  for (let d = SHIFT_STEP; d <= SHIFT_MOST; d += SHIFT_STEP) {
+    const n = Math.max(8, Math.round(d * 1.5));
+    for (let a = 0; a < n; a++) {
+      const px = x + D.cos((a / n) * Math.PI * 2) * d;
+      const pz = z + D.sin((a / n) * Math.PI * 2) * d;
+      if (ctx.field.contains(px, pz, 2) && campFits(ctx, px, pz)) return { x: px, z: pz };
+    }
+  }
+  return { x, z };
 }
 
 /** Crawlers driving to their places, setting up, packing up; the yard turning out new ones. */
@@ -114,7 +147,7 @@ export function nomadSystem(ctx: SimContext): System {
         if (!spot || D.hypot(spot.x - t.x, spot.z - t.z) > ARRIVED) continue;
         const into = ctx.buildings[def.deploys.into as BuildingId];
         const room = spawnSpot(ctx, t.x, t.z, into.radius + 0.4);
-        if (!room || ctx.field.isWater(room.x, room.z)) continue;
+        if (!room || !campFits(ctx, room.x, room.z)) continue;
         const health = world.get(e, Health);
         const share = health ? health.hp / health.max : 1;
         world.destroy(e);

@@ -29,6 +29,23 @@ Question: does Howl hold the band on every ground? PC: `--latin --involving howl
 - Loudspeakers range 16, damage 6, trail 2; factory sonic cannon weight 1.8 (1.2), loudspeaker 0.9 (1.3); vehicle cap 1.25; sonic cannon 270 hp / 55 damage. Cloud hilly+dry 67 battles: 37% -> **57%**. PC c3-howl2 (985a16c): **58% ±8** (medium 56, wet 69, dry 56, hilly 47, rugged 63).
 - Trimmed halfway: sonic cannon 250 hp / 52 damage, vehicle cap 1.2. PC c3-howl3 (75340d2): **50% ±8** (medium 59, wet 61, dry 36, hilly 42, rugged 54), strength 1.00x. Damage per slot-minute: Shatterbird 696 (trade 4.1), sonic cannon 190 (1.16), loudspeaker 12 (fires 6%). Shipped.
 
+### 2026-12-20 · Land-train redesign PC passes (branch `claude/project-thread-o4lfz4`) · PC · ~1,700 battles
+
+Question: what makes the three-car Land-train so much stronger than the old one, and which version fits? `npm run sims -- --latin --involving raiders --only 1v1 --maps medium,dry,hilly --niche`, 99 battles per seed set, seeds 0 and offset 10000.
+- Main (69b5194): Raiders **55% ±7** over both sets. Redesign with the next car taking over (5dcf259): **77% ±6**.
+- No change below moved it out of noise: rocket cars 440 -> 280 hp, racks 30 -> 24 dmg and range 20 -> 17, lead 420 -> 340 hp, a train holding the whole super slot to its last car, main's build clock, rocket cars without `siege` (kept: they kill far more units), no side-on turn + speed 2.4 (70% ±6).
+- Cars dying with the lead: 66% ±7, the biggest single part. Raiders vehicle cap 1.5 dropped unrun (Jbt: weaken the train, not the trucks).
+- With the lead taking the cars with it plus no side-on turn and speed 2.4: **60% ±7**. Shipped (49be217): same but side-on turn kept, **59% ±7** (medium 59, dry 67, hilly 51); per-car firing time unchanged by the turn (31-37%).
+
+### 2026-12-18 · Land-train redesign duels (branch `claude/project-thread-o4lfz4`) · cloud · 60-round duels
+
+Question: is the three-car Land-train (no locomotive, next car takes the wheel) about as strong as the old one? `npm run sims -- --duel "landTrain*1 vs X" --rounds 60`.
+- Old one-piece train (20 rounds): vs tank*4 **90%**, vs trooper*16 100%, vs titan 100%.
+- New, with the cars circling what they fight (as Myriad does): vs tank*4 38%, lancer*3 12%, trooper*16 83%. Without circling: 60%, 17%, 95%. Circling dropped.
+- Shipped (rocket racks 30 dmg / 3.8 s, rocket cars 380 hp armour 14): vs tank*4 **82% ±10**, lancer*3 47% ±13. Owed: a PC `--latin --involving raiders` pass, and quick-resolve refit with the wave-4 one.
+- 12-20 round 3 (broadside, lobbed racks range 20 minRange 4, 30 dmg / 6.2 s, cars 440 hp, spacing 3.6, couplings bend 0.9): vs tank*4 **92% ±7**, lancer*3 **25% ±11**, trooper*16 100%. With flat-fire racks the broadside train blocked its own shots (15% vs tanks); lobbed at 30 dmg / 3.8 s it won 100% / 85%. Lancers swing hard with the rack's pace (8% to 63%).
+- 12-20 round 2 (bigger cars spaced 3.45, couplings bend at most 0.6 rad, what's left keeps the super slot; racks range 20, rocket cars 440 hp): vs tank*4 **82% ±10**, lancer*3 **20% ±10**. Spacing 2.75 with the rest the same gave lancers 28-33%; most of the drop from 47% looks like noise plus the rear car standing further back.
+
 ### 2026-12-16 · Overwatch PC pass, then review changes (branch `-dc541r-overwatch`) · PC + cloud · 352 battles
 
 Question: does Overwatch hold the band on every ground, and does its spotting matter? PC: `--latin --involving overwatch --only 1v1 --maps medium,wet,dry,hilly,rugged --niche` (160 battles, c2-overwatch): **46% ±8** (medium 42, wet 70, dry 29, hilly 42, rugged 48), 10 undecided; damage: Eye 44%, tanks 24%, drones 22%, spotters 0.2%; 45% of drone shots spotted.

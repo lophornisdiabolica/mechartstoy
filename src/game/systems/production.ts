@@ -164,7 +164,13 @@ export function productionSystem(ctx: SimContext): System {
         const lift = 1 + air * share;
         const rate = armies.production * strength * band * tide(world.time, ctx.sides.phase[faction], ctx.tide, ctx.escalation.tide) * ctx.god.production(faction, world.time);
         const dry = ctx.pools ? ctx.pools.buildRate(ctx, faction) : 1;
-        producer.timer -= dt * rate * lift * dry;
+        // The next super comes slower while a super train that has lost cars still runs (caps.ts trainShare).
+        // Cars are pooled by the slot, whatever the cap: two cars over whole trains' worth take two thirds of a
+        // slot, so the next goes at a third of the pace; one car, two thirds; none (or whole trains), full pace.
+        const remnant = counts[faction].remnant ?? 0;
+        const part = remnant - Math.floor(remnant + 1e-6);
+        const slow = part > 1e-6 && producer.table.some((p) => ctx.units[p.unit].category === 'super') ? 1 - part : 1;
+        producer.timer -= dt * rate * lift * dry * slow;
         if (producer.flagship !== undefined && producer.flagshipTimer !== undefined) {
           producer.flagshipTimer -= dt * rate * dry * (share >= 1 ? lift : 1);
           if (producer.flagshipTimer <= 0) launchFlagship(world, ctx, e, producer, faction, flagships);

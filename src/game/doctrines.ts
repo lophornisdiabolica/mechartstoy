@@ -101,7 +101,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
   raiders: {
     id: 'raiders',
     name: 'Raiders',
-    blurb: 'Fast trucks. Machine-gun trucks for infantry and scout buggies with recoilless rifles for armour, in numbers, rocket trucks for the heavy work, and a motor pool. Super unit: the Land-train.',
+    blurb: 'Fast trucks. Machine-gun trucks for infantry and scout buggies with recoilless rifles for armour, in numbers, rocket trucks for the heavy work, and a motor pool. Super unit: the Land-train, a stolen Railhead train on truck axles: three cars, machine guns on the lead car and rocket racks behind, all lost with the lead.',
     caps: { infantry: 0.8, vehicle: 1.7 },
     production: {
       factory: {
