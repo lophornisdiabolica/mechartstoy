@@ -267,6 +267,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Set the pack on that {unit}.', 'Dose them and send them at the {unit}.'],
     lost: ['We lost the {unit}.', 'The {unit} is down. Breed another.'],
   },
+  minefield: {
+    attack: ['Lanes are marked. Advance on {enemy}.', 'Sow as you go. Push on {enemy}.'],
+    regroup: ['Back through the lanes.', 'Fall back behind the fields.'],
+    defend: ['They are at the works! Mine the approaches!', 'Hold the base. Let the fields work.'],
+    took: ['{where} is ours. Mine it.', 'Took {where}. Sow the ground round it.'],
+    hunt: ['Flails on that {unit}.', 'Guns on the {unit}. Drive it into the field.'],
+    lost: ['The {unit} is gone.', 'Lost the {unit}. Mark the spot.'],
+  },
   horologe: {
     attack: ['Wind the line. Advance on {enemy}.', 'In step, on the beat. Take {enemy}.'],
     regroup: ['Fall back in step.', 'Rewind. Back to the line.'],

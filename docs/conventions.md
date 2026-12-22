@@ -116,6 +116,18 @@ replays, the page's view of the worker's battle, and who fights whom.
   holds it to that), so its damage per second and a side's strength read
   it as usual. A model that keeps the beat gives its rig a `beat(since)`
   (`render/models.ts`).
+- **Mines** (`ctx.mines`, `game/minefield.ts`): a unit with
+  `UnitDef.lays` drops mines behind itself near the front, never on water,
+  roads, paving, bridge decks or a bridge's ends, up to a cap that grows
+  with the map. Only vehicles set them off (`setsOff`). Each side knows
+  its own and its allies' fields, and learns an enemy field when one goes
+  off in view or an aircraft passes near it; from then on its vehicles
+  route round that field (`mines.minding` adds a cost to the shared nav's
+  `hazard` only while that side plans). The mines are copied to the page
+  by version (`sim/mirror.ts`); `render/mines.ts` draws them. Fire cooks
+  them off and so does a lightning arc landing on them. `mineSystem` is
+  registered only when a side plays Minefield, so other battles don't
+  change.
 - **Shots for your own side** (`WeaponDef.heals`, `game/serum.ts`):
   targeting picks the ally in range with the most health missing
   (`patient`), and the projectile system mends it where the shot lands

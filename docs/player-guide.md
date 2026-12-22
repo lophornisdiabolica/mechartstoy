@@ -655,6 +655,22 @@ A map style re-roll gives most maps a trait or two (the link key is
     the Grand Orrery, a four-legged walker carrying planets on rings round
     a glowing sun: on the beat every planet fires, a ring of shells landing
     all round it, and every other beat the sun fires its long gun.
+  - *Minefield:* mines (`game/minefield.ts`), in Ochre Corps colours.
+    Its **mine-laying tracks** follow the army and drop mines behind them
+    when the front is near, and **sappers** (two to a team, with two
+    riflemen) plant a few of their own. Mines are small discs you can see,
+    in the side's colour; they never go on roads, paving or bridges, and a
+    map holds only so many (more on a bigger map). Only vehicles set them
+    off, and a blast hurts the vehicle on it and, less, vehicles beside it.
+    A side knows its own fields; the enemy doesn't, until a mine goes off
+    in view or one of its aircraft flies near, and then a red flag marks
+    the field and its vehicles drive round it. Fields don't wear out. Fire
+    sets mines off where it burns, and so does lightning. The factory makes
+    **flail tanks** (a heavy melee tank with a spinning chain drum), the
+    mine-laying tracks, flak tanks and scout copters, and the barracks
+    adds **AT gun crews**; no battle tanks. Its **Mine Works** turns out
+    more mine-laying tracks. Super unit: the Sower, a big walker with twin
+    cannons that sows a dense field wherever it goes.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:

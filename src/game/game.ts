@@ -68,6 +68,7 @@ import { Domes, shieldSystem } from './shields';
 import { FrostField, frostSystem } from './frost';
 import { WreckageField } from './wreckage';
 import { SmokeField, smokeSystem } from './smoke';
+import { Mines, mineSystem } from './minefield';
 import { hackSystem } from './hacking';
 import { dropPodSystem, Strikes } from './zenith';
 import { hiveSystem } from './hive';
@@ -187,6 +188,7 @@ export class Game {
       wet: new FrostField(this.field, WET_RULES),
       wreckage: new WreckageField(this.field, settings.map.wreckageLife ?? 1),
       smoke: new SmokeField(this.field),
+      mines: new Mines(this.field, root.fork(47)),
       traits: new TraitState({ field: this.field }, seed),
       strikes: new Strikes(),
       camps: [],
@@ -267,6 +269,8 @@ export class Game {
       myriadSystem(ctx),
       railheadSystem(ctx),
       tempestSystem(ctx),
+      // Minefield's mines: laid, set off, found (see minefield.ts); only in battles with a side that lays them.
+      ...(settings.factions.some((f) => f.doctrine === 'minefield') ? [mineSystem(ctx)] : []),
       salvoSystem(ctx),
       deathSystem(ctx),
       wreckSystem(ctx),

@@ -24,6 +24,7 @@ import type { Domes } from './shields';
 import type { FrostField } from './frost';
 import type { WreckageField } from './wreckage';
 import type { SmokeField } from './smoke';
+import type { Mines } from './minefield';
 import type { Strikes } from './zenith';
 import type { Camp } from './nomad';
 import type { Groves } from './verdant';
@@ -175,6 +176,9 @@ export type GameEvents = {
   pellet: { fx: number; fy: number; fz: number; x: number; y: number; z: number };
   /** A side's beat struck and its first gun fired on it (Horologe; see horologe.ts): one a volley, where that gun is. */
   volley: { x: number; y: number; z: number; faction: number };
+  /** A mine laid, and one going off (see minefield.ts): `faction` is the side whose mine it is. */
+  mineLaid: { x: number; y: number; z: number; faction: number };
+  mineBlast: { x: number; y: number; z: number; faction: number };
   /** A clockwork toy tipped over by a hit (see windup.ts). */
   toppled: { x: number; y: number; z: number };
   /** A Mirage hologram flickering up or fizzling out (see mirage.ts). */
@@ -279,6 +283,8 @@ export interface SimContext {
   wreckage: WreckageField;
   /** Drifting smoke (see smoke.ts). */
   smoke: SmokeField;
+  /** Minefield's mines and the fields they make, and which side has found which (see minefield.ts). */
+  mines: Mines;
   /** Map traits' oil pools and the like (see traits.ts). */
   traits: TraitState;
   /** Orbital strikes on their way down (see zenith.ts). */

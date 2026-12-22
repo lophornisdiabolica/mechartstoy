@@ -84,6 +84,7 @@ export const DOCTRINE_WORDS: Record<Exclude<DoctrineId, 'bastionSpider'>, readon
   howl: ['Assembly', 'Chorus', 'Clamour', 'Commons'],
   serum: ['Menagerie', 'Kennel', 'Pack', 'Clinic'],
   horologe: ['Chronarchy', 'Escapement', 'Horometry', 'Movement'],
+  minefield: ['Corps', 'Sappers', 'Pioneers', 'Directorate'],
   overwatch: ['Vigil', 'Watch', 'Lookout', 'Sentinel'],
 };
 

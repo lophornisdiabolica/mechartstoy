@@ -490,6 +490,19 @@ export const BUILDING_DEFS = {
     rebuildDelay: 40,
     buildTime: 10,
   },
+  // Minefield: a mine works, a long shed with a crane over a stack of mine crates, turning out mine-laying tracks.
+  mineWorks: {
+    id: 'mineWorks',
+    name: 'Mine Works',
+    model: 'bld:mineWorks',
+    hp: 900,
+    armor: 8,
+    radius: 2.6,
+    height: 2.4,
+    production: { table: [{ unit: 'mineLayer', weight: 1, count: 1 }], interval: 34 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
   // Horologe: a clock tower, its faces showing the side's beat, turning out clockwork walkers.
   clockTower: {
     id: 'clockTower',

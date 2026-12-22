@@ -34,7 +34,7 @@ const ROWS: Row[] = [
   ['tidewater', 'Teal Concord', 'tidewater', null, 'coast', 430, 572, 'cautious'],
   ['quartermaster', 'Khaki Commissariat', 'quartermaster', null, 'temperate', 520, 375, 'cautious', 0xa39463],
   ['railhead', 'Copper Combine', 'railhead', null, 'temperate', 535, 490, 'balanced', 0xb87333],
-  ['sapper', 'Ochre Corps', 'legion', 'Sapper', 'temperate', 615, 520, 'cautious', 0xc49a3a],
+  ['sapper', 'Ochre Corps', 'minefield', null, 'temperate', 615, 520, 'cautious', 0xc49a3a],
   ['salvo', 'Vermilion Command', 'salvo', null, 'desert', 950, 370, 'aggressive', 0xe0442e],
   ['buckshot', 'Slate Constabulary', 'breacher', null, 'city', 340, 545, 'balanced', 0x6a7a88],
   ['corsair', 'Indigo Free Company', 'corsair', null, 'coast', 585, 600, 'raider', 0x3f3f9e],

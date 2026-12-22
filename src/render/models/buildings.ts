@@ -1204,6 +1204,27 @@ registerModel('bld:foldWorks', (faction) => {
   return g;
 });
 
+// Minefield: a long shed, a stack of mine crates in the yard and a crane over them, a mine hanging from its hook.
+registerModel('bld:mineWorks', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(5.2, 0.25, 5.2, CONCRETE, 0, 0.12, 0));
+  g.add(box(3.8, 1.4, 2.2, WALLS[3], -0.3, 0.95, 1.0)); // the shed
+  g.add(box(3.95, 0.14, 2.35, primary, -0.3, 1.72, 1.0)); // its roof
+  g.add(box(1.4, 0.9, 0.08, DARK, 0.2, 0.7, -0.13)); // its doors
+  for (const [x, z, y] of [[-1.2, -1.2, 0.45], [-0.5, -1.2, 0.45], [-0.85, -1.2, 0.85], [-1.2, -1.9, 0.45]]) {
+    g.add(box(0.6, 0.4, 0.6, 0x6a5a3a, x, y, z)); // a mine crate
+    g.add(box(0.62, 0.06, 0.62, secondary, x, y + 0.12, z)); // its band
+  }
+  g.add(box(0.2, 2.6, 0.2, METAL, 1.6, 1.55, -1.4)); // the crane's post
+  g.add(box(1.8, 0.15, 0.15, secondary, 0.85, 2.85, -1.4)); // its jib
+  g.add(box(0.04, 0.9, 0.04, DARK, 0.15, 2.33, -1.4)); // the hook's chain
+  g.add(cylinder(0.2, 0.24, 0.08, 8, 0x3a3a30, 0.15, 1.86, -1.4)); // a mine on the hook
+  g.add(cylinder(0.08, 0.1, 0.06, 6, primary, 0.15, 1.92, -1.4));
+  g.add(box(1.2, 0.02, 1.2, secondary, 1.6, 0.26, 1.6)); // apron marking
+  return g;
+});
+
 // Horologe: a square clock tower on a low hall, a clock face on each side whose hand sweeps round once a beat
 // (see game/horologe.ts), under an enamel spire.
 registerModel('bld:clockTower', (faction) => {

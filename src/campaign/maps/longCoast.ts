@@ -16,7 +16,7 @@ export const LONG_COAST: CampaignMap = {
     {"id":"tidewater","name":"Teal Concord","color":3120794,"doctrine":"tidewater","style":"cautious"},
     {"id":"quartermaster","name":"Khaki Commissariat","color":10720355,"doctrine":"quartermaster","style":"cautious"},
     {"id":"railhead","name":"Copper Combine","color":12088115,"doctrine":"railhead","style":"balanced"},
-    {"id":"sapper","name":"Ochre Corps","color":12884538,"doctrine":"legion","style":"cautious","standIn":"Sapper"},
+    {"id":"sapper","name":"Ochre Corps","color":12884538,"doctrine":"minefield","style":"cautious"},
     {"id":"salvo","name":"Vermilion Command","color":14697518,"doctrine":"salvo","style":"aggressive"},
     {"id":"buckshot","name":"Slate Constabulary","color":6978184,"doctrine":"breacher","style":"balanced"},
     {"id":"corsair","name":"Indigo Free Company","color":4145054,"doctrine":"corsair","style":"raider"},

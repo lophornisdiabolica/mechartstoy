@@ -6,6 +6,7 @@ import { MOVE_RULES, MoveClass, MoveRules, STEEP_SLOPE } from '../../world/moveC
 import { BuildingDef } from '../buildings';
 import { Ai, Building, Collider, Faction, GroundFollow, Health, Mover, NavState, Transform, Unit , Pinned, Salvager, Segment, Moods } from '../components';
 import { PIN_PACE } from '../corsair';
+import { setsOff } from '../minefield';
 import { NavGrid } from '../../world/navGrid';
 import { CellArea } from '../../world/ground';
 import { SimContext } from '../context';
@@ -108,7 +109,13 @@ function pathArea(grid: NavGrid, nav: NavState, from: { x: number; z: number }, 
  * Pick the point to steer at this tick: a sidestep detour, the goal itself
  * if the straight line is clear, or the next waypoint of a planned route.
  */
-function nextWaypoint(ctx: SimContext, world: World, t: Transform, m: Mover, radius: number, budget: { plans: number }, woods: boolean): { x: number; z: number } {
+/**
+ * `wary`: the side of a vehicle that knows of enemy minefields (see
+ * minefield.ts), or -1. Its straight-line check and its route are planned
+ * with those fields made dear to cross, and it neither borrows nor lends a
+ * route, since others don't know what it knows.
+ */
+function nextWaypoint(ctx: SimContext, world: World, t: Transform, m: Mover, radius: number, budget: { plans: number }, woods: boolean, wary = -1): { x: number; z: number } {
   const nav = m.nav;
   const grid = ctx.navs.route(m.move, woods);
   const goal = { x: nav.goalX, z: nav.goalZ };
@@ -118,7 +125,7 @@ function nextWaypoint(ctx: SimContext, world: World, t: Transform, m: Mover, rad
   if (world.time >= nav.directCheckAt) {
     nav.directCheckAt = world.time + DIRECT_CHECK;
     // Straight there only if nothing's in the way and the line keeps to plain ground (see NavGrid.lineClear).
-    nav.direct = grid.rules.flies || grid.lineClear(here, goal, radius, PLAIN_GROUND);
+    nav.direct = grid.rules.flies || (wary >= 0 ? ctx.mines.minding(ctx, wary, () => grid.lineClear(here, goal, radius, PLAIN_GROUND)) : grid.lineClear(here, goal, radius, PLAIN_GROUND));
   }
   if (nav.direct) {
     nav.path = null;
@@ -133,11 +140,11 @@ function nextWaypoint(ctx: SimContext, world: World, t: Transform, m: Mover, rad
   }
   const stale = nav.path === null || (drifted && world.time >= nav.replanAt);
   // A unit near another heading the same way, on a route planned just now, takes that route (see sharedRoute).
-  const borrowed = stale ? sharedRoute(grid, world.time, here, goal, radius) : null;
+  const borrowed = stale && wary < 0 ? sharedRoute(grid, world.time, here, goal, radius) : null;
   if (stale && (borrowed || budget.plans > 0)) {
     if (!borrowed) budget.plans--;
-    nav.path = borrowed ?? grid.findPath(here, goal, radius);
-    if (!borrowed && nav.path) shareRoute(grid, world.time, here, goal, radius, nav.path);
+    nav.path = borrowed ?? (wary >= 0 ? ctx.mines.minding(ctx, wary, () => grid.findPath(here, goal, radius)) : grid.findPath(here, goal, radius));
+    if (!borrowed && nav.path && wary < 0) shareRoute(grid, world.time, here, goal, radius, nav.path);
     nav.pathIndex = 0;
     nav.pathGoalX = goal.x;
     nav.pathGoalZ = goal.z;
@@ -347,7 +354,10 @@ export function movementSystem(ctx: SimContext): System {
 
         // Waiting a turn at a narrow (see traffic.ts): pull over to the waiting spot and stay there.
         const holding = world.time < m.nav.holdUntil;
-        const wp = holding ? { x: m.nav.holdX, z: m.nav.holdZ } : nextWaypoint(ctx, world, t, m, radius, budget, woods);
+        // A vehicle whose side has found enemy minefields routes round them (see minefield.ts).
+        const unit = ctx.mines.count > 0 ? world.get(e, Unit) : undefined;
+        const wary = unit && setsOff(unit.def) && ctx.mines.wary(ctx, faction) ? faction : -1;
+        const wp = holding ? { x: m.nav.holdX, z: m.nav.holdZ } : nextWaypoint(ctx, world, t, m, radius, budget, woods, wary);
         const dx = wp.x - t.x;
         const dz = wp.z - t.z;
         const dist = D.hypot(dx, dz);
