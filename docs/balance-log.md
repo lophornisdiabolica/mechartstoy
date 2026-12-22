@@ -16,6 +16,17 @@ history, not a baseline.
 
 ---
 
+### 2026-12-22 · Minefield first PC passes (branch `-bcaoj4-minefield`) · PC + cloud · 555 + 74 battles
+
+Cloud probes (`--latin --involving minefield --only 1v1 --maps medium --niche`, 37 each): 6% at `0e02306` (more mine-laying tracks built than flail tanks, sappers useless), then 43% ±16 at `75bbfbf` (tracks weight 0.5, Mine Works builds tracks + flails every 40 s, sapper teams 1 sapper + 3 riflemen, mines 100 damage).
+
+PC, `--latin --involving minefield --only 1v1 --maps medium,wet,dry,hilly,rugged --niche --name c4-minefield-pc<N>`, 185 battles each, same seeds:
+
+- pc1 `75bbfbf` (cap area/140, flail 480 hp): **43% ±8** (medium 43, wet 36, dry 49, hilly 47, rugged 35), 19% undecided: fields everywhere stalled the front.
+- pc2 `16fbbae` (cap area/280, flail 540 hp): **58% ±8** (57, 59, 59, 71, 38), 12% undecided.
+- pc3 `b5228a4` (flail 500 hp, shipped): **46% ±8** (47, 41, 51, 54, rugged 26 ±18), strength 1.04x, 14% undecided. Overall in band; rugged low; the Sower trades 2.5, flail tanks 0.62, sappers and mine-laying tracks do little damage themselves.
+- Fresh-seed confirmation, and another look at rugged and the stall rate, after review revisions (Jbt).
+
 ### 2026-12-22 · Horologe first PC pass (branch `-bcaoj4-horologe`) · PC + cloud · 180 + 72 battles
 
 Cloud probes (`--latin --involving horologe --only 1v1 --maps medium --niche`, 36 each): 22% at `b19e254`, then 43% ±16 at `196ea86` after vehicle cap 1.3, Clock Tower every 26 s, walker 250 hp.
