@@ -94,9 +94,25 @@ run must stay small:
 ### Runs on the PC
 
 On the PC, a Claude thread runs through Remote Control in its own git
-worktree (`../mechartstoy-sims`, at the pushed branch) so the owner's
-working copy is never touched, and uses about half the cores (`--workers
-5`) since two threads may share it. The PC can't push.
+worktree at the pushed branch, so the owner's working copy
+(`C:\Users\jbt74\Documents\mechartstoy`) is never touched, and uses about
+half the cores (`--workers 5`) since two threads may share it. The PC
+can't push.
+
+Everything Claude makes on the PC goes in one folder beside the working
+copy, `C:\Users\jbt74\Documents\mechartstoy-work`, never loose in
+Documents:
+
+- `mechartstoy-work\mechartstoy-sims` is the usual sims worktree; a second
+  thread running at the same time adds its own (`mechartstoy-sims2`...)
+  here with `git worktree add` from the working copy. Move one only with
+  `git worktree move`, never in Explorer, or git loses track of it.
+- `mechartstoy-work\scratch` takes patches, logs and other loose files.
+
+Worktrees stay out of the working copy itself, where they'd show up as
+stray files and the tests and build would find a second copy of
+everything. With the working copy and `mechartstoy-work` both approved
+for folder access, a thread can read anything it made without asking.
 
 Never wait on the PC's reply to learn a run's results. Replies get lost,
 and a thread waiting for one stalls long after the run has finished. Read
@@ -117,7 +133,7 @@ the results from a file instead:
    PC-hour at `--workers 5`), then end the turn. Don't keep the turn open
    waiting.
 4. **When the check-in or the reply comes, read the file yourself.** With
-   folder access to `C:\Users\jbt74\Documents\mechartstoy-sims` (request
+   folder access to `C:\Users\jbt74\Documents\mechartstoy-work` (request
    it once with `device_request_folder_access` if `list_devices` doesn't
    show it approved), stage `sims-results/<topic>.txt` with
    `device_stage_files` and read it. If it says `Finished`, the tables are
