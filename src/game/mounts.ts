@@ -210,6 +210,15 @@ export const MOUNTS: Record<string, Mount> = {
   'loudspeakerTruck#gun': { turret: [0.85, 1.25, 0], pivot: [0.05, 0.12, 0], muzzles: [[0.5, 0, 0]], elev: GUN },
   sonicCannon: { turret: [-0.1, 0.83, 0], pivot: [0.35, 0.3, 0], muzzles: [[1.3, 0, 0]], elev: GUN },
   shatterbird: { turret: [0.3, -0.05, 0], muzzles: [[0.5, 0.27, 0]], hull: true },
+  // Serum: beasts that bite from the snout, a pen truck with a cab-roof machine gun, the dart truck (a lobbing
+  // launcher on the van roof at the back and a long cannon on the cab roof) and the gorilla, which hits with its fist.
+  wolf: { turret: [0, 0, 0], muzzles: [[0.71, 0.47, 0]], hull: true },
+  tiger: { turret: [0, 0, 0], muzzles: [[1.2, 0.79, 0]], hull: true },
+  penTruck: { turret: [0.85, 1.545, 0], pivot: [0, 0.3, 0], muzzles: [[0.62, 0, 0]], elev: GUN },
+  dartTruck: { turret: [-0.8, 1.67, 0], pivot: [0, 0.28, 0], muzzles: [[0.7, 0, 0]], elev: [-0.1, 0.9], rest: 0.3 },
+  'dartTruck#gun': { turret: [0.9, 1.395, 0], pivot: [0.05, 0.16, 0], muzzles: [[1.05, 0, 0]], elev: GUN },
+  gorilla: { turret: [0, 0, 0], muzzles: [[1.46, 0.45, -1.1]], hull: true },
+  // Model variants up for a pick (see the end of render/models/units.ts); the losers go when one is picked.
   janus: { turret: [0, 3.0, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },
   janusTank: { turret: [0, 1.3, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },
   'janus#flak': { turret: [-0.2, 4.75, 1.05], pivot: [0, 0, 0], muzzles: pair(0.45, 0, 0.1), elev: AA, rides: true },

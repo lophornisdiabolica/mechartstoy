@@ -13,7 +13,8 @@ import * as D from '../../core/dmath';
  * something about: it sends a few of its fastest squads off to kill it.
  * A supply truck keeping enemy guns fed (UnitDef.resupplies with a load,
  * Quartermaster's; see magazines.ts) is hunted the same way: hunters slip
- * round the front to catch it, and the guns it fed run dry. If
+ * round the front to catch it, and the guns it fed run dry. So is a dart
+ * truck mending and enraging its beasts (Serum's; see serum.ts). If
  * the enemy's army stands between them and the gun, they swing wide round
  * one side first and come at it from the flank; once there, they charge the
  * gun, and shoot it before anything else in reach (see targeting.ts).
@@ -237,6 +238,9 @@ export class Hunts {
       if (move === 'naval' || MOVE_RULES[move].flies) continue;
       if (def.resupplies?.load) {
         if (!feeding(world, ctx, e, side, def.resupplies.radius + FEED_SLACK, time)) continue;
+      } else if (armed.weapon.heals) {
+        // A dart truck dosing its beasts (Serum's; see serum.ts) is hunted like a gun: it's what keeps them coming.
+        if (time - armed.firedAt > FIRING_WITHIN) continue;
       } else {
         if (def.role !== 'artillery' || armed.weapon.range < LONG_RANGE) continue;
         if (time - armed.firedAt > FIRING_WITHIN || armed.firedOn === null || !ctx.sides.allied(armed.firedOn, side)) continue;

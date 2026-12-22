@@ -622,6 +622,24 @@ A map style re-roll gives most maps a trait or two (the link key is
     a delta-winged plane that stays over its own army's front and makes
     runs along it, dropping a line of sonic booms that shove vehicles and
     flatten infantry. Only anti-air can hit it.
+  - *Serum:* beasts (`game/serum.ts`, `game/moods.ts`), in Carnelian
+    Menagerie colours (burnt orange with a collar-red trim). Its **Kennels**
+    let out packs of four **mutant wolves**, fast and fragile melee
+    beasts at half an infantry slot each. Its factory makes **pen trucks**,
+    which drive up to the fight and let a **mutant tiger** out (a heavy
+    melee beast that claws soldiers and vehicles alike, two infantry
+    slots), then grow another, and **dart trucks**, which follow the
+    beasts into the fight (a tiger, the gorilla or a wolf before anyone
+    else) and fire a stimulant dart every few seconds into whichever of
+    their own beasts and soldiers in reach (range 14; never a vehicle) has
+    the most health missing: it mends 30 health and sends the unit into a rage for 10 seconds, drawn
+    swollen and flushed red, moving 30% faster and striking or firing 50%
+    faster; it can't be enraged again for 10 seconds after. A dart truck
+    also carries a long, light cannon for the enemy, and it's hunted by
+    the enemy's gun hunts while it's dosing. Ordinary troopers and AT
+    troopers come from the barracks (with scout copters, its only
+    anti-air); no tanks. Super unit: the giant gorilla, a melee brute in a
+    harness that wades in and smashes everything round it with its fists.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:

@@ -8,6 +8,7 @@ import { hillOf } from '../hill';
 import { Role, UnitId } from '../units';
 import { doctrineOf } from '../doctrines';
 import { distanceToTarget, effectiveRange } from './targeting';
+import { wrapAngle } from './movement';
 import { MOVE_RULES, MoveClass } from '../../world/moveClasses';
 import type { NavGrid } from '../../world/navGrid';
 import { threatKindOf } from '../commander/threats';
@@ -26,6 +27,8 @@ import { REARM_TIME } from '../readiness';
 
 /** How far an outpost's guards chase from the post before going back. */
 const GUARD_LEASH = CAPTURE_RADIUS + 12;
+/** A melee unit in reach but turned further than this off its target stops pressing in to square up (the weapons system's melee tolerance). */
+const MELEE_SQUARE = 0.6;
 /** Radians per second squads walk round an outpost they're holding. */
 const PATROL_SPEED = 0.09;
 /** Distance from the post that squads holding an outpost patrol at. */
@@ -374,6 +377,13 @@ export function aiSystem(ctx: SimContext): System {
             if (closing && melee.charge) mover.surge = melee.charge;
             mover.faceX = tt.x;
             mover.faceZ = tt.z;
+            // In reach but not facing it (its path bent round something, or the press-in is blocked): it stops
+            // and squares up (the weapons system turns it), or it could stand there pressing at nothing.
+            const off = Math.abs(wrapAngle(D.atan2(-(tt.z - t.z), tt.x - t.x) - t.heading));
+            if (!closing && off > MELEE_SQUARE && !def?.turret) {
+              mover.targetX = mover.targetZ = null;
+              continue;
+            }
             mover.targetX = tt.x;
             mover.targetZ = tt.z;
             continue;

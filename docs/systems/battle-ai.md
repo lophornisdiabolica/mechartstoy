@@ -205,7 +205,9 @@ reads the battle, so its decisions take effect next tick.
   they charge the gun and shoot it before anything else in reach. A supply
   truck (Quartermaster's) is hunted the same way while it's feeding guns
   that have fired on the side in the last ten seconds, so hunters slip
-  round the front to catch the trucks and the guns they fed run dry. One hunt
+  round the front to catch the trucks and the guns they fed run dry. A
+  dart truck (Serum's) is hunted while it has dosed its beasts in the last
+  ten seconds. One hunt
   per side at a time; it ends when the gun dies, the hunters are spent, or
   after two and a half minutes. The plans overlay draws it as an arrow
   round the flank to the gun.

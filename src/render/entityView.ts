@@ -65,7 +65,9 @@ interface ViewEntry {
   fade: number;
   /** Seconds it has been hidden without a break (see HIDE_HOLD). */
   hiddenFor: number;
-  /** How far down on the ground it's drawn, 0 to 1: eased toward whether it's intimidated (see game/moods.ts). */
+  /** How flushed with rage it's drawn, 0 to 1 (see game/moods.ts): eased toward whether it's enraged. */
+  rage: number;
+  /** How far down on the ground it's drawn, 0 to 1: eased toward whether it's intimidated. */
   down: number;
 }
 
@@ -74,6 +76,8 @@ interface ViewEntry {
 const RATTLE_SHIVER = 0.045;
 /** How tall an intimidated soldier is drawn, down on the ground (see game/moods.ts). */
 const COWED_HEIGHT = 0.45;
+/** How much bigger an enraged unit is drawn (see game/moods.ts). */
+const RAGED_SIZE = 1.15;
 /**
  * What a stealthed unit is drawn in as it fades out: a few steps of fainter,
  * see-through shimmer of itself, down to a ghost at the last.
@@ -275,7 +279,7 @@ export class EntityView {
         const bounds = new THREE.Box3().setFromObject(obj);
         const top = naval ? bounds.max.y : 0;
         const radius = 1 + 1.25 * Math.max(bounds.min.length(), bounds.max.length());
-        entry = { obj, faction, model, lastX: t.px, lastZ: t.pz, wrecked: false, meshes, sprites, roll: 0, collapse: null, crumble: null, top, duck: 0, grounded, strike: null, fade: 0, hiddenFor: 0, down: 0, radius, posed: -1, rigless: !getRig(obj), pose: new Float64Array(POSE_SIZE).fill(NaN), holo: w.get(e, Unit)?.def.decoy !== undefined };
+        entry = { obj, faction, model, lastX: t.px, lastZ: t.pz, wrecked: false, meshes, sprites, roll: 0, collapse: null, crumble: null, top, duck: 0, grounded, strike: null, fade: 0, hiddenFor: 0, rage: 0, down: 0, radius, posed: -1, rigless: !getRig(obj), pose: new Float64Array(POSE_SIZE).fill(NaN), holo: w.get(e, Unit)?.def.decoy !== undefined };
         // Turn, then pitch the nose, then roll along the model's own length (banking, or lying along a slope), as the sim's mounts do (see game/mounts.ts).
         obj.rotation.order = 'YZX';
         this.entries.set(e, entry);
@@ -404,12 +408,19 @@ export class EntityView {
       // A shape-changer's fold (see game/pivot.ts).
       const morph = rig?.morph ? w.get(e, Morph) : undefined;
       if (morph) rig!.morph!(morph.pose);
-      // An intimidated soldier is down flat on the ground (see game/moods.ts); it eases down and back up.
+      // An intimidated soldier is down flat on the ground, and an enraged one is swollen and red (see game/moods.ts):
+      // each eases in and back out.
       const moods = w.get(e, Moods);
-      if (moods || entry.down > 0) {
-        entry.down += ((moods && moods.cowed > w.time ? 1 : 0) - entry.down) * Math.min(1, dt * 6);
+      if (moods || entry.down > 0 || entry.rage > 0) {
+        const ease = Math.min(1, dt * 6);
+        entry.down += ((moods && moods.cowed > w.time ? 1 : 0) - entry.down) * ease;
+        entry.rage += ((moods && moods.raged > w.time ? 1 : 0) - entry.rage) * ease;
         if (entry.down < 0.01) entry.down = 0;
-        obj.scale.y *= 1 + (COWED_HEIGHT - 1) * entry.down;
+        if (entry.rage < 0.01) entry.rage = 0;
+        const swell = 1 + (RAGED_SIZE - 1) * entry.rage;
+        obj.scale.x *= swell;
+        obj.scale.z *= swell;
+        obj.scale.y *= swell * (1 + (COWED_HEIGHT - 1) * entry.down);
       }
       // Something rattled by a subwoofer's note (game/moods.ts) shivers where it stands.
       if (moods && moods.rattled > w.time) {
@@ -447,7 +458,7 @@ export class EntityView {
       // Solid for the first fifth of the fade, then a step fainter each fifth after.
       const step = Math.floor(entry.fade * 5) - 1;
       const ghost = entry.holo ? GHOSTS[1] : step < 0 ? undefined : GHOSTS[Math.min(step, GHOSTS.length - 1)];
-      for (const m of entry.meshes) if (shown(m, entry.obj)) b.addMesh(m, ghost);
+      for (const m of entry.meshes) if (shown(m, entry.obj)) b.addMesh(m, ghost, entry.rage);
       // A stealthed trooper is drawn faint and see-through, once it's halfway faded.
       for (const s of entry.sprites) if (shown(s, entry.obj)) b.addSprite(s, entry.fade >= 0.5);
     }

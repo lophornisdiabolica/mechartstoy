@@ -1,3 +1,4 @@
+import { dose, onPatient } from '../serum';
 import { sonicHit } from '../howl';
 import { hitTaker } from '../segments';
 import { chainArcs } from '../tempest';
@@ -77,6 +78,9 @@ function frontBlock(world: World, ctx: SimContext, target: Entity, p: Projectile
 const ORBITAL_HOLD = 0.9;
 
 /** Flies projectiles along their fixed path and applies damage on arrival. */
+/** How far past a moving ally's edge a dart still finds it. */
+const DART_SLACK = 1.2;
+
 /** How much further from where it lands a sonic pulse still hits what it was fired at. */
 const SONIC_SLACK = 2.5;
 
@@ -106,6 +110,13 @@ export function projectileSystem(ctx: SimContext): System {
         // Bursting on an enemy dome that's still up: the dome takes it all (see shields.ts).
         if (p.dome !== undefined && world.get(p.dome, Shield)?.downUntil === -Infinity) {
           hitDome(world, ctx, p.dome, w.damage * (w.breaker ?? 1), p.ex, p.ey, p.ez, by);
+          ctx.events.emit('impact', { x: p.ex, y: p.ey, z: p.ez, kind: p.kind, splash: 0 });
+          world.destroy(e);
+          continue;
+        }
+        // A dart lands on the ally it was fired at: it mends it instead (see serum.ts).
+        if (w.heals) {
+          if (p.target !== null && world.has(p.target, Targetable) && onPatient(world, p.target, p.ex, p.ez, world.req(p.target, Collider).radius + DART_SLACK)) dose(world, ctx, p.target, w.heals, w.enrages);
           ctx.events.emit('impact', { x: p.ex, y: p.ey, z: p.ez, kind: p.kind, splash: 0 });
           world.destroy(e);
           continue;
