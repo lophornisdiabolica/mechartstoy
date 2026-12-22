@@ -133,5 +133,6 @@ describe('models', () => {
       }
     }
     expect([...new Set(problems)]).toEqual([]);
-  });
+    // Builds every model 18 times, so it grows with the roster: past vitest's 5 s default on slow CI runners.
+  }, 30_000);
 });
