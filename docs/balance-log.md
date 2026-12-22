@@ -16,14 +16,21 @@ history, not a baseline.
 
 ---
 
-### 2026-12-22 · Howl and Serum final PC passes, then a Serum trim (branches `-4nmxd2-howl`, `-4nmxd2-serum`) · PC + cloud · 350 + 70 battles
+### 2026-12-22 · Howl and Serum final PC passes, then a Serum trim and fresh-seed checks (branches `-4nmxd2-howl`, `-4nmxd2-serum`) · PC + cloud · 875 + 70 battles
 
 PC, at serum `9404acf` (main and the melee squaring fix in), `--latin --involving <doctrine> --only 1v1 --maps medium,wet,dry,hilly,rugged --niche`, 175 battles each:
 
 - **Howl 48% ±8** (medium 44, wet 60, dry 34, hilly 38, rugged 65), strength 0.97x, 11 undecided. In band, no change. Shatterbird 33% of the side's damage (trade 4.1); subwoofer trucks trade 0.38, half their damage from the cab MG.
 - **Serum 65% ±7** (medium 77, wet 48, dry 71, hilly 66, rugged 60), strength 1.11x, 9 undecided. Up from 50% before the melee fix, which ended the gorilla's freezes: it now does 31% of the side's damage (1049 per slot-minute). It wins fast or not at all (84% in battles under 11.6 min, 46% in longer ones).
 
-Shipped on Serum: Giant Gorilla 1250 hp (1400) and 68 per blow (80); pen truck factory weight 1.5 (1.7). Cloud, its two strongest grounds (`--maps medium,dry`, 70 battles): **59% ±12** (medium 51, dry 66) against 74% there on the PC. A PC 5-ground Serum pass should confirm.
+Shipped on Serum: Giant Gorilla 1250 hp (1400) and 68 per blow (80); pen truck factory weight 1.5 (1.7). Cloud, its two strongest grounds (`--maps medium,dry`, 70 battles): **59% ±12** (medium 51, dry 66) against 74% there on the PC. PC confirm at `155421d` (175 battles, same seeds): **Serum 48% ±8** (medium 51, wet 32, dry 62, hilly 51, rugged 40), strength 1.03x.
+
+Final checks on fresh seeds (`--offset 10000`, 175 battles each, `155421d`):
+
+- **Serum 49% ±7** (medium 43, wet 41, dry 57, hilly 54, rugged 50), strength 1.05x. Gorilla 28% of the damage. Still wins short battles (66% under 11.4 min) and loses long ones (32%).
+- **Howl 52% ±8** (medium 49, wet 59, dry 40, hilly 46, rugged 68), strength 1.01x. Even across battle lengths.
+
+Both agree with their same-seed passes, so the pooled figures (about 340 battles each) are Serum 48-49% and Howl 50%.
 
 ### 2026-12-20 · Serum: more beasts, fewer pen trucks (branch `-4nmxd2-serum`) · cloud · 105 battles
 
