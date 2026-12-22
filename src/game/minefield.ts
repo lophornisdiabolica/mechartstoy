@@ -65,7 +65,7 @@ const COST_REACH = 2.8;
 /** Size of the buckets mines are kept in, for finding the ones near a point. */
 const BUCKET = 4;
 /** Mines a side may have out at once, per square unit of map. */
-const MINES_PER_AREA = 1 / 140;
+const MINES_PER_AREA = 1 / 280;
 
 export interface Mine {
   x: number;
