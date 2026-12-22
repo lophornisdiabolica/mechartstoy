@@ -30,6 +30,10 @@ import type { WeaponDef } from './units';
 export const BEAT = 3.5;
 /** How long a volley takes to run down the line, nearest guns first. */
 export const RIPPLE = 0.5;
+/** How long the ripple takes with the battle's settings: none when its volleys go off all at once. */
+export function rippleOf(together: boolean | undefined): number {
+  return together ? 0 : RIPPLE;
+}
 /** How long after the beat a gun may still fire on it. */
 export const WINDOW = 1.4;
 
@@ -52,10 +56,10 @@ export function beatOf(time: number, faction: number): { index: number; since: n
  * target is as a share of its range, 0 to 1), and it hasn't already fired
  * on this beat (`last`, the beat it last fired on).
  */
-export function onBeat(time: number, faction: number, reach: number, last: number | undefined): boolean {
+export function onBeat(time: number, faction: number, reach: number, last: number | undefined, ripple = RIPPLE): boolean {
   const { index, since } = beatOf(time, faction);
   if (last === index) return false;
-  const turn = RIPPLE * Math.min(1, Math.max(0, reach));
+  const turn = ripple * Math.min(1, Math.max(0, reach));
   return since >= turn && since <= WINDOW;
 }
 

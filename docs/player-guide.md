@@ -646,7 +646,8 @@ A map style re-roll gives most maps a trait or two (the link key is
     walkers** (from the factory and its **Clock Tower**) and **mortar
     walkers** hold their fire once they're loaded and have a target, and
     on the beat they all fire together, one heavy volley that ripples down
-    the line over half a second, nearest guns first; a gun that wasn't
+    the line over half a second, nearest guns first (or all in one instant, with
+    the Horologe volleys setting); a gun that wasn't
     ready can still join for a moment after the beat, then waits for the
     next one. Mortar walkers fire every other beat. Clock faces on the
     walkers and the tower sweep round once a beat and stand at twelve when
@@ -973,6 +974,9 @@ A map style re-roll gives most maps a trait or two (the link key is
   held past the first, or stay fixed. An option (off by default) only lets
   a side build them while it holds an outpost; it's off because the first
   side to attack tends to take the outposts and with them every Titan.
+- **Horologe volleys:** all at once, no ripple (off by default): Horologe's
+  guns fire in the same instant on the beat instead of rippling down the
+  line over half a second. URL key `volley=1`.
 - **Outposts:** small capturable forts in no-man's land (see Outposts in [systems/battle-ai.md](systems/battle-ai.md)). Pick
   how many (Auto is one per side), how strong their bonuses are, and how many
   squads hold them between attacks (off by default).

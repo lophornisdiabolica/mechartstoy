@@ -82,6 +82,7 @@ export function settingsToParams(s: BattleSettings): URLSearchParams {
   if (s.armies.attackTiming !== d.armies.attackTiming) p.set('attacks', s.armies.attackTiming);
   if (s.armies.superGrowth !== d.armies.superGrowth) p.set('sgrow', s.armies.superGrowth);
   if (s.armies.superGate !== d.armies.superGate) p.set('sgate', s.armies.superGate ? '1' : '0');
+  if (s.armies.volleyTogether) p.set('volley', '1');
   if (s.armies.avoidance !== d.armies.avoidance) p.set('avoid', s.armies.avoidance ? '1' : '0');
   if (s.armies.hunts !== d.armies.hunts) p.set('hunt', s.armies.hunts ? '1' : '0');
   if (s.armies.watch !== d.armies.watch) p.set('watch', s.armies.watch ? '1' : '0');
@@ -172,6 +173,8 @@ export function applyParams(s: BattleSettings, p: URLSearchParams): void {
   if (grow === 'none' || grow === 'tide' || grow === 'outposts') s.armies.superGrowth = grow;
   const gate = p.get('sgate');
   if (gate === '0' || gate === '1') s.armies.superGate = gate === '1';
+  const volley = p.get('volley');
+  if (volley === '0' || volley === '1') s.armies.volleyTogether = volley === '1';
   const avoid = p.get('avoid');
   if (avoid === '0' || avoid === '1') s.armies.avoidance = avoid === '1';
   const hunt = p.get('hunt');

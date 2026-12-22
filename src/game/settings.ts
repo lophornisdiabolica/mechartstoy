@@ -203,6 +203,11 @@ export interface BattleSettings {
      * (1v1 large went 7–1 to the first side). Worth revisiting with squad-level Commander AI.
      */
     superGate: boolean;
+    /**
+     * Horologe's volleys go off all at once on the beat instead of rippling down the line over
+     * half a second (see horologe.ts). Off by default. Missing in settings saved before it existed.
+     */
+    volleyTogether?: boolean;
     /** Production speed multiplier. */
     production: number;
     /** Groups each side starts with. */
