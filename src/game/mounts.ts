@@ -109,7 +109,9 @@ export const MOUNTS: Record<string, Mount> = {
     rest: 0.45,
   },
   armouredTrain: { turret: [0.2, 1.3, 0], pivot: [0.3, 0.2, 0], muzzles: pair(1.25, 0, 0.17), elev: GUN },
-  landTrain: { turret: [-0.25, 1.35, 0], muzzles: [...pair(0.5, 0.33, 0.2), ...pair(0.5, 0.17, 0.2)] },
+  landTrain: { turret: [-0.45, 1.05, 0], pivot: [0, 0.42, 0], muzzles: pair(0.75, 0, 0.1), elev: AA },
+  landTrainRocketCar: { turret: [0.3, 1.83, 0], pivot: [0, 0.45, 0], muzzles: [...pair(0.63, 0.11, 0.2), ...pair(0.63, -0.11, 0.2)], elev: [0, 0.9], rest: 0.45 },
+  landTrainTailCar: { turret: [0.3, 1.83, 0], pivot: [0, 0.45, 0], muzzles: [...pair(0.63, 0.11, 0.2), ...pair(0.63, -0.11, 0.2)], elev: [0, 0.9], rest: 0.45 },
   amphib: { turret: [0.2, 1.1, 0], pivot: [0.15, 0.12, 0], muzzles: [[0.55, 0, 0]], elev: AA },
   scorchBuggy: { turret: [0.25, 0.56, 0], pivot: [0.1, 0.12, 0], muzzles: [[0.63, 0, 0]], elev: [-0.4, 0.6] },
 

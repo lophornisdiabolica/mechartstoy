@@ -25,7 +25,8 @@ import * as D from '../core/dmath';
  * leading (see split). A train's cars close up instead. A front with `shed`
  * passes its hits to the last segment while it has one, so a myriad gets
  * shorter instead of dying; without it, the segments stop where they are
- * once the front is gone and fight on where they stand.
+ * once the front is gone and fight on where they stand. With `perish` (a
+ * Land-train) they go with the front instead (see perish).
  *
  * Segments have no AI and count nothing against the cap: the front stands
  * for the whole unit there. They do target and fire like any unit.
@@ -39,6 +40,14 @@ const CATCH_UP = 1.6;
 const BEND = 0.5;
 const BEND_COS = D.cos(BEND);
 const BEND_SIN = D.sin(BEND);
+/**
+ * Most an off-rails train (chain.road) bends at each coupling, radians: free enough that a turn
+ * at the front doesn't swing the whole line round at once, little enough that the cars themselves
+ * (not their couplings, which the neck covers) only just touch at the inside of a tight bend.
+ */
+const ROAD_BEND = 0.9;
+const ROAD_COS = D.cos(ROAD_BEND);
+const ROAD_SIN = D.sin(ROAD_BEND);
 
 /** Make a new unit's segments, bunched up where it is (see spawnUnit). */
 export function spawnSegments(world: World, ctx: SimContext, head: Entity, def: UnitDef, faction: number, squad: number): void {
@@ -54,7 +63,7 @@ export function spawnSegments(world: World, ctx: SimContext, head: Entity, def: 
     world.add(e, Segment, { head, bend: 0, lift: 0 });
     segs.push(e);
   }
-  world.add(head, Chain, { segs, trail: [t.x, t.z], spacing: chain.spacing, shed: chain.shed === true, track: chain.track === true });
+  world.add(head, Chain, { segs, trail: [t.x, t.z], spacing: chain.spacing, shed: chain.shed === true, track: chain.track === true, perish: chain.perish === true, road: chain.road === true });
 }
 
 /** Who takes a hit meant for `e`: the last segment, if `e` is a front that sheds them, otherwise `e`. */
@@ -92,6 +101,8 @@ export function segmentSystem(_ctx: SimContext): System {
         }
         for (let k = c.segs.length - 1; k >= 0; k--) if (dead(c.segs[k])) c.segs.splice(k, 1);
         if ((world.get(head, Health)?.hp ?? 0) <= 0) {
+          // A Land-train's cars go with its lead car: the death system sees to it (see perish).
+          if (c.perish) continue;
           // The front is gone: what's left stops where it is.
           for (const s of c.segs) if (world.isAlive(s)) world.remove(s, Segment);
           world.remove(head, Chain);
@@ -126,8 +137,32 @@ function split(world: World, head: Entity, c: Chain, rest: Entity[]): void {
   const t = world.req(front, Transform);
   if (rest.length > 1) {
     for (const s of rest.slice(1)) world.req(s, Segment).head = front;
-    world.add(front, Chain, { segs: rest.slice(1), trail: [t.x, t.z], spacing: c.spacing, shed: c.shed, track: false });
+    world.add(front, Chain, { segs: rest.slice(1), trail: [t.x, t.z], spacing: c.spacing, shed: c.shed, track: c.track, perish: c.perish, road: c.road });
   }
+}
+
+/**
+ * The front `head` of a chain with `perish` is dying (called by the death
+ * system): the cars still going die with it, credited to whoever killed the
+ * front. Returns whether the train was still whole, so the death system
+ * knows whether this was a whole super lost (the next starts a full build
+ * over) or the last of one that had already lost cars (a build that's
+ * already under way just stops being slowed; see caps.ts trainShare).
+ */
+export function perish(world: World, head: Entity): boolean {
+  const c = world.get(head, Chain);
+  if (!c?.perish) return true;
+  const alive = c.segs.filter((s) => world.isAlive(s) && (world.get(s, Health)?.hp ?? 0) > 0);
+  const chain = world.get(head, Unit)?.def.chain;
+  const whole = !chain || alive.length >= (chain.count ?? chain.cars.length);
+  const killer = world.get(head, Health)?.lastHit ?? null;
+  for (const s of alive) {
+    const h = world.req(s, Health);
+    h.hp = 0;
+    if (killer !== null) h.lastHit = killer;
+  }
+  world.remove(head, Chain);
+  return whole;
 }
 
 /** Put the front's position on its trail when it has moved far enough, and forget what's further back than the line reaches. */
@@ -150,6 +185,8 @@ function follow(world: World, c: Chain, ht: Transform, step: number): void {
   let walked = 0;
   let aheadX = ht.x;
   let aheadZ = ht.z;
+  let aheadHeading = ht.heading;
+  let aheadY = ht.y;
   for (let i = 0; i < c.segs.length; i++) {
     const want = (i + 1) * c.spacing;
     let gx = px;
@@ -179,6 +216,28 @@ function follow(world: World, c: Chain, ht: Transform, step: number): void {
       pz = qz;
       k -= 2;
     }
+    if (c.road) {
+      // Off the rails: keep the spot's direction from the car in front, but a full spacing away and bent at most ROAD_BEND off that car's line.
+      const bx = -D.cos(aheadHeading);
+      const bz = D.sin(aheadHeading);
+      let ux = gx - aheadX;
+      let uz = gz - aheadZ;
+      const u = D.hypot(ux, uz);
+      if (u < 1e-4) {
+        ux = bx;
+        uz = bz;
+      } else {
+        ux /= u;
+        uz /= u;
+      }
+      if (bx * ux + bz * uz < ROAD_COS) {
+        const side = bx * uz - bz * ux < 0 ? -1 : 1;
+        ux = bx * ROAD_COS - bz * ROAD_SIN * side;
+        uz = bz * ROAD_COS + bx * ROAD_SIN * side;
+      }
+      gx = aheadX + ux * c.spacing;
+      gz = aheadZ + uz * c.spacing;
+    }
     const s = c.segs[i];
     const t = world.req(s, Transform);
     const dx = gx - t.x;
@@ -194,8 +253,12 @@ function follow(world: World, c: Chain, ht: Transform, step: number): void {
     const fx = aheadX - t.x;
     const fz = aheadZ - t.z;
     if (fx * fx + fz * fz > 0.01) t.heading = D.atan2(-fz, fx);
+    // An off-rails train's coupling necks turn toward the car ahead (a train on rails has none).
+    if (c.road) bent(world, s, t, aheadHeading, aheadY, c.spacing);
     aheadX = t.x;
     aheadZ = t.z;
+    aheadHeading = t.heading;
+    aheadY = t.y;
     const m = world.get(s, Mover);
     if (m) {
       m.targetX = null;

@@ -407,6 +407,8 @@ export function aiSystem(ctx: SimContext): System {
             } else if (def?.hangs) {
               // A sniper drone holds still where it can shoot (UnitDef.hangs).
               mover.targetX = mover.targetZ = null;
+            } else if (def?.broadside) {
+              broadside(world, ctx, e, mover, t, tt, reach);
             } else if (MOVE_RULES[mover.move].flies || def?.circles) {
               // Aircraft don't park over a fight: they circle it, guns on the target. So does a long creature
               // with guns down its body (UnitDef.circles), sweeping round so every segment's guns bear.
@@ -1063,6 +1065,54 @@ function moveTo(mover: Mover, t: Transform, x: number, z: number, faceX: number,
   mover.targetZ = close ? null : z;
 }
 
+/** How far off square to the target a broadside train's front and last car may lie and still count as lined up (cosine of the angle off the line to it). */
+const BROADSIDE_SQUARE = 0.42;
+/** How far ahead along its circle round the target a broadside train drives to come round. */
+const BROADSIDE_STEP = 7;
+
+/**
+ * A long train with guns down its length (UnitDef.broadside) pulls up
+ * alongside what it's fighting, so every car's guns bear: it drives round
+ * the target at range until its front and its last car both lie across the
+ * line to it, then stops there, side on. Round whichever way it's already
+ * facing; on ground it can't drive round on, it stands where it is.
+ */
+function broadside(world: World, ctx: SimContext, e: Entity, mover: Mover, t: Transform, tt: Transform, reach: number): void {
+  const fx = D.cos(t.heading);
+  const fz = -D.sin(t.heading);
+  const dx = tt.x - t.x;
+  const dz = tt.z - t.z;
+  const d = Math.max(1e-3, D.hypot(dx, dz));
+  const segs = world.get(e, Chain)?.segs;
+  const last = segs && segs.length > 0 ? world.get(segs[segs.length - 1], Transform) : undefined;
+  const square = (x: number, z: number, h: number) => {
+    const l = Math.max(1e-3, D.hypot(tt.x - x, tt.z - z));
+    return Math.abs((D.cos(h) * (tt.x - x) - D.sin(h) * (tt.z - z)) / l) < BROADSIDE_SQUARE;
+  };
+  if (square(t.x, t.z, t.heading) && (!last || square(last.x, last.z, last.heading))) {
+    // Lined up: stop side on, and hold the heading.
+    mover.targetX = mover.targetZ = null;
+    mover.faceX = t.x + fx * 10;
+    mover.faceZ = t.z + fz * 10;
+    return;
+  }
+  // Round the target the way the front already points.
+  const side = fx * -dz + fz * dx >= 0 ? 1 : -1;
+  const px = t.x + (-dz / d) * side * BROADSIDE_STEP;
+  const pz = t.z + (dx / d) * side * BROADSIDE_STEP;
+  // At range: back off from a target that's come in close, rather than circle on top of it.
+  const r = Math.min(Math.max(d, reach * 0.6), reach * 0.85);
+  const q = Math.max(1e-3, D.hypot(px - tt.x, pz - tt.z));
+  const ox = tt.x + ((px - tt.x) / q) * r;
+  const oz = tt.z + ((pz - tt.z) / q) * r;
+  if (sweepable(ctx, mover.move, t, ox, oz)) {
+    mover.targetX = ox;
+    mover.targetZ = oz;
+    mover.faceX = ox;
+    mover.faceZ = oz;
+  } else mover.targetX = mover.targetZ = null;
+}
+
 /**
  * Whether a long creature (UnitDef.circles) sweeps round what it's fighting
  * to the spot (ox, oz) on its circle, or stands and fights like anything
@@ -1075,6 +1125,11 @@ function sweeps(world: World, ctx: SimContext, e: Entity, move: MoveClass, t: { 
   const def = world.get(e, Unit)?.def;
   const segs = world.get(e, Chain)?.segs.length ?? 0;
   if (!def?.chain || segs * 2 < (def.chain.count ?? 0)) return false;
+  return sweepable(ctx, move, t, ox, oz);
+}
+
+/** Whether the ground from `t` to (ox, oz) is gentle enough to drive a long body round on (see sweeps). */
+function sweepable(ctx: SimContext, move: MoveClass, t: { x: number; z: number }, ox: number, oz: number): boolean {
   const f = ctx.field;
   if (f.slopeAt(t.x, t.z) > SWEEP_SLOPE || f.slopeAt(ox, oz) > SWEEP_SLOPE) return false;
   if (Math.abs(f.heightAt(ox, oz) - f.heightAt(t.x, t.z)) > SWEEP_SLOPE * D.hypot(ox - t.x, oz - t.z)) return false;

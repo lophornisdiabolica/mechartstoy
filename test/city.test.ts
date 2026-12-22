@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Building, Faction, NEUTRAL, Townsfolk, Transform, Unit } from '../src/game/components';
+import { Building, Faction, NEUTRAL, Segment, Townsfolk, Transform, Unit } from '../src/game/components';
 import { Game } from '../src/game/game';
 import { battlefieldConfig, defaultSettings } from '../src/game/settings';
 import { UNIT_DEFS } from '../src/game/units';
@@ -144,7 +144,8 @@ describe('cities', () => {
       run(game, 30);
       for (const e of game.world.query(Unit, Transform)) {
         const def = game.world.req(e, Unit).def;
-        if ((def.move !== 'tracked' && def.move !== 'wheeled') || def.radius < 1) continue;
+        // A segment (a train's car) doesn't find its own way: it's drawn along behind its front, and can cut a corner.
+        if ((def.move !== 'tracked' && def.move !== 'wheeled') || def.radius < 1 || game.world.has(e, Segment)) continue;
         const nav = game.ctx.navs.for(def.move);
         const p = game.world.req(e, Transform);
         if (!game.field.inCity(p.x, p.z)) continue;

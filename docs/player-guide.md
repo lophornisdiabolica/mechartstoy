@@ -393,7 +393,12 @@ A map style re-roll gives most maps a trait or two (the link key is
   - *Raiders:* machine-gun trucks and scout buggies in numbers from the
     factory and a **motor pool**, rocket trucks (light artillery that also
     shells buildings) for the heavy work; 1.8× vehicle cap, 0.8× infantry.
-    Super unit: the Land-train, an armoured rocket battery on tracks.
+    Super unit: the Land-train, a stolen Railhead train off its rails:
+    three cars with no locomotive, twin machine guns on the lead car and a
+    rocket rack on each of the others. Each car has its own health, but
+    lose the lead car and the whole train is lost. Once a car is lost the motor pool starts the next
+    one, slower while the old cars still run. In a fight it pulls up side
+    on to what it's fighting, so all three cars fire.
   - *Legion:* big squads with two AT troopers each and mortar teams from
     the barracks and a **barracks block**, light tanks and squad carriers
     from the factory; 1.7× infantry cap, 0.8× vehicles. Its engineers dig
