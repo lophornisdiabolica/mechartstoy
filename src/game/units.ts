@@ -5216,7 +5216,7 @@ export const UNIT_DEFS = {
     move: 'tracked',
     role: 'frontline',
     model: 'flailTank',
-    hp: 540,
+    hp: 500,
     armor: 10,
     speed: 2.5,
     turnRate: 1.6,
