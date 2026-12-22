@@ -46,7 +46,7 @@ const FIELD_GAP = 7;
 /** How close to a mine a vehicle's edge has to come to set it off. */
 const TRIGGER = 0.25;
 /** A mine's blast: what it does to the vehicle on it, and to other enemy vehicles within BLAST of it (a share of that). */
-const MINE_DAMAGE = 70;
+const MINE_DAMAGE = 100;
 const MINE_PIERCE = 0.5;
 const BLAST = 1.6;
 const BESIDE = 0.4;

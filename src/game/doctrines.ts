@@ -78,7 +78,7 @@ const spotterTeam = (weight = 1): ProductionEntry => ({ unit: 'spotter', weight,
 const clockSquad = (troopers: number, weight = 1): ProductionEntry => ({ unit: 'clockTrooper', weight, count: troopers, with: { unit: 'atTrooper', count: 1 } });
 
 /** Minefield's sapper teams: two sappers, who bury mines near the front, with two riflemen. */
-const sapperTeam = (weight = 1): ProductionEntry => ({ unit: 'sapper', weight, count: 2, with: { unit: 'trooper', count: 2 } });
+const sapperTeam = (weight = 1): ProductionEntry => ({ unit: 'sapper', weight, count: 1, with: { unit: 'trooper', count: 3 } });
 
 /** Pivot's squads: mantis troopers and a shoulder rocketeer. */
 const mantisSquad = (troopers: number, weight = 1): ProductionEntry => ({ unit: 'mantisTrooper', weight, count: troopers, with: { unit: 'shoulderTrooper', count: 1 } });
@@ -932,22 +932,22 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     blurb: 'Mines. Mine-laying tracks tag along behind its army and drop mines out of a chute as they go, and sappers bury them where they stand, wherever the front is: little mines on the ground, in fields, never on roads or bridges. A mine goes off under an enemy vehicle (soldiers walk over them) and hurts it. The enemy doesn\'t know a field is there until one goes off under it or one of its aircraft flies over it: then red flags go up, and its vehicles route round that field from then on. Fire cooks mines off, and so does lightning. Flail tanks thrash whatever they drive into, AT gun crews cover the fields, and its mine works turns out more mine-laying tracks. Super unit: the Sower, a great walker that sows a field behind it as it walks.',
     caps: { infantry: 1.1, vehicle: 1.1 },
     production: {
-      barracks: { table: [rifleSquad(4, 2), sapperTeam(1.2), { unit: 'atGun', weight: 1, count: 1 }] },
+      barracks: { table: [rifleSquad(4, 2), sapperTeam(1), { unit: 'atGun', weight: 1, count: 1 }] },
       hq: { table: [rifleSquad(4, 1)] },
       barracksBlock: { table: [rifleSquad(4, 1), sapperTeam(1)] },
       factory: {
         table: [
-          { unit: 'flailTank', weight: 2.2, count: 1 },
-          { unit: 'mineLayer', weight: 1, count: 1 },
+          { unit: 'flailTank', weight: 2.6, count: 1 },
+          { unit: 'mineLayer', weight: 0.5, count: 1 },
           { unit: 'flakTank', weight: 0.8, count: 1 },
           { unit: 'scout', weight: 0.6, count: 1 },
         ],
       },
-      mineWorks: { table: [{ unit: 'mineLayer', weight: 1, count: 1 }], interval: 34 },
+      mineWorks: { table: [{ unit: 'mineLayer', weight: 1, count: 1 }, { unit: 'flailTank', weight: 1, count: 1 }], interval: 40 },
       mechbay: { table: [{ unit: 'sower', weight: 1, count: 1 }] },
     },
     signature: 'mineWorks',
-    waves: [rifleSquad(4, 3), sapperTeam(1.5), { unit: 'flailTank', weight: 2, count: 1 }, { unit: 'mineLayer', weight: 1, count: 1 }],
+    waves: [rifleSquad(4, 3), sapperTeam(1.5), { unit: 'flailTank', weight: 2.5, count: 1 }, { unit: 'mineLayer', weight: 0.5, count: 1 }],
   },
 
 
