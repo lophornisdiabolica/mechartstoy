@@ -1,3 +1,4 @@
+import { moodPace, moodSpread } from '../moods';
 import { launchMissile } from '../salvo';
 import { reloadPace } from '../hacking';
 import { Entity, System, World } from '../../core/ecs';
@@ -87,8 +88,9 @@ function fire(world: World, ctx: SimContext, e: Entity, armed: Armed, target: En
 
   const targetRadius = at ? 0.5 : (world.get(target, Collider)?.radius ?? 0.5);
   const dist = D.hypot(tt.x - sx, tt.z - sz);
-  // Miss distance grows with range; sqrt keeps the scatter evenly spread over the disc. Through another side's haze it goes wild (see smoke.ts).
-  const missR = (w.spread + hazeSpread(ctx, sx, sz, tt.x, tt.z, faction)) * dist * Math.sqrt(ctx.rng.next());
+  // Miss distance grows with range; sqrt keeps the scatter evenly spread over the disc. Through another side's haze it goes wild (see smoke.ts);
+  // a crew rattled by a subwoofer's note shakes (see moods.ts).
+  const missR = (w.spread * moodSpread(world, e) + hazeSpread(ctx, sx, sz, tt.x, tt.z, faction)) * dist * Math.sqrt(ctx.rng.next());
   const missA = ctx.rng.range(0, Math.PI * 2);
   let ex = tt.x + D.cos(missA) * missR;
   let ez = tt.z + D.sin(missA) * missR;
@@ -339,7 +341,7 @@ function turnAbout(world: World, e: Entity, dt: number): void {
  */
 function operate(world: World, ctx: SimContext, e: Entity, armed: Armed, dt: number, main: boolean): void {
   const t = world.req(e, Transform);
-  armed.cooldown -= dt * reloadPace(world, armed);
+  armed.cooldown -= dt * reloadPace(world, armed) * moodPace(world, e);
 
   const mount = mountFor(world, e, armed);
   // A smoke truck about to fire lobs its canister onto its own side's tanks closing on the enemy, if any are (WeaponDef.screens).

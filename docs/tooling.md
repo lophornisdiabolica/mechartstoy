@@ -388,7 +388,10 @@ entity view. Sliders set the slope, the aim and the guns' elevation; buttons
 turn the models round, walk them round a little circle, make the melee units
 strike, wreck them (and give another set of wreck poses), and fade the
 stealthy ones out. Click a model to look closer. `doctrine=kits` shows a
-sample of Patchwork's welded kits (every hull with every part somewhere). Everything is in the link
+sample of Patchwork's welded kits (every hull with every part somewhere). `doctrine=variants`
+(**Model variants** in the list) shows model variants up for a pick, each
+unit's in a row led by its current model: a variant is a model registered
+as `<model>~<letter>` in `render/models/units.ts`, deleted once one is picked. Everything is in the link
 (`?models&doctrine=sabre&slope=20&wreck=1`), so `npm run shot -- --models
 "doctrine=sabre&slope=20&wreck=1"` takes the same picture again, which makes
 checking a changed model a minute's work.

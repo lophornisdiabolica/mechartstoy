@@ -139,7 +139,8 @@ export interface Mover {
    * A lunge or a knock under way (see systems/melee.ts): it's carried along
    * at (vx, vz) for `left` more seconds, a quick dash rather than a jump.
    */
-  dash?: { vx: number; vz: number; left: number };
+  /** `drowns`: a sonic shove (see howl.ts), which can carry it off a bridge or a shore into deep water. */
+  dash?: { vx: number; vz: number; left: number; drowns?: boolean; by?: Hit };
 }
 export const Mover = defineComponent<Mover>('Mover');
 
@@ -444,6 +445,19 @@ export interface Morph {
   replantAt?: number;
 }
 export const Morph = defineComponent<Morph>('Morph');
+
+/**
+ * Timed states on a unit (see moods.ts), as world times; 0 for never.
+ * `cowed`: intimidated (Howl) until then, down on the ground and firing
+ * slower; `calm`: can't be cowed again until then.
+ */
+export interface Moods {
+  cowed: number;
+  calm: number;
+  /** Until when it's rattled by a subwoofer's note, its aim shaking (see moods.ts). */
+  rattled: number;
+}
+export const Moods = defineComponent<Moods>('Moods');
 
 /** Carries an infantry squad and drops it off near the fight (see systems/carriers.ts and UnitDef.carries). */
 export interface Carrier {

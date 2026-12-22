@@ -602,6 +602,26 @@ A map style re-roll gives most maps a trait or two (the link key is
     swung down flat against its side, to fight enemy vehicles and super
     units as a tank with armour-piercing cannons, and stands up as a
     walker, flak raised, when aircraft or infantry are the nearest threat.
+  - *Howl:* sound (`game/howl.ts`, `game/moods.ts`), in Pewter Assembly
+    colours (pewter with a magenta trim). Its **sonic cannons** (from the
+    factory and its **Echo Hall**) are tanks with a great horn for a gun:
+    each pulse hurts and nudges the vehicles it hits back from the cannon,
+    small ones further than big ones, and a vehicle thrown off a bridge or
+    a shore into deep water drowns (off a drop onto land it just falls).
+    Trains stay on their track. **Subwoofer trucks** (a turning speaker
+    cabinet on the bed, a light machine gun on the cab) fight in the line,
+    keeping to their note's range (20; the gun fires at whatever drives
+    up within 12), and send a long, wide low note over the enemy:
+    everything on the ground it catches is rattled for 6 seconds, drawn
+    shivering, and its shots scatter twice as wide (a soldier's three
+    times). Soldiers caught in the note are also intimidated,
+    drawn down flat on the ground, and for a few seconds they don't move
+    and reload at 40% speed; once they're up, the noise doesn't take again
+    for a while. Battle tanks, flak tanks, scout copters and
+    ordinary rifle squads fight beside them. Super unit: the Shatterbird,
+    a delta-winged plane that stays over its own army's front and makes
+    runs along it, dropping a line of sonic booms that shove vehicles and
+    flatten infantry. Only anti-air can hit it.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:

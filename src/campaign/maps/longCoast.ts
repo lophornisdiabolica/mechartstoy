@@ -27,7 +27,7 @@ export const LONG_COAST: CampaignMap = {
     {"id":"lumen","name":"Argent Synod","color":12633804,"doctrine":"lumen","style":"balanced"},
     {"id":"mirage","name":"Opaline Court","color":13227747,"doctrine":"mirage","style":"raider"},
     {"id":"zenith","name":"Olive Ascendancy","color":6056492,"doctrine":"zenith","style":"aggressive"},
-    {"id":"howl","name":"Pewter Assembly","color":8159880,"doctrine":"legion","style":"balanced","standIn":"Howl"},
+    {"id":"howl","name":"Pewter Assembly","color":8159880,"doctrine":"howl","style":"balanced"},
     {"id":"pivot","name":"Cyan Republic","color":2275528,"doctrine":"pivot","style":"raider"},
     {"id":"armsmaster","name":"Platinum Imperium","color":14211806,"doctrine":"armsmaster","style":"aggressive"},
     {"id":"sabre","name":"Onyx Order","color":3882822,"doctrine":"sabre","style":"aggressive"},

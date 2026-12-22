@@ -41,6 +41,18 @@ const looks: Record<ProjectileKind, () => THREE.Object3D> = {
   acid: () => projectile(0.35, 0.26, 0xbcc232),
   // The Leviathan's spines: long, pale and sharp.
   spine: () => projectile(0.8, 0.07, 0xd8cfb8),
+  // Howl's sound: a pale ring travelling face-on along its line.
+  sonic: () => {
+    const root = new THREE.Group();
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      const seg = glowBox(0.07, 0.24, 0.05, 0xd8ccff);
+      seg.position.set(Math.cos(a) * 0.42, Math.sin(a) * 0.42, 0);
+      seg.rotation.z = a;
+      root.add(seg);
+    }
+    return setRig(root, { faceVelocity: true });
+  },
   // Zenith's strike: nothing to draw while it waits; its beam is drawn coming down with its ring (see strikeMarks.ts).
   orbital: () => new THREE.Group(),
 };

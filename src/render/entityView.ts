@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Entity, World } from '../core/ecs';
-import { Armed, Arsenal, Building, Collider, Construction, Faction, Morph, Nomad, Plate, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment } from '../game/components';
+import { Armed, Arsenal, Building, Collider, Construction, Faction, Morph, Nomad, Plate, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment, Moods } from '../game/components';
 import { UNIT_DEFS, UnitDef } from '../game/units';
 import { hullMatrix, mountOf, turretYaw } from '../game/mounts';
 import { Batcher } from './batcher';
@@ -65,8 +65,15 @@ interface ViewEntry {
   fade: number;
   /** Seconds it has been hidden without a break (see HIDE_HOLD). */
   hiddenFor: number;
+  /** How far down on the ground it's drawn, 0 to 1: eased toward whether it's intimidated (see game/moods.ts). */
+  down: number;
 }
 
+
+/** How far a rattled unit shivers from where it stands (see game/moods.ts). */
+const RATTLE_SHIVER = 0.045;
+/** How tall an intimidated soldier is drawn, down on the ground (see game/moods.ts). */
+const COWED_HEIGHT = 0.45;
 /**
  * What a stealthed unit is drawn in as it fades out: a few steps of fainter,
  * see-through shimmer of itself, down to a ghost at the last.
@@ -268,7 +275,7 @@ export class EntityView {
         const bounds = new THREE.Box3().setFromObject(obj);
         const top = naval ? bounds.max.y : 0;
         const radius = 1 + 1.25 * Math.max(bounds.min.length(), bounds.max.length());
-        entry = { obj, faction, model, lastX: t.px, lastZ: t.pz, wrecked: false, meshes, sprites, roll: 0, collapse: null, crumble: null, top, duck: 0, grounded, strike: null, fade: 0, hiddenFor: 0, radius, posed: -1, rigless: !getRig(obj), pose: new Float64Array(POSE_SIZE).fill(NaN), holo: w.get(e, Unit)?.def.decoy !== undefined };
+        entry = { obj, faction, model, lastX: t.px, lastZ: t.pz, wrecked: false, meshes, sprites, roll: 0, collapse: null, crumble: null, top, duck: 0, grounded, strike: null, fade: 0, hiddenFor: 0, down: 0, radius, posed: -1, rigless: !getRig(obj), pose: new Float64Array(POSE_SIZE).fill(NaN), holo: w.get(e, Unit)?.def.decoy !== undefined };
         // Turn, then pitch the nose, then roll along the model's own length (banking, or lying along a slope), as the sim's mounts do (see game/mounts.ts).
         obj.rotation.order = 'YZX';
         this.entries.set(e, entry);
@@ -397,6 +404,18 @@ export class EntityView {
       // A shape-changer's fold (see game/pivot.ts).
       const morph = rig?.morph ? w.get(e, Morph) : undefined;
       if (morph) rig!.morph!(morph.pose);
+      // An intimidated soldier is down flat on the ground (see game/moods.ts); it eases down and back up.
+      const moods = w.get(e, Moods);
+      if (moods || entry.down > 0) {
+        entry.down += ((moods && moods.cowed > w.time ? 1 : 0) - entry.down) * Math.min(1, dt * 6);
+        if (entry.down < 0.01) entry.down = 0;
+        obj.scale.y *= 1 + (COWED_HEIGHT - 1) * entry.down;
+      }
+      // Something rattled by a subwoofer's note (game/moods.ts) shivers where it stands.
+      if (moods && moods.rattled > w.time) {
+        obj.position.x += Math.sin(w.time * 53 + e) * RATTLE_SHIVER;
+        obj.position.z += Math.cos(w.time * 47 + e * 3) * RATTLE_SHIVER;
+      }
       const veiled = w.get(e, Veiled)?.hidden === true;
       entry.hiddenFor = veiled ? entry.hiddenFor + dt : 0;
       entry.fade = veiled ? (entry.hiddenFor >= HIDE_HOLD ? Math.min(1, entry.fade + dt / FADE_OUT) : entry.fade) : Math.max(0, entry.fade - dt / FADE_IN);
