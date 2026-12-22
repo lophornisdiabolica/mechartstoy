@@ -13,7 +13,7 @@ import type { BuildingDef } from './buildings';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -73,6 +73,9 @@ const suitSquad = (weight = 1): ProductionEntry => ({ unit: 'powerSuit', weight,
 
 /** Overwatch's spotter teams: two spotters, who spot for the sniper drones, with two riflemen to keep them alive. */
 const spotterTeam = (weight = 1): ProductionEntry => ({ unit: 'spotter', weight, count: 2, with: { unit: 'trooper', count: 2 } });
+
+/** Horologe's squads: clockwork troopers, who fire on the beat, and an ordinary AT trooper, who doesn't. */
+const clockSquad = (troopers: number, weight = 1): ProductionEntry => ({ unit: 'clockTrooper', weight, count: troopers, with: { unit: 'atTrooper', count: 1 } });
 
 /** Pivot's squads: mantis troopers and a shoulder rocketeer. */
 const mantisSquad = (troopers: number, weight = 1): ProductionEntry => ({ unit: 'mantisTrooper', weight, count: troopers, with: { unit: 'shoulderTrooper', count: 1 } });
@@ -898,6 +901,29 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     signature: 'kennels',
     waves: [{ unit: 'wolf', weight: 3, count: 4 }, rifleSquad(4, 2), { unit: 'penTruck', weight: 1.5, count: 1 }, { unit: 'dartTruck', weight: 1, count: 1 }],
   },
+  horologe: {
+    id: 'horologe',
+    name: 'Horologe',
+    blurb: 'Clockwork that keeps one beat. Its troopers, walkers and mortar walkers hold their fire once they are loaded, and on the beat every gun in the army goes off together, rippling down the line nearest first: one heavy volley, then a pause while they reload and walk on. Its clock tower turns out more walkers. Flak tanks, scout copters and AT troopers fire as they please. No battle tanks. Super unit: the Grand Orrery, a walking orrery whose planets all fire at once on the beat, a ring of shells round it, while the sun fires its long gun every other beat.',
+    caps: { infantry: 1, vehicle: 1 },
+    production: {
+      barracks: { table: [clockSquad(4, 2), { unit: 'atTrooper', weight: 0.8, count: 2 }] },
+      hq: { table: [clockSquad(4, 1)] },
+      barracksBlock: { table: [clockSquad(4, 1)] },
+      factory: {
+        table: [
+          { unit: 'clockWalker', weight: 2.4, count: 1 },
+          { unit: 'clockMortar', weight: 1.4, count: 1 },
+          { unit: 'flakTank', weight: 1, count: 1 },
+          { unit: 'scout', weight: 0.7, count: 1 },
+        ],
+      },
+      clockTower: { table: [{ unit: 'clockWalker', weight: 1, count: 1 }], interval: 32 },
+      mechbay: { table: [{ unit: 'orrery', weight: 1, count: 1 }] },
+    },
+    signature: 'clockTower',
+    waves: [clockSquad(4, 3), { unit: 'clockWalker', weight: 2, count: 1 }, { unit: 'clockMortar', weight: 1, count: 1 }],
+  },
 
 };
 
@@ -916,7 +942,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

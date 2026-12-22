@@ -490,6 +490,19 @@ export const BUILDING_DEFS = {
     rebuildDelay: 40,
     buildTime: 10,
   },
+  // Horologe: a clock tower, its faces showing the side's beat, turning out clockwork walkers.
+  clockTower: {
+    id: 'clockTower',
+    name: 'Clock Tower',
+    model: 'bld:clockTower',
+    hp: 900,
+    armor: 8,
+    radius: 2.4,
+    height: 5,
+    production: { table: [{ unit: 'clockWalker', weight: 1, count: 1 }], interval: 32 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
   // Howl: a hall with a great horn on its roof, turning out sonic cannons.
   echoHall: {
     id: 'echoHall',

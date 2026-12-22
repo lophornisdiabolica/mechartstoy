@@ -32,7 +32,7 @@ export const LONG_COAST: CampaignMap = {
     {"id":"armsmaster","name":"Platinum Imperium","color":14211806,"doctrine":"armsmaster","style":"aggressive"},
     {"id":"sabre","name":"Onyx Order","color":3882822,"doctrine":"sabre","style":"aggressive"},
     {"id":"overwatch","name":"Coral Vigil","color":14710890,"doctrine":"overwatch","style":"cautious"},
-    {"id":"horologe","name":"Brass Chronarchy","color":11899706,"doctrine":"tin","style":"balanced","standIn":"Horologe"},
+    {"id":"horologe","name":"Sterling Chronarchy","color":11186360,"doctrine":"horologe","style":"balanced"},
     {"id":"antiquity","name":"Imperial Senate","color":11740718,"doctrine":"antiquity","style":"balanced"},
     {"id":"tin","name":"Tinplate Regiment","color":3100584,"doctrine":"tin","style":"balanced"},
     {"id":"overseer","name":"The Silent Archive","color":15263968,"doctrine":"cipher","style":"cautious","standIn":"Overseer (boss)"},

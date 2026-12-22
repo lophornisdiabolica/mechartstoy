@@ -339,6 +339,8 @@ export interface Armed {
   /** Jammed (Cipher; see hacking.ts) until this sim time: it reloads at `jamPace` of its usual rate. */
   jammed?: number;
   jamPace?: number;
+  /** A weapon on the beat (Horologe; see horologe.ts): the beat it last fired on. */
+  beatOn?: number;
 }
 export const Armed = defineComponent<Armed>('Armed');
 

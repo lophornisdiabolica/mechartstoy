@@ -155,6 +155,12 @@ export interface WeaponDef {
    */
   nova?: number;
   /**
+   * Fires only on its side's beat (Horologe; see horologe.ts): loaded and in
+   * reach, it holds until the beat, so the army's guns go off together. Its
+   * cooldown is a whole number of beats.
+   */
+  beat?: boolean;
+  /**
    * The bearing off the unit's nose this fixed weapon points along, radians
    * counterclockwise (0 ahead, PI behind): with UnitDef.alternates the unit
    * turns its body to bring it to bear (see alternate.ts).
@@ -5038,6 +5044,93 @@ export const UNIT_DEFS = {
     turret: false,
     turretTurnRate: 1.4,
     weapon: weapon({ name: 'Fists', range: 1.4, damage: 68, cooldown: 2.2, projectile: 'shell', speed: 1, muzzleHeight: 2.5, pierce: 0.35, melee: { style: 'stomp', lunge: 2, knock: 1.8, sweep: 1.4, sweepMost: 4, charge: 1.5 } }),
+    wreckTime: 35,
+    siege: false,
+  },
+  // Horologe: clockwork that fires on its side's beat (see horologe.ts). Each gun's cooldown is whole beats (BEAT, 3.5 s),
+  // and its damage is set for that cadence, so every hit is heavy and they all land together.
+  clockTrooper: {
+    id: 'clockTrooper',
+    name: 'Clockwork Trooper',
+    class: 'infantry',
+    category: 'infantry',
+    move: 'foot',
+    role: 'frontline',
+    model: 'clockTrooper',
+    hp: 24,
+    armor: 0,
+    speed: 1.5,
+    turnRate: 6,
+    radius: 0.3,
+    sight: 14,
+    turret: false,
+    turretTurnRate: 6,
+    weapon: weapon({ name: 'Clockwork rifle', range: 10, damage: 10, cooldown: 3.5, burst: 3, burstGap: 0.07, projectile: 'bullet', speed: 60, spread: 0.06, muzzleHeight: 0.4, targets: 'both', beat: true }),
+    wreckTime: 0,
+    siege: false,
+  },
+  // A walker with a clock face for a chest, its hands stepping on the beat, and a cannon either side of it.
+  clockWalker: {
+    id: 'clockWalker',
+    name: 'Clockwork Walker',
+    class: 'mech',
+    category: 'vehicle',
+    move: 'walker',
+    role: 'frontline',
+    model: 'clockWalker',
+    hp: 230,
+    armor: 6,
+    speed: 2.4,
+    turnRate: 2,
+    radius: 1,
+    sight: 17,
+    turret: true,
+    turretTurnRate: 2.4,
+    weapon: weapon({ name: 'Twin cannon', range: 15, damage: 32, cooldown: 3.5, burst: 2, burstGap: 0.08, projectile: 'shell', speed: 36, splash: 1.2, spread: 0.05, muzzleHeight: 1.7, pierce: 0.2, beat: true }),
+    wreckTime: 18,
+    siege: false,
+  },
+  // A short four-legged walker carrying a squat mortar: it fires every other beat.
+  clockMortar: {
+    id: 'clockMortar',
+    name: 'Mortar Walker',
+    class: 'mech',
+    category: 'vehicle',
+    move: 'walker',
+    role: 'artillery',
+    model: 'clockMortar',
+    hp: 140,
+    armor: 3,
+    speed: 2.1,
+    turnRate: 2,
+    radius: 0.9,
+    sight: 16,
+    turret: true,
+    turretTurnRate: 2,
+    weapon: weapon({ name: 'Walker mortar', range: 24, minRange: 6, damage: 52, cooldown: 7, projectile: 'artillery', speed: 15, splash: 2.4, spread: 0.1, arc: true, muzzleHeight: 1.6, beat: true }),
+    wreckTime: 15,
+    siege: true,
+  },
+  // Horologe's super: a great walking orrery, planets on rings round a glowing sun, each ring stepping round on the
+  // beat. On the beat every planet fires at once, a ring of shells round it, and the sun's long gun every other beat.
+  orrery: {
+    id: 'orrery',
+    name: 'Grand Orrery',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'frontline',
+    model: 'orrery',
+    hp: 950,
+    armor: 16,
+    speed: 1.5,
+    turnRate: 1,
+    radius: 1.8,
+    sight: 21,
+    turret: true,
+    turretTurnRate: 1.2,
+    weapon: weapon({ name: 'Planet guns', range: 13, damage: 30, cooldown: 3.5, projectile: 'shell', speed: 30, splash: 1.5, spread: 0.06, arc: true, muzzleHeight: 3, pierce: 0.25, nova: 8, beat: true }),
+    mounts: [{ weapon: weapon({ name: 'Sun gun', range: 18, damage: 90, cooldown: 7, projectile: 'shell', speed: 40, splash: 1.8, spread: 0.03, muzzleHeight: 3.6, pierce: 0.5, beat: true }), mount: 'orrery#sun', turnRate: 1.2 }],
     wreckTime: 35,
     siege: false,
   },

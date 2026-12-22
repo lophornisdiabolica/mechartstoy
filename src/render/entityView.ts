@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Entity, World } from '../core/ecs';
+import { beatOf } from '../game/horologe';
 import { Armed, Arsenal, Building, Collider, Construction, Faction, Morph, Nomad, Plate, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment, Moods } from '../game/components';
 import { UNIT_DEFS, UnitDef } from '../game/units';
 import { hullMatrix, mountOf, turretYaw } from '../game/mounts';
@@ -400,6 +401,8 @@ export class EntityView {
         const moved = Math.hypot(x - entry.lastX, z - entry.lastZ);
         rig.animate({ dt, speed: dt > 0 ? moved / dt : 0 });
       }
+      // Clockwork that keeps its side's beat (Horologe; see game/horologe.ts): the beat is a function of the time.
+      if (rig?.beat) rig.beat(beatOf(w.time, w.get(e, Faction)?.id ?? 0).since);
       entry.lastX = x;
       entry.lastZ = z;
       // A breakable shield shows its cracks, and is gone once broken (see game/breacher.ts).

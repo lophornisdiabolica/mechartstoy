@@ -267,6 +267,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Set the pack on that {unit}.', 'Dose them and send them at the {unit}.'],
     lost: ['We lost the {unit}.', 'The {unit} is down. Breed another.'],
   },
+  horologe: {
+    attack: ['Wind the line. Advance on {enemy}.', 'In step, on the beat. Take {enemy}.'],
+    regroup: ['Fall back in step.', 'Rewind. Back to the line.'],
+    defend: ['They are at the tower! Every gun on the beat!', 'Hold the tower. Keep time.'],
+    took: ['{where} keeps our time now.', 'Took {where}. On to the next.'],
+    hunt: ['All guns on that {unit}, next beat.', 'Mark the {unit}. On the beat.'],
+    lost: ['The {unit} has stopped.', 'Lost the {unit}. Keep time.'],
+  },
   howl: {
     attack: ['Turn it up. Advance on {enemy}.', 'All horns forward. Drown out {enemy}.'],
     regroup: ['Quiet down and fall back.', 'Pull the horns back to the line.'],

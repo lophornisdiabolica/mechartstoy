@@ -54,6 +54,7 @@ export const FACTIONS: readonly FactionDef[] = [
   { id: 33, name: 'Cyan Republic', primary: 0x22b8c8, secondary: 0x2a3440 },
   { id: 34, name: 'Pewter Assembly', primary: 0x7c8288, secondary: 0xc8407e },
   { id: 35, name: 'Carnelian Menagerie', primary: 0xd8641e, secondary: 0x8a1c22 },
+  { id: 36, name: 'Sterling Chronarchy', primary: 0xaab0b8, secondary: 0x24346e },
 ];
 
 /** Most sides a battle can have. */

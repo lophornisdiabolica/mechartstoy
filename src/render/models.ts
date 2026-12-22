@@ -66,6 +66,8 @@ export interface ModelRig {
    * the end of a switch starts where the old one left off.
    */
   morph?(k: number): void;
+  /** Clockwork on its side's beat (Horologe; see game/horologe.ts): seconds since the beat struck, every frame (the Orrery's rings, clock hands). */
+  beat?(since: number): void;
   /**
    * Walkers: pose the legs and body broken, for a wreck (buckled, keeled
    * over, toppled), and return the part to drop until the wreck rests on the

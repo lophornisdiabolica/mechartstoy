@@ -51,7 +51,7 @@ const ROWS: Row[] = [
   ['armsmaster', 'Platinum Imperium', 'armsmaster', null, 'highland', 500, 105, 'aggressive', 0xd8dade],
   ['sabre', 'Onyx Order', 'sabre', null, 'highland', 580, 125, 'aggressive'],
   ['overwatch', 'Coral Vigil', 'overwatch', null, 'highland', 912, 268, 'cautious', 0xe0786a],
-  ['horologe', 'Brass Chronarchy', 'tin', 'Horologe', 'city', 355, 170, 'balanced', 0xb5933a],
+  ['horologe', 'Sterling Chronarchy', 'horologe', null, 'city', 355, 170, 'balanced', 0xaab0b8],
   ['antiquity', 'Imperial Senate', 'antiquity', null, 'ruins', 660, 95, 'balanced'],
   ['tin', 'Tinplate Regiment', 'tin', null, 'city', 275, 115, 'balanced'],
   ['overseer', 'The Silent Archive', 'cipher', 'Overseer (boss)', 'highland', 790, 142, 'cautious', 0xe8e8e0],

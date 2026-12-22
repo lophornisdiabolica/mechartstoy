@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Rng } from '../../core/rng';
 import { MODEL_SIZE, mountOf } from '../../game/mounts';
+import { BEAT } from '../../game/horologe';
 import './kits';
 import { AnimState, ModelRig, barrelPivot, box, cylinder, glowBox, glowMaterial, factionColors, flatMaterial, markShared, mounted, registerModel, setRig } from '../models';
 
@@ -652,7 +653,7 @@ const TROOPER_H = 12;
 
 /** Pixel-art soldier, two walk frames side by side. Coloured per faction. */
 /** What an infantry sprite carries: a rifle, an AT launcher on the shoulder, a mortar tube, a flamethrower and its fuel tank, or an engineer's wrench (with a hard hat). */
-type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit' | 'shotgun' | 'spotter' | 'mantis' | 'shoulder';
+type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit' | 'shotgun' | 'spotter' | 'mantis' | 'shoulder' | 'clockwork';
 
 /** A sheet's frame size in pixels: Armsmaster's power suits are bigger than a soldier (3 px taller, 3 wider for the halberd). */
 function sheetSize(kit: Kit): [number, number] {
@@ -768,6 +769,24 @@ function trooperSheet(faction: number, kit: Kit): THREE.CanvasTexture {
       for (const [x, y, w, h] of frame === 0 ? [[2, 7, 2, 4], [4, 7, 2, 4]] : [[1, 7, 2, 4], [5, 7, 2, 3]]) px(x, y, w, h, clothes[2]);
       px(1, 11, 3, 1, '#2a2018');
       px(4, 11, 3, 1, '#2a2018');
+      continue;
+    }
+    if (kit === 'clockwork') {
+      // Horologe's clockwork trooper: a tall enamel shako, a polished metal face plate with dark eyes,
+      // a coat in the side's colour with a white cross-belt, and a wind-up key in its back.
+      px(2, 0, 4, 3, hex(secondary)); // shako
+      px(3, 0, 2, 1, '#d8dce0'); // its badge
+      px(3, 3, 2, 1, '#c8ccd2'); // face plate
+      px(3, 3, 1, 1, '#2a2a2a'); // an eye
+      px(2, 4, 4, 4, hex(primary)); // coat
+      px(2, 5, 4, 1, '#ece6d6'); // cross-belt
+      px(0, 4, 1, 3, '#d8c070'); // the key's bow, behind the back
+      px(1, 5, 1, 1, '#9a8a50'); // its shaft
+      px(5, 5, 3, 1, '#222'); // rifle
+      px(1, 4, 1, 3, hex(primary)); // arm
+      for (const [x, y, w, h] of step === 0 ? [[2, 8, 2, 3], [4, 8, 2, 3]] : [[1, 8, 2, 3], [5, 8, 2, 2]]) px(x, y, w, h, '#3a3e44');
+      px(1, 11, 3, 1, '#1d1d1d');
+      px(4, 11, 3, 1, '#1d1d1d');
       continue;
     }
     px(2, 0, 4, 3, kit === 'wrench' ? '#f0c419' : hex(secondary)); // helmet (an engineer's hard hat)
@@ -5439,6 +5458,178 @@ registerModel('shatterbird', (faction) => {
   shatterFramed(root, primary, secondary, 0.09, 0.17);
   const turret = shatterTurret(root);
   return setRig(root, { turret, ...mounted('shatterbird', root, turret), bank: 0.9, flies: true });
+});
+
+// ---------------------------------------------------------------------------
+// Horologe: polished clockwork in the side's colour, with dark enamel and
+// white clock faces. Its clock hands sweep round once a beat and stand at
+// twelve when the guns go off (see game/horologe.ts and ModelRig.beat).
+// ---------------------------------------------------------------------------
+
+const DIAL = 0xece6d6;
+
+/** A clock face on the front of a part, facing +x at (x, y, z): a rim, the white face and a hand that sweeps round once a beat. */
+function clockFace(parent: THREE.Object3D, x: number, y: number, z: number, r: number, rim: number): (since: number) => void {
+  const ring = cylinder(r * 1.15, r * 1.15, 0.05, 16, rim, x, y, z);
+  ring.rotation.z = -Math.PI / 2;
+  parent.add(ring);
+  const face = cylinder(r, r, 0.07, 16, DIAL, x + 0.015, y, z);
+  face.rotation.z = -Math.PI / 2;
+  parent.add(face);
+  const hands = new THREE.Group();
+  hands.position.set(x + 0.065, y, z);
+  hands.add(box(0.02, r * 0.85, r * 0.12, DARK, 0, r * 0.42, 0)); // the beat hand
+  hands.add(box(0.02, r * 0.5, r * 0.16, DARK, -0.004, 0, -r * 0.2)); // a short hand, still, to read as a clock
+  hands.add(box(0.03, r * 0.16, r * 0.16, DARK, 0, 0, 0)); // the hub
+  parent.add(hands);
+  return (since) => {
+    hands.rotation.x = -2 * Math.PI * (since / BEAT);
+  };
+}
+
+const shared = new Map<string, THREE.BufferGeometry>();
+/** A low-poly ring lying flat (in x-z) round its centre: an orrery's track. */
+function ringMesh(r: number, tube: number, color: number): THREE.Mesh {
+  const key = `ring|${r}|${tube}`;
+  let g = shared.get(key);
+  if (!g) shared.set(key, (g = markShared(new THREE.TorusGeometry(r, tube, 4, 24).rotateX(Math.PI / 2))));
+  return new THREE.Mesh(g, flatMaterial(color));
+}
+/** A low-poly ball. */
+function ball(r: number, color: number, glow = false): THREE.Mesh {
+  const key = `ball|${r}`;
+  let g = shared.get(key);
+  if (!g) shared.set(key, (g = markShared(new THREE.IcosahedronGeometry(r, 1))));
+  return new THREE.Mesh(g, glow ? glowMaterial(color) : flatMaterial(color));
+}
+
+registerModel('clockTrooper', (faction) => infantry(faction, 'clockwork'));
+
+// A two-legged walker whose chest is a clock face, a cannon in a housing either side, under an enamel dome.
+registerModel('clockWalker', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 1.7;
+  root.add(body);
+  const turret = new THREE.Group();
+  turret.add(box(0.9, 0.8, 0.95, primary, 0, 0.25, 0)); // the torso
+  turret.add(box(0.94, 0.1, 0.99, secondary, 0, -0.1, 0)); // enamel band at its waist
+  const tick = clockFace(turret, 0.45, 0.3, 0, 0.28, secondary);
+  for (const side of [-1, 1]) {
+    turret.add(box(0.5, 0.32, 0.3, secondary, 0.05, -0.02, side * 0.6)); // cannon housing
+    const barrel = cylinder(0.075, 0.075, 0.76, 8, DARK, 0.62, -0.05, side * 0.62);
+    barrel.rotation.z = -Math.PI / 2;
+    turret.add(barrel);
+  }
+  turret.add(cylinder(0.3, 0.42, 0.18, 12, secondary, 0, 0.72, 0)); // the dome
+  turret.add(cylinder(0.04, 0.05, 0.24, 6, METAL, 0, 0.92, 0)); // its finial
+  body.add(turret);
+  const legs = [-1, 1].map((side) => {
+    const leg = makeLeg(0.85, 0.85, 0.2, METAL, DARK);
+    leg.hip.position.set(0, 0, side * 0.3);
+    body.add(leg.hip);
+    return leg;
+  });
+  return setRig(root, { turret, ...walker(legs, body, 0.9, 0.5), ...mounted('clockWalker', root, turret), beat: tick });
+});
+
+// A short four-legged walker with a squat mortar on a turntable on its back, and a small clock on its nose.
+registerModel('clockMortar', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 1.15;
+  root.add(body);
+  body.add(box(1.1, 0.45, 0.9, primary, 0, 0.1, 0));
+  body.add(box(1.14, 0.08, 0.94, secondary, 0, -0.1, 0)); // enamel band
+  const tick = clockFace(body, 0.55, 0.1, 0, 0.15, secondary);
+  const turret = new THREE.Group();
+  turret.position.set(0, 0.3, 0);
+  turret.add(cylinder(0.32, 0.38, 0.2, 10, secondary, 0, 0, 0)); // the turntable
+  const tube = barrelPivot('clockMortar', turret);
+  tube.add(box(0.2, 0.2, 0.52, METAL, 0, 0, 0)); // trunnions
+  const barrel = cylinder(0.16, 0.2, 0.62, 10, DARK, 0.29, 0, 0);
+  barrel.rotation.z = -Math.PI / 2;
+  tube.add(barrel);
+  const band = cylinder(0.19, 0.19, 0.08, 10, primary, 0.54, 0, 0); // muzzle band
+  band.rotation.z = -Math.PI / 2;
+  tube.add(band);
+  body.add(turret);
+  // Front left, front right, back right, back left: diagonal pairs step together.
+  const legs = [[1, -1], [1, 1], [-1, 1], [-1, -1]].map(([end, side]) => {
+    const leg = makeLeg(0.55, 0.6, 0.14, METAL, DARK);
+    leg.hip.position.set(end * 0.38, -0.05, side * 0.36);
+    body.add(leg.hip);
+    return leg;
+  });
+  return setRig(root, { turret, ...walker(legs, body, 0.6, 0.45), ...mounted('clockMortar', root, turret, [tube]), beat: tick });
+});
+
+// Horologe's super: a great four-legged walker carrying an orrery. A drum on its back holds a column up to a glowing
+// sun; round it three rings, each on its own tilt, carry a planet (a gun) and step round a notch on every beat.
+registerModel('orrery', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 2.9;
+  root.add(body);
+  body.add(cylinder(1.15, 1.35, 0.6, 16, primary, 0, 0, 0)); // the drum
+  body.add(cylinder(1.4, 1.4, 0.12, 16, secondary, 0, -0.22, 0)); // its enamel skirt
+  const tick = clockFace(body, 1.25, 0.05, 0, 0.22, secondary); // a clock on its front
+  body.add(cylinder(0.18, 0.24, 1.0, 8, METAL, 0, 0.75, 0)); // the column
+  const sun = ball(0.42, 0xffd27a, true);
+  sun.position.y = 1.4;
+  body.add(sun);
+  // The rings: each a pivot on the column, tilted, turning round it.
+  const rings: THREE.Group[] = [];
+  for (const [r, tilt, planet] of [[0.85, 0.18, 0.13], [1.25, -0.3, 0.17], [1.65, 0.1, 0.2]] as const) {
+    const hold = new THREE.Group();
+    hold.position.y = 1.4;
+    hold.rotation.x = tilt;
+    const turn = new THREE.Group();
+    turn.add(ringMesh(r, 0.035, secondary));
+    turn.add(box(r * 2, 0.05, 0.05, METAL, 0, 0, 0)); // the spoke through the sun
+    const p = ball(planet, primary);
+    p.position.x = r;
+    turn.add(p);
+    hold.add(turn);
+    body.add(hold);
+    rings.push(turn);
+  }
+  // The sun gun on top, on a mount of its own.
+  const gun = ownMount(root, 'orrery#sun', (t) => {
+    t.add(cylinder(0.16, 0.2, 0.2, 8, METAL, 0, -0.1, 0));
+  }, (pivot) => {
+    const barrel = cylinder(0.09, 0.11, 1.0, 8, DARK, 0.55, 0, 0);
+    barrel.rotation.z = -Math.PI / 2;
+    pivot.add(barrel);
+    pivot.add(box(0.3, 0.2, 0.24, secondary, 0.05, 0, 0));
+  });
+  const legs = [[1, -1], [1, 1], [-1, 1], [-1, -1]].map(([end, side]) => {
+    const leg = makeLeg(1.4, 1.5, 0.32, METAL, DARK);
+    leg.hip.position.set(end * 0.75, -0.1, side * 0.75);
+    body.add(leg.hip);
+    return leg;
+  });
+  // The nova fires from the sun, on no turret.
+  const walk = walker(legs, body, 1.4, 0.35);
+  return setRig(root, {
+    ...walk,
+    ...mounted('orrery', root, null),
+    mounts: [gun],
+    beat: (since) => {
+      tick(since);
+      // Each ring steps round a notch just after the beat, the outer ones the other way.
+      const step = Math.min(1, since / 0.35);
+      rings.forEach((ring, i) => {
+        ring.userData.notch ??= 0;
+        if (since < ring.userData.last) ring.userData.notch++;
+        ring.userData.last = since;
+        ring.rotation.y = (i % 2 ? -1 : 1) * (ring.userData.notch + step) * (Math.PI / (6 + i * 2));
+      });
+    },
+  });
 });
 
 // ---------------------------------------------------------------------------

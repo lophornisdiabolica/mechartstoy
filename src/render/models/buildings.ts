@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { barrelPivot, box, cylinder, factionColors, gableRoof, getRig, glowBox, markShared, mounted, registerModel, setRig } from '../models';
 import { mountOf } from '../../game/mounts';
+import { BEAT } from '../../game/horologe';
 import { TownStyle } from '../../world/biomes';
 
 /**
@@ -1201,6 +1202,48 @@ registerModel('bld:foldWorks', (faction) => {
   g.add(box(1.2, 0.3, 0.5, secondary, -0.4, 1.6, -0.2)); // a frame in it
   g.add(box(1.4, 0.02, 1.4, secondary, 1.9, 0.26, 1.6)); // test pad marking
   return g;
+});
+
+// Horologe: a square clock tower on a low hall, a clock face on each side whose hand sweeps round once a beat
+// (see game/horologe.ts), under an enamel spire.
+registerModel('bld:clockTower', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(4.8, 0.25, 4.8, CONCRETE, 0, 0.12, 0));
+  g.add(box(3.6, 1.3, 2.4, WALLS[2], -0.2, 0.9, 0.9)); // the hall
+  g.add(box(3.7, 0.14, 2.5, secondary, -0.2, 1.6, 0.9)); // its roof
+  g.add(box(1.5, 4.2, 1.5, primary, 0.2, 2.35, -1.0)); // the tower
+  g.add(box(1.62, 0.16, 1.62, secondary, 0.2, 3.6, -1.0)); // a band under the faces
+  const hands: THREE.Group[] = [];
+  for (let k = 0; k < 4; k++) {
+    // Each face looks out from one side of the tower, at (0.2, 4.0, -1.0).
+    const side = new THREE.Group();
+    side.position.set(0.2, 4.0, -1.0);
+    side.rotation.y = (k * Math.PI) / 2;
+    const rim = cylinder(0.56, 0.56, 0.06, 16, secondary, 0.76, 0, 0);
+    rim.rotation.z = -Math.PI / 2;
+    side.add(rim);
+    const face = cylinder(0.48, 0.48, 0.08, 16, 0xece6d6, 0.78, 0, 0);
+    face.rotation.z = -Math.PI / 2;
+    side.add(face);
+    const hand = new THREE.Group();
+    hand.position.x = 0.835;
+    hand.add(box(0.02, 0.42, 0.06, DARK, 0, 0.19, 0));
+    hand.add(box(0.03, 0.1, 0.1, DARK, 0, 0, 0));
+    side.add(hand);
+    hands.push(hand);
+    g.add(side);
+  }
+  g.add(box(1.7, 0.14, 1.7, secondary, 0.2, 4.6, -1.0)); // the cornice
+  const spire = cylinder(0, 0.95, 1.3, 4, secondary, 0.2, 5.32, -1.0);
+  spire.rotation.y = Math.PI / 4;
+  g.add(spire);
+  g.add(box(1.2, 0.02, 1.2, secondary, 1.6, 0.26, 1.6)); // apron marking
+  return setRig(g, {
+    beat: (since) => {
+      for (const hand of hands) hand.rotation.x = -2 * Math.PI * (since / BEAT);
+    },
+  });
 });
 
 // Howl: a long hall with ribbed walls and a great horn on a turntable on its roof, pointed at the enemy.

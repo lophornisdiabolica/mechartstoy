@@ -108,6 +108,14 @@ replays, the page's view of the worker's battle, and who fights whom.
   `moods.ts`): add the next one there, and have the systems it changes
   read it (reload pace in `systems/weapons.ts`, speed in
   `systems/movement.ts`, the look in `render/entityView.ts`).
+- **Weapons on the beat** (`WeaponDef.beat`, `game/horologe.ts`): a gun
+  that's loaded and in reach holds until its side's beat (a function of
+  sim time and the faction, so the page reads it without copying), fires
+  in its place in the ripple, then reloads to the next beat it's due on.
+  Its `cooldown` is a whole number of beats (`test/horologe.test.ts`
+  holds it to that), so its damage per second and a side's strength read
+  it as usual. A model that keeps the beat gives its rig a `beat(since)`
+  (`render/models.ts`).
 - **Shots for your own side** (`WeaponDef.heals`, `game/serum.ts`):
   targeting picks the ally in range with the most health missing
   (`patient`), and the projectile system mends it where the shot lands

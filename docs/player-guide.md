@@ -640,6 +640,21 @@ A map style re-roll gives most maps a trait or two (the link key is
     troopers come from the barracks (with scout copters, its only
     anti-air); no tanks. Super unit: the giant gorilla, a melee brute in a
     harness that wades in and smashes everything round it with its fists.
+  - *Horologe:* clockwork on one beat (`game/horologe.ts`), in Sterling
+    Chronarchy colours (silver with dark blue enamel). Every side keeps its
+    own beat, 3.5 seconds long. Its **clockwork troopers**, **clockwork
+    walkers** (from the factory and its **Clock Tower**) and **mortar
+    walkers** hold their fire once they're loaded and have a target, and
+    on the beat they all fire together, one heavy volley that ripples down
+    the line over half a second, nearest guns first; a gun that wasn't
+    ready can still join for a moment after the beat, then waits for the
+    next one. Mortar walkers fire every other beat. Clock faces on the
+    walkers and the tower sweep round once a beat and stand at twelve when
+    the guns go off, and each volley ticks once. AT troopers, flak tanks
+    and scout copters fire as usual; it has no battle tanks. Super unit:
+    the Grand Orrery, a four-legged walker carrying planets on rings round
+    a glowing sun: on the beat every planet fires, a ring of shells landing
+    all round it, and every other beat the sun fires its long gun.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:
