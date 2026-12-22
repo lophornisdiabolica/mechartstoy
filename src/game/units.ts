@@ -5078,7 +5078,7 @@ export const UNIT_DEFS = {
     move: 'walker',
     role: 'frontline',
     model: 'clockWalker',
-    hp: 230,
+    hp: 250,
     armor: 6,
     speed: 2.4,
     turnRate: 2,

@@ -499,7 +499,7 @@ export const BUILDING_DEFS = {
     armor: 8,
     radius: 2.4,
     height: 5,
-    production: { table: [{ unit: 'clockWalker', weight: 1, count: 1 }], interval: 32 },
+    production: { table: [{ unit: 'clockWalker', weight: 1, count: 1 }], interval: 26 },
     rebuildDelay: 40,
     buildTime: 10,
   },

@@ -905,7 +905,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     id: 'horologe',
     name: 'Horologe',
     blurb: 'Clockwork that keeps one beat. Its troopers, walkers and mortar walkers hold their fire once they are loaded, and on the beat every gun in the army goes off together, rippling down the line nearest first: one heavy volley, then a pause while they reload and walk on. Its clock tower turns out more walkers. Flak tanks, scout copters and AT troopers fire as they please. No battle tanks. Super unit: the Grand Orrery, a walking orrery whose planets all fire at once on the beat, a ring of shells round it, while the sun fires its long gun every other beat.',
-    caps: { infantry: 1, vehicle: 1 },
+    caps: { infantry: 1, vehicle: 1.3 },
     production: {
       barracks: { table: [clockSquad(4, 2), { unit: 'atTrooper', weight: 0.8, count: 2 }] },
       hq: { table: [clockSquad(4, 1)] },
@@ -918,7 +918,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
           { unit: 'scout', weight: 0.7, count: 1 },
         ],
       },
-      clockTower: { table: [{ unit: 'clockWalker', weight: 1, count: 1 }], interval: 32 },
+      clockTower: { table: [{ unit: 'clockWalker', weight: 1, count: 1 }], interval: 26 },
       mechbay: { table: [{ unit: 'orrery', weight: 1, count: 1 }] },
     },
     signature: 'clockTower',
