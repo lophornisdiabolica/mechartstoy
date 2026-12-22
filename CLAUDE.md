@@ -139,8 +139,18 @@ limit is the scarce resource. These rules save the most:
     `--latin --involving tidewater` for one doctrine (every battle with it,
     against everyone, same seeds as a full run), `--only`, `--maps`,
     `--seeds`, `--duel` for one unit.
+  - *PC first for passes.* Before any balance pass (more than a probe),
+    check whether the PC is reachable and whether another thread is
+    already running on it, and if it's free, run the pass there rather
+    than shrinking it to fit the cloud.
+    [docs/tooling.md](docs/tooling.md#is-the-pc-free) has the checks.
+  - *Same seeds while tuning, fresh seeds to confirm.* Compare versions
+    on the same seeds while iterating; the pass that confirms a doctrine
+    before its PR merges plays fresh seeds (`--offset N`), pooled with
+    earlier passes only if the doctrine hasn't changed since.
   - *Iterate small, confirm big.* While trying ideas, a few dozen battles
-    in the cloud, or `--sweep` to size a number before changing it. A
+    (on the PC if it's free, else the cloud), or `--sweep` to size a
+    number before changing it. A
     coarse question (8% or 25%?) needs about 60 to 80 battles (±11%). A
     full `--latin` (231 battles per variant with 22 doctrines) or bigger is
     worth it once, for the version you mean to ship, or when the
@@ -150,8 +160,8 @@ limit is the scarce resource. These rules save the most:
     and `sims-results/` on the PC for a run at the same commit before
     starting one.
   - Say up front how many battles a run is and roughly how long it takes,
-    and where it runs. If the PC is busy or offline, run what fits in the
-    cloud and say in the PR which bigger run is still owed.
+    and where it runs. Only if the PC is busy or offline, run what fits in
+    the cloud and say in the PR which bigger run is still owed.
 - **Never wait on a PC run's reply.** Replies from the PC get lost, and a
   thread that waits for one stalls for hours after the run has finished.
   Start PC runs with `--name <topic>` so the report lands in
