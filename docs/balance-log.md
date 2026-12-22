@@ -16,6 +16,16 @@ history, not a baseline.
 
 ---
 
+### 2026-12-22 · Horologe first PC pass (branch `-bcaoj4-horologe`) · PC + cloud · 180 + 72 battles
+
+Cloud probes (`--latin --involving horologe --only 1v1 --maps medium --niche`, 36 each): 22% at `b19e254`, then 43% ±16 at `196ea86` after vehicle cap 1.3, Clock Tower every 26 s, walker 250 hp.
+
+PC, at `b492d13` (same tuning plus the volleys-together setting, off), `--latin --involving horologe --only 1v1 --maps medium,wet,dry,hilly,rugged --niche --name c4-horologe-pc1`, 180 battles, same seeds as other first passes:
+
+- **Horologe 52% ±8** (medium 43, wet 43, dry 64, hilly 59, rugged 50), strength 1.03x, 8% undecided. In band.
+- Grand Orrery trade 4.5 (644 dmg/slot-min); clockwork walkers trade 1.09, mortar walkers 1.83; clockwork troopers trade 0.37, firing only 6% of the time.
+- Fresh-seed confirmation is owed before merge, after the review revisions (Jbt).
+
 ### 2026-12-22 · Howl and Serum final PC passes, then a Serum trim and fresh-seed checks (branches `-4nmxd2-howl`, `-4nmxd2-serum`) · PC + cloud · 875 + 70 battles
 
 PC, at serum `9404acf` (main and the melee squaring fix in), `--latin --involving <doctrine> --only 1v1 --maps medium,wet,dry,hilly,rugged --niche`, 175 battles each:
