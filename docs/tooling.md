@@ -32,11 +32,13 @@ preinstalled (`require('playwright')` works; don't install another
 version); elsewhere, `npm i --no-save playwright && npx playwright install
 chromium` when a tool needs it (as CI does). Times in seconds were measured on a desktop on 2026-12-02; the rest are estimates.
 
-Long balance runs (hundreds of battles) are run on the owner's PC, not in
-cloud sessions. In a cloud session, keep to probes: duels, single battles,
-`--quick` runs and runs of a few dozen battles (a cloud container has about
-4 cores; the PC about 12, and 504 battles took it 49 minutes on 11
-workers).
+Balance passes run on the owner's PC whenever it's free; the cloud is the
+fallback, not the default. In a cloud session, keep to probes: duels,
+single battles, `--quick` runs and runs of a few dozen battles (a cloud
+container has about 4 cores; the PC about 12, and 504 battles took it 49
+minutes on 11 workers). Don't shrink a pass to fit the cloud without first
+checking the PC ([Is the PC free?](#is-the-pc-free)); if it's busy or
+offline, run what fits in the cloud and say in the PR which run is owed.
 
 How big a run a question needs: about 80 battles tells 8% from 25% (±11%);
 cap tuning sweeps at 60 to 80 battles per variant with `--battles`.
@@ -45,6 +47,49 @@ doctrines, so use it only when the per-doctrine table is the point. Say
 how many battles and how long before starting a run. See
 [design/balance-testing.md](design/balance-testing.md) for how balance
 experiments are designed and how big a run a question needs.
+
+### Same seeds or fresh seeds
+
+Repeat passes reuse the same seeds unless told otherwise. Which to use
+depends on the question:
+
+- **Same seeds while tuning** ("did this change do anything?"). Both
+  versions play the same maps and opponents, so less of the difference is
+  luck; `--compare` shows which battles flipped. Battles are chaotic, so
+  a small tweak still flips some results for no balance reason.
+- **Fresh seeds for the confirming pass** ("is this doctrine fair now?").
+  Tuning until one seed set looks right can fit that set's luck, so the
+  pass that confirms a doctrine in band before its PR merges plays new
+  battles: `--offset N` with an offset no earlier pass of that doctrine
+  used (0, 10000, 20000... are taken in
+  [balance-log.md](balance-log.md); say which in the log entry), or
+  `--fresh`. If the doctrine hasn't changed since an earlier pass, `--pool`
+  the two for a tighter number.
+
+Keep win rates per map type (`--maps`, `--niche` prints them) rather than
+only the overall figure: the overall number depends on how often each
+ground comes up, and per-ground results can be reweighted later if the
+map mix changes, without replaying, as long as the map styles themselves
+are the same.
+
+### Is the PC free?
+
+Check before any balance pass bigger than a probe, and before deciding a
+run must stay small:
+
+1. **Is it reachable?** `list_devices` shows whether the PC is online and
+   the folder approved. If it isn't, or a Remote Control session can't be
+   started within about 2 minutes, it's offline: fall back to the cloud.
+2. **Is another thread using it?** `list_threads` with state `working`
+   shows active threads; any that are balance or doctrine work may hold a
+   run. With folder access to the sims worktree, list `sims-results/`:
+   a report whose first line is `Running` and was updated in the last few
+   minutes is a live run (its file name is the run's topic, so you can tell
+   whose). The PC takes two runs at `--workers 5` each, so one other run
+   still leaves room; two mean it's busy.
+3. **If it's free, use it,** following the steps below. If it's busy, ask
+   the thread holding it when its run ends (`message_thread`) or schedule
+   your own check-in for then, and meanwhile probe in the cloud.
 
 ### Runs on the PC
 
