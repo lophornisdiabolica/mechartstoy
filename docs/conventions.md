@@ -121,7 +121,8 @@ replays, the page's view of the worker's battle, and who fights whom.
   then damage changed so damage per second stays the same. Beams, flame,
   melee, launched missiles and called-in strikes keep their own time.
 - **Mines** (`ctx.mines`, `game/minefield.ts`): a unit with
-  `UnitDef.lays` drops mines behind itself near the front, never on water,
+  `UnitDef.lays` drops mines near the front (behind itself, or with
+  `ahead` out toward the nearest enemy), never on water,
   roads, paving, bridge decks or a bridge's ends, up to a cap that grows
   with the map. Only vehicles set them off (`setsOff`). Each side knows
   its own and its allies' fields, and learns an enemy field when one goes

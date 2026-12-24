@@ -659,9 +659,10 @@ A map style re-roll gives most maps a trait or two (the link key is
     an enamel sun ringed with small lights: on the beat every planet fires, a ring of shells landing
     all round it, and every other beat the sun fires its long gun.
   - *Minefield:* mines (`game/minefield.ts`), in Ochre Corps colours.
-    Its **mine-laying tracks** follow the army and drop mines behind them
-    when the front is near, and **sappers** (one to a team, with three
-    riflemen) plant a few of their own. Mines are small discs you can see,
+    Its **mine-laying tracks** follow the army and, when the front is near,
+    throw mines out toward the enemy, onto its way in (you see each one arc
+    out and land); **sappers** (one to a team, with three riflemen) plant a
+    few a step or two ahead of them. Mines are small discs you can see,
     in the side's colour; they never go on roads, paving or bridges, and a
     map holds only so many (more on a bigger map). Only vehicles set them
     off, and a blast hurts the vehicle on it and, less, vehicles beside it.
