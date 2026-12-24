@@ -581,7 +581,7 @@ export class Stage {
     this.wetGround.update(simSeconds);
     this.iceStrain.update(simSeconds);
     this.smokeClouds.update(simSeconds);
-    this.mines.update();
+    this.mines.update(simSeconds);
     this.strikeMarks.update(simSeconds);
     this.domes.update(simSeconds);
     this.beams.update();

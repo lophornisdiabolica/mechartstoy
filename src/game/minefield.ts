@@ -493,7 +493,7 @@ export function mineSystem(ctx: SimContext): System {
         if (crowded) continue;
         layer.field = mines.lay(x, z, faction, layer.field);
         layer.at = world.time + lays.every;
-        ctx.events.emit('mineLaid', { x, y: ctx.field.surfaceAt(x, z), z, faction });
+        ctx.events.emit('mineLaid', { x, y: ctx.field.surfaceAt(x, z), z, faction, fx: t.x, fz: t.z });
       }
     },
   };

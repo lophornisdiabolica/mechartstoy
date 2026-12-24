@@ -177,7 +177,8 @@ export type GameEvents = {
   /** A side's beat struck and its first gun fired on it (Horologe; see horologe.ts): one a volley, where that gun is. */
   volley: { x: number; y: number; z: number; faction: number };
   /** A mine laid, and one going off (see minefield.ts): `faction` is the side whose mine it is. */
-  mineLaid: { x: number; y: number; z: number; faction: number };
+  /** A mine laid at (x, z), by a layer at (fx, fz): thrown out from it, or dropped beside it. */
+  mineLaid: { x: number; y: number; z: number; faction: number; fx: number; fz: number };
   mineBlast: { x: number; y: number; z: number; faction: number };
   /** A clockwork toy tipped over by a hit (see windup.ts). */
   toppled: { x: number; y: number; z: number };
