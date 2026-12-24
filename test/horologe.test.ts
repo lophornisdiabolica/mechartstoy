@@ -49,16 +49,20 @@ describe('Horologe: one army, one beat', () => {
         changed++;
         expect(now.beat, now.name).toBe(true);
         expect(Math.abs(now.cooldown / BEAT - Math.round(now.cooldown / BEAT)), now.name).toBeLessThan(1e-9);
-        expect(dps(now) / dps(was), now.name).toBeCloseTo(BEAT_BONUS, 6);
+        if (!was.launches) expect(dps(now) / dps(was), now.name).toBeCloseTo(BEAT_BONUS, 6);
         expect(now.burst, now.name).toBeLessThanOrEqual(Math.max(MOST_SHOTS, was.burst));
         expect((now.burst - 1) * now.burstGap, now.name).toBeLessThanOrEqual(Math.max(1.0001, (was.burst - 1) * was.burstGap));
       }
     }
     expect(changed).toBeGreaterThan(100);
-    // A fast gun fires a burst on the beat; beams and blows keep their own time.
+    // A fast gun fires a burst on the beat; a blow lands harder but no more often; a launcher keeps its missiles.
     const mg = beatWeapon({ ...UNIT_DEFS.mgTruck.weapon, cooldown: 0.4, burst: 1, burstGap: 0 });
     expect(mg.burst).toBe(MOST_SHOTS);
-    expect(beatWeapon(UNIT_DEFS.gorilla.weapon)).toBe(UNIT_DEFS.gorilla.weapon);
+    const fist = beatWeapon(UNIT_DEFS.gorilla.weapon);
+    expect(fist.beat).toBe(true);
+    expect(fist.burst).toBe(UNIT_DEFS.gorilla.weapon.burst);
+    const rails = beatWeapon(UNIT_DEFS.launcherTruck.weapon);
+    expect([rails.beat, rails.burst, rails.damage]).toEqual([true, UNIT_DEFS.launcherTruck.weapon.burst, 0]);
   });
 
   it('a Horologe side’s flak tank fires on its beat too, and another side’s does not', () => {

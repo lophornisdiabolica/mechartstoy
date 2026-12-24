@@ -31,13 +31,16 @@ import type { UnitDef, UnitId, WeaponDef } from './units';
  * and what it loses or gains in fire rate is made up in the volley, so its
  * damage per second stays as it was: a fast gun fires a longer burst on the
  * beat (up to `MOST_SHOTS` shots, the rest as heavier rounds), a slow one
- * hits a little harder or softer, and each does `BEAT_BONUS` more on top
+ * hits a little harder or softer (a melee blow too: blows land together
+ * on the beat), and each does `BEAT_BONUS` more on top
  * for the time it spends holding. A side's units are converted when the
  * battle starts (its `ctx.mods`, so its strength reads them), and the
  * weapons system checks each gun against the side holding it every tick
  * (`keepTime`), for units that change hands or are made mid-battle. Beams, flame, melee and launched missiles
  * keep their own time:
- * Lumen's held beams, melee, launched missiles and called-in strikes.
+ * Lumen's held beams, and called-in strikes. A missile launcher launches on
+ * the beat, at the whole number of beats nearest its reload; the missile
+ * then flies as itself.
  */
 
 /** Seconds from one volley to the next. */
@@ -117,9 +120,9 @@ export const MOST_SHOTS = 8;
 /** The longest a converted burst may take to fire, so a volley still reads as one moment. */
 const BURST_SPAN = 1.0;
 
-/** Whether a weapon can be put on the beat: not a beam held on its target, a blow, a launched missile or a strike called in. */
+/** Whether a weapon can be put on the beat: not a beam held on its target or a strike called in (or one that does nothing). */
 function keepsTime(w: WeaponDef): boolean {
-  return !w.beat && w.damage > 0 && !w.melee && !w.ramps && !w.launches && !w.orbital && w.cooldown > 0;
+  return !w.beat && (w.damage > 0 || !!w.launches) && !w.ramps && !w.orbital && w.cooldown > 0;
 }
 
 /** A weapon put on its side's beat: cooldown in whole beats, with the burst (then damage) changed so its damage per second stays the same. */
@@ -130,7 +133,11 @@ export function beatWeapon(w: WeaponDef): WeaponDef {
   const factor = (beats * BEAT) / w.cooldown;
   const burst = Math.max(1, w.burst);
   // A gun that loses most of its shots fires them all at once on the beat; what doesn't fit in a burst goes into each round.
-  const more = factor >= 1.5 ? Math.max(1, Math.min(Math.round(factor), Math.floor(MOST_SHOTS / burst))) : 1;
+  // Blows and launched missiles keep their count: a blow lands harder instead, and a missile is a unit of its own
+  // whose warhead stays as it is, so a launcher only fires on the beat, at the whole number of beats nearest its reload.
+  const fixed = !!w.melee || !!w.launches;
+  if (w.launches) return { ...w, beat: true, offBeat: w, cooldown: beats * BEAT, heavy };
+  const more = !fixed && factor >= 1.5 ? Math.max(1, Math.min(Math.round(factor), Math.floor(MOST_SHOTS / burst))) : 1;
   const shots = burst * more;
   const gap = shots > 1 ? Math.min(w.burstGap > 0 ? w.burstGap : 0.12, BURST_SPAN / (shots - 1)) : w.burstGap;
   return { ...w, beat: true, offBeat: w, cooldown: beats * BEAT, burst: shots, burstGap: gap, damage: (w.damage * factor * BEAT_BONUS) / more, heavy };

@@ -119,8 +119,10 @@ replays, the page's view of the worker's battle, and who fights whom.
   beat as well (`onTheBeat`, applied to the side's `ctx.mods` in
   `game.ts`): cooldown rounded to whole beats, burst (up to 8 shots) and
   then damage changed so damage per second stays the same, times
-  `BEAT_BONUS` for the time it spends holding. Lumen's held beams,
-  melee, launched missiles and called-in strikes keep their own time. The
+  `BEAT_BONUS` for the time it spends holding. Melee blows land on the
+  beat too (harder, never more often); a missile launcher launches on the
+  beat at the nearest whole number of beats, its missiles unchanged. Only
+  Lumen's held beams and called-in strikes keep their own time. The
   weapons system also checks each gun against the side holding it every
   tick (`keepTime`; the converted weapon remembers the original in
   `offBeat`), so a unit boarded, hacked or welded onto a Horologe side

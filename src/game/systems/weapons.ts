@@ -405,12 +405,19 @@ function operate(world: World, ctx: SimContext, e: Entity, armed: Armed, dt: num
   if (armed.cooldown <= 0 && inRange && aligned && !world.get(e, Ammo)?.rearming) {
     // A blow: no barrels to bear and nothing in the way of what it's touching (see melee.ts).
     if (melee) {
+      // On a Horologe side blows land together on the beat too (see horologe.ts).
+      const beat = armed.weapon.beat ? world.req(e, Faction).id : null;
+      if (beat !== null && !onBeat(world.time, beat, 0, armed.beatOn)) return;
       armed.burstLeft = armed.weapon.burst - 1;
       strike(world, ctx, e, armed, target);
       armed.firedAt = world.time;
       armed.firedOn = world.get(target, Faction)?.id ?? null;
       armed.burstTimer = armed.weapon.burstGap;
       armed.cooldown = armed.weapon.cooldown;
+      if (beat !== null) {
+        armed.beatOn = struck(ctx, world, e, beat);
+        armed.cooldown = beatCooldown(armed.weapon, world.time, beat);
+      }
       return;
     }
     // Barrels that can't dip (or lift) far enough to bear hold fire too, and the AI moves the unit to where they can.
