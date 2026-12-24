@@ -360,10 +360,11 @@ export interface UnitDef {
    * own) when it's within `at` of the target, each going for an enemy round it.
    */
   /**
-   * Lays mines (Minefield; see minefield.ts): near the front, one behind it
-   * every `every` seconds, none within `spacing` of another mine.
+   * Lays mines (Minefield; see minefield.ts): near the front, one every
+   * `every` seconds, none within `spacing` of another mine: behind it, or
+   * with `ahead`, that far out toward the nearest enemy, on its way in.
    */
-  lays?: { every: number; spacing: number };
+  lays?: { every: number; spacing: number; ahead?: number };
   warhead?: { weapon: WeaponDef; downed: number; life: number; splits?: { unit: string; count: number; at: number } };
   /** Rains on the ground under and round it (Tempest's Thunderhead; see tempest.ts): this much wet every second within the radius. */
   rains?: { radius: number; rate: number };
@@ -5159,7 +5160,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 3,
     weapon: weapon({ name: 'Machine gun', range: 11, damage: 5, cooldown: 1.1, burst: 3, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.07, muzzleHeight: 1.3, targets: 'both' }),
-    lays: { every: 2.2, spacing: 2 },
+    lays: { every: 2.2, spacing: 2, ahead: 9 },
     wreckTime: 15,
     siege: false,
   },
@@ -5181,7 +5182,7 @@ export const UNIT_DEFS = {
     turret: false,
     turretTurnRate: 6,
     weapon: weapon({ name: 'Carbine', range: 9, damage: 4, cooldown: 1.5, burst: 2, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.06, muzzleHeight: 0.4, targets: 'both' }),
-    lays: { every: 9, spacing: 2 },
+    lays: { every: 9, spacing: 2, ahead: 3 },
     wreckTime: 0,
     siege: false,
   },

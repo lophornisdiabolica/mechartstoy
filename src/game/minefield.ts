@@ -13,8 +13,10 @@ import type { NavGrid } from '../world/navGrid';
  * Minefield: mines, and the fields they make.
  *
  * Laying. A unit with `UnitDef.lays` (the mine-laying tracks, sappers, the
- * Sower) drops a mine behind it every so often while the front is near
- * (an enemy within FRONT), at least `spacing` from any other mine, never
+ * Sower) drops a mine every so often while the front is near (an enemy
+ * within FRONT): behind it, or with `lays.ahead` out toward the nearest
+ * enemy, where the enemy will come (the tracks throw theirs well out, the
+ * sappers plant theirs a few steps forward), at least `spacing` from any other mine, never
  * on a road, a street, a bridge, rails or water. Mines a layer puts down
  * close together are one field. A side has at most `mineCap` mines out at
  * once, by the size of the map; fields never wear out, so the doctrine
@@ -46,8 +48,8 @@ const FIELD_GAP = 7;
 /** How close to a mine a vehicle's edge has to come to set it off. */
 const TRIGGER = 0.25;
 /** A mine's blast: what it does to the vehicle on it, and to other enemy vehicles within BLAST of it (a share of that). */
-const MINE_DAMAGE = 100;
-const MINE_PIERCE = 0.5;
+const MINE_DAMAGE = 160;
+const MINE_PIERCE = 0.6;
 const BLAST = 1.6;
 const BESIDE = 0.4;
 /** How near an enemy aircraft has to fly to a mine to spot its field. */
@@ -355,14 +357,14 @@ function layable(field: Battlefield, x: number, z: number): boolean {
   return !NO_MINES.has(field.groundAt(x, z).id);
 }
 
-/** Whether there's an enemy unit within FRONT of (x, z): the front is here. */
-function frontNear(world: World, ctx: SimContext, faction: number, x: number, z: number): boolean {
-  let near = false;
-  ctx.grid.forEachNear(x, z, FRONT, (e, _d, body) => {
-    if (near || !body.faction || body.building) return;
-    if (ctx.sides.hostile(faction, body.faction.id) && world.has(e, Unit)) near = true;
+/** The nearest enemy unit within FRONT of (x, z), if any: the front is here, and that's the way it lies. */
+function frontNear(world: World, ctx: SimContext, faction: number, x: number, z: number): { x: number; z: number; d: number } | null {
+  let best: { x: number; z: number; d: number } | null = null;
+  ctx.grid.forEachNear(x, z, FRONT, (e, d, body) => {
+    if (!body.faction || body.building || (best && best.d <= d)) return;
+    if (ctx.sides.hostile(faction, body.faction.id) && world.has(e, Unit)) best = { x: body.t.x, z: body.t.z, d };
   });
-  return near;
+  return best;
 }
 
 /** A mine goes off: it hurts the enemy vehicle on it (if any) and those beside it, and is gone. */
@@ -466,15 +468,29 @@ export function mineSystem(ctx: SimContext): System {
         const faction = world.get(e, Faction)?.id ?? -1;
         if (mines.out(faction) >= mines.cap()) continue;
         const t = world.req(e, Transform);
-        // Behind it, a little to one side or the other.
-        const back = world.req(e, Unit).def.radius + 0.4;
+        const front = frontNear(world, ctx, faction, t.x, t.z);
+        if (!front) continue;
+        let x: number;
+        let z: number;
         const side = mines.rng.range(-0.6, 0.6);
-        const x = t.x - D.cos(t.heading) * back - D.sin(t.heading) * side;
-        const z = t.z + D.sin(t.heading) * back - D.cos(t.heading) * side;
+        if (lays.ahead) {
+          // Out toward the nearest enemy, but not past it, spread a little across its way in.
+          const reach = Math.min(lays.ahead, front.d * 0.6) + mines.rng.range(-1, 1);
+          const dx = (front.x - t.x) / Math.max(front.d, 1e-6);
+          const dz = (front.z - t.z) / Math.max(front.d, 1e-6);
+          const across = side * 4;
+          x = t.x + dx * reach - dz * across;
+          z = t.z + dz * reach + dx * across;
+        } else {
+          // Behind it, a little to one side or the other.
+          const back = world.req(e, Unit).def.radius + 0.4;
+          x = t.x - D.cos(t.heading) * back - D.sin(t.heading) * side;
+          z = t.z + D.sin(t.heading) * back - D.cos(t.heading) * side;
+        }
         if (!layable(ctx.field, x, z)) continue;
         let crowded = false;
         mines.near(x, z, lays.spacing, () => (crowded = true));
-        if (crowded || !frontNear(world, ctx, faction, x, z)) continue;
+        if (crowded) continue;
         layer.field = mines.lay(x, z, faction, layer.field);
         layer.at = world.time + lays.every;
         ctx.events.emit('mineLaid', { x, y: ctx.field.surfaceAt(x, z), z, faction });
