@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Ai, Armed } from '../src/game/components';
 import { Game } from '../src/game/game';
-import { BEAT, beatOf, onBeat, RIPPLE, rippleOf, WINDOW } from '../src/game/horologe';
+import { BEAT, beatOf, RIPPLE, WINDOW } from '../src/game/horologe';
 import { defaultSettings } from '../src/game/settings';
 import { spawnUnit } from '../src/game/spawn';
 import { UNIT_DEFS, type UnitDef, type WeaponDef } from '../src/game/units';
@@ -65,15 +65,6 @@ describe('Horologe: one army, one beat', () => {
     for (const times of late) expect(Math.max(...times) - Math.min(...times)).toBeLessThan(RIPPLE + 0.3);
     // One volley a beat for the side, not one a gun.
     expect(volleys).toBe(byBeat.size);
-  });
-
-  it('with the volleys-together setting, the farthest gun fires right on the beat too', () => {
-    // A side's beat starts at a whole number of beats after its offset; just after one, a gun at full reach waits for the ripple, unless there is none.
-    let t = 0;
-    while (beatOf(t, 0).since > 0.05) t += 0.01;
-    expect(onBeat(t, 0, 1, undefined, rippleOf(false))).toBe(false);
-    expect(onBeat(t, 0, 1, undefined, rippleOf(true))).toBe(true);
-    expect(onBeat(t + RIPPLE, 0, 1, undefined, rippleOf(false))).toBe(true);
   });
 
   it('a gun loaded off the beat holds its fire until the beat', () => {

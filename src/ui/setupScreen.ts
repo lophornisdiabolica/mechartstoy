@@ -1000,16 +1000,6 @@ export class SetupScreen {
     row(armies, 'Super units', gateLabel);
     armies.append(el('p', { class: 'hint' }, 'With outposts on the map, a side can only build super units while it holds one. Off by default: the first side to attack tends to take the outposts, and with them every Titan.'));
     this.sync.push(() => (gate.checked = this.settings.armies.superGate));
-    const together = el('input', { type: 'checkbox', 'aria-label': 'Horologe volleys all at once' });
-    together.addEventListener('change', () => {
-      this.settings.armies.volleyTogether = together.checked;
-      this.changed();
-    });
-    const togetherLabel = el('label', { class: 'check' });
-    togetherLabel.append(together, document.createTextNode(' All at once, no ripple'));
-    row(armies, 'Horologe volleys', togetherLabel);
-    armies.append(el('p', { class: 'hint' }, 'Horologe fires its guns together on its beat. Usually the volley ripples down the line over half a second, nearest guns first; with this on, they all go off in the same instant.'));
-    this.sync.push(() => (together.checked = this.settings.armies.volleyTogether ?? false));
     slider(armies, 'Production', 'production', 0.05, (s) => s.armies.production, (s, v) => (s.armies.production = v), times);
     slider(armies, 'Starting army', 'startingArmy', 1, (s) => s.armies.startingArmy, (s, v) => (s.armies.startingArmy = v), (v) => (v === 0 ? 'None' : `${v} groups`));
     slider(armies, 'Building HP', 'buildingHp', 0.05, (s) => s.armies.buildingHp, (s, v) => (s.armies.buildingHp = v), times);
