@@ -21,7 +21,7 @@ import { domeOver } from '../shields';
 import { hazeSpread } from '../smoke';
 import { presenting } from '../alternate';
 import { discharge } from '../tempest';
-import { beatCooldown, onBeat, struck } from '../horologe';
+import { beatCooldown, beatSide, keepTime, onBeat, struck } from '../horologe';
 
 /** How high above its mark an orbital strike starts. */
 const ORBIT_HEIGHT = 70;
@@ -342,6 +342,8 @@ function turnAbout(world: World, e: Entity, dt: number): void {
  */
 function operate(world: World, ctx: SimContext, e: Entity, armed: Armed, dt: number, main: boolean): void {
   const t = world.req(e, Transform);
+  // On a Horologe side every gun keeps the beat, whoever it came from (see horologe.ts).
+  armed.weapon = keepTime(armed.weapon, beatSide(ctx, world.get(e, Faction)?.id ?? -1));
   armed.cooldown -= dt * reloadPace(world, armed) * moodPace(world, e);
 
   const mount = mountFor(world, e, armed);

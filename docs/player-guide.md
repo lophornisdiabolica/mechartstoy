@@ -655,7 +655,9 @@ A map style re-roll gives most maps a trait or two (the link key is
     doctrines) keep the beat too: a gun that would fire faster fires a
     longer burst on the beat, one that would fire slower hits a little
     harder, so each does about the same damage over time (a little more,
-    to make up for the time it spends holding). It has no battle tanks. Super unit:
+    to make up for the time it spends holding). So does any unit it boards,
+    hacks or welds, and any you drop for it; only melee, held beams, launched
+    missiles and air strikes keep their own time. It has no battle tanks. Super unit:
     the Grand Orrery, a four-legged walker carrying planets on rings round
     an enamel sun ringed with small lights: on the beat every planet fires, a ring of shells landing
     all round it, and every other beat the sun fires its long gun.
