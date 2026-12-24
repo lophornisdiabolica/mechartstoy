@@ -144,6 +144,8 @@ function nextWaypoint(ctx: SimContext, world: World, t: Transform, m: Mover, rad
   if (stale && (borrowed || budget.plans > 0)) {
     if (!borrowed) budget.plans--;
     nav.path = borrowed ?? (wary >= 0 ? ctx.mines.minding(ctx, wary, () => grid.findPath(here, goal, radius)) : grid.findPath(here, goal, radius));
+    // The sims' mine report: what the same route would have been without the fields (see Mines.detours).
+    if (wary >= 0 && ctx.mines.detours) ctx.mines.noteRoute(wary, here, nav.path, grid.findPath(here, goal, radius));
     if (!borrowed && nav.path && wary < 0) shareRoute(grid, world.time, here, goal, radius, nav.path);
     nav.pathIndex = 0;
     nav.pathGoalX = goal.x;

@@ -136,6 +136,15 @@ export interface SideResult {
    * back to resupply (`dry`). Missing for sides without magazines.
    */
   supply?: { fed: number; dry: number };
+  /**
+   * For a side that lays mines (Minefield; see game/minefield.ts): mines laid
+   * and set off, the damage and kills they did, the side's whole damage to
+   * enemy units and to the vehicles and supers mines can hurt (for shares),
+   * and the enemy's route plans round its known fields (Mines.detours):
+   * plans made knowing of fields, how many went a longer way, the distance
+   * that added and the plain length of those routes. Missing for other sides.
+   */
+  mines?: { laid: number; blasts: number; damage: number; kills: number; dealt: number; dealtHeavy: number; plans: number; rerouted: number; extra: number; plain: number };
   /** For a side with units that change shape (Pivot; see game/pivot.ts): switches made, by the type switched into. Missing for sides with none. */
   switches?: Record<string, number>;
   /**
@@ -379,6 +388,25 @@ export function runBattle(scenario: Scenario, battle: number, now: () => number 
     if (!e.back && e.faction >= 0 && e.faction < hacked.length) hacked[e.faction]++;
   });
   const supplySamples = settings.factions.map(() => ({ units: 0, dry: 0, fighting: 0, fed: 0 }));
+  // Mines: what they did, and how far round them the enemy went (see SideResult.mines).
+  const layers = settings.factions.map((f) => f.doctrine === 'minefield');
+  const mineTally = settings.factions.map(() => ({ laid: 0, blasts: 0, damage: 0, kills: 0, dealt: 0, dealtHeavy: 0 }));
+  if (layers.some(Boolean)) {
+    game.ctx.mines.detours = new Map();
+    const at = (f: number) => (f >= 0 && f < mineTally.length ? mineTally[f] : null);
+    game.events.on('mineLaid', (e) => at(e.faction) && at(e.faction)!.laid++);
+    game.events.on('mineBlast', (e) => at(e.faction) && at(e.faction)!.blasts++);
+    game.events.on('damaged', (e) => {
+      const t = e.by ? at(e.by.faction) : null;
+      if (!t || !game.ctx.sides.hostile(e.by!.faction, e.faction)) return;
+      t.dealt += e.amount;
+      if (e.category === 'vehicle' || e.category === 'super') t.dealtHeavy += e.amount;
+      if (e.by!.source === 'mine') t.damage += e.amount;
+    });
+    game.events.on('unitDestroyed', (e) => {
+      if (e.killer?.source === 'mine') at(e.killer.faction) && at(e.killer.faction)!.kills++;
+    });
+  }
   const longShots = settings.factions.map(() => ({ shots: 0, spotted: 0 }));
   game.events.on('fired', (e) => {
     const def = game.world.get(e.entity, Unit)?.def;
@@ -479,6 +507,7 @@ export function runBattle(scenario: Scenario, battle: number, now: () => number 
       ...(pools ? { pool: poolResult(pools[i]) } : {}),
       ...(longShots[i].shots ? { spotting: longShots[i] } : {}),
       ...(Object.keys(switches[i]).length ? { switches: switches[i] } : {}),
+      ...(layers[i] ? { mines: { ...mineTally[i], ...enemyDetours(game, i) } } : {}),
     })),
     msPerTick: (now() - start) / Math.max(1, ticks),
     worstMs,
@@ -940,6 +969,67 @@ function switchReport(results: BattleResult[]): string[] {
   }
   if (!rows.length) return [];
   return ['', 'Shape changes (switches per battle, by the type switched into):', formatGrid(['Doctrine', 'Battles', 'Into', 'Per battle'], rows)];
+}
+
+/** The route plans of a side's enemies round known minefields, added up (see Mines.detours). */
+function enemyDetours(game: Game, side: number): { plans: number; rerouted: number; extra: number; plain: number } {
+  const out = { plans: 0, rerouted: 0, extra: 0, plain: 0 };
+  for (const [f, row] of game.ctx.mines.detours ?? []) {
+    if (!game.ctx.sides.hostile(f, side)) continue;
+    out.plans += row.plans;
+    out.rerouted += row.rerouted;
+    out.extra += row.extra;
+    out.plain += row.plain;
+  }
+  return out;
+}
+
+/**
+ * Mines for the niche report: per battle, what a minelaying doctrine's mines
+ * did (laid, set off, damage, kills, and their share of the side's damage to
+ * all enemy units and to the vehicles and supers mines can hurt), and how
+ * the enemy's vehicles went round the fields they knew of.
+ */
+function minesReport(results: BattleResult[]): string[] {
+  const rows: string[][] = [];
+  const detours: string[][] = [];
+  for (const d of ALL_DOCTRINE_IDS) {
+    const sides = results.flatMap((r) => r.sides.filter((x) => x.doctrine === d && x.mines)).map((x) => x.mines!);
+    if (!sides.length) continue;
+    const sum = (f: (m: NonNullable<SideResult['mines']>) => number) => sides.reduce((a, m) => a + f(m), 0);
+    const per = (f: (m: NonNullable<SideResult['mines']>) => number) => (sum(f) / sides.length).toFixed(0);
+    const share = (a: number, b: number) => (b > 0 ? pct(a / b) : '-');
+    rows.push([d, String(sides.length), per((m) => m.laid), per((m) => m.blasts), per((m) => m.damage), (sum((m) => m.kills) / sides.length).toFixed(1), share(sum((m) => m.damage), sum((m) => m.dealt)), share(sum((m) => m.damage), sum((m) => m.dealtHeavy))]);
+    const plans = sum((m) => m.plans);
+    const rerouted = sum((m) => m.rerouted);
+    detours.push([d, per((m) => m.plans), share(rerouted, plans), rerouted ? `${(sum((m) => m.extra) / rerouted).toFixed(1)}` : '-', share(sum((m) => m.extra), sum((m) => m.plain))]);
+  }
+  if (!rows.length) return [];
+  // Where a minelaying side's damage comes from, its mines beside its units, to see what carries it.
+  const shares: string[][] = [];
+  for (const d of ALL_DOCTRINE_IDS) {
+    const sides = results.flatMap((r) => r.sides.filter((x) => x.doctrine === d && x.mines));
+    if (!sides.length) continue;
+    const by: Record<string, number> = { mines: 0 };
+    for (const x of sides) {
+      by.mines += x.mines!.damage;
+      for (const [unit, t] of Object.entries(x.units)) if (t.built > 0) by[unit] = (by[unit] ?? 0) + t.dealt;
+    }
+    const total = Object.values(by).reduce((a, v) => a + v, 0);
+    const top = Object.entries(by).sort((a, b) => b[1] - a[1]).filter(([, v]) => v / total >= 0.02);
+    shares.push([d, top.map(([u, v]) => `${u} ${pct(v / total)}`).join(', ')]);
+  }
+  return [
+    '',
+    'Mines (per battle; shares are of the side\'s damage to all enemy units, and to the vehicles and supers mines can hurt):',
+    formatGrid(['Doctrine', 'Battles', 'Laid', 'Set off', 'Damage', 'Kills', 'Share of all dmg', 'Share of heavy dmg'], rows),
+    '',
+    'Detours (the enemy\'s vehicle routes planned knowing of its fields, per battle; how many went a longer way, by how much, and how much longer than the plain route):',
+    formatGrid(['Doctrine', 'Plans', 'Went round', 'Extra (m) each', 'Longer by'], detours),
+    '',
+    'Share of a minelaying side\'s damage (to units and buildings), its mines beside its units (2% and up):',
+    formatGrid(['Doctrine', 'Damage from'], shares),
+  ];
 }
 
 /**
@@ -1595,6 +1685,7 @@ export function formatNiche(results: BattleResult[]): string {
   if (idle.length > 0) out.push('', `Weapons doing under ${pct(IDLE_WEAPON)} of their unit's damage (may never be firing; split in the units report): ${idle.join('; ')}.`);
   out.push(...takeoverReport(results));
   out.push(...supplyReport(results));
+  out.push(...minesReport(results));
   out.push(...switchReport(results));
   out.push(...spottingReport(results));
   out.push(...lengthSplit(results));

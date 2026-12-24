@@ -108,6 +108,14 @@ export class Mines {
   private knownVersion = -1;
   /** The page's copy: mines as drawn, with whether their field has been found by an enemy. */
   shown: { x: number; z: number; faction: number; flagged: boolean }[] = [];
+  /**
+   * Route plans measured for the sims' mine report, per side that planned
+   * them (null, the usual, measures nothing): how many of its vehicles'
+   * routes were planned knowing of enemy fields, how many of those went a
+   * longer way than they would have without them, and the distance added.
+   * Measuring plans each route a second time, so it's off in real battles.
+   */
+  detours: Map<number, { plans: number; rerouted: number; extra: number; plain: number }> | null = null;
 
   constructor(
     private readonly field: Battlefield,
@@ -278,6 +286,30 @@ export class Mines {
       return plan();
     } finally {
       for (const c of touched) hazard[c] -= MINE_COST;
+    }
+  }
+
+  /** For the sims' report: a route planned round known fields, beside the one planned as if they weren't there. */
+  noteRoute(faction: number, from: { x: number; z: number }, minded: { x: number; z: number }[] | null, plain: { x: number; z: number }[] | null): void {
+    if (!this.detours || !minded || !plain) return;
+    const length = (path: { x: number; z: number }[]) => {
+      let d = 0;
+      let at = from;
+      for (const p of path) {
+        d += D.hypot(p.x - at.x, p.z - at.z);
+        at = p;
+      }
+      return d;
+    };
+    const a = length(minded);
+    const b = length(plain);
+    let row = this.detours.get(faction);
+    if (!row) this.detours.set(faction, (row = { plans: 0, rerouted: 0, extra: 0, plain: 0 }));
+    row.plans++;
+    if (a > b + 1) {
+      row.rerouted++;
+      row.extra += a - b;
+      row.plain += b;
     }
   }
 

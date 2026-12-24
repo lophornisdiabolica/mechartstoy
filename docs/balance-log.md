@@ -16,6 +16,10 @@ history, not a baseline.
 
 ---
 
+### 2026-12-24 · What Minefield's mines do (branch `-bcaoj4-minefield`) · cloud · 37 battles
+
+At `b5228a4` plus the new mine report, `--latin --involving minefield --only 1v1 --maps medium --niche --name c4-mines-try`, 37 battles: Minefield 47% ±16. Per battle it laid 66 mines and 28 went off, doing 2,040 damage and 7 kills: **3% of its damage to enemy units, 7% of its damage to vehicles and supers**. Only 9% of the enemy's vehicle routes planned knowing of a field went round it, 8 m longer each. Where its damage came from: flail tanks 39%, the Sower 29%, AT troopers 10%, troopers 6%, AT guns 4%, flak 4%, **mines 4%**, mine-laying tracks 3%. Jbt's read from playtesting (mines don't do much; the flail tank carries it) holds.
+
 ### 2026-12-22 · Minefield first PC passes (branch `-bcaoj4-minefield`) · PC + cloud · 555 + 74 battles
 
 Cloud probes (`--latin --involving minefield --only 1v1 --maps medium --niche`, 37 each): 6% at `0e02306` (more mine-laying tracks built than flail tanks, sappers useless), then 43% ±16 at `75bbfbf` (tracks weight 0.5, Mine Works builds tracks + flails every 40 s, sapper teams 1 sapper + 3 riflemen, mines 100 damage).
