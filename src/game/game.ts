@@ -18,6 +18,8 @@ import { Prop, scatterProps } from '../world/props';
 import { layoutBase, layoutTown } from '../world/settlements';
 import { baseTierOf } from './baseTiers';
 import { sideMods } from './techs';
+import { SideMods } from './overrides';
+import { onTheBeat } from './horologe';
 import { GameEvents, Outcome, SimContext } from './context';
 import { Lanes } from './lanes';
 import { defenceSystem, Sides } from './sides';
@@ -204,6 +206,10 @@ export class Game {
     };
 
     this.ctx.mods = sideMods(this.ctx.units, settings.factions);
+    // A Horologe side's every gun keeps its beat, whichever doctrine the unit is from (see horologe.ts).
+    this.ctx.mods = this.ctx.mods.map((mods, f) =>
+      settings.factions[f]?.doctrine === 'horologe' ? new SideMods(onTheBeat(mods?.units ?? this.ctx.units), { ...(mods?.overrides ?? {}), units: undefined }) : mods,
+    );
     // Rally points keep out of reach of the enemy's boats (see Lanes.rally), with the Shore guard setting.
     if (settings.armies.shoreGuard) this.ctx.lanes.navyReach = (side) => navyReach(this.ctx, side);
     this.ctx.lanes.crests = settings.armies.highGround;

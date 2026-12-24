@@ -273,7 +273,7 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   clockTrooper: 'A clockwork soldier with a key in its back. It holds its rifle until the beat, then fires a quick three-round burst with the rest of the army.',
   clockWalker: 'A walker with a clock face for a chest, its hands stepping round on the beat, and a cannon either side. Horologe\'s main fighting vehicle: on the beat both cannons fire together.',
   clockMortar: 'A short four-legged walker with a squat mortar on its back. It lobs a heavy shell every other beat, from behind the line.',
-  orrery: 'Horologe\'s super unit: a great walking orrery, planets on rings round a glowing sun. On the beat every planet fires at once, a ring of shells all round it, and every other beat the sun fires its long gun.',
+  orrery: 'Horologe\'s super unit: a great walking orrery, planets on rings round an enamel sun ringed with lights. On the beat every planet fires at once, a ring of shells all round it, and every other beat the sun fires its long gun.',
   loudspeakerTruck: 'A truck with a subwoofer cabinet turning on its bed and a light machine gun on the cab. It fights at the long reach of its note: everything the note catches is rattled, shivering, its shots going wide (soldiers worst of all), and squads go to ground and fire slower for a few seconds.',
   sonicCannon: 'A tank with a great horn for a gun. Each pulse hurts and throws vehicles back, small ones further than big ones; off a bridge or a shore, into the water to drown.',
   shatterbird: 'Howl\'s super unit: a delta-winged plane that runs low along the front and drops a line of sonic booms, shoving vehicles out of the way and flattening infantry. Only anti-air can answer it.',

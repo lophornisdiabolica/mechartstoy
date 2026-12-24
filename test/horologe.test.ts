@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Ai, Armed } from '../src/game/components';
 import { Game } from '../src/game/game';
-import { BEAT, beatOf, onBeat, RIPPLE, rippleOf, WINDOW } from '../src/game/horologe';
+import { BEAT, beatOf, beatWeapon, MOST_SHOTS, onTheBeat, RIPPLE, WINDOW } from '../src/game/horologe';
+import { Unit } from '../src/game/components';
 import { defaultSettings } from '../src/game/settings';
 import { spawnUnit } from '../src/game/spawn';
 import { UNIT_DEFS, type UnitDef, type WeaponDef } from '../src/game/units';
@@ -36,6 +37,48 @@ describe('Horologe: one army, one beat', () => {
     }
   });
 
+  it('every gun put on the beat keeps its damage per second, in whole beats and short bursts', () => {
+    const dps = (w: WeaponDef) => (w.damage * Math.max(1, w.burst)) / w.cooldown;
+    const all = onTheBeat(UNIT_DEFS);
+    let changed = 0;
+    for (const id of Object.keys(UNIT_DEFS) as (keyof typeof UNIT_DEFS)[]) {
+      const was0 = UNIT_DEFS[id] as UnitDef;
+      const pairs: [WeaponDef, WeaponDef][] = [[was0.weapon, all[id].weapon], ...(was0.mounts ?? []).map((m, k): [WeaponDef, WeaponDef] => [m.weapon, all[id].mounts![k].weapon])];
+      for (const [was, now] of pairs) {
+        if (was === now) continue;
+        changed++;
+        expect(now.beat, now.name).toBe(true);
+        expect(Math.abs(now.cooldown / BEAT - Math.round(now.cooldown / BEAT)), now.name).toBeLessThan(1e-9);
+        expect(dps(now) / dps(was), now.name).toBeCloseTo(1, 6);
+        expect(now.burst, now.name).toBeLessThanOrEqual(Math.max(MOST_SHOTS, was.burst));
+        expect((now.burst - 1) * now.burstGap, now.name).toBeLessThanOrEqual(Math.max(1.0001, (was.burst - 1) * was.burstGap));
+      }
+    }
+    expect(changed).toBeGreaterThan(100);
+    // A fast gun fires a burst on the beat; beams and blows keep their own time.
+    const mg = beatWeapon({ ...UNIT_DEFS.mgTruck.weapon, cooldown: 0.4, burst: 1, burstGap: 0 });
+    expect(mg.burst).toBe(MOST_SHOTS);
+    expect(beatWeapon(UNIT_DEFS.gorilla.weapon)).toBe(UNIT_DEFS.gorilla.weapon);
+  });
+
+  it('a Horologe side’s flak tank fires on its beat too, and another side’s does not', () => {
+    const game = emptyGame();
+    const base = game.field.baseSites[0];
+    const flak = game.ctx.units.flakTank;
+    const ours = spawnUnit(game.world, game.ctx, flak, 0, base.x + 4, base.z);
+    const theirs = spawnUnit(game.world, game.ctx, flak, 1, base.x + 12, base.z);
+    for (const e of [ours, theirs]) game.world.remove(e, Ai);
+    expect(game.world.req(ours, Unit).def.weapon.beat).toBe(true);
+    expect(game.world.req(theirs, Unit).def.weapon.beat).toBeFalsy();
+    const shots: number[] = [];
+    game.ctx.events.on('fired', (f) => {
+      if (f.entity === ours) shots.push(beatOf(game.world.time, 0).since);
+    });
+    for (let i = 0; i < (BEAT * 4) / DT; i++) game.step(DT);
+    expect(shots.length).toBeGreaterThan(3);
+    for (const since of shots) expect(since).toBeLessThanOrEqual(WINDOW + 1.1);
+  });
+
   it('a side’s guns only fire on its beat, all of them within the ripple, then wait', () => {
     const game = emptyGame();
     const base = game.field.baseSites[0];
@@ -65,15 +108,6 @@ describe('Horologe: one army, one beat', () => {
     for (const times of late) expect(Math.max(...times) - Math.min(...times)).toBeLessThan(RIPPLE + 0.3);
     // One volley a beat for the side, not one a gun.
     expect(volleys).toBe(byBeat.size);
-  });
-
-  it('with the volleys-together setting, the farthest gun fires right on the beat too', () => {
-    // A side's beat starts at a whole number of beats after its offset; just after one, a gun at full reach waits for the ripple, unless there is none.
-    let t = 0;
-    while (beatOf(t, 0).since > 0.05) t += 0.01;
-    expect(onBeat(t, 0, 1, undefined, rippleOf(false))).toBe(false);
-    expect(onBeat(t, 0, 1, undefined, rippleOf(true))).toBe(true);
-    expect(onBeat(t + RIPPLE, 0, 1, undefined, rippleOf(false))).toBe(true);
   });
 
   it('a gun loaded off the beat holds its fire until the beat', () => {

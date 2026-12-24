@@ -5730,8 +5730,8 @@ registerModel('clockMortar', (faction) => {
   return setRig(root, { turret, ...walker(legs, body, 0.6, 0.45), ...mounted('clockMortar', root, turret, [tube]), beat: tick });
 });
 
-// Horologe's super: a great four-legged walker carrying an orrery. A drum on its back holds a column up to a glowing
-// sun; round it three rings, each on its own tilt, carry a planet (a gun) and step round a notch on every beat.
+// Horologe's super: a great four-legged walker carrying an orrery. A drum on its back holds a column up to an enamel
+// sun studded with small lights; round it three rings, each on its own tilt, carry a planet (a gun) and step round a notch on every beat.
 registerModel('orrery', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
@@ -5742,9 +5742,19 @@ registerModel('orrery', (faction) => {
   body.add(cylinder(1.4, 1.4, 0.12, 16, secondary, 0, -0.22, 0)); // its enamel skirt
   const tick = clockFace(body, 1.25, 0.05, 0, 0.22, secondary); // a clock on its front
   body.add(cylinder(0.18, 0.24, 1.0, 8, METAL, 0, 0.75, 0)); // the column
-  const sun = ball(0.42, 0xffd27a, true);
+  // The sun: an enamel globe, its light in a ring of small glowing studs round the middle.
+  const sun = ball(0.38, secondary);
   sun.position.y = 1.4;
   body.add(sun);
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    const ray = ball(0.07, 0xffd27a, true);
+    ray.position.set(Math.cos(a) * 0.36, 0, Math.sin(a) * 0.36);
+    sun.add(ray);
+  }
+  const crown = ball(0.09, 0xffd27a, true); // and one on top, under the sun gun
+  crown.position.y = 0.35;
+  sun.add(crown);
   // The rings: each a pivot on the column, tilted, turning round it.
   const rings: THREE.Group[] = [];
   for (const [r, tilt, planet] of [[0.85, 0.18, 0.13], [1.25, -0.3, 0.17], [1.65, 0.1, 0.2]] as const) {

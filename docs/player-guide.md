@@ -646,15 +646,17 @@ A map style re-roll gives most maps a trait or two (the link key is
     walkers** (from the factory and its **Clock Tower**) and **mortar
     walkers** hold their fire once they're loaded and have a target, and
     on the beat they all fire together, one heavy volley that ripples down
-    the line over half a second, nearest guns first (or all in one instant, with
-    the Horologe volleys setting); a gun that wasn't
+    the line over half a second, nearest guns first; a gun that wasn't
     ready can still join for a moment after the beat, then waits for the
     next one. Mortar walkers fire every other beat. Clock faces on the
     walkers and the tower sweep round once a beat and stand at twelve when
-    the guns go off, and each volley ticks once. AT troopers, flak tanks
-    and scout copters fire as usual; it has no battle tanks. Super unit:
+    the guns go off, and each volley ticks once. Its AT troopers, flak tanks
+    and scout copters (and in a campaign anything it takes from other
+    doctrines) keep the beat too: a gun that would fire faster fires a
+    longer burst on the beat, one that would fire slower hits a little
+    harder, so each does the same damage over time. It has no battle tanks. Super unit:
     the Grand Orrery, a four-legged walker carrying planets on rings round
-    a glowing sun: on the beat every planet fires, a ring of shells landing
+    an enamel sun ringed with small lights: on the beat every planet fires, a ring of shells landing
     all round it, and every other beat the sun fires its long gun.
   - *Minefield:* mines (`game/minefield.ts`), in Ochre Corps colours.
     Its **mine-laying tracks** follow the army and drop mines behind them
@@ -974,9 +976,6 @@ A map style re-roll gives most maps a trait or two (the link key is
   held past the first, or stay fixed. An option (off by default) only lets
   a side build them while it holds an outpost; it's off because the first
   side to attack tends to take the outposts and with them every Titan.
-- **Horologe volleys:** all at once, no ripple (off by default): Horologe's
-  guns fire in the same instant on the beat instead of rippling down the
-  line over half a second. URL key `volley=1`.
 - **Outposts:** small capturable forts in no-man's land (see Outposts in [systems/battle-ai.md](systems/battle-ai.md)). Pick
   how many (Auto is one per side), how strong their bonuses are, and how many
   squads hold them between attacks (off by default).

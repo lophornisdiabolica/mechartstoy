@@ -21,7 +21,7 @@ import { domeOver } from '../shields';
 import { hazeSpread } from '../smoke';
 import { presenting } from '../alternate';
 import { discharge } from '../tempest';
-import { beatCooldown, onBeat, rippleOf, struck } from '../horologe';
+import { beatCooldown, onBeat, struck } from '../horologe';
 
 /** How high above its mark an orbital strike starts. */
 const ORBIT_HEIGHT = 70;
@@ -424,7 +424,7 @@ function operate(world: World, ctx: SimContext, e: Entity, armed: Armed, dt: num
     }
     // Horologe's guns hold for their side's beat, then fire together (see horologe.ts).
     const beat = armed.weapon.beat ? world.req(e, Faction).id : null;
-    if (beat !== null && !onBeat(world.time, beat, d / Math.max(1, armed.weapon.range), armed.beatOn, rippleOf(ctx.settings.armies.volleyTogether))) return;
+    if (beat !== null && !onBeat(world.time, beat, d / Math.max(1, armed.weapon.range), armed.beatOn)) return;
     // A magnet crane throws wrecks, and with none in reach it can't (see lodestar.ts).
     // The bigger the heap round it, the heavier what it throws.
     let heft = 1;
