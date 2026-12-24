@@ -650,10 +650,13 @@ A map style re-roll gives most maps a trait or two (the link key is
     ready can still join for a moment after the beat, then waits for the
     next one. Mortar walkers fire every other beat. Clock faces on the
     walkers and the tower sweep round once a beat and stand at twelve when
-    the guns go off, and each volley ticks once. AT troopers, flak tanks
-    and scout copters fire as usual; it has no battle tanks. Super unit:
+    the guns go off, and each volley ticks once. Its AT troopers, flak tanks
+    and scout copters (and in a campaign anything it takes from other
+    doctrines) keep the beat too: a gun that would fire faster fires a
+    longer burst on the beat, one that would fire slower hits a little
+    harder, so each does the same damage over time. It has no battle tanks. Super unit:
     the Grand Orrery, a four-legged walker carrying planets on rings round
-    a glowing sun: on the beat every planet fires, a ring of shells landing
+    an enamel sun ringed with small lights: on the beat every planet fires, a ring of shells landing
     all round it, and every other beat the sun fires its long gun.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in

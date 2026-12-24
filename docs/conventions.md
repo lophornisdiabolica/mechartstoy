@@ -115,7 +115,11 @@ replays, the page's view of the worker's battle, and who fights whom.
   Its `cooldown` is a whole number of beats (`test/horologe.test.ts`
   holds it to that), so its damage per second and a side's strength read
   it as usual. A model that keeps the beat gives its rig a `beat(since)`
-  (`render/models.ts`).
+  (`render/models.ts`). On a Horologe side every other gun is put on the
+  beat as well (`onTheBeat`, applied to the side's `ctx.mods` in
+  `game.ts`): cooldown rounded to whole beats, burst (up to 8 shots) and
+  then damage changed so damage per second stays the same. Beams, flame,
+  melee, launched missiles and called-in strikes keep their own time.
 - **Shots for your own side** (`WeaponDef.heals`, `game/serum.ts`):
   targeting picks the ally in range with the most health missing
   (`patient`), and the projectile system mends it where the shot lands
