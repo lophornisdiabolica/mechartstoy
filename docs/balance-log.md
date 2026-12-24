@@ -16,6 +16,15 @@ history, not a baseline.
 
 ---
 
+### 2026-12-24 · Minefield mines that kill, Horologe all guns on the beat · cloud · 4 × 37 battles
+
+Medium 1v1 latin, `--niche`, same seeds as the probes before:
+
+- Horologe, every gun on the beat with damage per second kept (`f4a6b5d`): **28% ±15** (was 43% on these seeds). Holding for the beat costs real damage. With guns put on the beat doing a fifth more (`BEAT_BONUS` 1.2, `49809ef`): **44% ±16**, strength 0.99x.
+- Minefield, tracks throw mines 9 m out toward the enemy, sappers 3 m, mines 160, flail weight 1.8 (`8f91cda`): **19% ±13**; mines 7% of its damage, 15.6 kills a battle.
+- Then fields broken up smaller (`FIELD_GAP` 3.5), cap area/140, mines 200, flail weight 2.2 (`52067d1`): **41% ±16**, 0 undecided. Per battle 142 laid, 64 set off, 8,300 damage, 31 kills: **11% of its damage, 22% of its damage to vehicles and supers**. Enemy routes knowing of a field went round it 12% of the time, 10 m longer each. Damage from: flail tanks 30%, Sower 29%, mines 11%, AT troopers 10%.
+- A PC five-ground pass is owed for both.
+
 ### 2026-12-24 · What Minefield's mines do (branch `-bcaoj4-minefield`) · cloud · 37 battles
 
 At `b5228a4` plus the new mine report, `--latin --involving minefield --only 1v1 --maps medium --niche --name c4-mines-try`, 37 battles: Minefield 47% ±16. Per battle it laid 66 mines and 28 went off, doing 2,040 damage and 7 kills: **3% of its damage to enemy units, 7% of its damage to vehicles and supers**. Only 9% of the enemy's vehicle routes planned knowing of a field went round it, 8 m longer each. Where its damage came from: flail tanks 39%, the Sower 29%, AT troopers 10%, troopers 6%, AT guns 4%, flak 4%, **mines 4%**, mine-laying tracks 3%. Jbt's read from playtesting (mines don't do much; the flail tank carries it) holds.
