@@ -14,7 +14,7 @@ import { MoveClass } from '../world/moveClasses';
 import { factionColors } from '../render/models';
 import { CameraMode, ShadowQuality, Stage } from '../render/stage';
 import { el, hex, segmented, textHex } from './dom';
-import { saveViewPrefs } from './viewPrefs';
+import { loadViewPrefs, saveViewPrefs } from './viewPrefs';
 import { dial } from './readinessDial';
 import { Readiness, readinessOf } from '../game/readiness';
 import { GodPanel } from './godPanel';
@@ -618,7 +618,7 @@ export class Controls {
   }
 
   private saveView(): void {
-    saveViewPrefs({ shadows: this.stage.shadows, resolution: this.stage.renderScale, follow: this.stage.followFights, camera: this.stage.cameraMode, plans: this.stage.showPlans, fronts: this.stage.showFronts, ticker: this.match.ticker, voices: this.match.voices, smoothTurn: this.stage.rig.smoothTurn, god: this.match.godOpen });
+    saveViewPrefs({ ...loadViewPrefs(), shadows: this.stage.shadows, resolution: this.stage.renderScale, follow: this.stage.followFights, camera: this.stage.cameraMode, plans: this.stage.showPlans, fronts: this.stage.showFronts, ticker: this.match.ticker, voices: this.match.voices, smoothTurn: this.stage.rig.smoothTurn, god: this.match.godOpen });
   }
 
   private setSpeed(v: number): void {

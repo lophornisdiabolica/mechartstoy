@@ -54,13 +54,22 @@ export const SPRITE_GAIN = { value: new THREE.Vector3(1, 1, 1) };
  * darkens just as the ground under them does, the whole sprite evenly, and
  * fog (when there is some) fades them like everything else. Costs one
  * shadow-map lookup per sprite pixel, as the ground pays per ground pixel.
+ * A trooper facing left on screen is drawn mirrored, so it points its gun
+ * (or sword) the way it faces from wherever the camera looks.
  */
 function spriteShader(shader: THREE.WebGLProgramParametersWithUniforms): void {
   shader.uniforms.spriteGain = SPRITE_GAIN;
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', '#include <common>\nattribute vec2 uvOffset;')
     // The frame this trooper is on: an offset into the sheet.
-    .replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv += uvOffset;')
+    .replace(
+      '#include <uv_vertex>',
+      /* glsl */ `#include <uv_vertex>
+      // Sheets are painted facing right. The instance's x axis is the way the trooper faces (its heading,
+      // turned to the target while it shoots): when that points left on screen, draw the frame mirrored.
+      if ( ( modelViewMatrix * vec4( instanceMatrix[ 0 ].xyz, 0.0 ) ).x < 0.0 ) vMapUv = ( mapTransform * vec3( 1.0 - uv.x, uv.y, 1.0 ) ).xy;
+      vMapUv += uvOffset;`,
+    )
     // Lit as flat ground: the normal points straight up.
     .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3( 0.0, 1.0, 0.0 );')
     .replace(

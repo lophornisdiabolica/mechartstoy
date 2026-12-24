@@ -1,3 +1,4 @@
+import { LEGION_COLOURS, LegionColours } from '../render/models/units';
 import { CameraMode, ShadowQuality } from '../render/stage';
 
 /**
@@ -25,6 +26,8 @@ export interface ViewPrefs {
   smoothTurn: boolean;
   /** The god powers tab is open (see GodPanel). */
   god: boolean;
+  /** How Antiquity's legionaries are coloured (see LegionColours). */
+  legion: LegionColours;
 }
 
 const KEY = 'mbt.view';
@@ -34,7 +37,7 @@ const CAMERAS: CameraMode[] = ['free', 'follow', 'director', 'unit'];
 export const RESOLUTIONS = [1, 0.75, 0.5];
 
 export function loadViewPrefs(): ViewPrefs {
-  const prefs: ViewPrefs = { shadows: 'high', resolution: 1, follow: false, plans: false, fronts: false, ticker: true, voices: [], smoothTurn: false, god: false };
+  const prefs: ViewPrefs = { shadows: 'high', resolution: 1, follow: false, plans: false, fronts: false, ticker: true, voices: [], smoothTurn: false, god: false, legion: 'classic' };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<ViewPrefs>;
     if (SHADOWS.includes(saved.shadows as ShadowQuality)) prefs.shadows = saved.shadows!;
@@ -47,6 +50,7 @@ export function loadViewPrefs(): ViewPrefs {
     if (saved.voices === 'all' || (Array.isArray(saved.voices) && saved.voices.every((n) => typeof n === 'string'))) prefs.voices = saved.voices;
     if (typeof saved.smoothTurn === 'boolean') prefs.smoothTurn = saved.smoothTurn;
     if (typeof saved.god === 'boolean') prefs.god = saved.god;
+    if (LEGION_COLOURS.includes(saved.legion as LegionColours)) prefs.legion = saved.legion!;
   } catch {
     // Storage blocked or garbled: use the defaults.
   }
