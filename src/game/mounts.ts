@@ -290,8 +290,6 @@ export const MOUNTS: Record<string, Mount> = {
   'ark#guns': { turret: [-1.8, 3.8, 0], muzzles: pair(0.47, 0.14, 0.08) },
   'bld:crawlerCamp': { turret: [1.45, 1.85, 0], pivot: [0.1, 0.18, 0], muzzles: pair(0.6, 0, 0.12), elev: [-0.4, 1.0] },
   // Antiquity.
-  legionary: { turret: [0, 0, 0], muzzles: [[0.35, 0.54, -0.17]], hull: true },
-  crossbowman: { turret: [0, 0, 0], muzzles: [[0.34, 0.64, -0.08]], hull: true },
   ballista: { turret: [0.1, 0.55, 0], pivot: [0, 0.3, 0], muzzles: [[0.65, 0, 0]], elev: [-0.3, 0.6] },
   trebuchet: { turret: [0, 0.5, 0], pivot: [0, 2.0, 0], muzzles: [[1.7, 0, 0]], elev: [-0.4, 1.2], rest: -0.3 },
   chariot: { turret: [-0.3, 0.8, 0], pivot: [0.05, 0.25, 0], muzzles: [[0.165, 0, 0.17]], elev: [-0.4, 0.8] },
