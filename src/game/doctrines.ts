@@ -937,7 +937,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
       barracksBlock: { table: [rifleSquad(4, 1), sapperTeam(1)] },
       factory: {
         table: [
-          { unit: 'flailTank', weight: 1.8, count: 1 },
+          { unit: 'flailTank', weight: 2.2, count: 1 },
           { unit: 'mineLayer', weight: 1, count: 1 },
           { unit: 'flakTank', weight: 0.8, count: 1 },
           { unit: 'scout', weight: 0.6, count: 1 },
@@ -947,7 +947,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
       mechbay: { table: [{ unit: 'sower', weight: 1, count: 1 }] },
     },
     signature: 'mineWorks',
-    waves: [rifleSquad(4, 3), sapperTeam(1.5), { unit: 'flailTank', weight: 1.8, count: 1 }, { unit: 'mineLayer', weight: 1, count: 1 }],
+    waves: [rifleSquad(4, 3), sapperTeam(1.5), { unit: 'flailTank', weight: 2.2, count: 1 }, { unit: 'mineLayer', weight: 1, count: 1 }],
   },
 
 

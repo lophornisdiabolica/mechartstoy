@@ -44,11 +44,11 @@ import type { NavGrid } from '../world/navGrid';
 /** How near an enemy has to be for a layer to lay: the front. */
 const FRONT = 30;
 /** How far apart two mines a layer puts down can be and still be one field. */
-const FIELD_GAP = 7;
+const FIELD_GAP = 3.5;
 /** How close to a mine a vehicle's edge has to come to set it off. */
 const TRIGGER = 0.25;
 /** A mine's blast: what it does to the vehicle on it, and to other enemy vehicles within BLAST of it (a share of that). */
-const MINE_DAMAGE = 160;
+const MINE_DAMAGE = 200;
 const MINE_PIERCE = 0.6;
 const BLAST = 1.6;
 const BESIDE = 0.4;
@@ -67,7 +67,7 @@ const COST_REACH = 2.8;
 /** Size of the buckets mines are kept in, for finding the ones near a point. */
 const BUCKET = 4;
 /** Mines a side may have out at once, per square unit of map. */
-const MINES_PER_AREA = 1 / 280;
+const MINES_PER_AREA = 1 / 140;
 
 export interface Mine {
   x: number;
