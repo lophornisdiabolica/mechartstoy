@@ -160,6 +160,8 @@ export interface WeaponDef {
    * cooldown is a whole number of beats.
    */
   beat?: boolean;
+  /** A weapon put on a Horologe side's beat: the weapon as it was, for when the unit leaves that side (see horologe.ts keepTime). */
+  offBeat?: WeaponDef;
   /**
    * The bearing off the unit's nose this fixed weapon points along, radians
    * counterclockwise (0 ahead, PI behind): with UnitDef.alternates the unit

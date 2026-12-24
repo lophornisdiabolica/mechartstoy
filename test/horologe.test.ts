@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Ai, Armed } from '../src/game/components';
+import { Ai, Armed, Faction } from '../src/game/components';
 import { Game } from '../src/game/game';
 import { BEAT, BEAT_BONUS, beatOf, beatWeapon, MOST_SHOTS, onTheBeat, RIPPLE, WINDOW } from '../src/game/horologe';
 import { Unit } from '../src/game/components';
@@ -77,6 +77,27 @@ describe('Horologe: one army, one beat', () => {
     for (let i = 0; i < (BEAT * 4) / DT; i++) game.step(DT);
     expect(shots.length).toBeGreaterThan(3);
     for (const since of shots) expect(since).toBeLessThanOrEqual(WINDOW + 1.1);
+  });
+
+  it('a unit that changes hands to or from a Horologe side keeps that side’s time', () => {
+    const game = emptyGame();
+    const base = game.field.baseSites[0];
+    // An arc tank and a flame walker from other doctrines, as if boarded or hacked across.
+    const tank = spawnUnit(game.world, game.ctx, game.ctx.units.arcTank, 1, base.x + 6, base.z);
+    const walker = spawnUnit(game.world, game.ctx, game.ctx.units.cinderWalker, 1, base.x + 6, base.z + 4);
+    for (const e of [tank, walker]) game.world.remove(e, Ai);
+    game.step(DT);
+    expect(game.world.req(tank, Armed).weapon.beat).toBeFalsy();
+    for (const e of [tank, walker]) game.world.req(e, Faction).id = 0;
+    game.step(DT);
+    for (const e of [tank, walker]) {
+      const w = game.world.req(e, Armed).weapon;
+      expect(w.beat, w.name).toBe(true);
+      expect(Math.abs(w.cooldown / BEAT - Math.round(w.cooldown / BEAT))).toBeLessThan(1e-9);
+    }
+    game.world.req(tank, Faction).id = 1;
+    game.step(DT);
+    expect(game.world.req(tank, Armed).weapon).toBe(game.ctx.units.arcTank.weapon);
   });
 
   it('a side’s guns only fire on its beat, all of them within the ripple, then wait', () => {

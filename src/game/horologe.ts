@@ -32,8 +32,12 @@ import type { UnitDef, UnitId, WeaponDef } from './units';
  * damage per second stays as it was: a fast gun fires a longer burst on the
  * beat (up to `MOST_SHOTS` shots, the rest as heavier rounds), a slow one
  * hits a little harder or softer, and each does `BEAT_BONUS` more on top
- * for the time it spends holding. Beams, flame, melee and launched missiles
- * keep their own time.
+ * for the time it spends holding. A side's units are converted when the
+ * battle starts (its `ctx.mods`, so its strength reads them), and the
+ * weapons system checks each gun against the side holding it every tick
+ * (`keepTime`), for units that change hands or are made mid-battle. Beams, flame, melee and launched missiles
+ * keep their own time:
+ * Lumen's held beams, melee, launched missiles and called-in strikes.
  */
 
 /** Seconds from one volley to the next. */
@@ -113,9 +117,9 @@ export const MOST_SHOTS = 8;
 /** The longest a converted burst may take to fire, so a volley still reads as one moment. */
 const BURST_SPAN = 1.0;
 
-/** Whether a weapon can be put on the beat: not a beam, a flame, a blow, a launched missile or a strike called in. */
+/** Whether a weapon can be put on the beat: not a beam held on its target, a blow, a launched missile or a strike called in. */
 function keepsTime(w: WeaponDef): boolean {
-  return !w.beat && w.damage > 0 && !w.melee && !w.ramps && !w.launches && !w.orbital && w.cooldown > 0 && w.projectile !== 'beam' && w.projectile !== 'flame' && w.projectile !== 'ray';
+  return !w.beat && w.damage > 0 && !w.melee && !w.ramps && !w.launches && !w.orbital && w.cooldown > 0;
 }
 
 /** A weapon put on its side's beat: cooldown in whole beats, with the burst (then damage) changed so its damage per second stays the same. */
@@ -129,7 +133,33 @@ export function beatWeapon(w: WeaponDef): WeaponDef {
   const more = factor >= 1.5 ? Math.max(1, Math.min(Math.round(factor), Math.floor(MOST_SHOTS / burst))) : 1;
   const shots = burst * more;
   const gap = shots > 1 ? Math.min(w.burstGap > 0 ? w.burstGap : 0.12, BURST_SPAN / (shots - 1)) : w.burstGap;
-  return { ...w, beat: true, cooldown: beats * BEAT, burst: shots, burstGap: gap, damage: (w.damage * factor * BEAT_BONUS) / more, heavy };
+  return { ...w, beat: true, offBeat: w, cooldown: beats * BEAT, burst: shots, burstGap: gap, damage: (w.damage * factor * BEAT_BONUS) / more, heavy };
+}
+
+/** Each weapon's version on the beat, made once (see keepTime). */
+const onBeatCache = new WeakMap<WeaponDef, WeaponDef>();
+
+/** Whether a side plays Horologe, so every gun it holds keeps its beat. */
+export function beatSide(ctx: SimContext, faction: number): boolean {
+  return faction >= 0 && ctx.settings.factions[faction]?.doctrine === 'horologe';
+}
+
+/**
+ * The weapon a gun should have now, for the side holding it: put on the
+ * beat if that side plays Horologe, back to its own time if it was put on
+ * the beat and the side doesn't. The weapons system asks every tick, which
+ * catches what the battle's start didn't: a unit Corsair boards or Cipher
+ * hacks across to a Horologe side (and back), a welded Patchwork kit, a
+ * grown Leviathan gun. Returns the same weapon when nothing changes.
+ */
+export function keepTime(w: WeaponDef, beats: boolean): WeaponDef {
+  if (beats) {
+    if (w.beat || !keepsTime(w)) return w;
+    let b = onBeatCache.get(w);
+    if (!b) onBeatCache.set(w, (b = beatWeapon(w)));
+    return b;
+  }
+  return w.offBeat ?? w;
 }
 
 /** A unit with every weapon it can put on the beat put there (see beatWeapon). */
