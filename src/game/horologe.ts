@@ -31,7 +31,8 @@ import type { UnitDef, UnitId, WeaponDef } from './units';
  * and what it loses or gains in fire rate is made up in the volley, so its
  * damage per second stays as it was: a fast gun fires a longer burst on the
  * beat (up to `MOST_SHOTS` shots, the rest as heavier rounds), a slow one
- * hits a little harder or softer. Beams, flame, melee and launched missiles
+ * hits a little harder or softer, and each does `BEAT_BONUS` more on top
+ * for the time it spends holding. Beams, flame, melee and launched missiles
  * keep their own time.
  */
 
@@ -99,6 +100,14 @@ export function struck(ctx: SimContext, world: World, e: Entity, faction: number
   return index;
 }
 
+/**
+ * How much more damage a gun put on the beat does over time than it did: it
+ * spends part of each fight loaded and holding for the beat, and a target
+ * that slips out of reach before it comes costs it the shot, so the same
+ * damage per second on paper is less in a fight (a cloud probe had Horologe
+ * fall from 43% to 28% with none).
+ */
+export const BEAT_BONUS = 1.2;
 /** The longest burst a gun is given to make up for firing only on the beat; past it, each round hits harder. */
 export const MOST_SHOTS = 8;
 /** The longest a converted burst may take to fire, so a volley still reads as one moment. */
@@ -120,7 +129,7 @@ export function beatWeapon(w: WeaponDef): WeaponDef {
   const more = factor >= 1.5 ? Math.max(1, Math.min(Math.round(factor), Math.floor(MOST_SHOTS / burst))) : 1;
   const shots = burst * more;
   const gap = shots > 1 ? Math.min(w.burstGap > 0 ? w.burstGap : 0.12, BURST_SPAN / (shots - 1)) : w.burstGap;
-  return { ...w, beat: true, cooldown: beats * BEAT, burst: shots, burstGap: gap, damage: (w.damage * factor) / more, heavy };
+  return { ...w, beat: true, cooldown: beats * BEAT, burst: shots, burstGap: gap, damage: (w.damage * factor * BEAT_BONUS) / more, heavy };
 }
 
 /** A unit with every weapon it can put on the beat put there (see beatWeapon). */
