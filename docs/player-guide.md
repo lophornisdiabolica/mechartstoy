@@ -654,7 +654,8 @@ A map style re-roll gives most maps a trait or two (the link key is
     and scout copters (and in a campaign anything it takes from other
     doctrines) keep the beat too: a gun that would fire faster fires a
     longer burst on the beat, one that would fire slower hits a little
-    harder, so each does the same damage over time. It has no battle tanks. Super unit:
+    harder, so each does about the same damage over time (a little more,
+    to make up for the time it spends holding). It has no battle tanks. Super unit:
     the Grand Orrery, a four-legged walker carrying planets on rings round
     an enamel sun ringed with small lights: on the beat every planet fires, a ring of shells landing
     all round it, and every other beat the sun fires its long gun.

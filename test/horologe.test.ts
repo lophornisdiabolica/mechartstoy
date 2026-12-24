@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Ai, Armed } from '../src/game/components';
 import { Game } from '../src/game/game';
-import { BEAT, beatOf, beatWeapon, MOST_SHOTS, onTheBeat, RIPPLE, WINDOW } from '../src/game/horologe';
+import { BEAT, BEAT_BONUS, beatOf, beatWeapon, MOST_SHOTS, onTheBeat, RIPPLE, WINDOW } from '../src/game/horologe';
 import { Unit } from '../src/game/components';
 import { defaultSettings } from '../src/game/settings';
 import { spawnUnit } from '../src/game/spawn';
@@ -37,7 +37,7 @@ describe('Horologe: one army, one beat', () => {
     }
   });
 
-  it('every gun put on the beat keeps its damage per second, in whole beats and short bursts', () => {
+  it('every gun put on the beat keeps its damage per second (with the bonus for holding), in whole beats and short bursts', () => {
     const dps = (w: WeaponDef) => (w.damage * Math.max(1, w.burst)) / w.cooldown;
     const all = onTheBeat(UNIT_DEFS);
     let changed = 0;
@@ -49,7 +49,7 @@ describe('Horologe: one army, one beat', () => {
         changed++;
         expect(now.beat, now.name).toBe(true);
         expect(Math.abs(now.cooldown / BEAT - Math.round(now.cooldown / BEAT)), now.name).toBeLessThan(1e-9);
-        expect(dps(now) / dps(was), now.name).toBeCloseTo(1, 6);
+        expect(dps(now) / dps(was), now.name).toBeCloseTo(BEAT_BONUS, 6);
         expect(now.burst, now.name).toBeLessThanOrEqual(Math.max(MOST_SHOTS, was.burst));
         expect((now.burst - 1) * now.burstGap, now.name).toBeLessThanOrEqual(Math.max(1.0001, (was.burst - 1) * was.burstGap));
       }
