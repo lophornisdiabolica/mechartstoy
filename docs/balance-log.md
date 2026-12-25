@@ -40,6 +40,8 @@ PC, `--latin --involving <doctrine> --only 1v1 --maps medium,wet,dry,hilly,rugge
   - pc10 pc9 plus Mine Works every 32 s: **58% ±8** (58, 33, 77, 64, 35), 23% undecided.
 - Stalls: nearly all undecided battles are on wet and rugged maps (Horologe 5 and 9 of its 15 there too), against many opponents. Traced, they are even attrition at a choke (two bridges, shielded base), both armies at home and attacks bouncing. Four stalled wet battles with mines switched off (cloud) all finished, but Minefield lost three of them quickly, so that test showed mines hold the front, not that they jam it: the clear lanes (pc9) lifted wet from 16% to 32% but left the stall rate where it was.
 - Open: rugged 24% is under the 30% floor; a quarter of battles hit the hour. Fresh seeds still owed.
+- Then flail tanks go for buildings first (`siege`), so their attacks smash into the base instead of trading at the choke: pc11 `686cd46` **35% ±8** (39, 26, 35, 31, 43), 17% undecided; flail tanks' damage 80% to buildings, now 31% of the doctrine's.
+- pc12 pc11 plus Mine Works every 32 s (shipped): **44% ±8** (medium 51, wet 35, dry 43, hilly 41, rugged 44), every ground inside 30-70, 17% undecided (wet 14, rugged 12), median 25.6 min. Damage: flail tanks 32%, Sower 29%, AT guns 10%, mines 8%. Just under the 45% edge; the fresh-seed check decides.
 
 ### 2026-12-24 · What Minefield's mines do (branch `-bcaoj4-minefield`) · cloud · 37 battles
 
