@@ -12,7 +12,7 @@ owner's decisions.
 | Doc | What it is | Status | Code cites it as |
 | --- | --- | --- | --- |
 | [campaign-mode.md](campaign-mode.md) | Master campaign design: pillars, features C1 to C38, the owner's calls | Phase 1 built; most features not yet | "the campaign doc", "C38" |
-| [campaign-turn-loop.md](campaign-turn-loop.md) | Phase 1 plan: province map, turn loop, strategic AI, quick-resolve, 8 PRs | PRs 1 to 7 built; PR 8 not | "campaign plan, PR N" |
+| [campaign-turn-loop.md](campaign-turn-loop.md) | Phase 1 plan: province map, turn loop, strategic AI, quick-resolve, 8 PRs | Built (PRs 1 to 8) | "campaign plan, PR N" |
 | [battle-generator.md](battle-generator.md) | Province and armies → battle settings; strength pools, withdrawal, province memory | Built (steps 1 to 8) | "battle generator, step N", "the design doc" in `campaign/generator.ts` |
 | [campaign-tech-tree.md](campaign-tech-tree.md) | Nation trees, common branches, the exchange (loans), the garage, bosses, events | Design in progress, not built (garage groundwork: parts and `assemble` in `game/kits.ts`, 2026-12-10) | "the Campaign Tech Tree page" |
 | [balance-testing.md](balance-testing.md) | How balance is measured: targets per level, experiment designs, sample sizes, quick-resolve calibration, the balancing loop | Current plan (2026-12-01) | |
