@@ -1,4 +1,6 @@
 import { BASE_TECH_IDS, TECH_IDS, TECHS } from '../game/techs';
+import { decodeDesign, encodeDesign, garageUnit, MAX_SIDE_DESIGNS } from '../game/garage';
+import { loadDesigns } from './garageStore';
 import { BASE_TIER_IDS, BASE_TIERS, BaseTier, DEFAULT_BASE_TIER, isBaseTier, isMapEdge, MAP_EDGES } from '../game/baseTiers';
 import { AttackTiming, BaseLayout, CityMode, BattleMode, rampMode, SuperGrowth, BattleSettings, cloneSettings, compactTeams, placementsInUse, defaultFaction, defaultSettings, LIMITS, MAP_SIZES, MapSize, MAX_FACTIONS, TOWN_SIZES, TownSize, tunedUnits, UNIT_IDS, UnitTuning } from '../game/settings';
 import { weaponsOf } from '../game/arsenal';
@@ -300,6 +302,39 @@ export class SetupScreen {
         return { t, box };
       });
       techs.append(techSummary, techList);
+      // Garage designs it fields (see game/garage.ts), from the designs saved in the garage: up to three, built at its factory.
+      const garage = el('details', { class: 'techs garage' });
+      const garageSummary = el('summary', { title: 'Units of its own design, from the garage, built at its factory' });
+      const garageList = el('div');
+      garage.append(garageSummary, garageList);
+      const fillGarage = () => {
+        const f = this.settings.factions[i];
+        const chosen = f.garage ?? [];
+        // Saved designs, and any this side has that aren't saved here (from a link).
+        const lines = [...new Set([...loadDesigns().map(encodeDesign), ...chosen])];
+        garageList.replaceChildren();
+        if (!lines.length) garageList.append(el('p', { class: 'hint' }, 'No designs yet: make some in the Garage, from the main menu.'));
+        for (const line of lines) {
+          const d = decodeDesign(line);
+          if (!d) continue;
+          const box = el('input', { type: 'checkbox', 'aria-label': `Side ${i + 1}: ${d.name}` });
+          box.checked = chosen.includes(line);
+          box.disabled = !box.checked && chosen.length >= MAX_SIDE_DESIGNS;
+          box.addEventListener('change', () => {
+            const now = new Set(this.settings.factions[i].garage ?? []);
+            if (box.checked) now.add(line);
+            else now.delete(line);
+            const list = lines.filter((l) => now.has(l)).slice(0, MAX_SIDE_DESIGNS);
+            if (list.length) this.settings.factions[i].garage = list;
+            else delete this.settings.factions[i].garage;
+            this.changed();
+          });
+          const label = el('label', { title: `${d.name}: ${garageUnit(d.kit).name} hull` });
+          label.append(box, el('span', {}, d.name));
+          garageList.append(label);
+        }
+        garageSummary.textContent = chosen.length ? `Garage: ${chosen.map((l) => decodeDesign(l)?.name ?? '?').join(', ')}` : 'Garage: none';
+      };
       const remove = el('button', { type: 'button', class: 'remove', title: 'Remove this side', 'aria-label': `Remove side ${i + 1}` }, '×');
       const lock = el('button', { type: 'button', class: 'lock', 'aria-label': `Lock side ${i + 1} through re-rolls` }, '🔒');
       lock.addEventListener('click', () => {
@@ -332,7 +367,7 @@ export class SetupScreen {
         this.rebuildSides();
         this.changed();
       });
-      row.append(color, name, doctrine, style, team, lock, remove, base, edge, pool, techs);
+      row.append(color, name, doctrine, style, team, lock, remove, base, edge, pool, techs, garage);
       this.sideList.append(row);
       return () => {
         const n = this.settings.factions.length;
@@ -349,6 +384,7 @@ export class SetupScreen {
         if (document.activeElement !== pool) pool.value = f.strength !== undefined ? String(f.strength) : '';
         const has = new Set(f.techs ?? []);
         for (const { t, box } of ticks) box.checked = has.has(t);
+        fillGarage();
         techSummary.textContent = has.size ? `Techs: ${[...has].map((t) => TECHS[t].name).join(', ')}` : 'Techs: none';
         style.value = f.style;
         style.title = `${STYLES[f.style].name}: ${STYLES[f.style].blurb}`;
@@ -1235,7 +1271,7 @@ export class SetupScreen {
     factions.append(
       list,
       presets,
-      el('p', { class: 'hint' }, 'Sides on the same team are allies and start next to each other. More sides make a bigger map. Each side picks a doctrine, the kind of army it fields (hover over one for what it brings), and a Commander style, how it plays. Under it, what it starts from: a base, from a frontier post to a capital (developed is the usual), or an attacking forward camp, the map edge it sits at, the strength it brings (in full armies: every unit it builds is charged to it, and a camp withdraws once it is spent), and any campaign techs it brings. A locked side (🔒) keeps its doctrine, name and colour through re-rolls.'),
+      el('p', { class: 'hint' }, 'Sides on the same team are allies and start next to each other. More sides make a bigger map. Each side picks a doctrine, the kind of army it fields (hover over one for what it brings), and a Commander style, how it plays. Under it, what it starts from: a base, from a frontier post to a capital (developed is the usual), or an attacking forward camp, the map edge it sits at, the strength it brings (in full armies: every unit it builds is charged to it, and a camp withdraws once it is spent), any campaign techs it brings, and up to three of your garage designs, which its factory builds alongside its own units. A locked side (🔒) keeps its doctrine, name and colour through re-rolls.'),
       sidesHint,
     );
     slider(factions, 'Team boost', 'evenTeams', 0.05, (s) => s.armies.evenTeams, (s, v) => (s.armies.evenTeams = v), (v) =>

@@ -3,7 +3,8 @@ import { el } from './dom';
 /*
  * The main menu: the first screen, over a battle playing behind as a
  * backdrop. The ways on: the sandbox battle setup (setupScreen.ts), the
- * campaign (campaignScreen.ts), settings (settingsMenu.ts), the
+ * campaign (campaignScreen.ts), the garage (garage.ts, its own page, where
+ * units are designed from parts), settings (settingsMenu.ts), the
  * encyclopedia (encyclopedia.ts), and two testing tools: the duel arena
  * (arenaScreen.ts) and the model viewer (modelViewer.ts, which opens as
  * its own page). App decides which screen is up; a page link with battle
@@ -13,6 +14,7 @@ import { el } from './dom';
 export interface MainMenuCallbacks {
   sandbox(): void;
   campaign(): void;
+  garage(): void;
   settings(): void;
   encyclopedia(): void;
   arena(): void;
@@ -32,6 +34,7 @@ export class MainMenu {
     const entries: [string, string, () => void, boolean?][] = [
       ['Sandbox battle', 'Set up a single battle: sides, doctrines, map and rules', () => callbacks.sandbox(), true],
       ['Campaign', 'Nations fighting over a map of provinces, a turn at a time', () => callbacks.campaign()],
+      ['Garage', 'Design your own units from hulls, guns and systems', () => callbacks.garage()],
       ['Settings', 'Audio, graphics and controls', () => callbacks.settings()],
       ['Encyclopedia', 'The doctrines, how they fight, and every unit', () => callbacks.encyclopedia()],
       ['Duel arena', 'Pit two hand-picked groups of units against each other, round after round', () => callbacks.arena()],

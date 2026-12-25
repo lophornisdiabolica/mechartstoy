@@ -333,7 +333,7 @@ function toProvince(p: CampaignProvince, homeland?: DoctrineId): Province {
 }
 
 function toNation(n: NationState): Nation {
-  return { id: n.id, name: n.name, color: n.color, doctrine: n.doctrine, style: n.style, techs: [...n.techs] };
+  return { id: n.id, name: n.name, color: n.color, doctrine: n.doctrine, style: n.style, techs: [...n.techs], ...(n.garage?.length ? { garage: [...n.garage] } : {}) };
 }
 
 /** A save: the state as JSON. */

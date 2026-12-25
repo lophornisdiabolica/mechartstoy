@@ -2666,3 +2666,146 @@ body.photo #hillbar { display: none; }
 #settings-menu .reset-keys {
   margin-top: 10px;
 }
+
+/* The garage (ui/garage.ts): parts on the left, the stat sheet on the right, the model between. */
+#panel.garage {
+  left: 12px;
+  right: auto;
+  width: 300px;
+}
+#panel.garage section h3 {
+  margin: 6px 0 4px;
+}
+#panel.garage .parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+#panel.garage .parts button {
+  flex: 1 1 auto;
+}
+#panel.garage .row {
+  display: grid;
+  grid-template-columns: 50px 1fr;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+#panel.garage input.name {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+}
+#panel.garage .designs {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 6px;
+}
+#panel.garage .design {
+  display: flex;
+  gap: 3px;
+}
+#panel.garage .design .open {
+  flex: 1;
+  text-align: left;
+}
+#panel.garage .seg a {
+  flex: 1;
+  text-align: center;
+  color: #9ec3ff;
+  align-self: center;
+}
+#garage-sheet {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  width: 290px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  padding: 0 10px 10px;
+  border-radius: 8px;
+  background: rgba(16, 20, 28, 0.78);
+  color: #e6edf3;
+  font-size: 12px;
+  backdrop-filter: blur(4px);
+}
+#garage-sheet header {
+  margin: 0 -10px 6px;
+  padding: 8px 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 11px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+#garage-sheet .row {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  align-items: center;
+  gap: 6px;
+}
+#garage-sheet select {
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  padding: 3px;
+}
+#garage-sheet select option {
+  background: #1b2029;
+}
+#garage-sheet table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+}
+#garage-sheet th,
+#garage-sheet td {
+  padding: 3px 4px;
+  text-align: right;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+#garage-sheet tr th:first-child {
+  text-align: left;
+  font-weight: normal;
+  color: #aab4c0;
+}
+#garage-sheet td.up {
+  color: #8fd18f;
+}
+#garage-sheet td.down {
+  color: #e79a8a;
+}
+#garage-sheet h3 {
+  margin: 10px 0 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #aab4c0;
+}
+#garage-sheet ul.guns {
+  margin: 0;
+  padding-left: 16px;
+  line-height: 1.5;
+}
+#garage-sheet .hint {
+  color: #8c96a3;
+  line-height: 1.4;
+}
+#garage-sheet button.primary {
+  width: 100%;
+  padding: 7px;
+  border-radius: 5px;
+  border: none;
+  background: #d8a63a;
+  color: #1b1b1b;
+  font-weight: 600;
+  cursor: pointer;
+}

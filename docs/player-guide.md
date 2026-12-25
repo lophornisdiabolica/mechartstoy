@@ -8,8 +8,8 @@ in [architecture.md](architecture.md) and [systems/](systems/).
 ## Main menu
 
 The page opens on the main menu, with a battle playing behind it:
-**Sandbox battle** (the battle setup below), **Campaign**, **Settings**,
-**Encyclopedia**, and two testing tools, **Duel arena** and **Model
+**Sandbox battle** (the battle setup below), **Campaign**, **Garage**,
+**Settings**, **Encyclopedia**, and two testing tools, **Duel arena** and **Model
 viewer**. A link with battle settings in it skips the menu and
 opens the setup as the link has it; `?campaign` opens the campaign and
 `?menu` the menu. The setup and campaign screens have a **Menu** button
@@ -36,6 +36,21 @@ back to it, and Esc leaves the settings menu or the encyclopedia.
   damage dealt, rounds won). The scoreboard's *Change line-up* reopens the
   picker and *Main menu* leaves. The last line-up is remembered; the
   arena's link (`?arena=...`, see [tooling.md](tooling.md)) has it too.
+- **Garage** (its own page, `?garage`): design units from parts. Pick a
+  hull (Buggy and Skimmer are light, one gun; Tank is medium, two;
+  Crawler is heavy, three), a main gun for its turret, a gun for each side
+  hardpoint and at most one system; the model on the pad is the one a
+  battle draws. Every design on one hull has that hull's health and
+  armour; the guns, speed and system come from the parts. The stat sheet
+  compares it with any ground vehicle (green is better, red worse) and
+  shows its cost: fighting strength, what a battle charges for every
+  unit, and a build time from that. *Beside* stands the compared unit next
+  to it for size. Designs are kept in this browser (*Save*, *Save copy*,
+  *New*, × scraps one); the link holds the design being edited.
+  *Try it in the duel arena* plays four of it against the compared unit
+  in about equal strength. Saved designs show up in the arena's unit
+  lists (under Garage) and in each side's *Garage* list in the battle
+  setup. Every part is open for now; the campaign doesn't use designs yet.
 - **Model viewer:** every unit of a doctrine, or every building, on a
   slope, to look at the models up close (see [tooling.md](tooling.md)).
   Its *Main menu* link goes back.
@@ -49,7 +64,11 @@ for what it does today.
 The page opens on a **setup screen** over a battle that's already running.
 Pick a mode, map size, water and hills, army pacing, per-unit stat
 multipliers and the sides (two to eight, each with a name, colour and team),
-then start. Each side also picks a **doctrine** (see below). Setup sections fold away; the page remembers which are open. Everything you change
+then start. Each side also picks a **doctrine** (see below), and can
+field up to three **garage designs** (its *Garage* list, from the designs
+saved in the Garage; link key `garage1`, `garage2`...): its factory builds
+them alongside its own units, each about as often as the factory's average
+unit. Setup sections fold away; the page remembers which are open. Everything you change
 is written to the page URL, so a link reproduces a setup (and, during a
 battle, its exact map via `seed`).
 

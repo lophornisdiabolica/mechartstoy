@@ -187,6 +187,7 @@ export function generateBattle(req: BattleRequest): GeneratedBattle {
     if (base !== 'developed') f.base = base;
     if (edge) f.edge = edge;
     if (n.techs.length) f.techs = [...n.techs];
+    if (n.garage?.length) f.garage = [...n.garage];
     const strength = army ? army.strength : req.reserve;
     if (strength > 0) f.strength = round2(strength);
     if (army && !army.supplied) f.overrides = { build: { infantry: CUT_OFF_BUILD, vehicle: CUT_OFF_BUILD, air: CUT_OFF_BUILD, super: CUT_OFF_BUILD } };

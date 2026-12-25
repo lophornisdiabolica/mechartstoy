@@ -42,7 +42,9 @@ The owner did settle one piece (2026-12-10): garage units are put together
 from hulls, weapons and systems by the same parts system that welds
 Patchwork's scrap units (`game/kits.ts`), and keeping health and armour the
 same across a family of designs is an acceptable way to keep that balanced;
-what matters is seeing different guns bolted onto different hulls.
+what matters is seeing different guns bolted onto different hulls. A
+first draft of the garage is built (2026-12-25; see `game/garage.ts`),
+ahead of the campaign design that decides where it slots in.
 
 ## Current goal
 

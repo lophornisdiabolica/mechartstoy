@@ -34,6 +34,8 @@ import { Tide, tideSystem } from './tides';
 import { Flood, floodSystem } from './flood';
 import { Ice, iceSystem } from './ice';
 import { nearRail } from '../world/traits';
+import { fieldDesigns } from './garage';
+import { combineOverrides } from './overrides';
 import { BattleSettings, battlefieldConfig, defaultSettings, tunedBuildings, tunedUnits } from './settings';
 import { BattleStats } from './stats';
 import { newSquad, spawnBuilding, spawnUnit } from './spawn';
@@ -201,7 +203,12 @@ export class Game {
       traffic: new Traffic(nav),
     };
 
-    this.ctx.mods = sideMods(this.ctx.units, settings.factions);
+    // Garage designs (see garage.ts): units of their own, built at the side's factory.
+    const designs = fieldDesigns(this.ctx.units, settings.factions);
+    this.ctx.mods = sideMods(
+      this.ctx.units,
+      settings.factions.map((f, i) => (designs[i] ? { ...f, overrides: combineOverrides([f.overrides, designs[i]]) } : f)),
+    );
     // Rally points keep out of reach of the enemy's boats (see Lanes.rally), with the Shore guard setting.
     if (settings.armies.shoreGuard) this.ctx.lanes.navyReach = (side) => navyReach(this.ctx, side);
     this.ctx.lanes.crests = settings.armies.highGround;

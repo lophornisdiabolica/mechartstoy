@@ -75,6 +75,12 @@ export interface Nation {
   style: Style;
   /** Techs researched (see game/techs.ts). */
   techs: TechId[];
+  /**
+   * Garage designs its armies field, as `encodeDesign` lines (see
+   * game/garage.ts), at most three. Nothing gives a nation designs yet:
+   * the field is here so saves and battles carry them once something does.
+   */
+  garage?: string[];
 }
 
 /** An army in a battle. */
