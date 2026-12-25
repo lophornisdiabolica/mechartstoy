@@ -82,6 +82,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'Sound that moves armies. Its sonic cannons throw vehicles back off their line, off bridges and into rivers, and its subwoofer trucks rattle whole formations so their shots go wide, soldiers worst of all. Its guns are short, so it has to get close: spread out, keep away from water and kill the trucks behind the line.',
   serum:
     'Beasts, and the trucks that dose them. Wolves and tigers rush in to fight in melee while dart trucks behind them mend the worst hurt and send them into a rage. Hold the beasts off with massed guns, or hunt down the dart trucks, and the pack burns out.',
+  maelstrom:
+    'The elements, each under its banner. Fire, frost, vine and storm squads march out with a banner bearer of their element, and fight harder round it; its weathervane mortars fire whichever element is nearest. Kill the banner bearers and each squad fights alone, and bring an army that doesn\'t mind one element in particular.',
   overwatch:
     'Shots from far off, on a spotter\'s word. Its sniper drones hang high and well back and fire at what the spotter teams on the ground can see. Kill the spotters, or keep out of their sight, and the drones have to come in close, where flak can reach them.',
   bastionSpider:
@@ -269,6 +271,12 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   penTruck: 'A truck with a cage on the back. It drives up to the fight and lets a tiger out, then grows another.',
   dartTruck: 'A truck that fires stimulant darts into its own side\'s worst hurt beasts and soldiers (never machines): the dart mends them and sends them into a rage. A long cannon for the enemy. It hangs back, and is the thing to hunt.',
   gorilla: 'Serum\'s super unit: a giant mutant gorilla in a harness, which wades in and smashes everything round it with its fists.',
+  fireBanner: 'A light walker with a tall pole and a flame-red flag, which marches out with every fire squad and keeps with it. Fire units round the banner reload faster; kill it and the squad fights on alone.',
+  frostBanner: 'A light walker with a tall pole and an ice-white flag, which marches out with every frost squad and keeps with it. Frost units round the banner reload faster; kill it and the squad fights on alone.',
+  vineBanner: 'A light walker with a tall pole and a leaf-green flag, which marches out with every vine squad and keeps with it. Vine units round the banner reload faster; kill it and the squad fights on alone.',
+  stormBanner: 'A light walker with a tall pole and a lightning-blue flag, which marches out with every storm squad and keeps with it. Storm units round the banner reload faster; kill it and the squad fights on alone.',
+  vaneMortar: 'An agrav mortar with a weathervane on its mast. Its shells take the element of the nearest banner: fire that leaves the ground burning, frost, vines that tangle, or storm shells that soak the ground and arc. Near no banner, plain shells.',
+  stormWalker: 'Maelstrom\'s super unit: a tall walker inside a slow ring of storm cloud, with all four element banners on its back, so every element fights harder round it. It fires lightning that jumps from one enemy to the next.',
   janus: 'Pivot\'s super unit: a great walker with twin cannons, and flak pods held up on an arm at its shoulder. It stands like this while aircraft or infantry are the nearest threat.',
   janusTank: 'The Janus folded down onto the tracks on its feet, the flak arm swung down against its side: no anti-air, but its cannons, steadied on the hull, fire armour-piercing rounds. It takes this shape when enemy vehicles or super units are nearest.',
   starfallMissile: 'The Starfall\'s great missile: tough for a missile, and it splits into six warheads near its target.',

@@ -460,6 +460,8 @@ export interface Moods {
   rageCalm: number;
   /** Until when it's rattled by a subwoofer's note, its aim shaking (see moods.ts). */
   rattled: number;
+  /** Until when it's rallied by a banner of its element, reloading faster (Maelstrom; see maelstrom.ts). */
+  rallied: number;
 }
 export const Moods = defineComponent<Moods>('Moods');
 

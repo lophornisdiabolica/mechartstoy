@@ -54,6 +54,8 @@ const pair = (x: number, y: number, z: number): V3[] => [
 const GUN: [number, number] = [-0.17, 0.4];
 /** Machine guns and flak on a pintle or a high turret: they can shoot at aircraft. */
 const AA: [number, number] = [-0.35, 1.3];
+/** Maelstrom's banner bearers all share one build. */
+const BEARER: Mount = { turret: [0.25, 1.55, 0], muzzles: [[0.54, 0.05, 0]] };
 
 /**
  * Models drawn smaller than they're built (the Titan-family supers, brought
@@ -218,6 +220,13 @@ export const MOUNTS: Record<string, Mount> = {
   dartTruck: { turret: [-0.8, 1.67, 0], pivot: [0, 0.28, 0], muzzles: [[0.7, 0, 0]], elev: [-0.1, 0.9], rest: 0.3 },
   'dartTruck#gun': { turret: [0.9, 1.395, 0], pivot: [0.05, 0.16, 0], muzzles: [[1.05, 0, 0]], elev: GUN },
   gorilla: { turret: [0, 0, 0], muzzles: [[1.46, 0.45, -1.1]], hull: true },
+  // Maelstrom: banner bearers with a chest machine gun, the weathervane mortar's lobbing tube, the Storm Walker's cannon.
+  fireBanner: BEARER,
+  frostBanner: BEARER,
+  vineBanner: BEARER,
+  stormBanner: BEARER,
+  vaneMortar: { turret: [0.2, 0.8, 0], pivot: [0.1, 0.22, 0], muzzles: [[0.62, 0, 0]], elev: [0, 1.1], rest: 0.6 },
+  stormWalker: { turret: [0.6, 3.6, 0], pivot: [0.3, 0.3, 0], muzzles: [[1.7, 0, 0]], elev: GUN },
   // Model variants up for a pick (see the end of render/models/units.ts); the losers go when one is picked.
   janus: { turret: [0, 3.0, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },
   janusTank: { turret: [0, 1.3, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },

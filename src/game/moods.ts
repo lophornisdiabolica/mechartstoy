@@ -13,6 +13,9 @@ import { Moods, Unit } from './components';
  * - Rattled (Howl's subwoofers): any ground unit; its aim shakes, so its
  *   shots scatter RATTLED_SPREAD times as wide (RATTLED_SPREAD_FOOT for
  *   soldiers), drawn shivering. Another note only keeps it going.
+ * - Rallied (Maelstrom's banners; see maelstrom.ts): near a banner of its
+ *   element, it reloads RALLIED_PACE times as fast. The banner system keeps
+ *   it going while it stays near.
  * The page reads Moods (it's copied in sim/mirror.ts) to draw the squad
  * flat on the ground.
  */
@@ -22,6 +25,8 @@ export const COWED_PACE = 0.4;
 /** How much faster an enraged unit moves, and reloads. */
 export const RAGED_SPEED = 1.3;
 export const RAGED_PACE = 1.5;
+/** How much faster a unit rallied by its banner reloads. */
+export const RALLIED_PACE = 1.25;
 /** How long after a rage ends before another can take, as a share of how long it lasted. */
 const RAGE_CALM_SHARE = 1;
 
@@ -29,7 +34,7 @@ const RAGE_CALM_SHARE = 1;
 const CALM_SHARE = 1.5;
 
 function moodsOf(world: World, e: Entity): Moods {
-  return world.get(e, Moods) ?? world.add(e, Moods, { cowed: 0, calm: 0, raged: 0, rageCalm: 0, rattled: 0 });
+  return world.get(e, Moods) ?? world.add(e, Moods, { cowed: 0, calm: 0, raged: 0, rageCalm: 0, rattled: 0, rallied: 0 });
 }
 
 /** How much wider a rattled unit's shots scatter; a soldier's (a person, not a gun mount) more. */
@@ -40,6 +45,18 @@ export const RATTLED_SPREAD_FOOT = 3;
 export function rattle(world: World, e: Entity, seconds: number): void {
   const mood = moodsOf(world, e);
   mood.rattled = Math.max(mood.rattled, world.time + seconds);
+}
+
+/** Rally a unit for `seconds` (or longer, if it already is): it reloads faster. */
+export function rally(world: World, e: Entity, seconds: number): void {
+  const mood = moodsOf(world, e);
+  mood.rallied = Math.max(mood.rallied, world.time + seconds);
+}
+
+/** Whether a unit is rallied by a banner right now. */
+export function rallied(world: World, e: Entity): boolean {
+  const m = world.get(e, Moods);
+  return m !== undefined && m.rallied > world.time;
 }
 
 /** Whether a unit is rattled right now. */
@@ -93,7 +110,7 @@ export function cowed(world: World, e: Entity): boolean {
 export function moodPace(world: World, e: Entity): number {
   const m = world.get(e, Moods);
   if (!m) return 1;
-  return (m.cowed > world.time ? COWED_PACE : 1) * (m.raged > world.time ? RAGED_PACE : 1);
+  return (m.cowed > world.time ? COWED_PACE : 1) * (m.raged > world.time ? RAGED_PACE : 1) * (m.rallied > world.time ? RALLIED_PACE : 1);
 }
 
 /** Drops Moods once nothing in it is running, so most units carry none. */
@@ -107,7 +124,7 @@ export function moodsSystem(): System {
       const done: Entity[] = [];
       for (const e of world.query(Moods)) {
         const m = world.req(e, Moods);
-        if (m.cowed <= world.time && m.calm <= world.time && m.raged <= world.time && m.rageCalm <= world.time && m.rattled <= world.time) done.push(e);
+        if (m.cowed <= world.time && m.calm <= world.time && m.raged <= world.time && m.rageCalm <= world.time && m.rattled <= world.time && m.rallied <= world.time) done.push(e);
       }
       for (const e of done) world.remove(e, Moods);
     },

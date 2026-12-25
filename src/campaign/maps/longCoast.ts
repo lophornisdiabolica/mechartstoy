@@ -41,7 +41,7 @@ export const LONG_COAST: CampaignMap = {
     {"id":"tempest","name":"Electrum League","color":14207072,"doctrine":"tempest","style":"balanced"},
     {"id":"verdant","name":"Moss Wardens","color":5929530,"doctrine":"verdant","style":"cautious"},
     {"id":"veil","name":"Obsidian Choir","color":3813194,"doctrine":"veil","style":"raider"},
-    {"id":"maelstrom","name":"The Unbound","color":5925514,"doctrine":"rime","style":"aggressive","standIn":"Maelstrom (boss)"},
+    {"id":"maelstrom","name":"The Unbound","color":5925514,"doctrine":"maelstrom","style":"aggressive"},
     {"id":"hive","name":"Chartreuse Collective","color":8030758,"doctrine":"hive","style":"aggressive"},
     {"id":"lodestar","name":"Ferrous Union","color":9067076,"doctrine":"lodestar","style":"balanced"},
     {"id":"patchwork","name":"Rust Commune","color":10503710,"doctrine":"patchwork","style":"raider"},
