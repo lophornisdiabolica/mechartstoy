@@ -3,7 +3,6 @@ import { CATEGORIES, defaultAudioPrefs, MIX_MAX } from '../audio/prefs';
 import type { ShadowQuality, Stage } from '../render/stage';
 import { el, segmented } from './dom';
 import { bindable, currentBindings, defaultBindings, KEY_ACTIONS, KeyAction, keyName, RESERVED_KEYS, resetKeys, setKey } from './keybinds';
-import { LegionColours, setLegionColours } from '../render/models/units';
 import { loadViewPrefs, saveViewPrefs } from './viewPrefs';
 
 /*
@@ -183,7 +182,6 @@ export class SettingsMenu {
     };
     row('Shadows', shadows.row);
     row('Resolution', resolution.row);
-    row('Legionaries', legionControl(this.sync).row);
     // Not built yet: shown so the menu has its shape, greyed out.
     for (const label of ['Effects detail', 'Scenery density', 'Anti-aliasing']) {
       const placeholder = el('div', { class: 'seg' });
@@ -280,28 +278,4 @@ export class SettingsMenu {
     pane.append(table, note, reset);
     return pane;
   }
-}
-
-/**
- * Antiquity's legionary colours (see LegionColours): a display choice,
- * remembered with the view prefs and applied at once to legionaries already
- * on the field. The model viewer offers the same control.
- */
-export function legionControl(sync?: (() => void)[]): ReturnType<typeof segmented<LegionColours>> {
-  const control = segmented<LegionColours>(
-    [
-      { label: 'Classic', value: 'classic', title: 'Red crest and shield, bronze helmet and rims, on every side' },
-      { label: 'Side colour', value: 'side', title: "The side's colour in place of the red; bronze kept" },
-      { label: 'Side + trim', value: 'trim', title: "The side's colour in place of the red, and its second colour in place of the bronze" },
-    ],
-    (c) => {
-      setLegionColours(c);
-      control.set(c);
-      saveViewPrefs({ ...loadViewPrefs(), legion: c });
-    },
-  );
-  const refresh = () => control.set(loadViewPrefs().legion);
-  refresh();
-  sync?.push(refresh);
-  return control;
 }

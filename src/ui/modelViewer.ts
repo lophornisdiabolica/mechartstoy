@@ -14,10 +14,8 @@ import { EntityView } from '../render/entityView';
 import { modelKeys, setFactionPalette } from '../render/models';
 import '../render/models/buildings';
 import '../render/models/projectiles';
-import { LEGION_COLOURS, LegionColours, setLegionColours } from '../render/models/units';
+import '../render/models/units';
 import { el } from './dom';
-import { legionControl } from './settingsMenu';
-import { loadViewPrefs } from './viewPrefs';
 import { assemble, sampleKits } from '../game/kits';
 
 /**
@@ -38,8 +36,7 @@ import { assemble, sampleKits } from '../game/kits';
  * pick, each beside the model it would replace, or `buildings`), `unit`
  * (just that one), `slope` (degrees), `aim` and `elev` (degrees, aim
  * relative to the hull), `spin` (turntable, 0 or 1), `walk`, `wreck`,
- * `ghost` (stealth fade), `pose` (which of the wreck poses), `labels`,
- * `legion` (legionary colours: classic, side or trim; see LegionColours).
+ * `ghost` (stealth fade), `pose` (which of the wreck poses), `labels`.
  */
 
 /** What the viewer shows, all of it in the link. */
@@ -159,9 +156,6 @@ export class ModelViewer {
   ) {
     document.title = 'Model viewer · Mech Battle Toy';
     setFactionPalette(FACTIONS);
-    // Legionary colours are a display pref; `legion` in the link picks them for a screenshot.
-    const legion = new URLSearchParams(location.search).get('legion') as LegionColours | null;
-    setLegionColours(legion && LEGION_COLOURS.includes(legion) ? legion : loadViewPrefs().legion);
     this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
@@ -439,9 +433,6 @@ export class ModelViewer {
     }
     units.addEventListener('change', () => this.set({ unit: units.value || null }, true));
     row('Model', units);
-    const legion = el('div', { class: 'row' });
-    legion.append(el('span', {}, 'Legionaries'), legionControl().row);
-    body.append(legion);
     const slider = (label: string, key: 'slope' | 'aim' | 'elev', min: number, max: number, rebuild: boolean) => {
       const input = el('input', { type: 'range', min: String(min), max: String(max), step: '1', value: String(o[key]) });
       const out = el('span', { class: 'value' }, `${o[key]}°`);

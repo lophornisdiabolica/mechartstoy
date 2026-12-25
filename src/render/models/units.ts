@@ -692,29 +692,6 @@ function trooperSheet(primary: number, secondary: number, kit: Kit): THREE.Canva
   return tex;
 }
 
-/**
- * How legionaries are coloured (a display choice, see ViewPrefs.legion):
- * `classic` is a red crest and scutum with bronze helmet and rims on every
- * side; `side` puts the side's colour in place of the red; `trim` also puts
- * the side's second colour in place of the bronze.
- */
-export type LegionColours = 'classic' | 'side' | 'trim';
-export const LEGION_COLOURS: LegionColours[] = ['classic', 'side', 'trim'];
-let legionColours: LegionColours = 'classic';
-
-/** Recolour every legionary, including those already on the field (their sheets are redrawn in place). */
-export function setLegionColours(c: LegionColours): void {
-  if (c === legionColours) return;
-  legionColours = c;
-  for (const sheet of trooperSheets.values()) {
-    if (sheet.kit !== 'legionary') continue;
-    const canvas = sheet.tex.image as HTMLCanvasElement;
-    canvas.getContext('2d')!.clearRect(0, 0, canvas.width, canvas.height);
-    drawSheet(canvas, sheet.primary, sheet.secondary, sheet.kit);
-    sheet.tex.needsUpdate = true;
-  }
-}
-
 /** Draws a kit's frames onto its sheet's canvas. */
 function drawSheet(canvas: HTMLCanvasElement, primary: number, secondary: number, kit: Kit): void {
   const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
@@ -793,13 +770,12 @@ function drawSheet(canvas: HTMLCanvasElement, primary: number, secondary: number
       const tunic = hex(primary);
       const skin = '#e0b48a';
       if (kit === 'legionary') {
-        // A Roman legionary: a bronze helmet with a red crest, a tall red scutum held in front
-        // (its boss in the side's second colour) and a gladius, thrust out past the shield's edge.
-        // Red and bronze, or the side's colours in their place (see LegionColours).
-        const red = legionColours === 'classic' ? '#b3262e' : hex(primary);
-        const bronze = legionColours === 'trim' ? hex(secondary) : '#c08a3a';
-        // The boss stands out from the bronze, or from the trim when the trim takes the bronze's place.
-        const boss = legionColours === 'trim' ? '#c8ccd2' : hex(secondary);
+        // A Roman legionary: a bronze helmet with a crest, a tall scutum held in front, both in the
+        // side's colour (its boss in the second colour), and a gladius, thrust out past the shield's edge.
+        // The crest and scutum in the side's colour, helmet and rims bronze.
+        const red = hex(primary);
+        const bronze = '#c08a3a';
+        const boss = hex(secondary);
         px(2, 0, 4, 1, red); // crest
         px(2, 1, 4, 2, bronze); // helmet
         px(3, 2, 2, 1, skin); // face, under the brim
@@ -968,17 +944,17 @@ function drawSheet(canvas: HTMLCanvasElement, primary: number, secondary: number
 }
 
 /** Sheets are keyed by colours, since faction colours can change between battles. */
-const trooperSheets = new Map<string, { tex: THREE.CanvasTexture; primary: number; secondary: number; kit: Kit }>();
+const trooperSheets = new Map<string, THREE.CanvasTexture>();
 const blobShadowGeometry = markShared(new THREE.CircleGeometry(0.22, 8).rotateX(-Math.PI / 2));
 const blobShadowMaterial = markShared(new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false }));
 
 function infantry(faction: number, kit: Kit): THREE.Object3D {
   const { primary, secondary } = factionColors(faction);
   const key = `${primary}|${secondary}|${kit}`;
-  let sheet = trooperSheets.get(key)?.tex;
+  let sheet = trooperSheets.get(key);
   if (!sheet) {
     sheet = markShared(trooperSheet(primary, secondary, kit));
-    trooperSheets.set(key, { tex: sheet, primary, secondary, kit });
+    trooperSheets.set(key, sheet);
   }
   // Each sprite gets its own texture view (sharing the image) so frames animate independently.
   const tex = sheet.clone();

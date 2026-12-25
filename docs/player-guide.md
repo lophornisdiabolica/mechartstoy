@@ -1011,12 +1011,7 @@ you. **Shadows**
 High / Low / Off trades looks for speed in huge battles; shadows are only
 drawn around the part of the map in view either way. **Resolution**
 Full / ¾ / ½ draws the battle with fewer pixels and scales it up, for big
-or high-DPI screens and slower GPUs. **Legionaries** (in the main menu's
-Settings, Graphics tab, and in the model viewer) colours Antiquity's
-legionaries: *Classic* red crest and shield with bronze on every side,
-*Side colour* with the side's colour in place of the red, or *Side + trim*
-with its second colour in place of the bronze too; soldiers already on the
-field change at once. These are remembered
+or high-DPI screens and slower GPUs. These are remembered
 in this browser rather than in the battle link. Infantry sprites are drawn
 mirrored when they face left on screen, so they point their weapons the way
 they face from any camera angle. Click any unit or building

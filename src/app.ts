@@ -12,7 +12,6 @@ import { Bracket, champion, drawBracket, Match, matchName, matchSettings, nextMa
 import { DOCTRINES } from './game/doctrines';
 import { fightingStrength } from './game/offensive';
 import { bracketCard } from './ui/bracketCard';
-import { setLegionColours } from './render/models/units';
 import { Stage } from './render/stage';
 import { loadViewPrefs, saveViewPrefs } from './ui/viewPrefs';
 import { Controls, MatchControls } from './ui/controls';
@@ -194,7 +193,6 @@ export class App implements MatchControls {
     this.stage.showPlans = view.plans;
     this.stage.showFronts = view.fronts;
     this.stage.rig.smoothTurn = view.smoothTurn;
-    setLegionColours(view.legion);
     this.stage.rig.keyOf = keyOf;
     this.tickerFeed.on = view.ticker;
     this.tickerFeed.voices = view.voices;
