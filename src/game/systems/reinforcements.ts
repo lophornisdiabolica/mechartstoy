@@ -4,6 +4,7 @@ import { SimContext } from '../context';
 import { newSquad, spawnUnit } from '../spawn';
 import { ProductionEntry } from '../buildings';
 import { doctrineOf } from '../doctrines';
+import { resolveEntry } from '../overseer';
 import { countUnits, outnumbered, squadLineUp } from './production';
 import { recordSquad } from '../territory';
 import { armyCap, canBuild, CategoryCounts, countByCategory, capCost } from '../caps';
@@ -59,7 +60,8 @@ export function spawnWave(world: World, ctx: SimContext, faction: number, picks:
 /** Spawn `picks` groups from the wave table round (cx, cz), each forming up somewhere within `spread` of it; `free` ones cost the side no strength (see spawnUnit). */
 export function spawnWaveAt(world: World, ctx: SimContext, faction: number, picks: number, cx: number, cz: number, spread: number, counts: CategoryCounts[] = countByCategory(world, ctx.sides.count), free = false): void {
   for (let i = 0; i < picks; i++) {
-    const entry = pickEntry(ctx, faction);
+    // An Overseer's drone and copy entries become a concrete unit (see overseer.ts).
+    const entry = resolveEntry(world, ctx, faction, pickEntry(ctx, faction));
     if (!canBuild(ctx, counts, faction, ctx.units[entry.unit])) continue;
     // Each pick forms up as a group at a random spot on the base pad.
     const a = ctx.rng.range(0, Math.PI * 2);

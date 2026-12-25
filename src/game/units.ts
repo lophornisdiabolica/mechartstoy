@@ -340,6 +340,12 @@ export interface UnitDef {
   mounts?: WeaponMountDef[];
   /** An energy dome it carries over itself and the units round it (Aegis; see ShieldDef). */
   shield?: ShieldDef;
+  /** An Overseer drone (see overseer.ts): printed in its side's plating, and what kills it gets studied. */
+  plated?: boolean;
+  /** An Overseer studier (archivist walkers, the core walker): drones killed this close have their killer's weapon learned (see overseer.ts). */
+  studies?: number;
+  /** The Overseer's core walker wears the side's memory racks and loses one every sixth of its health (see overseer.ts). */
+  racks?: boolean;
   /** Keeps the ground round it frozen (Rime; see frost.ts): this much frost every second within the radius. */
   chill?: { radius: number; rate: number };
   /**
@@ -5038,6 +5044,123 @@ export const UNIT_DEFS = {
     turret: false,
     turretTurnRate: 1.4,
     weapon: weapon({ name: 'Fists', range: 1.4, damage: 68, cooldown: 2.2, projectile: 'shell', speed: 1, muzzleHeight: 2.5, pierce: 0.35, melee: { style: 'stomp', lunge: 2, knock: 1.8, sweep: 1.4, sweepMost: 4, charge: 1.5 } }),
+    wreckTime: 35,
+    siege: false,
+  },
+  // Overseer (boss): archive drones printed as the enemy calls for, plated against the weapon tags its studiers
+  // have learned (see overseer.ts), archivist walkers that study the kills, and the core walker.
+  // A lance drone: a small hovering shell with a short armour-piercing beam, against vehicles.
+  lanceDrone: {
+    id: 'lanceDrone',
+    name: 'Lance Drone',
+    class: 'vehicle',
+    category: 'vehicle',
+    capCost: 0.5,
+    move: 'hover',
+    role: 'frontline',
+    model: 'lanceDrone',
+    hp: 100,
+    armor: 2,
+    speed: 4.2,
+    turnRate: 3,
+    radius: 0.5,
+    sight: 15,
+    turret: true,
+    turretTurnRate: 4,
+    weapon: weapon({ name: 'Lance emitter', range: 11, damage: 24, cooldown: 2.4, projectile: 'beam', speed: 90, spread: 0.04, muzzleHeight: 1.1, pierce: 0.6 }),
+    plated: true,
+    wreckTime: 8,
+    siege: false,
+  },
+  // A needle drone: a quick needle gun, against infantry.
+  needleDrone: {
+    id: 'needleDrone',
+    name: 'Needle Drone',
+    class: 'vehicle',
+    category: 'vehicle',
+    capCost: 0.5,
+    move: 'hover',
+    role: 'frontline',
+    model: 'needleDrone',
+    hp: 88,
+    armor: 2,
+    speed: 4.6,
+    turnRate: 3.2,
+    radius: 0.5,
+    sight: 15,
+    turret: true,
+    turretTurnRate: 5,
+    weapon: weapon({ name: 'Needle gun', range: 10, damage: 6, cooldown: 1.3, burst: 4, burstGap: 0.08, projectile: 'bullet', speed: 70, splash: 0.3, spread: 0.07, muzzleHeight: 1.1 }),
+    plated: true,
+    wreckTime: 8,
+    siege: false,
+  },
+  // A ring drone: a ring of guns that tilts up, against aircraft only; it's the Overseer's anti-air.
+  ringDrone: {
+    id: 'ringDrone',
+    name: 'Ring Drone',
+    class: 'vehicle',
+    category: 'vehicle',
+    capCost: 0.5,
+    move: 'hover',
+    role: 'support',
+    model: 'ringDrone',
+    hp: 82,
+    armor: 2,
+    speed: 4.2,
+    turnRate: 3,
+    radius: 0.5,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 5,
+    weapon: weapon({ name: 'Ring guns', range: 15, damage: 9, cooldown: 1, burst: 3, burstGap: 0.1, projectile: 'bullet', speed: 80, splash: 0.5, spread: 0.05, muzzleHeight: 1.2, targets: 'air' }),
+    plated: true,
+    wreckTime: 8,
+    siege: false,
+  },
+  // An archivist walker: tall and thin, a scanning lamp for a head. It keeps behind the drones, studies the
+  // ones that die near it, and burns at what it sees with the lamp.
+  archivist: {
+    id: 'archivist',
+    name: 'Archivist Walker',
+    class: 'mech',
+    category: 'vehicle',
+    move: 'walker',
+    role: 'support',
+    model: 'archivist',
+    hp: 280,
+    armor: 4,
+    speed: 2.8,
+    turnRate: 2.2,
+    radius: 0.8,
+    sight: 20,
+    turret: true,
+    turretTurnRate: 2.6,
+    weapon: weapon({ name: 'Scanning lamp', range: 14, damage: 16, cooldown: 2, projectile: 'ray', speed: 90, spread: 0.04, muzzleHeight: 2.6, pierce: 0.3 }),
+    studies: 18,
+    wreckTime: 20,
+    siege: false,
+  },
+  // The Overseer's super unit, the core walker: a filing tower on legs, six memory racks down its sides.
+  archiveCore: {
+    id: 'archiveCore',
+    name: 'Archive Core',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'frontline',
+    model: 'archiveCore',
+    hp: 1300,
+    armor: 10,
+    speed: 1.5,
+    turnRate: 0.9,
+    radius: 2,
+    sight: 22,
+    turret: true,
+    turretTurnRate: 1.2,
+    weapon: weapon({ name: 'Archive lance', range: 17, damage: 46, cooldown: 3.2, burst: 2, burstGap: 0.3, projectile: 'beam', speed: 90, spread: 0.03, muzzleHeight: 4.2, pierce: 0.5 }),
+    studies: 22,
+    racks: true,
     wreckTime: 35,
     siege: false,
   },

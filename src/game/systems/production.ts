@@ -12,6 +12,7 @@ import { adviceFactor, STYLES } from '../commander/advice';
 import * as D from '../../core/dmath';
 import { doctrineOf } from '../doctrines';
 import { dropSite, launchPod } from '../zenith';
+import { resolveEntry } from '../overseer';
 
 /**
  * The nearest spot to (x, z) with room for a unit of this radius and
@@ -182,7 +183,8 @@ export function productionSystem(ctx: SimContext): System {
         const weights = producer.table.map((p) => p.weight * advice(ctx, faction, p.unit) * (share > 0 && share < 1 && ctx.units[p.unit].category === 'air' ? 1 + air : 1));
         const total = weights.reduce((s, w) => s + w, 0);
         let roll = ctx.rng.range(0, total);
-        const entry = producer.table.find((_, i) => (roll -= weights[i]) <= 0) ?? producer.table[0];
+        // An Overseer's drone and copy entries become a concrete unit (see overseer.ts).
+        const entry = resolveEntry(world, ctx, faction, producer.table.find((_, i) => (roll -= weights[i]) <= 0) ?? producer.table[0]);
         // A side's techs can speed up the next batch after one of a kind (see overrides.ts).
         const mods = ctx.mods?.[faction];
         if (mods) producer.timer /= mods.build(ctx.units[entry.unit].category);

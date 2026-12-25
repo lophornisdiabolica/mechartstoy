@@ -10,12 +10,15 @@ import type { GameEvents } from '../game/context';
  * and this listens for its 'pellet' events. Spotting lines (Overwatch; see
  * game/systems/targeting.ts) run from a spotter's eyes to what a sniper
  * drone fired at on its word, longer-lived and fainter ('spotted' events).
+ * Study beams (Overseer; see game/overseer.ts) run from an archivist's lamp
+ * to the wreck of a drone it is learning from ('studied' events).
  */
 
 /** How each kind of streak looks: seconds it stays lit, radius when fresh, colour and opacity. */
 const LOOKS = {
   pellet: { life: 0.5, width: 0.03, color: 0xffe2a0, opacity: 0.7 },
   spotted: { life: 1.4, width: 0.025, color: 0x9fdcff, opacity: 0.55 },
+  studied: { life: 1.6, width: 0.05, color: 0x7fe8e0, opacity: 0.5 },
 } as const;
 /** Streaks drawn at once, at most. */
 const MOST = 1024;
@@ -47,7 +50,7 @@ export class PelletTrails {
 
   constructor(events: EventBus<GameEvents>, kind: keyof typeof LOOKS = 'pellet') {
     this.look = LOOKS[kind];
-    this.root.name = kind === 'pellet' ? 'pelletTrails' : 'spotLines';
+    this.root.name = kind === 'pellet' ? 'pelletTrails' : kind === 'spotted' ? 'spotLines' : 'studyBeams';
     const tube = new THREE.CylinderGeometry(1, 1, 1, 4, 1, true);
     tube.translate(0, 0.5, 0);
     this.mesh = new THREE.InstancedMesh(tube, new THREE.MeshBasicMaterial({ color: this.look.color, transparent: true, opacity: this.look.opacity, blending: THREE.AdditiveBlending, depthWrite: false }), MOST);

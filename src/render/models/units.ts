@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import type { Rng } from '../../core/rng';
 import { MODEL_SIZE, mountOf } from '../../game/mounts';
 import './kits';
-import { AnimState, ModelRig, barrelPivot, box, cylinder, glowBox, glowMaterial, factionColors, flatMaterial, markShared, mounted, registerModel, setRig } from '../models';
+import { AnimState, ModelRig, barrelPivot, box, cylinder, glowBox, glowMaterial, factionColors, flatMaterial, markShared, mounted, registerModel, registerModelFamily, setRig } from '../models';
+import { PLATING, RACK_CHAR, Tag } from '../../game/overseer';
 
 /**
  * Low-poly unit models. Each is a handful of boxes built facing +x, with
@@ -5470,3 +5471,254 @@ registerModel('shatterbird', (faction) => {
 // variants" list (?models&doctrine=variants). The winner replaces its model
 // and the rest are deleted.
 // ---------------------------------------------------------------------------
+
+// Overseer (boss; see game/overseer.ts). Its own units are off-white with a teal eye; drones are drawn in
+// their plating's colour when they wear one (a model family, 'lanceDrone:fire' and so on), and the core
+// walker's six memory racks light in the colours of its lessons.
+const EYE = 0x5fe0d8;
+const RACK_EMPTY = 0x343a3e;
+/** Drones are drawn this much bigger than built (their mounts in game/mounts.ts match). */
+const DRONE_POD = 1.4;
+
+/** A drone's shell colour: its plating's, or the side's own colour unplated. */
+function shellColor(key: string, primary: number): number {
+  const at = key.indexOf(':');
+  const tag = at > 0 ? (key.slice(at + 1) as Tag) : null;
+  return tag && PLATING[tag] !== undefined ? PLATING[tag] : primary;
+}
+
+/** A gentle hover bob for a drone's body (its turret rides in it). */
+function hoverBob(body: THREE.Object3D, rate: number) {
+  let t = 0;
+  const y = body.position.y;
+  return (s: AnimState) => {
+    t += s.dt * rate;
+    body.position.y = y + Math.sin(t) * 0.05;
+  };
+}
+
+/**
+ * An archive drone's pod: a body group at the hover height, holding the turret (the pod itself, which
+ * turns to aim), with a small lift glow underneath. `style` 'a' is the base look: a squat octagonal pod
+ * with shell plates on its flanks and a teal eye; 'b' a flatter wedge pod with swept plates.
+ */
+function dronePod(model: string, shell: number, secondary: number, style: 'a' | 'b'): { root: THREE.Group; body: THREE.Group; turret: THREE.Group; pod: THREE.Group } {
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  const [, h] = mountOf(model)!.turret;
+  body.position.y = h;
+  root.add(body);
+  const turret = new THREE.Group();
+  body.add(turret);
+  // Drawn a size up (DRONE_POD), so a cloud of them reads from afar; the mounts are scaled to match.
+  const pod = new THREE.Group();
+  pod.scale.setScalar(DRONE_POD);
+  turret.add(pod);
+  if (style === 'a') {
+    pod.add(cylinder(0.3, 0.34, 0.34, 8, shell, 0, 0, 0)); // the pod, in its shell
+    pod.add(cylinder(0.345, 0.345, 0.06, 8, DARK, 0, -0.08, 0)); // a dark seam round it
+    pod.add(cylinder(0.22, 0.3, 0.1, 8, shell, 0, 0.21, 0)); // its cap
+    pod.add(box(0.06, 0.12, 0.16, EYE, 0.31, 0.06, 0)); // the eye
+    pod.add(box(0.2, 0.04, 0.2, secondary, 0, 0.28, 0)); // a trim plate on top
+  } else {
+    pod.add(box(0.62, 0.22, 0.42, shell, 0, 0, 0)); // the wedge body, in its shell
+    pod.add(box(0.64, 0.05, 0.44, DARK, 0, -0.06, 0)); // a dark seam
+    const top = box(0.66, 0.08, 0.5, shell, -0.02, 0.15, 0);
+    top.rotation.z = -0.12;
+    pod.add(top);
+    for (const side of [-1, 1]) {
+      const fin = box(0.4, 0.05, 0.22, shell, -0.12, 0.02, side * 0.3);
+      fin.rotation.x = side * 0.25;
+      pod.add(fin);
+    }
+    pod.add(box(0.05, 0.08, 0.22, EYE, 0.31, 0.04, 0)); // the eye slit
+    pod.add(box(0.16, 0.04, 0.16, secondary, -0.18, 0.2, 0)); // trim
+  }
+  // The lift emitter under the pod: a small glow (it's what holds it up).
+  const under = style === 'a' ? -0.22 : -0.16;
+  pod.add(cylinder(0.12, 0.08, 0.12, 8, DARK, 0, under, 0));
+  const glow = glowBox(0.12, 0.04, 0.12, EYE);
+  glow.position.y = under - 0.08;
+  pod.add(glow);
+  return { root, body, turret, pod };
+}
+
+function lanceDrone(faction: number, key: string, style: 'a' | 'b'): THREE.Object3D {
+  const { primary, secondary } = factionColors(faction);
+  const { root, body, turret, pod } = dronePod('lanceDrone', shellColor(key, primary), secondary, style);
+  // The lance emitter: a dark rod out of the nose, with a small bright tip.
+  pod.add(box(0.5, 0.07, 0.07, DARK, 0.53, -0.04, 0));
+  pod.add(box(0.06, 0.1, 0.1, METAL, 0.3, -0.04, 0)); // its collar
+  const tip = glowBox(0.05, 0.05, 0.05, EYE);
+  tip.position.set(0.78, -0.04, 0);
+  pod.add(tip);
+  return setRig(root, { turret, ...mounted('lanceDrone', root, turret), animate: hoverBob(body, 2.3) });
+}
+
+function needleDrone(faction: number, key: string, style: 'a' | 'b'): THREE.Object3D {
+  const { primary, secondary } = factionColors(faction);
+  const { root, body, turret, pod } = dronePod('needleDrone', shellColor(key, primary), secondary, style);
+  // Twin needle guns under the chin.
+  for (const side of [-1, 1]) {
+    pod.add(box(0.12, 0.08, 0.08, METAL, 0.28, -0.1, side * 0.12));
+    pod.add(box(0.34, 0.035, 0.035, DARK, 0.45, -0.1, side * 0.12));
+  }
+  return setRig(root, { turret, ...mounted('needleDrone', root, turret), animate: hoverBob(body, 2.7) });
+}
+
+function ringDrone(faction: number, key: string, style: 'a' | 'b'): THREE.Object3D {
+  const { primary, secondary } = factionColors(faction);
+  const { root, body, turret, pod } = dronePod('ringDrone', shellColor(key, primary), secondary, style);
+  // A ring of short guns round the top, on a cradle that tilts up at aircraft.
+  const gun = barrelPivot('ringDrone', turret);
+  const guns = new THREE.Group();
+  guns.scale.setScalar(DRONE_POD);
+  gun.add(guns);
+  guns.add(box(0.2, 0.12, 0.3, METAL, 0.1, 0, 0)); // the cradle
+  for (const z of [-0.1, 0, 0.1]) guns.add(box(0.3, 0.035, 0.035, DARK, 0.34, 0, z));
+  const ring = cylinder(0.36, 0.36, 0.05, 10, secondary, 0, 0.32, 0); // the gun ring's track over the pod
+  pod.add(ring);
+  pod.add(box(0.08, 0.1, 0.08, METAL, 0, 0.28, 0)); // its post
+  return setRig(root, { turret, ...mounted('ringDrone', root, turret, [gun]), animate: hoverBob(body, 2.5) });
+}
+
+for (const [model, build] of [['lanceDrone', lanceDrone], ['needleDrone', needleDrone], ['ringDrone', ringDrone]] as const) {
+  registerModel(model, (faction) => build(faction, model, 'a'));
+  registerModel(`${model}~b`, (faction) => build(faction, model, 'b'));
+  // Plated: 'lanceDrone:fire' and so on (see game/overseer.ts archiveSpawned).
+  registerModelFamily(`${model}:`, (faction, key) => build(faction, key, 'a'));
+}
+
+/**
+ * The archivist walker: tall thin legs under a narrow cabinet body, a scanning lamp for a head that
+ * turns to aim. 'a' a round lamp in a hood; 'b' a slit lamp in a long box head over a thin mast.
+ */
+function archivist(faction: number, style: 'a' | 'b'): THREE.Object3D {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 1.7;
+  root.add(body);
+  body.add(box(0.5, 0.7, 0.55, primary, 0, 0.3, 0)); // the cabinet
+  body.add(box(0.52, 0.08, 0.57, secondary, 0, 0.5, 0)); // its band
+  for (const y of [0.15, 0.35]) body.add(box(0.04, 0.1, 0.36, DARK, 0.26, y, 0)); // drawer handles
+  const turret = new THREE.Group();
+  turret.position.set(...mountOf('archivist')!.turret);
+  turret.position.y -= body.position.y;
+  if (style === 'a') {
+    turret.add(cylinder(0.08, 0.1, 0.3, 8, METAL, 0, -0.1, 0)); // the neck
+    turret.add(cylinder(0.24, 0.24, 0.3, 10, primary, 0, 0.1, 0)); // the lamp hood
+    turret.add(box(0.32, 0.06, 0.52, secondary, -0.04, 0.27, 0)); // its brim
+    const lens = cylinder(0.15, 0.15, 0.06, 10, DARK, 0.24, 0.08, 0);
+    lens.rotation.z = Math.PI / 2;
+    turret.add(lens);
+    const lamp = glowBox(0.03, 0.14, 0.14, EYE);
+    lamp.position.set(0.28, 0.08, 0);
+    turret.add(lamp);
+  } else {
+    turret.add(box(0.08, 0.36, 0.08, METAL, 0, -0.08, 0)); // the mast
+    turret.add(box(0.6, 0.22, 0.28, primary, 0.05, 0.12, 0)); // the long head
+    turret.add(box(0.62, 0.05, 0.3, secondary, 0.05, 0.25, 0));
+    const slit = glowBox(0.03, 0.06, 0.22, EYE);
+    slit.position.set(0.36, 0.1, 0);
+    turret.add(slit);
+  }
+  body.add(turret);
+  const legs = [-1, 1].map((side) => {
+    const leg = makeLeg(0.95, 0.95, 0.1, METAL, DARK);
+    leg.hip.position.set(0, 0, side * 0.2);
+    body.add(leg.hip);
+    return leg;
+  });
+  // Thin legs reach down to the ground: the walker stands at the hip height plus a little.
+  return setRig(root, { turret, ...walker(legs, body, 1.0, 0.45), ...mounted('archivist', root, turret) });
+}
+registerModel('archivist', (faction) => archivist(faction, 'a'));
+registerModel('archivist~b', (faction) => archivist(faction, 'b'));
+
+/**
+ * The Archive Core: a filing tower on four legs. Its upper tower turns to aim; down each side are three
+ * memory racks (a dark frame round an insert in a lesson's colour, with a small light at its end), with drone printer
+ * hatches between them, and two lance emitters at the front. 'a' a square tower with a stepped crown and
+ * an eye in its face; 'b' a taller, narrower tower with a slanted roof; 'c' a round drum archive.
+ */
+function archiveCore(faction: number, style: 'a' | 'b' | 'c'): THREE.Object3D {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 2.2;
+  root.add(body);
+  body.add(box(1.5, 0.5, 1.5, METAL, 0, 0, 0)); // the hip deck
+  const turret = new THREE.Group();
+  turret.position.set(...mountOf('archiveCore')!.turret);
+  turret.position.y -= body.position.y;
+  const wide = style === 'b' ? 1.3 : 1.6;
+  const tall = style === 'b' ? 2.9 : 2.4;
+  if (style === 'c') {
+    turret.add(cylinder(0.95, 1.0, tall, 12, primary, 0, tall / 2, 0)); // the drum
+    turret.add(cylinder(0.8, 0.95, 0.3, 12, secondary, 0, tall + 0.15, 0)); // its lid
+  } else {
+    turret.add(box(wide, tall, wide, primary, 0, tall / 2, 0)); // the tower
+    if (style === 'a') {
+      turret.add(box(wide * 0.8, 0.25, wide * 0.8, secondary, 0, tall + 0.12, 0)); // the stepped crown
+      turret.add(box(wide * 0.5, 0.25, wide * 0.5, primary, 0, tall + 0.37, 0));
+    } else {
+      const roof = box(wide * 1.05, 0.18, wide * 1.05, secondary, 0, tall + 0.05, 0);
+      roof.rotation.z = 0.18;
+      turret.add(roof);
+    }
+  }
+  const face = style === 'c' ? 0.95 : wide / 2;
+  // The eye in its face, over the emitters.
+  turret.add(box(0.08, 0.3, 0.5, DARK, face + 0.02, tall - 0.5, 0));
+  turret.add(box(0.04, 0.12, 0.3, EYE, face + 0.07, tall - 0.5, 0));
+  // Twin lance emitters out of the front, at the mount's muzzles.
+  const [mx, my, mz] = mountOf('archiveCore')!.muzzles[0];
+  for (const side of [-1, 1]) {
+    turret.add(box(mx - face + 0.1, 0.18, 0.18, DARK, (mx + face) / 2 - 0.05, my, side * mz));
+    const tip = glowBox(0.06, 0.08, 0.08, EYE);
+    tip.position.set(mx - 0.02, my, side * mz);
+    turret.add(tip);
+  }
+  // Three racks down each side, with a printer hatch under each.
+  const inserts: THREE.Mesh[] = [];
+  const leds: THREE.Mesh[] = [];
+  const side = style === 'c' ? 0.9 : wide / 2;
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      const y = 0.55 + i * ((tall - 0.9) / 3);
+      turret.add(box(1.0, 0.42, 0.1, DARK, 0, y + 0.2, s * (side + 0.03))); // the rack's frame
+      const insert = box(0.72, 0.26, 0.04, RACK_EMPTY, -0.06, y + 0.2, s * (side + 0.09));
+      turret.add(insert);
+      inserts.push(insert);
+      const led = box(0.08, 0.08, 0.04, RACK_EMPTY, 0.38, y + 0.2, s * (side + 0.09)); // a small light at its end
+      turret.add(led);
+      leds.push(led);
+    }
+    turret.add(box(0.5, 0.3, 0.06, METAL, -0.5, 0.3, s * (side + 0.02))); // a printer hatch low on the side
+  }
+  body.add(turret);
+  const legs: Leg[] = [];
+  for (const x of [-0.6, 0.6])
+    for (const z of [-0.65, 0.65]) {
+      const leg = armouredLeg(1.15, 1.15, 0.28, { guard: secondary, footLen: 2 });
+      leg.hip.position.set(x, -0.1, z);
+      body.add(leg.hip);
+      legs.push(leg);
+    }
+  // A rack holding a lesson shows its plating's colour with a small light lit in it; an empty one is
+  // dim, and one shot out black.
+  const racks = (lit: string) => {
+    inserts.forEach((m, i) => {
+      const c = lit[i] ?? '-';
+      const tag = (Object.keys(RACK_CHAR) as Tag[]).find((t) => RACK_CHAR[t] === c);
+      const dark = c === 'x' ? 0x111214 : RACK_EMPTY;
+      m.material = flatMaterial(tag ? PLATING[tag] : dark);
+      leds[i].material = tag ? glowMaterial(PLATING[tag]) : flatMaterial(dark);
+    });
+  };
+  return setRig(root, { turret, ...walker(legs, body, 1.4, 0.3), ...mounted('archiveCore', root, turret), racks });
+}
+registerModel('archiveCore', (faction) => archiveCore(faction, 'a'));
+registerModel('archiveCore~b', (faction) => archiveCore(faction, 'b'));
+registerModel('archiveCore~c', (faction) => archiveCore(faction, 'c'));

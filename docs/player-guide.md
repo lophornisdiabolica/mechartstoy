@@ -640,6 +640,37 @@ A map style re-roll gives most maps a trait or two (the link key is
     troopers come from the barracks (with scout copters, its only
     anti-air); no tanks. Super unit: the giant gorilla, a melee brute in a
     harness that wades in and smashes everything round it with its fists.
+  - *Overseer* (a boss's sandbox doctrine): an archive that learns
+    (`game/overseer.ts`), in Silent Archive colours (off-white with a teal
+    eye). Its **printer tower** and factory print small hovering **archive
+    drones** (half a vehicle slot each) in whichever shell the enemy's
+    army calls for: **lance drones** (a short armour-piercing beam) against
+    vehicles, **needle drones** (a quick needle gun) against infantry and
+    **ring drones** (guns that only shoot at aircraft, its anti-air)
+    against aircraft, in proportion to what the enemy fields. Tall,
+    thin **archivist walkers** follow the drones; when a drone dies within
+    18 of one (22 of the core walker), a teal beam sweeps from its lamp to
+    the wreck and the killer's weapon tag gets a mark. Every weapon has a
+    tag, from what it fires: **kinetic** (bullets, arrows, blades),
+    **blast** (shells, rockets, artillery), **fire** (flame, acid) or
+    **energy** (beams, rays, frost, sound). Three studied kills by one tag
+    make a lesson in one of six memory racks (when all six are full, the
+    oldest gives way), and drones printed after that come out plated
+    against the tag the most racks hold, taking half its damage, in the
+    plating's colour: ceramic against kinetic, steel against blast, copper
+    against fire, mirror against energy. A drone keeps the plating it was
+    printed with. Everything else it fields is a **grey copy** (grey, with
+    the Archive's teal for a trim): Cipher drone operators and jammers,
+    Aegis dome trucks and Mirage projector trucks, and copies of enemy
+    units it has fought (hit, or been hit by): its barracks copy enemy
+    infantry and its factory enemy vehicles, weighted by how often it has
+    met each, and turn out rifle squads and battle tanks before it has met
+    any. Copies are never super units, aircraft, boats or trains. Super
+    unit: the **Archive Core**, a filing tower on four legs with twin
+    lance emitters and the six racks down its sides, each lit in its
+    lesson's colour. Every sixth of its health shot away breaks a rack and
+    its lesson is forgotten, newest first; the rack stays dark while that
+    Core lives, and opens again, empty, for the next one.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:

@@ -57,6 +57,8 @@ export interface ModelRig {
   /** Aircraft: shot down, they come down nose first (see render/wrecks.ts). */
   flies?: boolean;
   animate?(state: AnimState): void;
+  /** An Overseer core walker's memory racks (see game/overseer.ts): one character a rack, a lesson's tag letter, '-' empty or 'x' shot out; called when they change. */
+  racks?(lit: string): void;
   /** A breakable front shield (see game/breacher.ts): what's left of it, 0 (broken) to 1, every frame. */
   plate?(share: number): void;
   /**
@@ -175,8 +177,23 @@ export function setFactionPalette(defs: readonly FactionDef[]): void {
   garrison = spare ? { primary: spare.primary, secondary: spare.secondary } : GARRISON_FALLBACK;
 }
 
+/**
+ * An Overseer's grey copies (see game/overseer.ts) are built for a stand-in
+ * faction below this: grey, trimmed with their side's second colour.
+ */
+export const GREY_COPY = -100;
+/** The faction to build a grey copy of a unit of `faction`'s with. */
+export function greyOf(faction: number): number {
+  return GREY_COPY - faction;
+}
+const COPY_GREY = 0x8e9296;
+
 export function factionColors(faction: number): { primary: number; secondary: number } {
   if (faction === GARRISON) return garrison;
+  if (faction <= GREY_COPY) {
+    const owner = palette[GREY_COPY - faction];
+    return { primary: COPY_GREY, secondary: owner ? owner.secondary : NEUTRAL_COLORS.secondary };
+  }
   const def = palette[faction];
   return def ? { primary: def.primary, secondary: def.secondary } : NEUTRAL_COLORS;
 }
