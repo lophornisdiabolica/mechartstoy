@@ -7,7 +7,7 @@ import { BUILDING_DEFS, ProductionEntry } from './buildings';
 import { DOCTRINES, DoctrineId } from './doctrines';
 import type { SideOverrides } from './overrides';
 import { PART_SHAPES } from './partShapes';
-import { fits, HARDPOINTS, partSlot, weaponPart, WeaponPart } from './parts';
+import { fits, GARAGE_TURRETS, HARDPOINTS, partSlot, weaponPart, WeaponPart } from './parts';
 
 /*
  * The garage (campaign-tech-tree.md, "The garage"; the "Full garage plan"
@@ -248,7 +248,9 @@ export function statsOf(def: UnitDef): DesignStats {
  * mount; a side weapon lifted off another unit has the mount
  * `gd:<hull>#<slot>:<part>`. A lifted weapon's mount is its source mount
  * (pivot, muzzles, elevation) with the turret moved to the hardpoint, so
- * shots leave the barrels where the drawn turret has them.
+ * shots leave the barrels where the drawn turret has them; a mech's gun
+ * on a garage turret pitches round that turret's pivot instead, or, fixed
+ * to it, fires from where partShapes.ts says the drawing put its muzzles.
  */
 
 /** A design's model key. */
@@ -277,7 +279,7 @@ export function hardpointAt(hull: HullId, slot: number): V3 {
 
 /** Where a lifted weapon's turret goes on a hardpoint: lowered onto it if the turret's lowest point is above its pivot (it stood on something). */
 export function seat(p: WeaponPart, at: V3): V3 {
-  const floor = PART_SHAPES[p.id]?.[3] ?? 0;
+  const floor = PART_SHAPES[p.id]?.box[3] ?? 0;
   return floor > 0 ? [at[0], at[1] - floor, at[2]] : at;
 }
 
@@ -290,7 +292,13 @@ function liftedMount(p: WeaponPart, at: V3): Mount | undefined {
   if (!m) return undefined;
   // It stands on its own: not on the hull, not riding another turret, and free to turn all the way round.
   const { hull: _h, rides: _r, yaw: _y, ...own } = m;
-  return { ...own, turret: seat(p, at) };
+  const turret = seat(p, at);
+  if (p.mode === 'turret') return { ...own, turret };
+  // A mech's gun on a garage turret: its barrels pitch round that turret's pivot, the muzzles where they were from it.
+  if (p.mode === 'barrels') return { ...own, turret, pivot: GARAGE_TURRETS[p.class].pivot };
+  // Its guns fixed to the turret, where the drawing put them (measured into partShapes.ts).
+  const muzzles = PART_SHAPES[p.id]?.muzzles;
+  return muzzles ? { muzzles, turret, ...(m.salvo ? { salvo: m.salvo } : {}) } : undefined;
 }
 
 registerMountFamily('gd:', (key) => {

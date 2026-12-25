@@ -51,10 +51,12 @@ back to it, and Esc leaves the settings menu or the encyclopedia.
   hardpoint's or one bigger, so oversized guns on small hulls happen but
   a Titan's torso doesn't go on a buggy. Infantry weapons and creature
   parts (the Leviathan's, the Myriad bodies') aren't in the list. The
-  model on the pad is the one a battle draws: each weapon is drawn as it
-  is on its own unit, its turret lifted off that unit in the design's
-  colours, except the few fixed to their unit's body, which are drawn as
-  the scrap gun nearest their kind. Every design
+  model on the pad is the one a battle draws, in the design's colours: a
+  vehicle's weapon is drawn as it is on its own unit, its turret lifted
+  off whole; a mech's main gun comes off without its torso, its barrels
+  (or the gun pieces round its muzzles) on a plain garage turret, with
+  shoulder guns against the turret's sides. The one weapon fixed to its
+  unit's body (the Track Layer's) is drawn as a scrap gun. Every design
   on one hull has that hull's health and armour; the guns, speed and
   system come from the parts. The stat sheet compares it with any ground
   vehicle (green is better, red worse) and shows its cost: fighting

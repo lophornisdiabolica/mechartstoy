@@ -1,20 +1,23 @@
 import * as THREE from 'three';
 import { hardpointAt, lookOf, parseDesignKey, seat } from '../../game/garage';
-import { partSlot, weaponPart, WeaponPart } from '../../game/parts';
+import { GARAGE_TURRETS, liftMode, MountClass, partSlot, weaponPart, WeaponPart } from '../../game/parts';
 import { mountOf } from '../../game/mounts';
-import { createModel, factionColors, getRig, mounted, registerModelFamily, setRig } from '../models';
+import { box, createModel, factionColors, getRig, mounted, registerModelFamily, setRig } from '../models';
 import { hull, mainGun, sideGun, system } from './kits';
 import { kitKey } from '../../game/kits';
 
 /*
  * Garage designs (game/garage.ts), drawn from their model key
  * `gd:<hull>:<part>/<part>:<systems>`: the hull and systems as Patchwork's
- * kits draw them (kits.ts), and each weapon as it looks on its own unit.
- * Its turret is lifted off that unit's model, barrels, muzzle markers and
- * all, and set on the hardpoint, painted in the design's colours (the
- * model is built for the design's side). The mount data in game/garage.ts
- * keeps the source mount's pivot and muzzles in that turret's own space,
- * so shots leave the barrels where they did on the source unit.
+ * kits draw them (kits.ts), and each weapon as it looks on its own unit,
+ * painted in the design's colours (the model is built for the design's
+ * side). A vehicle's turret is lifted off its unit's model whole, barrels,
+ * muzzle markers and all, and set on the hardpoint. A mech's main gun
+ * comes off without the torso it sits on: its barrels, or the pieces round
+ * its muzzles, go on a plain garage turret (parts.ts, LookMode). The
+ * mounts in game/garage.ts match: the source mount's pivot and muzzles
+ * for a whole turret, the garage turret's pivot for barrels, and the
+ * muzzles this file placed (measured into partShapes.ts) for fixed guns.
  *
  * A weapon fixed to its unit's body (no turret of its own to lift; the
  * parts table, partShapes.ts, has null for it) is drawn as the scrap gun
@@ -60,6 +63,154 @@ function muzzlesIn(o: THREE.Object3D): THREE.Object3D[] {
   return out;
 }
 
+const GUNMETAL = 0x3a3c40;
+
+/** A weapon drawn for the garage: its turret (pivot at its origin), the barrels that pitch, and its muzzle markers in mount order. */
+export interface LiftedWeapon {
+  turret: THREE.Object3D;
+  barrels: THREE.Object3D[];
+  muzzles: THREE.Object3D[];
+}
+
+/** A plain garage turret for a mech's gun (parts.ts, GARAGE_TURRETS), painted like the design. */
+function garageTurret(part: WeaponPart, faction: number): { turret: THREE.Group; size: (typeof GARAGE_TURRETS)[MountClass] } {
+  const size = GARAGE_TURRETS[part.class];
+  const c = factionColors(faction);
+  const turret = new THREE.Group();
+  turret.add(box(size.length, size.height, size.width, c.primary, 0, size.height / 2, 0));
+  turret.add(box(size.length * 0.45, size.height * 0.25, size.width * 0.7, c.secondary, -size.length * 0.2, size.height * 1.1, 0));
+  return { turret, size };
+}
+
+/** A cross bar through the box `b` at height `y`, depth `x`, holding guns spread sideways together. */
+function crossBar(b: THREE.Box3, x: number, y: number, thick: number): THREE.Mesh {
+  const w = b.max.z - b.min.z;
+  return box(thick, thick, w, GUNMETAL, x, y, (b.max.z + b.min.z) / 2);
+}
+
+/**
+ * A mech's main gun with its barrels on a garage turret: the barrels come
+ * off the torso and pitch round the garage turret's pivot, the same
+ * distance from it as they were from the torso's.
+ */
+function barrelsOnTurret(part: WeaponPart, faction: number, src: THREE.Object3D, srcBarrels: THREE.Object3D[], srcPivot: readonly number[]): LiftedWeapon {
+  const { turret, size } = garageTurret(part, faction);
+  src.updateMatrixWorld(true);
+  const barrels = srcBarrels.map((b) => {
+    const at = b.getWorldPosition(new THREE.Vector3());
+    b.removeFromParent();
+    b.position.set(size.pivot[0] + at.x - srcPivot[0], size.pivot[1] + at.y - srcPivot[1], size.pivot[2] + at.z - srcPivot[2]);
+    b.rotation.set(0, 0, 0);
+    turret.add(b);
+    return b;
+  });
+  // A trunnion through the barrels, so guns spread apart (twin arms) stay joined to each other and the turret.
+  const own = new THREE.Box3().setFromObject(barrels[0]);
+  own.translate(new THREE.Vector3(-barrels[0].position.x, -barrels[0].position.y, -barrels[0].position.z));
+  own.min.z = Math.min(own.min.z, -size.width * 0.3);
+  own.max.z = Math.max(own.max.z, size.width * 0.3);
+  const t = Math.min(0.16, size.height * 0.4);
+  // Guns that began out on an arm, ahead of the pivot, get a breech reaching back to it.
+  if (own.min.x > 0.05) barrels[0].add(box(own.min.x + 0.1, t, t, GUNMETAL, (own.min.x + 0.1) / 2, (own.min.y + own.max.y) / 2, (own.min.z + own.max.z) / 2));
+  barrels[0].add(crossBar(own, 0, 0, t));
+  return { turret, barrels, muzzles: muzzlesIn(barrels[0]) };
+}
+
+/**
+ * A mech's main guns fixed to its torso, on a garage turret: the pieces
+ * round each muzzle (the barrels, pods or lens in front of the torso) are
+ * copied off, the guns that sat out on the shoulders set against the
+ * turret's sides, the ones in the middle on its front.
+ */
+function gunsOnTurret(part: WeaponPart, faction: number, src: THREE.Object3D, muzzles: readonly (readonly number[])[]): LiftedWeapon {
+  const { turret, size } = garageTurret(part, faction);
+  src.updateMatrixWorld(true);
+  const side = (z: number): number => (z > 0.15 ? 1 : z < -0.15 ? -1 : 0);
+  const groups = new Map<number, { pieces: THREE.Mesh[]; muzzles: number[] }>();
+  muzzles.forEach((m, i) => {
+    const g = groups.get(side(m[2])) ?? { pieces: [], muzzles: [] };
+    g.muzzles.push(i);
+    groups.set(side(m[2]), g);
+  });
+  // The pieces in line behind each muzzle, small enough to be a gun and not the torso.
+  const meshes: THREE.Mesh[] = [];
+  src.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh);
+  });
+  const boxes = meshes.map((mesh) => new THREE.Box3().setFromObject(mesh));
+  const volume = (b: THREE.Box3): number => {
+    const v = b.getSize(new THREE.Vector3());
+    return v.x * v.y * v.z;
+  };
+  const biggest = Math.max(...boxes.map(volume));
+  meshes.forEach((mesh, k) => {
+    const b = boxes[k];
+    const c = b.getCenter(new THREE.Vector3());
+    const s = b.getSize(new THREE.Vector3());
+    // A thin piece in line behind a muzzle (a barrel), or a bigger one the muzzle sits in (a rack, a pod), but never the torso itself.
+    const inLine = (m: readonly number[]) => Math.max(s.y, s.z) <= 0.7 && c.x <= m[0] + 0.1 && c.x >= m[0] - 1.8 && Math.abs(c.y - m[1]) <= 0.3 && Math.abs(c.z - m[2]) <= 0.3;
+    const holds = (m: readonly number[]) => Math.max(s.y, s.z) <= 1.3 && volume(b) < biggest && b.distanceToPoint(new THREE.Vector3(m[0] - 0.05, m[1], m[2])) < 0.08;
+    const near = muzzles.findIndex((m) => inLine(m) || holds(m));
+    if (near >= 0) groups.get(side(muzzles[near][2]))!.pieces.push(mesh);
+  });
+  const out: THREE.Object3D[] = new Array(muzzles.length);
+  for (const [s, g] of groups) {
+    const gun = new THREE.Group();
+    const at = new THREE.Box3();
+    for (const mesh of g.pieces) {
+      const copy = mesh.clone();
+      mesh.matrixWorld.decompose(copy.position, copy.quaternion, copy.scale);
+      gun.add(copy);
+      at.expandByObject(mesh);
+    }
+    // A muzzle with nothing found behind it gets a plain barrel.
+    for (const i of g.muzzles) {
+      const m = muzzles[i];
+      if (g.pieces.length === 0 || !at.containsPoint(new THREE.Vector3(m[0] - 0.05, m[1], m[2]))) {
+        const barrel = box(0.5, 0.1, 0.1, GUNMETAL, m[0] - 0.25, m[1], m[2]);
+        gun.add(barrel);
+        at.expandByObject(barrel);
+      }
+    }
+    // Set it on the turret: its rear in the turret, at the turret's gun height, in the middle or against a side.
+    const len = at.max.x - at.min.x;
+    const dx = Math.max(-size.length / 2, size.length / 2 - 0.35 * len) - at.min.x;
+    const dy = size.height * 0.55 - (at.min.y + at.max.y) / 2;
+    const dz = s === 0 ? -(at.min.z + at.max.z) / 2 : s > 0 ? size.width / 2 - 0.02 - at.min.z : -size.width / 2 + 0.02 - at.max.z;
+    gun.position.set(dx, dy, dz);
+    // A bracket along its back and a rail under it, joining its pieces to each other and to the turret.
+    const t = Math.min(0.12, size.height * 0.35);
+    gun.add(box(Math.min(0.3, len), at.max.y - at.min.y, at.max.z - at.min.z + (s === 0 ? 0 : 0.04), GUNMETAL, at.min.x + Math.min(0.15, len / 2), (at.min.y + at.max.y) / 2, (at.min.z + at.max.z) / 2 - s * 0.02));
+    gun.add(box(len, t, t, GUNMETAL, (at.min.x + at.max.x) / 2, (at.min.y + at.max.y) / 2, (at.min.z + at.max.z) / 2));
+    turret.add(gun);
+    for (const i of g.muzzles) {
+      const marker = new THREE.Object3D();
+      marker.name = 'muzzle';
+      marker.position.set(muzzles[i][0] + dx, muzzles[i][1] + dy, muzzles[i][2] + dz);
+      turret.add(marker);
+      out[i] = marker;
+    }
+  }
+  return { turret, barrels: [], muzzles: out };
+}
+
+/**
+ * A weapon part drawn for the garage, from a fresh model of its unit built
+ * for `faction` (see the header and parts.ts LookMode), or null if it's
+ * drawn as a scrap gun.
+ */
+export function liftWeapon(part: WeaponPart, faction: number): LiftedWeapon | null {
+  const lifted = liftTurret(part, faction);
+  if (!lifted) return null;
+  const slot = partSlot(part)!;
+  const key = slot.mount === null ? slot.unit.model : slot.unit.mounts![slot.mount].mount!;
+  const m = mountOf(key)!;
+  const mode = liftMode(part);
+  if (mode === 'barrels' && lifted.barrels.length > 0 && m.pivot) return barrelsOnTurret(part, faction, lifted.turret, lifted.barrels, m.pivot);
+  if (mode === 'guns' || mode === 'barrels') return gunsOnTurret(part, faction, lifted.turret, m.muzzles);
+  return { ...lifted, muzzles: muzzlesIn(lifted.turret) };
+}
+
 registerModelFamily('gd:', (faction, key) => {
   const d = parseDesignKey(key);
   if (!d) throw new Error(`Not a garage design: "${key}"`);
@@ -69,13 +220,13 @@ registerModelFamily('gd:', (faction, key) => {
   hull(root, look, c);
   const parts = d.weapons.map((id) => weaponPart(id)!);
   // The main weapon on the turret ring.
-  const main = parts[0].lifted ? liftTurret(parts[0], faction) : null;
+  const main = parts[0].lifted ? liftWeapon(parts[0], faction) : null;
   let rig: { turret: THREE.Object3D; barrels?: THREE.Object3D[]; muzzles?: THREE.Object3D[] };
   if (main) {
     const at = seat(parts[0], hardpointAt(d.hull, 0));
     main.turret.position.set(at[0], at[1], at[2]);
     root.add(main.turret);
-    rig = { turret: main.turret, ...(main.barrels.length ? { barrels: main.barrels } : {}), muzzles: muzzlesIn(main.turret) };
+    rig = { turret: main.turret, ...(main.barrels.length ? { barrels: main.barrels } : {}), muzzles: main.muzzles };
   } else {
     const kk = kitKey(look);
     const { turret, barrels } = mainGun(root, kk, look, c);
@@ -83,7 +234,7 @@ registerModelFamily('gd:', (faction, key) => {
   }
   // The side weapons, each on its own mount.
   const mounts = parts.slice(1).map((p, k) => {
-    const lifted = p.lifted ? liftTurret(p, faction) : null;
+    const lifted = p.lifted ? liftWeapon(p, faction) : null;
     if (!lifted) return sideGun(root, look, k, look.sides[k], c);
     const at = seat(p, hardpointAt(d.hull, k + 1));
     lifted.turret.position.set(at[0], at[1], at[2]);

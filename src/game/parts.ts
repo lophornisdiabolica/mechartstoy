@@ -3,6 +3,7 @@ import { HullId, MAIN_GUNS, MainGun, SIDE_GUNS, SideGun } from './kits';
 import { MOVE_RULES } from '../world/moveClasses';
 import { UNIT_DEFS, UnitDef, UnitId, WeaponDef } from './units';
 import { PART_SHAPES } from './partShapes';
+import { mountOf, V3 } from './mounts';
 
 /*
  * The garage's parts catalogue (design doc: the "Full garage plan"): every
@@ -22,11 +23,16 @@ import { PART_SHAPES } from './partShapes';
  *   size or one bigger, so oversized guns on small frames happen, but a
  *   turret twice the hull's width doesn't.
  *
- * Looks: a weapon is drawn as it is on its own unit, its turret lifted off
- * that unit's model (render/models/designs.ts) in the design's colours.
- * The few fixed to their unit's body (partShapes.ts has null for them) are
- * drawn as the kit gun nearest their kind instead: a shell gun as the
- * scrap cannon, a missile weapon as the rocket rack, and so on.
+ * Looks (`LookMode`, drawn by render/models/designs.ts in the design's
+ * colours): a vehicle's weapon is drawn as it is on its own unit, its
+ * turret lifted off that unit's model. A mech's main weapon sits on its
+ * torso, which is as big as a vehicle, so only the gun comes off: its
+ * barrels (or, where the guns are fixed to the torso, the pieces round
+ * its muzzles) go on a plain garage turret (`GARAGE_TURRETS`), with guns
+ * that sat out on the shoulders set against the turret's sides. The few
+ * weapons fixed to their unit's body (partShapes.ts has null for them)
+ * are drawn as the kit gun nearest their kind: a shell gun as the scrap
+ * cannon, a missile weapon as the rocket rack, and so on.
  *
  * Left out: weapons that only work with their own unit (Salvo's launched
  * missiles, orbital strikes, a planting or nova weapon), melee weapons,
@@ -51,7 +57,9 @@ export interface WeaponPart {
   class: MountClass;
   /** Size class: how big its turret is (see the header). */
   size: MountClass;
-  /** Whether it's drawn as on its own unit (its turret lifted off that model), or as a kit gun. */
+  /** How it's drawn (see the header). */
+  mode: LookMode;
+  /** Whether it's drawn from its own unit's model (any mode but 'scrap'). */
   lifted: boolean;
   /** Drawn as this kit gun on a main hardpoint, and this one on a side hardpoint. */
   look: { main: MainGun; side: SideGun };
@@ -98,6 +106,35 @@ export function lookOf(w: WeaponDef): { main: MainGun; side: SideGun } {
   return { main, side: SIDE_LOOK[w.projectile] ?? 'mg' };
 }
 
+/**
+ * How a weapon part is drawn: 'turret', its own turret lifted whole;
+ * 'barrels', its barrels on a garage turret; 'guns', the pieces round its
+ * muzzles on a garage turret (a mech whose guns are fixed to its torso);
+ * 'scrap', as a kit gun.
+ */
+export type LookMode = 'turret' | 'barrels' | 'guns' | 'scrap';
+
+/** The plain turret a mech's gun goes on, by the weapon's power class: its size (it stands on y = 0, centred), and the pivot its barrels pitch round. */
+export const GARAGE_TURRETS: Record<MountClass, { length: number; height: number; width: number; pivot: V3 }> = {
+  small: { length: 0.55, height: 0.3, width: 0.45, pivot: [0.12, 0.18, 0] },
+  medium: { length: 0.8, height: 0.38, width: 0.65, pivot: [0.18, 0.24, 0] },
+  large: { length: 1.0, height: 0.46, width: 0.85, pivot: [0.22, 0.3, 0] },
+  heavy: { length: 1.25, height: 0.56, width: 1.05, pivot: [0.28, 0.36, 0] },
+};
+
+/** How a part from unit `def` (its main weapon, or a mount) is drawn. */
+function lookMode(def: UnitDef, slot: string, liftable: boolean): LookMode {
+  if (!liftable) return 'scrap';
+  if (def.class !== 'mech' || slot !== 'main') return 'turret';
+  return mountOf(def.model)?.pivot ? 'barrels' : 'guns';
+}
+
+/** How a part from a unit is drawn when it can be lifted at all (whatever partShapes.ts says: it's how that table is measured). */
+export function liftMode(p: WeaponPart): LookMode {
+  const slot = p.id.slice(p.id.indexOf('.') + 1);
+  return p.source ? lookMode(UNIT_DEFS[p.source] as UnitDef, slot, true) : 'scrap';
+}
+
 /** A turret's size class from its measured width and height (length is mostly barrel, which may stick out). */
 export function sizeOf(shape: readonly number[]): MountClass {
   const [, h, w] = shape;
@@ -130,10 +167,10 @@ export function weaponParts(): WeaponPart[] {
   if (catalogue) return catalogue;
   const out: WeaponPart[] = [];
   for (const [gun, d] of Object.entries(MAIN_GUNS) as [MainGun, (typeof MAIN_GUNS)[MainGun]][]) {
-    out.push({ id: `kit.${gun}`, name: d.weapon.name, weapon: d.weapon, source: null, doctrine: 'patchwork', class: KIT_MAIN_CLASS, size: KIT_MAIN_CLASS, lifted: false, look: { main: gun, side: lookOf(d.weapon).side } });
+    out.push({ id: `kit.${gun}`, name: d.weapon.name, weapon: d.weapon, source: null, doctrine: 'patchwork', class: KIT_MAIN_CLASS, size: KIT_MAIN_CLASS, mode: 'scrap', lifted: false, look: { main: gun, side: lookOf(d.weapon).side } });
   }
   for (const [gun, d] of Object.entries(SIDE_GUNS) as [SideGun, (typeof SIDE_GUNS)[SideGun]][]) {
-    out.push({ id: `kit.${gun}`, name: d.weapon.name, weapon: d.weapon, source: null, doctrine: 'patchwork', class: KIT_SIDE_CLASS, size: KIT_SIDE_CLASS, lifted: false, look: { main: lookOf(d.weapon).main, side: gun } });
+    out.push({ id: `kit.${gun}`, name: d.weapon.name, weapon: d.weapon, source: null, doctrine: 'patchwork', class: KIT_SIDE_CLASS, size: KIT_SIDE_CLASS, mode: 'scrap', lifted: false, look: { main: lookOf(d.weapon).main, side: gun } });
   }
   const seen = new Set(out.map((p) => p.name));
   const owner = new Map<UnitId, DoctrineId>();
@@ -148,7 +185,8 @@ export function weaponParts(): WeaponPart[] {
       seen.add(w.name);
       const shape = PART_SHAPES[`${id}.${slot}`];
       const cls = classOf(w);
-      out.push({ id: `${id}.${slot}`, name: w.name, weapon: w, source: id, doctrine: owner.get(id) ?? null, class: cls, size: shape ? sizeOf(shape) : cls, lifted: !!shape, look: lookOf(w) });
+      const mode = lookMode(def, slot, !!shape);
+      out.push({ id: `${id}.${slot}`, name: w.name, weapon: w, source: id, doctrine: owner.get(id) ?? null, class: cls, size: shape ? sizeOf(shape.box) : cls, mode, lifted: mode !== 'scrap', look: lookOf(w) });
     }
   }
   catalogue = out;

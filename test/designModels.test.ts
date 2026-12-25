@@ -59,12 +59,21 @@ describe('garage design models', () => {
     });
     it(`${def.model}: turrets and muzzles are where the mounts say`, () => {
       const obj = createModel(def.model, 0);
-      obj.updateMatrixWorld(true);
       const rig = getRig(obj)!;
+      // Barrels level (some rest pitched up), as the mount's muzzles are given.
+      for (const b of rig.barrels ?? []) b.rotation.z = 0;
+      obj.updateMatrixWorld(true);
       const main = mountOf(def.model)!;
       const round = (v: THREE.Vector3 | readonly number[]) => Array.from(v instanceof THREE.Vector3 ? v.toArray() : v).map((x) => +x.toFixed(2));
       expect(round(rig.turret!.getWorldPosition(new THREE.Vector3()))).toEqual(round(seat(weaponPart(d.weapons[0])!, hardpointAt(d.hull, 0))));
       expect(rig.muzzles?.length).toBe(main.muzzles.length);
+      // Each muzzle where the game fires from: the turret, then the pivot (if the barrels pitch), then the muzzle.
+      main.muzzles.forEach((m, i) => {
+        const p = main.pivot ?? [0, 0, 0];
+        const want = [0, 1, 2].map((k) => main.turret[k] + p[k] + m[k]);
+        const got = rig.muzzles![i].getWorldPosition(new THREE.Vector3()).toArray();
+        expect(Math.max(...got.map((v, k) => Math.abs(v - want[k]))), `muzzle ${i}: ${round(got)} vs ${round(want)}`).toBeLessThan(0.01);
+      });
       expect(rig.mounts?.length ?? 0).toBe(def.mounts?.length ?? 0);
       (def.mounts ?? []).forEach((m, k) => {
         expect(round(rig.mounts![k].turret!.getWorldPosition(new THREE.Vector3()))).toEqual(round(mountOf(m.mount!)!.turret));
