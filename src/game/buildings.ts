@@ -1,3 +1,4 @@
+import type { ChallengeDef } from './undefeated';
 import { EatsDef, ProjectsDef, JamDef, ShieldDef, UnitId, WeaponDef, WeaponMountDef } from './units';
 
 /**
@@ -43,6 +44,8 @@ export interface BuildingDef {
   jam?: JamDef;
   /** Puffs out smoke round itself (Veil; see smoke.ts). */
   smokes?: { radius: number; rate: number };
+  /** The Undefeated's hall (see undefeated.ts): while its side has no champion out, it makes the challenge itself, from its side's grudge. */
+  challenges?: ChallengeDef;
   sight?: number;
   turretTurnRate?: number;
   /**
@@ -513,6 +516,21 @@ export const BUILDING_DEFS = {
     radius: 2.6,
     height: 1.8,
     production: { table: [{ unit: 'wolf', weight: 1, count: 4 }], interval: 17 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
+  // The Undefeated: the order's hall, a high-roofed stone hall under its banners. It turns out legionaries with a
+  // squire to carry their banner, and until the champion is out it makes the challenge itself (see undefeated.ts).
+  orderHall: {
+    id: 'orderHall',
+    name: 'Hall of the Order',
+    model: 'bld:orderHall',
+    hp: 1000,
+    armor: 9,
+    radius: 2.6,
+    height: 3.4,
+    production: { table: [{ unit: 'legionary', weight: 1, count: 4, with: { unit: 'squire', count: 1 } }], interval: 28 },
+    challenges: { every: 30 },
     rebuildDelay: 40,
     buildTime: 10,
   },

@@ -250,6 +250,16 @@ export const MOUNTS: Record<string, Mount> = {
   sunspire: { turret: [0, 4.14, 0], muzzles: [[0.91, 0.32, 0]] },
   // Sabre. Its melee weapons' "muzzles" are the tips of the blades; each gun on a mount of its own is
   // keyed by its model and '#' (see UnitDef.mounts), and sits on top of the body, where the torso turns.
+  // The Undefeated: the champion's greatblade is held out level in its sword hand, the lance sled's lance is couched
+  // along its side (both melee), and the bombard cart's fat barrel pitches up to lob over its walker.
+  champion: { turret: [0, 3.4, 0], muzzles: [[3.9, 0.25, -1.1]] },
+  'champion~b': { turret: [0, 3.4, 0], muzzles: [[3.9, 0.25, -1.1]] },
+  'champion~c': { turret: [0, 3.4, 0], muzzles: [[3.9, 0.25, -1.1]] },
+  lanceSled: { turret: [0, 0, 0], muzzles: [[3.1, 0.8, -0.38]], hull: true },
+  'lanceSled~b': { turret: [0, 0, 0], muzzles: [[3.1, 0.8, -0.38]], hull: true },
+  'lanceSled~c': { turret: [0, 0, 0], muzzles: [[3.1, 0.8, -0.38]], hull: true },
+  bombardCart: { turret: [-0.1, 0.92, 0], pivot: [0.1, 0.3, 0], muzzles: [[1.04, 0, 0]], elev: [0, 1.0], rest: 0.45 },
+  'bombardCart~b': { turret: [-0.1, 0.92, 0], pivot: [0.1, 0.3, 0], muzzles: [[1.04, 0, 0]], elev: [0, 1.0], rest: 0.45 },
   duelist: { turret: [0, 1.2, 0], muzzles: [[1.13, 0, -0.36]] },
   'duelist#gun': { turret: [0.05, 1.22, 0.38], muzzles: [[0.51, 0, 0]] },
   reaver: { turret: [-0.15, 1.03, 0], muzzles: [[2.82, 0.32, 0]] },

@@ -59,6 +59,10 @@ export interface ModelRig {
   animate?(state: AnimState): void;
   /** A breakable front shield (see game/breacher.ts): what's left of it, 0 (broken) to 1, every frame. */
   plate?(share: number): void;
+  /** Its health share, 0 to 1, every frame: the Undefeated's cloak tatters as it's hurt. */
+  wear?(share: number): void;
+  /** A challenge (see game/undefeated.ts): `k` is the seconds since it was made over CHALLENGE_POSE, every frame (1 or more once it's over). */
+  salute?(k: number): void;
   /**
    * A unit that changes shape (Pivot; see game/pivot.ts): pose its fold
    * `k` of the way from one mode (0) to the other (1), every frame. Both

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Rng } from '../../core/rng';
 import { MODEL_SIZE, mountOf } from '../../game/mounts';
 import './kits';
+import './undefeated';
 import { AnimState, ModelRig, barrelPivot, box, cylinder, glowBox, glowMaterial, factionColors, flatMaterial, markShared, mounted, registerModel, setRig } from '../models';
 
 /**
@@ -41,7 +42,7 @@ function makeLeg(thigh: number, shin: number, thickness: number, color: number, 
  * A walker's rig: the walk cycle, legs swinging in opposite phase with the
  * amplitude easing in with speed, and how it falls when wrecked.
  */
-function walker(legs: Leg[], body: THREE.Object3D, stride: number, swing: number) {
+export function walker(legs: Leg[], body: THREE.Object3D, stride: number, swing: number) {
   return { animate: walkCycle(legs, body, stride, swing), wreck: walkerWreck(legs, body) };
 }
 
@@ -163,7 +164,7 @@ function mountedSized(model: string, turret: THREE.Object3D, k: number): Pick<Mo
 }
 
 /** A walker leg like makeLeg's, with an optional light knee guard (`guard`) and a longer foot (`footLen`, in leg thicknesses; makeLeg's is 2.2). */
-function armouredLeg(thigh: number, shin: number, t: number, opts: { guard?: number; footLen?: number }): Leg {
+export function armouredLeg(thigh: number, shin: number, t: number, opts: { guard?: number; footLen?: number }): Leg {
   const hip = new THREE.Group();
   hip.name = 'leg';
   hip.add(box(t, thigh, t, METAL, 0, -thigh / 2, 0));
@@ -652,12 +653,13 @@ const TROOPER_H = 12;
 
 /** Pixel-art soldier, two walk frames side by side. Coloured per faction. */
 /** What an infantry sprite carries: a rifle, an AT launcher on the shoulder, a mortar tube, a flamethrower and its fuel tank, or an engineer's wrench (with a hard hat). */
-type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit' | 'shotgun' | 'spotter' | 'mantis' | 'shoulder' | 'legionary' | 'crossbowman';
+type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit' | 'shotgun' | 'spotter' | 'mantis' | 'shoulder' | 'legionary' | 'crossbowman' | 'squire';
 
 /** A sheet's frame size in pixels: Armsmaster's power suits are bigger than a soldier (3 px taller, 3 wider for the halberd). */
 function sheetSize(kit: Kit): [number, number] {
   // The legionary is two columns wider, for the gladius thrust out past the shield.
-  return kit === 'suit' ? [11, 15] : kit === 'legionary' ? [TROOPER_W + 2, TROOPER_H] : [TROOPER_W, TROOPER_H];
+  // A squire's sheet is taller, for the banner held up over its head.
+  return kit === 'suit' ? [11, 15] : kit === 'squire' ? [TROOPER_W, 16] : kit === 'legionary' ? [TROOPER_W + 2, TROOPER_H] : [TROOPER_W, TROOPER_H];
 }
 
 /** Townsfolk's clothes (see game/towns.ts): shirt, hair or hat, and trousers. */
@@ -735,6 +737,34 @@ function drawSheet(canvas: HTMLCanvasElement, primary: number, secondary: number
       }
       px(2, 14, 3, 1, '#1d1d1d');
       px(6, 14, 3, 1, '#1d1d1d');
+      continue;
+    }
+    if (kit === 'squire') {
+      // The Undefeated's squire: the order's banner on a tall pole held up over its head, a tabard in the side's
+      // colour with a bar in its second colour, a plain steel kettle hat. Drawn 4 px down the taller sheet.
+      const y0 = 4;
+      px(6, 0, 1, 13, '#6b4a2a'); // the banner's pole
+      px(6, 0, 1, 1, '#c8a040'); // its finial
+      px(2, 1, 4, 3, hex(secondary)); // the banner, hanging from a crossbar
+      px(2, 1, 5, 1, '#6b4a2a'); // crossbar
+      px(3, 2, 2, 1, '#c8a040'); // the order's device on it
+      px(1, y0, 6, 1, '#8a8e96'); // kettle hat's brim
+      px(2, y0 - 1, 4, 1, '#8a8e96'); // its crown
+      px(3, y0 + 1, 2, 1, '#e0b48a'); // face
+      px(2, y0 + 2, 4, 5, hex(primary)); // tabard
+      px(3, y0 + 2, 2, 4, hex(secondary)); // its bar, down the front
+      px(5, y0 + 3, 1, 2, '#e0b48a'); // the hand on the pole
+      px(1, y0 + 2, 1, 3, hex(primary)); // the other arm
+      px(0, y0 + 4, 1, 1, '#333'); // pistol, held low
+      if (step === 0) {
+        px(2, y0 + 7, 2, 4, '#3a3a3a');
+        px(4, y0 + 7, 2, 4, '#3a3a3a');
+      } else {
+        px(1, y0 + 7, 2, 4, '#3a3a3a');
+        px(5, y0 + 7, 2, 3, '#3a3a3a');
+      }
+      px(1, y0 + 11, 3, 1, '#1d1d1d');
+      px(4, y0 + 11, 3, 1, '#1d1d1d');
       continue;
     }
     if (kit === 'cultist' || kit === 'zealot') {
@@ -1438,7 +1468,7 @@ registerModel('juggernaut', (faction) => {
 });
 
 /** Hovers bob gently on their air cushion; boats rock on the water. */
-function bob(part: THREE.Object3D, height: number, roll: number) {
+export function bob(part: THREE.Object3D, height: number, roll: number) {
   let phase = Math.random() * 6;
   const y = part.position.y;
   return (s: AnimState) => {
@@ -3969,6 +3999,7 @@ const SKIN = 0xd9b38c;
 
 // Antiquity's foot soldiers are sprites, like every other side's infantry (see trooperSheet).
 registerModel('legionary', (faction) => infantry(faction, 'legionary'));
+registerModel('squire', (faction) => infantry(faction, 'squire'));
 registerModel('crossbowman', (faction) => infantry(faction, 'crossbowman'));
 
 /** A plain wooden cart: bed and four wheels. */

@@ -640,6 +640,32 @@ A map style re-roll gives most maps a trait or two (the link key is
     troopers come from the barracks (with scout copters, its only
     anti-air); no tanks. Super unit: the giant gorilla, a melee brute in a
     harness that wades in and smashes everything round it with its fists.
+  - *The Undefeated:* a sworn order that fights for its champion
+    (`game/undefeated.ts`), the sandbox doctrine of the Undefeated boss, in
+    Enamel Order colours (old ivory enamel with an oxblood trim;
+    placeholder). Its barracks make squads of two of Armsmaster's **power
+    suits** and a **banner squire** (its own: a pistol and the order's
+    banner on a tall pole), and its **Hall of the Order** makes Antiquity's
+    **legionaries** with a squire. Its factory makes Sabre's **duelists**
+    and **Reavers**, **lance sleds** (a low anti-grav sled that charges in
+    and runs what it hits through with its lance, no gun; Slipstream's, when
+    that doctrine is built), **shield walkers** hauling a **bombard cart**
+    (Breacher's walker in harness; the cart behind it lobs huge shells a
+    short way over the shield, and stays and fires on if the walker dies),
+    flak tanks and scout copters. **The challenge:** every 12 seconds the
+    champion challenges the enemy ground kind that has hurt it most lately
+    (before anything has, the toughest kind it can see): a gold ring goes
+    out from it, gold flares go up over the nearest ten of that kind, and it
+    raises its greatblade. It counts the challenged as 22 nearer and looks
+    for them from 12 past its sight, so it walks out to fight them. Its
+    units within 10 of a squire take the challenge up: within 16 of the
+    champion they count every other enemy close round it as 10 nearer
+    (holding them off its duel); further off they count the challenged
+    kind as 10 nearer. With no champion out, the hall challenges every 30
+    seconds instead, for the kind that has hurt the whole order most. Kill
+    the squires and nobody hears it. Super unit: the Undefeated, a towering
+    champion with a greatblade (its only weapon) and a cloak that tatters
+    as it's hurt.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:
