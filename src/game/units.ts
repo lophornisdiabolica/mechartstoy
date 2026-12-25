@@ -5221,7 +5221,7 @@ export const UNIT_DEFS = {
     model: 'flailTank',
     hp: 380,
     armor: 8,
-    speed: 2.5,
+    speed: 3.2,
     turnRate: 1.6,
     radius: 1.2,
     sight: 16,
