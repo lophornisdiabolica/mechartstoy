@@ -124,7 +124,7 @@ src/
     units.ts, buildings.ts, doctrines.ts   unit, weapon, building and doctrine data (stats are data)
     spawn.ts, mounts.ts, arsenal.ts        assembling entities; turret/muzzle points; all of a unit's weapons
     kits.ts                                units put together from parts (hull, guns, system): Patchwork's welds and garage designs
-    garage.ts                              garage designs: frames, cost, the one-line save format, fielding them in a battle
+    garage.ts, parts.ts                    garage designs (frames, cost, the one-line save format, fielding them in a battle) and the parts catalogue (every weapon, by mount class)
     sides.ts         who fights whom (teams, hostility, knock-outs): always ask here
     tide.ts, offensive.ts, lanes.ts        when and where teams attack
     outposts.ts, hill.ts, territory.ts, caps.ts, towns.ts, traffic.ts, lineOfFire.ts, retreat.ts

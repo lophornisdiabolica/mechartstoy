@@ -37,20 +37,27 @@ back to it, and Esc leaves the settings menu or the encyclopedia.
   picker and *Main menu* leaves. The last line-up is remembered; the
   arena's link (`?arena=...`, see [tooling.md](tooling.md)) has it too.
 - **Garage** (its own page, `?garage`): design units from parts. Pick a
-  hull (Buggy and Skimmer are light, one gun; Tank is medium, two;
-  Crawler is heavy, three), a main gun for its turret, a gun for each side
-  hardpoint and at most one system; the model on the pad is the one a
-  battle draws. Every design on one hull has that hull's health and
-  armour; the guns, speed and system come from the parts. The stat sheet
-  compares it with any ground vehicle (green is better, red worse) and
-  shows its cost: fighting strength, what a battle charges for every
-  unit, and a build time from that. *Beside* stands the compared unit next
-  to it for size. Designs are kept in this browser (*Save*, *Save copy*,
-  *New*, × scraps one); the link holds the design being edited.
-  *Try it in the duel arena* plays four of it against the compared unit
-  in about equal strength. Saved designs show up in the arena's unit
-  lists (under Garage) and in each side's *Garage* list in the battle
-  setup. Every part is open for now; the campaign doesn't use designs yet.
+  hull (Buggy and Skimmer are light, one hardpoint; Tank is medium, two;
+  Crawler is heavy, three), then click each hardpoint under *Weapons* to
+  open the parts browser: every weapon in the game that fits that
+  hardpoint (its own mount class, small to heavy, or one smaller), with a
+  search box (part or unit name), filters for doctrine and targets, a sort
+  (damage, range, cheapest, name), bars for damage and range, and the
+  change to the design's cost. *Done* goes back to the stat sheet. Add at
+  most one system. The model on the pad is the one a battle draws: each
+  weapon is drawn as the scrap gun nearest its kind for now. Every design
+  on one hull has that hull's health and armour; the guns, speed and
+  system come from the parts. The stat sheet compares it with any ground
+  vehicle (green is better, red worse) and shows its cost: fighting
+  strength, what a battle charges for every unit, times factors for range,
+  speed and its system (first guesses, listed under *Cost*), and a build
+  time from that. *Beside* stands the compared unit next to it for size.
+  Designs are kept in this browser (*Save*, *Save copy*, *New*, × scraps
+  one); the link holds the design being edited. *Try it in the duel arena*
+  plays four of it against the compared unit in about equal strength.
+  Saved designs show up in the arena's unit lists (under Garage) and in
+  each side's *Garage* list in the battle setup. Every part is open here;
+  a campaign will open parts through its techs.
 - **Model viewer:** every unit of a doctrine, or every building, on a
   slope, to look at the models up close (see [tooling.md](tooling.md)).
   Its *Main menu* link goes back.

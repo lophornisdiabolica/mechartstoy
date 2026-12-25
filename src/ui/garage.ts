@@ -3,28 +3,28 @@ import { Entity, World } from '../core/ecs';
 import { EventBus } from '../core/events';
 import { Armed, Arsenal, Faction, makeTransform, Renderable, Tilt, Transform, Unit } from '../game/components';
 import type { GameEvents } from '../game/context';
-import { DOCTRINE_IDS, DOCTRINES } from '../game/doctrines';
+import { DOCTRINE_IDS, DOCTRINES, DoctrineId } from '../game/doctrines';
 import { FACTIONS } from '../game/factions';
 import {
+  decodeDesign,
   defaultName,
   Design,
+  designCost,
+  DesignStats,
   designUnit,
+  encodeDesign,
   FRAMES,
-  MAIN_NAMES,
-  PART_LISTS,
+  gunStats,
+  MAX_SYSTEMS,
   refit,
-  SIDE_NAMES,
   starterDesign,
   statsOf,
   SYSTEM_HINTS,
   SYSTEM_NAMES,
-  DesignStats,
-  decodeDesign,
-  encodeDesign,
 } from '../game/garage';
-import { HULLS, SystemId } from '../game/kits';
+import { HULLS, HullId, SYSTEMS, SystemId } from '../game/kits';
+import { fits, HARDPOINTS, isGroundVehicle, weaponParts, WeaponPart } from '../game/parts';
 import { UNIT_DEFS, UnitDef, UnitId } from '../game/units';
-import { MOVE_RULES } from '../world/moveClasses';
 import { CameraRig } from '../render/cameraRig';
 import { EntityView } from '../render/entityView';
 import { setFactionPalette } from '../render/models';
@@ -58,9 +58,15 @@ const SPIN = 0.35;
 const SWEEP = 50 * DEG;
 /** Units to compare with: the common vehicles first, then every other ground vehicle. */
 const COMPARE_FIRST: UnitId[] = ['tank', 'scrapTank', 'rocketTruck', 'flakTank', 'lancer'] as UnitId[];
+const HULL_IDS = Object.keys(HULLS) as HullId[];
+const SYSTEM_IDS = Object.keys(SYSTEMS) as SystemId[];
+const HULL_NAMES: Record<HullId, string> = { wheels: 'Buggy', hover: 'Skimmer', tracks: 'Tank', heavy: 'Crawler' };
+
+/** How the parts browser sorts. */
+type SortKey = 'dps' | 'range' | 'cost' | 'name';
 
 function compareList(): UnitDef[] {
-  const all = Object.values(UNIT_DEFS as Record<string, UnitDef>).filter((u) => u.category === 'vehicle' && MOVE_RULES[u.move].altitude === 0 && u.weapon.range > 0);
+  const all = Object.values(UNIT_DEFS as Record<string, UnitDef>).filter((u) => isGroundVehicle(u) && u.weapon.range > 0);
   const first = COMPARE_FIRST.map((id) => UNIT_DEFS[id] as UnitDef | undefined).filter((u): u is UnitDef => !!u);
   const rest = all.filter((u) => !first.includes(u)).sort((a, b) => a.name.localeCompare(b.name));
   return [...first, ...rest];
@@ -85,6 +91,9 @@ export class Garage {
   private faction: number;
   private compare: UnitDef;
   private beside = true;
+  /** The hardpoint whose parts the browser is showing, or null for the stat sheet. */
+  private browsing: number | null = null;
+  private readonly filter: { text: string; doctrine: DoctrineId | null; air: 'any' | 'ground' | 'air'; sort: SortKey } = { text: '', doctrine: null, air: 'any', sort: 'dps' };
   private spin = true;
   private heading = -0.6;
   private time = 0;
@@ -150,10 +159,10 @@ export class Garage {
 
   /** Change the design, then redraw the model, the panel and the link. */
   private edit(change: Partial<Design>): void {
-    const kit = change.kit ?? this.design.kit;
     // A name still the default follows the parts.
-    const named = this.design.name !== defaultName(this.design.kit);
-    this.design = { kit, name: change.name ?? (named ? this.design.name : defaultName(kit)) };
+    const named = this.design.name !== defaultName(this.design);
+    const next = { ...this.design, ...change };
+    this.design = { ...next, name: change.name ?? (named ? this.design.name : defaultName(next)) };
     this.rebuild();
   }
 
@@ -255,7 +264,6 @@ export class Garage {
 
   private buildPanel(): void {
     const d = this.design;
-    const kit = d.kit;
     const body = el('div', { class: 'body' });
     const section = (title: string, ...nodes: Node[]) => {
       const s = el('section');
@@ -315,7 +323,7 @@ export class Garage {
 
     // Name and paint.
     const name = el('input', { type: 'text', value: d.name, maxlength: '32', 'aria-label': 'Design name', class: 'name' });
-    name.addEventListener('change', () => this.edit({ name: name.value.trim() || defaultName(kit) }));
+    name.addEventListener('change', () => this.edit({ name: name.value.trim() || defaultName(d) }));
     const paint = el('select', { 'aria-label': 'Paint' });
     FACTIONS.forEach((f, i) => {
       const doctrine = DOCTRINE_IDS[i];
@@ -331,29 +339,32 @@ export class Garage {
     paintRow.append(el('span', {}, 'Paint'), paint);
     section('Name', name, paintRow);
 
-    // The parts.
-    const frame = (h: (typeof PART_LISTS.hulls)[number]) => `${HULLS[h].name.replace('Scrap ', '')}`;
-    const guns = (h: (typeof PART_LISTS.hulls)[number]) => 1 + HULLS[h].sides.length;
+    // The parts: the hull, then a row per hardpoint (click to open the parts browser), then the systems.
+    const guns = (h: HullId) => HARDPOINTS[h].length;
     section(
       'Hull',
-      this.choices(PART_LISTS.hulls, kit.hull, frame, (h) => this.edit({ kit: refit(kit, h) }), (h) => `${FRAMES[h].weight} hull, ${guns(h)} gun${guns(h) > 1 ? 's' : ''}: ${FRAMES[h].hp} health, armour ${FRAMES[h].armor}, moves ${HULLS[h].move}`),
-      el('p', { class: 'hint' }, `${FRAMES[kit.hull].weight[0].toUpperCase()}${FRAMES[kit.hull].weight.slice(1)} · ${guns(kit.hull)} hardpoint${guns(kit.hull) > 1 ? 's' : ''} · ${HULLS[kit.hull].move}`),
+      this.choices(HULL_IDS, d.hull, (h) => HULL_NAMES[h], (h) => this.edit(refit(d, h)), (h) => `${FRAMES[h].weight} hull, ${guns(h)} hardpoint${guns(h) > 1 ? 's' : ''} (${HARDPOINTS[h].join(', ')}): ${FRAMES[h].hp} health, armour ${FRAMES[h].armor}, moves ${HULLS[h].move}`),
+      el('p', { class: 'hint' }, `${FRAMES[d.hull].weight[0].toUpperCase()}${FRAMES[d.hull].weight.slice(1)} · ${FRAMES[d.hull].hp} health · armour ${FRAMES[d.hull].armor} · ${HULLS[d.hull].move}`),
     );
-    section('Main gun (turret)', this.choices(PART_LISTS.mains, kit.main, (g) => MAIN_NAMES[g], (g) => this.edit({ kit: { ...kit, main: g } })));
-    kit.sides.forEach((g, i) => {
-      section(
-        kit.sides.length > 1 ? `Side hardpoint ${i + 1}` : 'Side hardpoint',
-        this.choices(PART_LISTS.sides, g, (s) => SIDE_NAMES[s], (s) => this.edit({ kit: { ...kit, sides: kit.sides.map((o, k) => (k === i ? s : o)) } })),
-      );
+    const slots = el('div', { class: 'slots' });
+    d.weapons.forEach((id, slot) => {
+      const part = weaponParts().find((p) => p.id === id)!;
+      const b = el('button', { type: 'button', class: 'slot', title: 'Choose what goes here' });
+      b.classList.toggle('on', this.browsing === slot);
+      b.append(el('span', { class: 'where' }, `${slot === 0 ? 'Turret' : `Side ${slot}`} · ${HARDPOINTS[d.hull][slot]}`), el('strong', {}, part.name), el('span', { class: 'from' }, partSource(part)));
+      b.addEventListener('click', () => {
+        this.browsing = this.browsing === slot ? null : slot;
+        this.buildPanel();
+        this.buildSheet();
+      });
+      slots.append(b);
     });
-    const systems: (SystemId | 'none')[] = ['none', ...PART_LISTS.systems];
+    section('Weapons', slots);
+    const systems: (SystemId | 'none')[] = ['none', ...SYSTEM_IDS];
     section(
-      'System',
-      this.choices(systems, kit.system ?? 'none', (s) => (s === 'none' ? 'None' : SYSTEM_NAMES[s]), (s) => {
-        const { system: _, ...rest } = kit;
-        this.edit({ kit: s === 'none' ? rest : { ...rest, system: s } });
-      }, (s) => (s === 'none' ? 'No system' : SYSTEM_HINTS[s])),
-      el('p', { class: 'hint' }, kit.system ? SYSTEM_HINTS[kit.system] : 'One system per design.'),
+      MAX_SYSTEMS > 1 ? `Systems (up to ${MAX_SYSTEMS})` : 'System',
+      this.choices(systems, d.systems[0] ?? 'none', (s) => (s === 'none' ? 'None' : SYSTEM_NAMES[s]), (s) => this.edit({ systems: s === 'none' ? [] : [s] }), (s) => (s === 'none' ? 'No system' : SYSTEM_HINTS[s])),
+      el('p', { class: 'hint' }, d.systems[0] ? SYSTEM_HINTS[d.systems[0]] : 'No system.'),
     );
 
     // View.
@@ -379,8 +390,136 @@ export class Garage {
     this.panel.replaceChildren(el('header', {}, 'Garage'), body);
   }
 
-  /** The stat sheet: the design against the unit it's compared with. */
+  /** The right-hand card: the parts browser while a hardpoint is open, else the stat sheet. */
   private buildSheet(): void {
+    if (this.browsing !== null) this.buildBrowser(this.browsing);
+    else this.buildStats();
+  }
+
+  /** The parts that fit hardpoint `slot`, filtered and sorted as the browser's controls say. */
+  private browsable(slot: number): WeaponPart[] {
+    const q = this.filter.text.trim().toLowerCase();
+    const list = weaponParts().filter((p) => {
+      if (!fits(p, this.design.hull, slot)) return false;
+      if (this.filter.doctrine && p.doctrine !== this.filter.doctrine) return false;
+      if (this.filter.air === 'air' && p.weapon.targets === 'ground') return false;
+      if (this.filter.air === 'ground' && p.weapon.targets === 'air') return false;
+      if (q && !`${p.name} ${partSource(p)} ${p.weapon.projectile}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const by: Record<SortKey, (p: WeaponPart) => number | string> = {
+      dps: (p) => -gunStats(p.weapon).dps,
+      range: (p) => -p.weapon.range,
+      cost: (p) => this.costWith(slot, p),
+      name: (p) => p.name,
+    };
+    const key = by[this.filter.sort];
+    return list.sort((x, y) => {
+      const a = key(x);
+      const b = key(y);
+      return typeof a === 'string' ? a.localeCompare(b as string) : a - (b as number);
+    });
+  }
+
+  /** What the design would cost with `part` in hardpoint `slot`. */
+  private costWith(slot: number, part: WeaponPart): number {
+    const weapons = this.design.weapons.map((w, i) => (i === slot ? part.id : w));
+    return designCost(designUnit({ ...this.design, weapons, name: '' })).strength;
+  }
+
+  /** The parts browser for one hardpoint: search, filters, sort, and a row per part that fits. */
+  private buildBrowser(slot: number): void {
+    const hardpoint = HARDPOINTS[this.design.hull][slot];
+    const search = el('input', { type: 'search', placeholder: 'Search parts or units', value: this.filter.text, 'aria-label': 'Search parts', class: 'search' });
+    search.addEventListener('input', () => {
+      this.filter.text = search.value;
+      fill();
+    });
+    const doctrine = el('select', { 'aria-label': 'Doctrine' });
+    doctrine.append(el('option', { value: '' }, 'Every doctrine'));
+    for (const id of DOCTRINE_IDS) {
+      const opt = el('option', { value: id }, DOCTRINES[id].name);
+      if (id === this.filter.doctrine) opt.selected = true;
+      doctrine.append(opt);
+    }
+    doctrine.addEventListener('change', () => {
+      this.filter.doctrine = (doctrine.value || null) as DoctrineId | null;
+      fill();
+    });
+    const air = el('select', { 'aria-label': 'Targets' });
+    for (const [v, label] of [['any', 'Any targets'], ['ground', 'Hits ground'], ['air', 'Hits aircraft']] as const) {
+      const opt = el('option', { value: v }, label);
+      if (v === this.filter.air) opt.selected = true;
+      air.append(opt);
+    }
+    air.addEventListener('change', () => {
+      this.filter.air = air.value as Garage['filter']['air'];
+      fill();
+    });
+    const sort = el('select', { 'aria-label': 'Sort by' });
+    for (const [v, label] of [['dps', 'Most damage'], ['range', 'Longest range'], ['cost', 'Cheapest design'], ['name', 'Name']] as const) {
+      const opt = el('option', { value: v }, label);
+      if (v === this.filter.sort) opt.selected = true;
+      sort.append(opt);
+    }
+    sort.addEventListener('change', () => {
+      this.filter.sort = sort.value as SortKey;
+      fill();
+    });
+    const controls = el('div', { class: 'filters' });
+    controls.append(doctrine, air, sort);
+    const count = el('p', { class: 'hint' });
+    const list = el('div', { class: 'part-list' });
+    const now = this.costWith(slot, weaponParts().find((p) => p.id === this.design.weapons[slot])!);
+    const fill = () => {
+      const parts = this.browsable(slot);
+      const top = { dps: Math.max(1, ...parts.map((p) => gunStats(p.weapon).dps)), range: Math.max(1, ...parts.map((p) => p.weapon.range)) };
+      count.textContent = `${parts.length} part${parts.length === 1 ? '' : 's'} fit a ${hardpoint} hardpoint (its own class or one smaller).`;
+      list.replaceChildren(
+        ...parts.slice(0, 80).map((p) => {
+          const g = gunStats(p.weapon);
+          const cost = this.costWith(slot, p);
+          const row = el('button', { type: 'button', class: 'part', title: `${p.name} (${p.class}): ${g.range} range, ${g.dps.toFixed(1)} dmg/s, hits ${g.targets === 'both' ? 'ground and air' : g.targets}${g.arc ? ', lobbed' : ''}` });
+          row.classList.toggle('on', p.id === this.design.weapons[slot]);
+          const delta = cost - now;
+          const bars = el('span', { class: 'bars' });
+          const bar = (v: number, label: string) => {
+            const b = el('span', { class: 'bar', title: label });
+            b.style.setProperty('--w', `${Math.round(Math.min(1, v) * 100)}%`);
+            bars.append(b);
+          };
+          bar(g.dps / top.dps, `${g.dps.toFixed(1)} dmg/s`);
+          bar(g.range / top.range, `range ${g.range}`);
+          row.append(
+            el('strong', {}, p.name),
+            el('span', { class: 'from' }, `${partSource(p)} · ${p.class}`),
+            bars,
+            el('span', { class: `delta ${delta > 0.5 ? 'up' : delta < -0.5 ? 'down' : ''}` }, Math.abs(delta) < 0.5 ? '±0' : `${delta > 0 ? '+' : '−'}${Math.abs(delta).toFixed(0)}`),
+          );
+          row.addEventListener('click', () => {
+            this.browsing = null;
+            this.edit({ weapons: this.design.weapons.map((w, i) => (i === slot ? p.id : w)) });
+          });
+          return row;
+        }),
+      );
+      if (parts.length > 80) list.append(el('p', { class: 'hint' }, `…and ${parts.length - 80} more: search or filter to narrow them.`));
+    };
+    fill();
+    const close = el('button', { type: 'button', class: 'close', title: 'Back to the stat sheet' }, 'Done');
+    close.addEventListener('click', () => {
+      this.browsing = null;
+      this.buildPanel();
+      this.buildSheet();
+    });
+    const head = el('header', {}, `${slot === 0 ? 'Turret' : `Side ${slot}`} · ${hardpoint} hardpoint`);
+    head.append(close);
+    this.sheet.replaceChildren(head, search, controls, count, el('p', { class: 'hint' }, 'Bars: damage a second, range. The number is the change to the design’s cost.'), list);
+    search.focus();
+  }
+
+  /** The stat sheet: the design against the unit it's compared with. */
+  private buildStats(): void {
     const mine = statsOf(this.unit);
     const theirs = statsOf(this.compare);
     const vs = el('select', { 'aria-label': 'Compare with' });
@@ -405,7 +544,7 @@ export class Garage {
       ['Sight', (s) => s.sight, (v) => String(v), true],
       ['Damage a second', (s) => s.dps, (v) => v.toFixed(1), true],
       ['Longest range', range, (v) => String(v), true],
-      ['Strength cost', (s) => s.cost.strength, (v) => v.toFixed(0), false],
+      ['Cost (strength)', (s) => s.cost.strength, (v) => v.toFixed(0), false],
       ['Build time', (s) => s.cost.build, (v) => `${v} s`, false],
     ];
     for (const [label, get, show, more] of rows) {
@@ -423,6 +562,10 @@ export class Garage {
       const at = g.targets === 'both' ? 'ground and air' : g.targets === 'air' ? 'air only' : 'ground';
       guns.append(el('li', {}, `${g.name}: range ${g.range}${g.arc ? ', lobbed' : ''}, ${g.dps.toFixed(1)} dmg/s, hits ${at}`));
     }
+    // The cost breakdown: the plain strength, then each factor.
+    const breakdown = el('ul', { class: 'guns' });
+    breakdown.append(el('li', {}, `Strength from health, armour and damage: ${mine.cost.base.toFixed(0)}`));
+    for (const f of mine.cost.factors) breakdown.append(el('li', {}, `${f.label}: ×${f.times.toFixed(2)}`));
     // Equal strength in the arena: four of the design against as many of the other as cost the same.
     const n = Math.max(1, Math.round((4 * mine.cost.strength) / theirs.cost.strength));
     const arena = el('button', { type: 'button', class: 'primary', title: `Four ${this.design.name}s against ${n} ${this.compare.name}${n > 1 ? 's' : ''}, about the same strength, round after round` }, 'Try it in the duel arena');
@@ -431,7 +574,14 @@ export class Garage {
     });
     const compareRow = el('label', { class: 'row' });
     compareRow.append(el('span', {}, 'Compare with'), vs);
-    const note = el('p', { class: 'hint' }, `Cost is fighting strength, what a battle charges for every unit. Every design on a ${FRAMES[this.design.kit.hull].weight} hull has the same health and armour.`);
-    this.sheet.replaceChildren(el('header', {}, 'Stat sheet'), compareRow, table, el('h3', {}, 'Guns'), guns, note, arena);
+    const note = el('p', { class: 'hint' }, `Every design on a ${FRAMES[this.design.hull].weight} hull has the same health and armour. Cost factors are first guesses until they're fitted by duels.`);
+    this.sheet.replaceChildren(el('header', {}, 'Stat sheet'), compareRow, table, el('h3', {}, 'Guns'), guns, el('h3', {}, 'Cost'), breakdown, note, arena);
   }
+}
+
+/** Where a part comes from, for people: its unit, or the scrap heap. */
+function partSource(p: WeaponPart): string {
+  if (!p.source) return 'Scrap heap';
+  const unit = (UNIT_DEFS[p.source] as UnitDef).name;
+  return p.doctrine ? `${unit}, ${DOCTRINES[p.doctrine].name}` : unit;
 }

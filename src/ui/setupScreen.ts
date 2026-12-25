@@ -1,5 +1,5 @@
 import { BASE_TECH_IDS, TECH_IDS, TECHS } from '../game/techs';
-import { decodeDesign, encodeDesign, garageUnit, MAX_SIDE_DESIGNS } from '../game/garage';
+import { decodeDesign, designUnit, encodeDesign, FRAMES, MAX_SIDE_DESIGNS } from '../game/garage';
 import { loadDesigns } from './garageStore';
 import { BASE_TIER_IDS, BASE_TIERS, BaseTier, DEFAULT_BASE_TIER, isBaseTier, isMapEdge, MAP_EDGES } from '../game/baseTiers';
 import { AttackTiming, BaseLayout, CityMode, BattleMode, rampMode, SuperGrowth, BattleSettings, cloneSettings, compactTeams, placementsInUse, defaultFaction, defaultSettings, LIMITS, MAP_SIZES, MapSize, MAX_FACTIONS, TOWN_SIZES, TownSize, tunedUnits, UNIT_IDS, UnitTuning } from '../game/settings';
@@ -329,7 +329,7 @@ export class SetupScreen {
             else delete this.settings.factions[i].garage;
             this.changed();
           });
-          const label = el('label', { title: `${d.name}: ${garageUnit(d.kit).name} hull` });
+          const label = el('label', { title: `${d.name}: ${designUnit(d).weapon.name}, ${FRAMES[d.hull].noun.toLowerCase()} hull` });
           label.append(box, el('span', {}, d.name));
           garageList.append(label);
         }
