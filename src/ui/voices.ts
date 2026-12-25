@@ -267,6 +267,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Set the pack on that {unit}.', 'Dose them and send them at the {unit}.'],
     lost: ['We lost the {unit}.', 'The {unit} is down. Breed another.'],
   },
+  wildhunt: {
+    attack: ['Sound the horn. Ride on {enemy}.', 'Loose the hounds on {enemy}.'],
+    regroup: ['Call the pack in. Back to the lodge.', 'Horns down. Gather the hunt.'],
+    defend: ['They are at the lodge! Turn the hunt!', 'Every hound home. Hold the lodge.'],
+    took: ['{where} is our ground now.', 'The hunt holds {where}.'],
+    hunt: ['There is our quarry: the {unit}. Run it down.', 'Mark the {unit}. After it.'],
+    lost: ['The {unit} fell.', 'We lost the {unit}. The hunt rides on.'],
+  },
   howl: {
     attack: ['Turn it up. Advance on {enemy}.', 'All horns forward. Drown out {enemy}.'],
     regroup: ['Quiet down and fall back.', 'Pull the horns back to the line.'],

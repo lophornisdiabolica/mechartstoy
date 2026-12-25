@@ -13,7 +13,7 @@ import type { BuildingDef } from './buildings';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'wildhunt';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -898,6 +898,30 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     signature: 'kennels',
     waves: [{ unit: 'wolf', weight: 3, count: 4 }, rifleSquad(4, 2), { unit: 'penTruck', weight: 1.5, count: 1 }, { unit: 'dartTruck', weight: 1, count: 1 }],
   },
+  wildhunt: {
+    id: 'wildhunt',
+    name: 'Wild Hunt',
+    blurb: 'A hunt. No soldiers: wolf packs run out of its barracks and its hunt lodge, pen trucks let tigers out near the fight, and its own boar tanks charge in to gore what they hit and toss light vehicles aside. Howl\'s sonic cannons drive prey out of cover and Talon\'s warhounds give it some reach; flak tanks and scout copters cover the sky. Every so often a horn calls, from the lodge across the whole field or from the Huntmaster where it rides: it picks the kind of enemy unit standing most alone, puts a red flare over them, and everything that hears it turns on that kind, the beasts and boars running it down from past where they can see. Super unit: the Huntmaster, a rider on a tall steed-walker with a hunting lance and a horn of its own that calls twice as often.',
+    caps: { infantry: 1.1, vehicle: 1.1 },
+    production: {
+      barracks: { table: [{ unit: 'wolf', weight: 1, count: 4 }] },
+      hq: { table: [{ unit: 'wolf', weight: 1, count: 2 }] },
+      barracksBlock: { table: [{ unit: 'wolf', weight: 1, count: 2 }] },
+      factory: {
+        table: [
+          { unit: 'boarTank', weight: 2, count: 1 },
+          { unit: 'penTruck', weight: 1.3, count: 1 },
+          { unit: 'sonicCannon', weight: 1.1, count: 1 },
+          { unit: 'warhound', weight: 0.8, count: 1 },
+          { unit: 'flakTank', weight: 0.9, count: 1 },
+          { unit: 'scout', weight: 0.5, count: 1 },
+        ],
+      },
+      mechbay: { table: [{ unit: 'huntmaster', weight: 1, count: 1 }] },
+    },
+    signature: 'huntLodge',
+    waves: [{ unit: 'wolf', weight: 3, count: 4 }, { unit: 'boarTank', weight: 2, count: 1 }, { unit: 'penTruck', weight: 1, count: 1 }, { unit: 'sonicCannon', weight: 1, count: 1 }],
+  },
 
 };
 
@@ -916,7 +940,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'wildhunt'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

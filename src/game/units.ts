@@ -1,5 +1,6 @@
 import { MoveClass } from '../world/moveClasses';
 import { assemble, Kit, MAIN_GUNS } from './kits';
+import type { HornDef } from './wildhunt';
 
 /**
  * Unit and weapon definitions. Adding a unit type is a new entry here plus a
@@ -550,6 +551,8 @@ export interface UnitDef {
    * for the battle before that.
    */
   grows?: { radius: number; rate: number; perWreck: number; from: number; most: number; perMinute: number };
+  /** A hunting horn (the Wild Hunt's Huntmaster; see wildhunt.ts): every so often it calls its side onto a prey kind. */
+  horn?: HornDef;
   /**
    * Knows when to break off (see retreat.ts): below `below` of its health it
    * falls back to its base, fighting only what gets in its way, and mends
@@ -5038,6 +5041,57 @@ export const UNIT_DEFS = {
     turret: false,
     turretTurnRate: 1.4,
     weapon: weapon({ name: 'Fists', range: 1.4, damage: 68, cooldown: 2.2, projectile: 'shell', speed: 1, muzzleHeight: 2.5, pierce: 0.35, melee: { style: 'stomp', lunge: 2, knock: 1.8, sweep: 1.4, sweepMost: 4, charge: 1.5 } }),
+    wreckTime: 35,
+    siege: false,
+  },
+  // The Wild Hunt: boar tanks of its own, beasts borrowed from Serum, Howl's sonic cannons to drive prey out of
+  // cover, Talon's warhounds, and the Huntmaster, whose horn sets them all on one kind of prey (see wildhunt.ts).
+  // A heavy charging tank with tusks: it rams in at a run, gores what it hits and tosses light vehicles aside.
+  boarTank: {
+    id: 'boarTank',
+    name: 'Boar Tank',
+    class: 'vehicle',
+    category: 'vehicle',
+    capCost: 1.25,
+    move: 'tracked',
+    role: 'frontline',
+    model: 'boarTank',
+    hp: 360,
+    armor: 9,
+    speed: 2.7,
+    turnRate: 1.9,
+    radius: 1.2,
+    sight: 17,
+    turret: false,
+    turretTurnRate: 1.9,
+    // The knock shoves a light vehicle well clear (bigger ones move less; see MeleeDef.knock).
+    weapon: weapon({ name: 'Tusks', range: 1.0, damage: 55, cooldown: 2.2, projectile: 'shell', speed: 1, muzzleHeight: 0.7, pierce: 0.4, melee: { style: 'thrust', lunge: 1.6, knock: 2.4, charge: 1.7 } }),
+    // A machine gun in the hull, for what it can't reach.
+    mounts: [{ weapon: weapon({ name: 'Hull machine gun', range: 11, damage: 5, cooldown: 0.6, projectile: 'bullet', speed: 60, spread: 0.06, muzzleHeight: 1.1 }), mount: 'boarTank#mg', turnRate: 3 }],
+    wreckTime: 20,
+    siege: false,
+  },
+  // The Wild Hunt's super: a rider on a tall four-legged steed-walker, with a hunting lance, a saddle gun and a horn.
+  huntmaster: {
+    id: 'huntmaster',
+    name: 'Huntmaster',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'frontline',
+    model: 'huntmaster',
+    hp: 1050,
+    armor: 11,
+    speed: 3.2,
+    turnRate: 1.6,
+    radius: 1.8,
+    sight: 22,
+    turret: true,
+    turretTurnRate: 2,
+    weapon: weapon({ name: 'Hunting lance', range: 1.6, damage: 65, cooldown: 2.2, projectile: 'shell', speed: 1, muzzleHeight: 3.2, pierce: 0.4, melee: { style: 'thrust', lunge: 2.2, knock: 1.6, charge: 1.5 } }),
+    mounts: [{ weapon: weapon({ name: 'Saddle gun', range: 15, damage: 9, cooldown: 1.2, burst: 3, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.05, muzzleHeight: 4, targets: 'both' }), mount: 'huntmaster#gun', turnRate: 4 }],
+    // Its horn calls more often than the lodge's, but only as far as it carries.
+    horn: { every: 18, reach: 40 },
     wreckTime: 35,
     siege: false,
   },

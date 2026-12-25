@@ -1,3 +1,4 @@
+import type { HornDef } from './wildhunt';
 import { EatsDef, ProjectsDef, JamDef, ShieldDef, UnitId, WeaponDef, WeaponMountDef } from './units';
 
 /**
@@ -43,6 +44,8 @@ export interface BuildingDef {
   jam?: JamDef;
   /** Puffs out smoke round itself (Veil; see smoke.ts). */
   smokes?: { radius: number; rate: number };
+  /** A hunting horn (the Wild Hunt's lodge; see wildhunt.ts): every so often it calls its side onto a prey kind. */
+  horn?: HornDef;
   sight?: number;
   turretTurnRate?: number;
   /**
@@ -513,6 +516,21 @@ export const BUILDING_DEFS = {
     radius: 2.6,
     height: 1.8,
     production: { table: [{ unit: 'wolf', weight: 1, count: 4 }], interval: 17 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
+  // The Wild Hunt: a timbered lodge with a horn tower, where its wolf packs come from. Its horn carries
+  // across the whole field, but calls less often than the Huntmaster's (see wildhunt.ts).
+  huntLodge: {
+    id: 'huntLodge',
+    name: 'Hunt Lodge',
+    model: 'bld:huntLodge',
+    hp: 950,
+    armor: 8,
+    radius: 2.6,
+    height: 2.4,
+    production: { table: [{ unit: 'wolf', weight: 1, count: 4 }], interval: 24 },
+    horn: { every: 36, reach: Infinity },
     rebuildDelay: 40,
     buildTime: 10,
   },

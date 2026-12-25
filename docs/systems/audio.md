@@ -153,7 +153,10 @@ third of the lance's), and a shell burned out of the air by point defence
 is a half-level zap where the shell was, not a blast. Boarders taking a
 vehicle is a thud, the hatch going. A junkyard welding a hulk into a scrap
 tank is a softer thud and a crackle of zap. Each jump of a Tempest arc
-is a zap at a little under half level where it lands.
+is a zap at a little under half level where it lands. A hunting horn
+(the Wild Hunt's horn call) has a sound of its own, `horn`: a brassy
+two-note call, a short note and a long one a fifth up, built from a stack
+of harmonics under a low-pass, played where the horn is in the alerts mix.
 
 Alert chimes work differently. By default they are heard wherever they
 happen and are never muffled, because their job is to tell you something.
