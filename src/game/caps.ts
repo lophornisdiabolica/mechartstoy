@@ -1,5 +1,5 @@
 import { World } from '../core/ecs';
-import { Chain, Faction, Guard, Unit } from './components';
+import { Building, Chain, Faction, Guard, Unit } from './components';
 import { SimContext } from './context';
 import { outpostBonus, outpostsHeldBy } from './outposts';
 import { UnitCategory, UnitDef } from './units';
@@ -26,7 +26,8 @@ export type CategoryCounts = Record<UnitCategory, number> & { fleet?: Record<str
 
 /**
  * Units alive per side and category. Outpost guards don't count: they stay
- * at their outpost and aren't part of the army.
+ * at their outpost and aren't part of the army. A building with
+ * `superSlot` (a Keep that has set down) counts as a super unit.
  */
 export function countByCategory(world: World, sides: number): CategoryCounts[] {
   const out: CategoryCounts[] = Array.from({ length: sides }, () => ({ infantry: 0, vehicle: 0, air: 0, super: 0 }));
@@ -45,6 +46,11 @@ export function countByCategory(world: World, sides: number): CategoryCounts[] {
     const share = trainShare(world, e, def);
     out[f][def.category] += share ?? capCost(def);
     if (share !== null && share < capCost(def) - 1e-9) out[f].remnant = (out[f].remnant ?? 0) + share;
+  }
+  // A super unit that has set down as a building (Bulwark's Keep) still takes its slot.
+  for (const e of world.query(Building, Faction)) {
+    const f = world.req(e, Faction).id;
+    if (f >= 0 && f < sides && world.req(e, Building).def.superSlot) out[f].super += 1;
   }
   return out;
 }

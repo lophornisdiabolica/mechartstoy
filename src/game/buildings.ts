@@ -92,6 +92,10 @@ export interface BuildingDef {
   railYard?: boolean;
   /** A Mirage projector (see mirage.ts). */
   projects?: ProjectsDef;
+  /** Its crew, drawn at its slits, who bolt out when it's destroyed (Bulwark's bunkers; see bulwark.ts). */
+  crew?: { unit: UnitId; count: number };
+  /** Takes a slot of its side's super cap while it stands (the Keep, set down; see bulwark.ts). */
+  superSlot?: boolean;
 }
 
 /**
@@ -190,6 +194,44 @@ const shoreShell: WeaponDef = {
   arc: false,
   muzzleHeight: 1.4,
   targets: 'ground',
+};
+
+/** A Bulwark bunker's slit gun: a machine gun, with an AP round for anything armoured (like a guard tower's). */
+const bunkerGun: WeaponDef = {
+  name: 'Slit machine gun',
+  range: 14,
+  minRange: 0,
+  damage: 6,
+  cooldown: 1.3,
+  burst: 4,
+  burstGap: 0.1,
+  projectile: 'bullet',
+  speed: 60,
+  splash: 0.5,
+  spread: 0.07,
+  arc: false,
+  muzzleHeight: 0.7,
+  targets: 'both',
+  heavy: { ...towerShell, name: 'Slit AP round', range: 14, damage: 26, cooldown: 3.4, muzzleHeight: 0.7 },
+  heavyAt: 6,
+};
+
+/** The machine-gun nests on the Keep's corners. */
+const keepMg: WeaponDef = {
+  name: 'Nest machine gun',
+  range: 14,
+  minRange: 0,
+  damage: 6,
+  cooldown: 1.1,
+  burst: 5,
+  burstGap: 0.08,
+  projectile: 'bullet',
+  speed: 60,
+  splash: 0,
+  spread: 0.07,
+  arc: false,
+  muzzleHeight: 1.75,
+  targets: 'both',
 };
 
 export const BUILDING_DEFS = {
@@ -1377,6 +1419,58 @@ export const BUILDING_DEFS = {
     field: true,
     rebuildDelay: 0,
     buildTime: 1,
+  },
+  // Bulwark: the precast yard, where its bunkers are cast; it turns out assault guns.
+  precastYard: {
+    id: 'precastYard',
+    name: 'Precast Yard',
+    model: 'bld:precastYard',
+    hp: 950,
+    armor: 9,
+    radius: 2.6,
+    height: 2.2,
+    production: { table: [{ unit: 'assaultGun', weight: 1, count: 1 }], interval: 30 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
+  // Bulwark's engineers set these down ahead of the army, each a step beyond the last (see commander/engineers.ts):
+  // a low concrete box, quick to set down and not hard to break, a machine gun at its slit and an AP round for armour.
+  prefabBunker: {
+    id: 'prefabBunker',
+    name: 'Prefab Bunker',
+    model: 'bld:prefabBunker',
+    hp: 320,
+    armor: 8,
+    radius: 1.1,
+    height: 1.0,
+    weapon: bunkerGun,
+    sight: 16,
+    turretTurnRate: 3,
+    crew: { unit: 'trooper', count: 2 },
+    field: true,
+    rebuildDelay: 0,
+    buildTime: 5,
+  },
+  // Bulwark's Keep, set down: a squat fortress with a heavy cannon on its tower and machine-gun nests at two corners.
+  keepFort: {
+    id: 'keepFort',
+    name: 'Keep',
+    model: 'bld:keepFort',
+    hp: 2400,
+    armor: 18,
+    radius: 2.6,
+    height: 2.6,
+    weapon: { name: 'Keep heavy cannon', range: 22, minRange: 0, damage: 70, cooldown: 3.2, burst: 1, burstGap: 0, projectile: 'shell', speed: 42, splash: 1.8, spread: 0.035, arc: false, muzzleHeight: 3.15, targets: 'ground', pierce: 0.45 },
+    mounts: [
+      { weapon: keepMg, mount: 'keepFort#mgL', turnRate: 3 },
+      { weapon: keepMg, mount: 'keepFort#mgR', turnRate: 3 },
+    ],
+    sight: 24,
+    turretTurnRate: 1.2,
+    superSlot: true,
+    field: true,
+    rebuildDelay: 0,
+    buildTime: 8,
   },
 } satisfies Record<string, BuildingDef>;
 

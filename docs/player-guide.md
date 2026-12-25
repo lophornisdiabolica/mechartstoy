@@ -640,6 +640,27 @@ A map style re-roll gives most maps a trait or two (the link key is
     troopers come from the barracks (with scout copters, its only
     anti-air); no tanks. Super unit: the giant gorilla, a melee brute in a
     harness that wades in and smashes everything round it with its fists.
+  - *Bulwark:* works that move forward (`game/bulwark.ts`, the bunker job
+    in `game/commander/engineers.ts`), in Granite Charter colours (dark
+    granite with a brick-red trim). Instead of walls and field towers, its
+    engineers set **prefab bunkers** down ahead of its army: low concrete
+    pillboxes with a machine gun at a slit that runs all the way round
+    (and an AP round for armour), each a step beyond the furthest one
+    standing toward the enemy, staggered left and right, up to just behind
+    the front: its army's middle on a push, otherwise its rally point. They
+    go up in 5 seconds, have 320 health, and stay where they're put; a side
+    has at most one for every 9 units of the way to the nearest enemy base
+    (5 to 12). When one is destroyed its crew of two riflemen bolts out of
+    it. Bulwark trains one more engineer than the setting while it has
+    bunkers to set. Its factory makes battle tanks, flak tanks and scout
+    copters, and its **Precast Yard** makes **assault guns**: turretless
+    tanks with a heavy gun (range 17, armour-piercing) in a sloped casemate.
+    Super unit: the **Keep**, a fortress folded up on four tracks. It drives
+    with the army; once an enemy is within 20 of it, out past home, it sets
+    down where it stands and unfolds over 8 seconds into a fortress with a
+    heavy cannon on its tower and a machine-gun nest at each side of its
+    gate, and never moves again. It keeps its side's super slot until it's
+    destroyed, and the mech bay builds the next one then.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:

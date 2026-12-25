@@ -166,7 +166,17 @@ reads the battle, so its decisions take effect next tick.
   where its aircraft rearm. Quartermaster puts up forward dumps in the
   same way (two at most, sharing the count): the first a third of the way
   toward the nearest enemy, then behind outposts it holds, where its supply
-  trucks load up and its units resupply. Everyone else throws timber bridges across an
+  trucks load up and its units resupply. Bulwark sets prefab bunkers down
+  instead of walls and towers (`bunkerJobs`): each a step (8) beyond the
+  furthest one it has toward the enemy it faces, set off the way left and
+  right by turns, while that's still short of the front (its army's middle
+  on a push, else its rally point), up to three at once. They stay where
+  they're put (no crumbling), up to one for every 9 units of the way to
+  the nearest enemy base (5 to 12), and a line pushed back starts again
+  from the furthest bunker left; it trains one extra engineer while it has
+  bunkers to set. Its Keep (`UnitDef.settles`, `game/bulwark.ts`) is an
+  ordinary super unit to the Commander until an enemy comes within 20 of
+  it out past home; then it sets down there for good. Everyone else throws timber bridges across an
   enemy Tidewater's canals where one cuts the land way to the enemy to
   80% or less (two at most per side): a bridge comes down after ten
   minutes, or when enemy shells landing on it have done 600 damage, and
