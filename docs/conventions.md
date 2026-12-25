@@ -376,11 +376,13 @@ healing, stats). An unarmed unit (the Quartermaster supply truck) still has a ma
 A weapon with `melee` (`MeleeDef`) is a **melee weapon**
 (`systems/melee.ts`): it fires no projectile but lands a blow on what it's
 touching. Its reach runs from the striker's own edge, so melee units close
-to contact and keep pressing in, and go straight at enemies rather than
-steering round them. One in reach but turned well away from its target
-stops pressing and squares up first (`ai.ts`, `MELEE_SQUARE`): a blocked
-press-in would otherwise leave it facing wherever its path pointed, never
-able to swing. All of it is physical: a `lunge` bounds the last
+to contact, and go straight at enemies rather than steering round them.
+One in reach stops pressing and lets the weapons system turn it square if
+it's turned well away (`ai.ts`, `MELEE_SQUARE`: a blocked press-in would
+otherwise leave it facing wherever its path pointed, never able to swing)
+or already nearly facing its target (`MELEE_HOLD`: pressing on into the
+target slid its nose to and fro); in between, it presses in and turns as it
+goes. All of it is physical: a `lunge` bounds the last
 stretch in, a `knock` shoves the struck back (small things further than
 big ones), a `sweep` catches enemies either side of the target too, and a
 `charge` runs at a target it can see but not yet reach. The Commander

@@ -659,9 +659,10 @@ A map style re-roll gives most maps a trait or two (the link key is
     hacks or welds, and any you drop for it; melee blows land together on the
     beat, and missile launchers launch on it; only held beams and air
     strikes keep their own time. It has no battle tanks. Super unit:
-    the Grand Orrery, a four-legged walker carrying planets on rings round
-    an enamel sun ringed with small lights: on the beat every planet fires, a ring of shells landing
-    all round it, and every other beat the sun fires its long gun.
+    the Grand Orrery, a four-legged walker carrying eight planets on rings round
+    an enamel sun ringed with small lights, each planet with a stubby barrel: on the beat every
+    planet fires, a ring of shells landing all round it, the rings step round to their next
+    planet, and every other beat the sun fires its long gun.
   - *Minefield:* mines (`game/minefield.ts`), in Ochre Corps colours.
     Its **mine-laying tracks** follow the army and, when the front is near,
     throw mines out toward the enemy, onto its way in (you see each one arc

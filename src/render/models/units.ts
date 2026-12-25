@@ -5726,12 +5726,8 @@ registerModel('clockMortar', (faction) => {
 });
 
 // Horologe's super: a great four-legged walker carrying an orrery. A drum on its back holds a column up to an enamel
-// sun studded with small lights; round it three rings, each on its own tilt, carry a planet (a gun) and step round a notch on every beat.
-registerModel('orrery', (faction) => orreryModel(faction, null));
-
-/** Where a variant of the Grand Orrery shows its planet guns firing from (null: from the sun, with nothing drawn). */
-type OrreryGuns = 'planets' | 'sun' | 'ring' | 'deck' | null;
-
+// sun studded with small lights; round it three rings, each on its own tilt, carry eight planets with barrels (its
+// planet guns) and step round on every beat.
 /** A short, wide mortar tube, its mouth up (+y), on a collar: one of the Grand Orrery variants' planet guns. */
 function orreryTube(r: number, len: number): THREE.Group {
   const g = new THREE.Group();
@@ -5741,7 +5737,7 @@ function orreryTube(r: number, len: number): THREE.Group {
   return g;
 }
 
-function orreryModel(faction: number, guns: OrreryGuns): THREE.Object3D {
+registerModel('orrery', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   const body = new THREE.Group();
@@ -5757,17 +5753,6 @@ function orreryModel(faction: number, guns: OrreryGuns): THREE.Object3D {
   body.add(sun);
   for (let k = 0; k < 8; k++) {
     const a = (k / 8) * Math.PI * 2;
-    if (guns === 'sun') {
-      // A ring of short mortars set into the sun, leaning out, each with a glow down its mouth.
-      const tube = orreryTube(0.08, 0.26);
-      tube.position.set(Math.cos(a) * 0.3, 0.05, Math.sin(a) * 0.3);
-      tube.rotation.set(Math.sin(a) * 0.75, 0, -Math.cos(a) * 0.75);
-      const glow = ball(0.05, 0xffd27a, true);
-      glow.position.y = 0.2;
-      tube.add(glow);
-      sun.add(tube);
-      continue;
-    }
     const ray = ball(0.07, 0xffd27a, true);
     ray.position.set(Math.cos(a) * 0.36, 0, Math.sin(a) * 0.36);
     sun.add(ray);
@@ -5775,55 +5760,33 @@ function orreryModel(faction: number, guns: OrreryGuns): THREE.Object3D {
   const crown = ball(0.09, 0xffd27a, true); // and one on top, under the sun gun
   crown.position.y = 0.35;
   sun.add(crown);
-  // The rings: each a pivot on the column, tilted, turning round it.
-  const rings: THREE.Group[] = [];
-  for (const [r, tilt, planet] of [[0.85, 0.18, 0.13], [1.25, -0.3, 0.17], [1.65, 0.1, 0.2]] as const) {
+  // The rings: each a pivot on the column, tilted, turning round it, carrying its planets: eight in all, each a gun
+  // with a stubby barrel leaning out of its far side. A ring steps round on the beat by the gap between its planets,
+  // so at every beat each barrel stands where its shell leaves from (the orrery's muzzles in game/mounts.ts, one for
+  // each of the nova's eight directions).
+  const rings: { turn: THREE.Group; step: number }[] = [];
+  for (const [r, tilt, planet, at] of [[0.85, 0.18, 0.13, [0, 180]], [1.25, -0.3, 0.17, [90, 270]], [1.65, 0.1, 0.2, [45, 135, 225, 315]]] as const) {
     const hold = new THREE.Group();
     hold.position.y = 1.4;
     hold.rotation.x = tilt;
     const turn = new THREE.Group();
     turn.add(ringMesh(r, 0.035, secondary));
-    turn.add(box(r * 2, 0.05, 0.05, METAL, 0, 0, 0)); // the spoke through the sun
-    const p = ball(planet, primary);
-    p.position.x = r;
-    turn.add(p);
-    if (guns === 'planets') {
-      // Each planet a gun: a stubby barrel out of its far side, leaning up, and a second on the spoke's other end.
-      for (const end of [1, -1]) {
-        if (end < 0) {
-          const q = ball(planet * 0.8, primary);
-          q.position.x = -r;
-          turn.add(q);
-        }
-        const tube = orreryTube(planet * 0.42, planet * 1.5);
-        tube.position.set(end * (r + planet * 0.55), planet * 0.25, 0);
-        tube.rotation.z = -end * 0.9;
-        turn.add(tube);
-      }
-    }
-    if (guns === 'ring' && r > 1.5) {
-      // Mortars clamped round the outer ring, mouths up and leaning out.
-      for (let k = 0; k < 8; k++) {
-        const a = ((k + 0.5) / 8) * Math.PI * 2;
-        const tube = orreryTube(0.07, 0.3);
-        tube.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
-        tube.rotation.set(Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5);
-        turn.add(tube);
-      }
+    for (const deg of at) {
+      const arm = new THREE.Group(); // pointing out along this planet's spoke
+      arm.rotation.y = -(deg * Math.PI) / 180;
+      if (deg < 180) arm.add(box(r * 2, 0.05, 0.05, METAL, 0, deg >= 90 ? 0.012 : 0, 0)); // the spoke through the sun, one for each pair (crossed ones a hair apart)
+      const p = ball(planet, primary);
+      p.position.x = r;
+      arm.add(p);
+      const tube = orreryTube(planet * 0.42, planet * 1.5);
+      tube.position.set(r + planet * 0.55, planet * 0.25, 0);
+      tube.rotation.z = -0.9;
+      arm.add(tube);
+      turn.add(arm);
     }
     hold.add(turn);
     body.add(hold);
-    rings.push(turn);
-  }
-  if (guns === 'deck') {
-    // A battery round the drum's top: eight squat mortars on the rim, leaning out, between the rings and the legs.
-    for (let k = 0; k < 8; k++) {
-      const a = ((k + 0.5) / 8) * Math.PI * 2;
-      const tube = orreryTube(0.12, 0.42);
-      tube.position.set(Math.cos(a) * 0.92, 0.28, Math.sin(a) * 0.92);
-      tube.rotation.set(Math.sin(a) * 0.55, 0, -Math.cos(a) * 0.55);
-      body.add(tube);
-    }
+    rings.push({ turn, step: (Math.PI * 2) / at.length });
   }
   // The sun gun on top, on a mount of its own.
   const gun = ownMount(root, 'orrery#sun', (t) => {
@@ -5844,21 +5807,22 @@ function orreryModel(faction: number, guns: OrreryGuns): THREE.Object3D {
   const walk = walker(legs, body, 1.4, 0.35);
   return setRig(root, {
     ...walk,
-    ...mounted(guns ? `orrery~${ORRERY_LETTER[guns]}` : 'orrery', root, null),
+    ...mounted('orrery', root, null),
     mounts: [gun],
     beat: (since) => {
       tick(since);
-      // Each ring steps round a notch just after the beat, the outer ones the other way.
+      // Each ring steps round to its next planet just after the beat, the middle one the other way.
       const step = Math.min(1, since / 0.35);
       rings.forEach((ring, i) => {
-        ring.userData.notch ??= 0;
-        if (since < ring.userData.last) ring.userData.notch++;
-        ring.userData.last = since;
-        ring.rotation.y = (i % 2 ? -1 : 1) * (ring.userData.notch + step) * (Math.PI / (6 + i * 2));
+        const u = ring.turn.userData;
+        u.notch ??= 0;
+        if (since < u.last) u.notch++;
+        u.last = since;
+        ring.turn.rotation.y = (i % 2 ? -1 : 1) * (u.notch + step) * ring.step;
       });
     },
   });
-}
+});
 
 // ---------------------------------------------------------------------------
 // Model variants up for a pick: each is registered as '<model>~<letter>' and
@@ -5867,9 +5831,6 @@ function orreryModel(faction: number, guns: OrreryGuns): THREE.Object3D {
 // and the rest are deleted.
 // ---------------------------------------------------------------------------
 
-// The Grand Orrery's planet guns: on the planets (A) or a battery on the drum (D).
-const ORRERY_LETTER = { planets: 'a', sun: 'b', ring: 'c', deck: 'd' } as const;
-for (const guns of ['planets', 'deck'] as const) registerModel(`orrery~${ORRERY_LETTER[guns]}`, (faction) => orreryModel(faction, guns));
 
 
 /** A closed ring of `sides` facets turned round the y axis from a profile, a low-poly lathe (square with 4 sides). */
@@ -5884,9 +5845,9 @@ function lathe(points: [number, number][], sides: number, color: number): THREE.
  * A hopper of mines, wider at the top than the bottom, standing on (x, y, z): `sides` facets (4 for a square bin, 10
  * for the Sower's round one), `rb` and `rt` its bottom and top radius (to the corners), `h` tall. It's one hollow piece
  * with the load's floor near the top, so the mines sit down inside with their caps showing over the rim; a metal rim
- * rings the top, and with `band`, a band of armour in that colour rings its foot.
+ * rings the top.
  */
-function taperedHopper(parent: THREE.Object3D, sides: number, rb: number, rt: number, h: number, x: number, y: number, z: number, color: number, band: number | null): { floor: number; inner: number } {
+function taperedHopper(parent: THREE.Object3D, sides: number, rb: number, rt: number, h: number, x: number, y: number, z: number, color: number): { floor: number; inner: number } {
   const wall = 0.07;
   const floor = h - 0.17;
   const at = (t: number) => rb + (rt - rb) * t; // the outside radius part way up
@@ -5896,37 +5857,48 @@ function taperedHopper(parent: THREE.Object3D, sides: number, rb: number, rt: nu
   const rim = lathe([[rt - 0.08, h - 0.03], [rt + 0.03, h - 0.03], [rt + 0.03, h + 0.05], [rt - 0.08, h + 0.05], [rt - 0.08, h - 0.03]], sides, METAL);
   rim.position.set(x, y, z);
   parent.add(rim);
-  if (band !== null) {
-    const lo = 0.04;
-    const hi = Math.min(0.3, h * 0.35);
-    const ring = lathe([[at(lo / h) - 0.02, lo], [at(lo / h) + 0.04, lo], [at(hi / h) + 0.04, hi], [at(hi / h) - 0.02, hi], [at(lo / h) - 0.02, lo]], sides, band);
-    ring.position.set(x, y, z);
-    parent.add(ring);
-  }
   return { floor: y + floor, inner: (at(floor / h) - wall) * Math.cos(Math.PI / sides) };
 }
 
-/** A mine lying in a hopper, at a size that fits. */
-function hopperMine(parent: THREE.Object3D, x: number, floor: number, z: number, cap: number, scale: number): void {
+/** A little seeded random, for model shapes that should look loose but be the same every time. */
+function scatter(seed: number): () => number {
+  let n = seed >>> 0;
+  return () => {
+    n = (n * 1664525 + 1013904223) >>> 0;
+    return n / 4294967296;
+  };
+}
+
+/** A mine lying in a hopper, at a size that fits; with `rnd`, sat a little unevenly (tipped, shifted, higher or lower). */
+function hopperMine(parent: THREE.Object3D, x: number, floor: number, z: number, cap: number, scale: number, rnd?: () => number): void {
   const m = new THREE.Group();
   m.position.set(x, floor + 0.04 * scale, z);
+  if (rnd) {
+    m.position.x += (rnd() - 0.5) * 0.1 * scale;
+    m.position.z += (rnd() - 0.5) * 0.1 * scale;
+    m.position.y += rnd() * 0.05 * scale;
+    m.rotation.set((rnd() - 0.5) * 0.6, rnd() * 6.28, (rnd() - 0.5) * 0.6);
+  }
   m.scale.setScalar(scale);
   carriedMine(m, 0, 0, 0, cap);
   parent.add(m);
 }
 
-// The mine-laying track with a square hopper widening to the top, mines sitting down inside it (B: with a band of
-// armour round its foot), a full-width plate sloping across its nose, and a dark shield on its machine gun.
-function mineLayerVariant(faction: number, band: boolean, key: string): THREE.Object3D {
+// The mine-laying track with a square hopper widening to the top, mines sitting down inside it (B: on a dark metal
+// band where it meets the hull; C: the mines sat a little unevenly), a full-width plate sloping off its nose, and a
+// dark shield on its machine gun.
+function mineLayerVariant(faction: number, band: boolean, uneven: boolean, key: string): THREE.Object3D {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   root.add(...tracks(2.0, 0.38, 0.42, 0.55));
   root.add(box(1.9, 0.5, 1.05, primary, 0, 0.66, 0)); // the hull
-  const glacis = box(0.46, 0.08, 1.0, secondary, 0.98, 0.78, 0); // the sloped nose plate, across the whole front
+  const glacis = box(0.46, 0.08, 1.0, secondary, 1.163, 0.813, 0); // the nose plate, sloping down and out from the hull's front edge
   glacis.rotation.z = -0.6;
   root.add(glacis);
-  const hop = taperedHopper(root, 4, 0.5, 0.68, 0.55, -0.4, 0.91, 0, secondary, band ? primary : null);
-  for (const [dx, dz] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) hopperMine(root, -0.4 + dx * 0.17, hop.floor, dz * 0.17, primary, 0.8);
+  if (band) root.add(box(0.84, 0.08, 0.84, DARK, -0.4, 0.93, 0)); // a dark metal band where the hopper meets the hull
+  const hop = taperedHopper(root, 4, 0.5, 0.68, 0.55, -0.4, 0.91, 0, secondary);
+  const rnd = uneven ? scatter(5) : undefined;
+  for (const [dx, dz] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) hopperMine(root, -0.4 + dx * 0.17, hop.floor, dz * 0.17, primary, 0.8, rnd);
   const chute = box(0.55, 0.1, 0.5, DARK, -1.08, 0.55, 0); // the chute
   chute.rotation.z = 0.45;
   root.add(chute);
@@ -5938,12 +5910,14 @@ function mineLayerVariant(faction: number, band: boolean, key: string): THREE.Ob
   root.add(turret);
   return setRig(root, { turret, ...mounted(key, root, turret) });
 }
-registerModel('mineLayer~a', (faction) => mineLayerVariant(faction, false, 'mineLayer~a'));
-registerModel('mineLayer~b', (faction) => mineLayerVariant(faction, true, 'mineLayer~b'));
+registerModel('mineLayer~a', (faction) => mineLayerVariant(faction, false, false, 'mineLayer~a'));
+registerModel('mineLayer~b', (faction) => mineLayerVariant(faction, true, false, 'mineLayer~b'));
+registerModel('mineLayer~c', (faction) => mineLayerVariant(faction, false, true, 'mineLayer~c'));
 
-// The Sower with its round hopper tapering out to the top, mines sitting down inside it (B: with a band of armour
-// round its foot), plates over its front hips and a dark chin under the head.
-function sowerVariant(faction: number, band: boolean, key: string): THREE.Object3D {
+// The Sower with its round hopper tapering out to the top, mines sitting down inside it (B: on a dark metal band where
+// it meets the body; C: the mines sat a little unevenly), plates angled off its front either side of the head, and a
+// dark chin under the head.
+function sowerVariant(faction: number, band: boolean, uneven: boolean, key: string): THREE.Object3D {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   const body = new THREE.Group();
@@ -5952,15 +5926,17 @@ function sowerVariant(faction: number, band: boolean, key: string): THREE.Object
   body.add(box(2.4, 0.9, 1.8, primary, 0, 0.2, 0)); // the body
   body.add(box(2.44, 0.12, 1.84, secondary, 0, -0.2, 0)); // a band round it
   for (const side of [-1, 1]) {
-    const plate = box(0.6, 0.1, 0.55, secondary, 0.85, 0.7, side * 0.72); // a plate over the front hip
-    plate.rotation.x = side * 0.35;
+    const plate = box(0.1, 0.5, 0.44, secondary, 1.23, 0.42, side * 0.68); // a plate off the front, either side of the head
+    plate.rotation.set(0, side * 0.45, -0.2);
     body.add(plate);
   }
-  const hop = taperedHopper(body, 10, 0.58, 0.8, 0.9, -0.4, 0.62, 0, secondary, band ? primary : null);
-  hopperMine(body, -0.4, hop.floor, 0, primary, 1);
+  if (band) body.add(cylinder(0.74, 0.74, 0.1, 10, DARK, -0.4, 0.66, 0)); // a dark metal band where the hopper meets the body
+  const hop = taperedHopper(body, 10, 0.58, 0.8, 0.9, -0.4, 0.62, 0, secondary);
+  const rnd = uneven ? scatter(9) : undefined;
+  hopperMine(body, -0.4, hop.floor, 0, primary, 1, rnd);
   for (let k = 0; k < 6; k++) {
     const a = (k / 6) * Math.PI * 2;
-    hopperMine(body, -0.4 + Math.cos(a) * 0.4, hop.floor, Math.sin(a) * 0.4, primary, 1);
+    hopperMine(body, -0.4 + Math.cos(a) * 0.4, hop.floor, Math.sin(a) * 0.4, primary, 1, rnd);
   }
   const chute = box(0.7, 0.14, 0.6, DARK, -1.45, -0.2, 0); // the chute
   chute.rotation.z = 0.5;
@@ -5984,8 +5960,9 @@ function sowerVariant(faction: number, band: boolean, key: string): THREE.Object
   });
   return setRig(root, { turret, ...walker(legs, body, 1.3, 0.35), ...mounted(key, root, turret) });
 }
-registerModel('sower~a', (faction) => sowerVariant(faction, false, 'sower~a'));
-registerModel('sower~b', (faction) => sowerVariant(faction, true, 'sower~b'));
+registerModel('sower~a', (faction) => sowerVariant(faction, false, false, 'sower~a'));
+registerModel('sower~b', (faction) => sowerVariant(faction, true, false, 'sower~b'));
+registerModel('sower~c', (faction) => sowerVariant(faction, false, true, 'sower~c'));
 
 /** A heavier flail drum: a thick core, eight rows of chains with weights on their ends, hub caps on the arms. */
 function heavyFlail(root: THREE.Object3D, x: number, y: number, len: number): THREE.Group {
@@ -6020,10 +5997,13 @@ function heavyFlail(root: THREE.Object3D, x: number, y: number, len: number): TH
 function heavyMeleeHull(root: THREE.Group, primary: number, secondary: number): void {
   root.add(...tracks(2.6, 0.5, 0.5, 0.68));
   root.add(box(2.4, 0.6, 1.4, primary, -0.1, 0.8, 0)); // the hull
-  const glacis = box(0.7, 0.12, 1.44, primary, 1.25, 0.86, 0); // the sloped front plate
+  const glacis = box(0.7, 0.12, 1.44, primary, 1.423, 0.952, 0); // the front plate, sloping down and out from the hull's front edge
   glacis.rotation.z = -0.6;
   root.add(glacis);
-  root.add(box(0.2, 0.08, 1.46, DARK, 1.42, 0.62, 0)); // a dark lip under it
+  const nose = box(0.34, 0.03, 0.5, secondary, 1.466, 1.014, 0); // a small plate in the accent colour on it
+  nose.rotation.z = -0.6;
+  root.add(nose);
+  root.add(box(0.2, 0.08, 1.46, DARK, 1.74, 0.7, 0)); // a dark lip under it
   root.add(box(1.0, 0.45, 1.1, secondary, -0.5, 1.32, 0)); // the cab
   root.add(box(0.06, 0.08, 0.6, GLASS, -0.02, 1.38, 0)); // its vision slit
   root.add(box(0.5, 0.1, 0.5, DARK, -0.7, 1.6, 0)); // a hatch on top
@@ -6070,7 +6050,7 @@ registerModel('flailTank~d', (faction) => {
   heavyMeleeHull(root, primary, secondary);
   const point = 2.6; // how far out the V's point is
   const beam = point - 0.62; // and its crossbeam
-  for (const side of [-1, 1]) pushArm(root, 1.0, 0.86, beam, 0.62, side * 0.72, 0.22);
+  for (const side of [-1, 1]) pushArm(root, 1.0, 0.86, beam, 0.62, side * 0.8, 0.22);
   root.add(box(0.26, 0.26, 1.7, METAL, beam, 0.62, 0)); // the crossbeam
   const len = 1.08;
   const turn = 0.55;
