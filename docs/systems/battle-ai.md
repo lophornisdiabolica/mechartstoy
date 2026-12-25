@@ -330,6 +330,13 @@ reads the battle, so its decisions take effect next tick.
   vehicles or supers are nearer than infantry and nothing flies within 16,
   and stands up as a walker (flak up) for aircraft within 16 or infantry
   nearer than armour.
+- **Prey** (`findTarget` in `systems/targeting.ts`, `game/wildhunt.ts`).
+  A unit its side's horn set on a prey kind (a `Quarry`, until the next
+  call) counts units of that kind as 8 nearer than they are, so it turns
+  on them before anything else in reach; a melee unit also takes prey up
+  to 10 past its sight, and then closes on it like any target, so packs
+  peel off the line to run the prey down. Which kind is prey is the horn's
+  pick, not the Commander's: the enemy kind standing most alone.
 - **Spotting** (`findTarget` and `spotterFor` in `systems/targeting.ts`).
   A weapon that outranges its owner's sight can take a target beyond it
   only while an allied spotter has the target in view (a sensor mast,

@@ -498,6 +498,17 @@ export interface Construction {
 }
 export const Construction = defineComponent<Construction>('Construction');
 
+/**
+ * Set on a unit that heard its side's horn (the Wild Hunt's; see
+ * wildhunt.ts): it hunts units of the kind `prey` (a unit def id) first,
+ * until `until`.
+ */
+export interface Quarry {
+  prey: string;
+  until: number;
+}
+export const Quarry = defineComponent<Quarry>('Quarry');
+
 /** What's left of a destroyed building; rebuilt after a delay. */
 export interface Rubble {
   def: BuildingDef;

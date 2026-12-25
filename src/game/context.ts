@@ -163,6 +163,10 @@ export type GameEvents = {
   blocked: { x: number; y: number; z: number };
   /** A breakable front shield giving way (see breacher.ts). */
   shieldBroke: { x: number; y: number; z: number };
+  /** A horn calling its side onto a prey kind (see wildhunt.ts), from where the horn is. */
+  hornCall: { x: number; y: number; z: number; faction: number; prey: string };
+  /** A red flare over a unit a horn call marked as prey. */
+  preyMarked: { x: number; y: number; z: number; faction: number };
   /** A dart landing on an ally (see serum.ts). */
   dosed: { entity: Entity; x: number; y: number; z: number };
   /** A vehicle shoved by a sonic hit (see howl.ts), `distance` at most. */

@@ -1239,6 +1239,39 @@ registerModel('bld:kennels', (faction) => {
   return g;
 });
 
+// The Wild Hunt: a timbered hunt lodge under a gabled roof in its side's colour, antlers over the door, and a
+// horn tower beside it whose great bone horn calls the hunt.
+const TIMBER = 0x6a4a30;
+const BONE = 0xd8cfb4;
+registerModel('bld:huntLodge', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(5.2, 0.2, 5.2, 0x5e5240, 0, 0.1, 0)); // trodden earth
+  g.add(box(3.6, 1.4, 2.2, TIMBER, -0.5, 0.9, -0.8)); // the hall
+  for (const x of [-2.25, -1.1, 0.1, 1.25]) g.add(box(0.14, 1.42, 0.06, DARK, x, 0.9, 0.32)); // its timber frame, on the front
+  g.add(box(3.62, 0.12, 0.09, DARK, -0.5, 1.15, 0.32));
+  const roof = gableRoof(3.9, 2.6, 1.0, primary, 1.6);
+  roof.position.set(-0.5, 0, -0.8);
+  g.add(roof);
+  g.add(box(0.7, 0.9, 0.06, DARK, -0.5, 0.65, 0.33)); // the door
+  g.add(box(0.2, 0.18, 0.1, BONE, -0.5, 1.3, 0.35)); // a skull over it
+  for (const side of [-1, 1]) {
+    const beam = box(0.06, 0.45, 0.06, BONE, -0.5 + side * 0.17, 1.48, 0.35);
+    beam.rotation.z = -side * 0.5;
+    g.add(beam);
+  }
+  // The horn tower: four posts, a platform, and the great horn lying on it, mouth out.
+  for (const [dx, dz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) g.add(box(0.12, 2.5, 0.12, TIMBER, 1.75 + dx * 0.4, 1.45, 1.3 + dz * 0.4));
+  g.add(box(1.1, 0.12, 1.1, TIMBER, 1.75, 2.76, 1.3));
+  g.add(box(0.5, 0.3, 0.4, DARK, 1.55, 2.97, 1.3)); // the horn's cradle
+  const h = cylinder(0.42, 0.1, 1.5, 12, BONE, 2.1, 3.25, 1.3);
+  h.rotation.z = -Math.PI / 2 - 0.25;
+  g.add(h);
+  g.add(box(0.06, 0.9, 0.06, DARK, 1.35, 3.25, 1.7)); // the pennant pole
+  g.add(box(0.4, 0.22, 0.03, secondary, 1.56, 3.55, 1.7)); // a red pennant
+  return g;
+});
+
 // Tempest's arc pylon (its field tower): a tapering four-legged lattice on a pad, an arc ball on top (the turret).
 registerModel('bld:arcPylon', (faction) => {
   const { primary, secondary } = factionColors(faction);

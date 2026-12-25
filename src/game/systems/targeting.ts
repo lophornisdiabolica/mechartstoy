@@ -1,7 +1,8 @@
 import { patient } from '../serum';
+import { onScent } from '../wildhunt';
 import { Entity, System, World } from '../../core/ecs';
 import { MOVE_RULES } from '../../world/moveClasses';
-import { Ai, Ammo, Armed, Arsenal, BoardFight, Building, Collider, Construction, Faction, Health, Mover, Targetable, Transform, Unit } from '../components';
+import { Ai, Ammo, Armed, Arsenal, BoardFight, Building, Collider, Construction, Faction, Health, Mover, Quarry, Targetable, Transform, Unit } from '../components';
 import { damageThrough } from './projectiles';
 import { aimPoint, clearShot, elevationFor, mountFor, Point3, weaponMuzzle } from '../lineOfFire';
 import { pivotHeight } from '../mounts';
@@ -29,6 +30,9 @@ const BUILDING_PENALTY = 8;
 const WASTE_PENALTY = 10;
 /** A hunted gun counts as this much nearer to its hunters. */
 const HUNT_PULL = 20;
+/** Prey a horn called for (see wildhunt.ts) counts as this much nearer, and a melee unit on its scent finds it from this much past its sight. */
+const QUARRY_PULL = 8;
+const SCENT = 10;
 /** Extra range per world unit of height above the target, as a fraction of the weapon's range, and the most it can add. */
 const HEIGHT_RANGE_PER_UNIT = 0.03;
 const HEIGHT_RANGE_MAX = 0.15;
@@ -101,13 +105,17 @@ function findTarget(world: World, ctx: SimContext, e: Entity, armed: Armed, spot
   const candidates: { e: Entity; score: number }[] = [];
   // A weapon that outranges its own sight can use an allied spotter's eyes for the difference.
   const ours = armed.weapon.range > armed.sight ? spotters.filter((s) => ctx.sides.allied(s.faction, faction) && D.hypot(s.x - t.x, s.z - t.z) < s.radius + armed.weapon.range) : [];
-  const reach = ours.length > 0 ? armed.weapon.range : armed.sight;
+  // A melee unit its side's horn set on a prey kind (see wildhunt.ts) picks up that prey's scent from further off.
+  const quarry = world.get(e, Quarry);
+  const scenting = quarry !== undefined && quarry.until >= world.time;
+  const scent = scenting && armed.weapon.melee ? SCENT : 0;
+  const reach = Math.max(ours.length > 0 ? armed.weapon.range : armed.sight, armed.sight + scent);
   // Walkers step over walls and spiders climb them, so they don't waste shots on them (see MoveRules.over).
   const over = MOVE_RULES[world.get(e, Mover)?.move ?? 'tracked'].over;
   // A squad hunting a gun shoots it before anything else in reach (see commander/hunts.ts).
   const squad = world.get(e, Ai)?.squad;
   const hunt = squad !== undefined ? ctx.commander.hunts.forSquad(squad) : undefined;
-  const prey = hunt && hunt.side === faction ? hunt.gun : null;
+  const huntedGun = hunt && hunt.side === faction ? hunt.gun : null;
   // Engineers at work on a way across and the other side's engineers leave each other be (see Engineers.onCrossing).
   const engineers = ctx.commander.engineers;
   const builder = world.get(e, Unit)?.def.builds === true;
@@ -134,13 +142,14 @@ function findTarget(world: World, ctx: SimContext, e: Entity, armed: Armed, spot
     // Stealthed, and nobody spotting it (see smoke.ts).
     if (!canSee(world, ctx, faction, other, d - (world.get(other, Collider)?.radius ?? 0), spotters)) return;
     if (d < armed.weapon.minRange) return;
-    if (d > armed.sight) {
+    const prey = scenting && onScent(world, e, other);
+    if (d > armed.sight + (prey ? scent : 0)) {
       const ot = world.req(other, Transform);
       if (!ours.some((s) => D.sq(s.x - ot.x) + D.sq(s.z - ot.z) <= s.radius * s.radius)) return;
     }
     const isBuilding = world.req(other, Targetable).kind === 'building';
     const waste = WASTE_PENALTY * (1 - hitWorth(world, armed, other));
-    candidates.push({ e: other, score: d + waste + (isBuilding ? (armed.siege ? -BUILDING_PENALTY * 3 : BUILDING_PENALTY) : 0) - (other === prey ? HUNT_PULL : 0) });
+    candidates.push({ e: other, score: d + waste + (isBuilding ? (armed.siege ? -BUILDING_PENALTY * 3 : BUILDING_PENALTY) : 0) - (other === huntedGun ? HUNT_PULL : 0) - (prey ? QUARRY_PULL : 0) });
   });
   armed.blocked = false;
   if (candidates.length === 0) return null;

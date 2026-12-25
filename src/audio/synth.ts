@@ -23,6 +23,7 @@ export type SoundId =
   | 'shatter'
   | 'glitch'
   | 'shieldHit'
+  | 'horn'
   | 'blast'
   | 'wreck'
   | 'collapse'
@@ -470,6 +471,26 @@ const SOUNDS: Record<SoundId, Render> = {
     const ping = envelope(sweep(n, rate, 900 + v * 60, 620), rate, 0.002, 0.14);
     const fizz = envelope(bandpass(white(n, rnd), rate, 3200, 2), rate, 0.002, 0.08);
     return tail(normalize(mix(ping, normalize(fizz), 0.4)), rate);
+  },
+  // A hunting horn (the Wild Hunt's; see game/wildhunt.ts): a brassy two-note call, a short note and a long one a fifth up.
+  horn: (rate, rnd, v) => {
+    const notes: [number, number, number][] = [[0, 0.32, 196 * (1 + v * 0.01)], [0.36, 0.75, 294 * (1 + v * 0.01)]];
+    const n = Math.round(1.25 * rate);
+    const out = new Float32Array(n);
+    for (const [at, len, f] of notes) {
+      const start = Math.round(at * rate);
+      const m = Math.round(len * rate);
+      let phase = rnd() * 6;
+      for (let i = 0; i < m && start + i < n; i++) {
+        const t = i / rate;
+        phase += (2 * Math.PI * f * (1 + 0.004 * Math.sin(2 * Math.PI * 5.5 * t))) / rate;
+        let s = 0;
+        for (let h = 1; h <= 7; h++) s += Math.sin(phase * h) / (h * h * 0.6 + 0.4);
+        const env = Math.min(1, t / 0.05) * Math.min(1, (len - t) / 0.12);
+        out[start + i] += s * env;
+      }
+    }
+    return tail(normalize(lowpass(out, rate, 2400)), rate, 0.3);
   },
   // Engineers digging: a dry scrape and spill of earth.
   dig: (rate, rnd, v) => {

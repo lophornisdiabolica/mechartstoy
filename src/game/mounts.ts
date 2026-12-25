@@ -218,6 +218,12 @@ export const MOUNTS: Record<string, Mount> = {
   dartTruck: { turret: [-0.8, 1.67, 0], pivot: [0, 0.28, 0], muzzles: [[0.7, 0, 0]], elev: [-0.1, 0.9], rest: 0.3 },
   'dartTruck#gun': { turret: [0.9, 1.395, 0], pivot: [0.05, 0.16, 0], muzzles: [[1.05, 0, 0]], elev: GUN },
   gorilla: { turret: [0, 0, 0], muzzles: [[1.46, 0.45, -1.1]], hull: true },
+  // The Wild Hunt: the boar tank gores with its tusks (a hull gun beside them), and the Huntmaster's lance is in its
+  // rider's hand (the rider is the turret); its twin saddle gun rides on the steed's rump.
+  boarTank: { turret: [0, 0, 0], muzzles: [[2.47, 1.1, 0.42]], hull: true },
+  'boarTank#mg': { turret: [0.55, 1.0, 0.4], muzzles: [[0.5, 0.1, 0]] },
+  huntmaster: { turret: [0.1, 2.75, 0], muzzles: [[3.0, 0.69, -0.5]] },
+  'huntmaster#gun': { turret: [-0.7, 2.8, 0], pivot: [0, 0.15, 0], muzzles: [[0.55, 0, 0]], elev: AA },
   // Model variants up for a pick (see the end of render/models/units.ts); the losers go when one is picked.
   janus: { turret: [0, 3.0, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },
   janusTank: { turret: [0, 1.3, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },

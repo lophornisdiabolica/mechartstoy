@@ -218,6 +218,16 @@ export class Effects {
     events.on('blocked', (e) => this.flashes.spawn({ x: e.x, y: e.y, z: e.z, life: 0.18, size: 0.25, endSize: 0.6, color: 0xffd890, endColor: 0x000000 }));
     events.on('pellet', (e) => this.pellet(e.x, e.y, e.z));
     events.on('shieldBroke', (e) => this.shieldBroke(e.x, e.y, e.z));
+    // A hunting horn calling (see game/wildhunt.ts): two rings of sound rolling out from the horn.
+    events.on('hornCall', (e) => {
+      this.shocks.spawn({ x: e.x, y: e.y + 0.3, z: e.z, life: 1.1, size: 1, endSize: 14, color: 0xe8c890, endColor: 0x000000 });
+      this.shocks.spawn({ x: e.x, y: e.y + 0.3, z: e.z, life: 1.5, size: 0.5, endSize: 9, color: 0xb08850, endColor: 0x000000 });
+    });
+    // A red flare going up over a unit the horn marked as prey, and hanging there a moment.
+    events.on('preyMarked', (e) => {
+      this.flashes.spawn({ x: e.x, y: e.y + 4, z: e.z, vy: 0.4, life: 1.6, size: 0.55, endSize: 0.35, color: 0xff3a2a, endColor: 0x401010 });
+      for (let i = 0; i < 4; i++) this.smoke.spawn({ x: e.x, y: e.y + 1 + i * 0.7, z: e.z, vy: 0.3, life: 1.2, size: 0.12, endSize: 0.3, color: 0xc06058, drag: 1 });
+    });
     // A toy tipped over: a little puff of dust where it lands.
     events.on('toppled', (e) => this.dust(e.x, e.y, e.z, 0.5, 4));
     // A seed pod sprouting: leaves and earth thrown up as the thicket springs up.

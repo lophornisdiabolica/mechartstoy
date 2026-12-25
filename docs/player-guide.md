@@ -640,6 +640,26 @@ A map style re-roll gives most maps a trait or two (the link key is
     troopers come from the barracks (with scout copters, its only
     anti-air); no tanks. Super unit: the giant gorilla, a melee brute in a
     harness that wades in and smashes everything round it with its fists.
+  - *Wild Hunt:* a hunt that picks its prey (`game/wildhunt.ts`), the
+    sandbox doctrine of the Wild Hunt boss, in Moorland Hunt colours (deep
+    hunting green with a scarlet trim; placeholder). No soldiers: its
+    barracks and its **Hunt Lodge** let out packs of Serum's **mutant
+    wolves**, its factory makes **boar tanks** (its own: a heavy tank that
+    charges in at a run and gores with its tusks, tossing light vehicles
+    aside, with a hull machine gun), Serum's **pen trucks** (tigers),
+    Howl's **sonic cannons**, Talon's **warhounds**, flak tanks and scout
+    copters. Every 36 seconds the lodge's horn calls across the whole
+    field, and every 18 seconds the **Huntmaster**'s calls within 40 of
+    it: the call picks the kind of enemy ground unit (not aircraft, boats
+    or super units) standing most alone (each unit counts 1 / (1 + its
+    side's armed units within 8 of it)), sends up a red flare over the
+    nearest dozen of them, and sets every one of its own units that hears
+    it on that kind until the next call: their guns count that prey as 8
+    nearer than anything else, and its melee units pick up the prey's
+    scent from 10 past their sight and run it down. A ring of sound rolls
+    out from the horn and a brassy two-note call sounds. Super unit: the
+    Huntmaster, a rider on a tall four-legged steed-walker with a hunting
+    lance, a saddle gun that reaches aircraft, and its own horn.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:

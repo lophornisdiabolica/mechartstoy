@@ -5464,9 +5464,239 @@ registerModel('shatterbird', (faction) => {
   return setRig(root, { turret, ...mounted('shatterbird', root, turret), bank: 0.9, flies: true });
 });
 
+// The Wild Hunt: boar tanks (tusks out front, a bristled hump, a hull machine gun) and the Huntmaster, a rider
+// on a tall four-legged steed-walker. Its beasts, sonic cannons and warhounds are Serum's, Howl's and Talon's.
+const BONE = 0xd8cfb4;
+const EYE = 0xffb040;
+
+/** A boar tank's tusks: a group at the snout that thrusts forward and up when it gores. Each tusk is two thick pieces curving up. */
+function boarTusks(x: number, y: number, z: number, long: number, curl: number): THREE.Group {
+  const tusks = new THREE.Group();
+  tusks.position.set(x, y, 0);
+  for (const side of [-1, 1]) {
+    const base = box(0.5 * long, 0.22, 0.2, BONE, 0.25 * long * Math.cos(0.35), 0.25 * long * Math.sin(0.35), side * z);
+    base.rotation.z = 0.35;
+    tusks.add(base);
+    const ex = 0.5 * long * Math.cos(0.35);
+    const ey = 0.5 * long * Math.sin(0.35);
+    const tip = box(0.36 * long, 0.15, 0.15, BONE, ex + 0.17 * long * Math.cos(curl), ey + 0.17 * long * Math.sin(curl), side * z);
+    tip.rotation.z = curl;
+    tusks.add(tip);
+  }
+  return tusks;
+}
+
+/** The boar tank's rig: the tusks thrust out and toss up as it strikes; its hull gun on a mount of its own. */
+function boarRig(root: THREE.Group, tusks: THREE.Group): THREE.Object3D {
+  const x0 = tusks.position.x;
+  const mg = ownMount(root, 'boarTank#mg', (t) => {
+    t.add(box(0.26, 0.18, 0.22, DARK, 0.04, 0.05, 0));
+  }, undefined);
+  mg.turret.add(box(0.42, 0.06, 0.06, DARK, 0.3, 0.1, 0)); // barrel
+  return setRig(root, {
+    ...mounted('boarTank', root, null),
+    mounts: [mg],
+    strike(k) {
+      tusks.position.x = x0 + Math.sin(Math.PI * k) * 0.18;
+      tusks.rotation.z = Math.sin(Math.PI * k) * 0.4;
+    },
+  });
+}
+
+/** Tracks and a low hull in the side's colour, a hump on its back with dark bristles and a trim band. */
+function boarHull(root: THREE.Group, primary: number, secondary: number, bristles: number): void {
+  root.add(...tracks(2.6, 0.5, 0.55, 0.72));
+  root.add(box(2.4, 0.5, 1.35, primary, -0.05, 0.72, 0));
+  root.add(box(1.3, 0.35, 1.05, primary, -0.25, 1.14, 0)); // the hump
+  root.add(box(1.32, 0.08, 1.07, secondary, -0.25, 1.0, 0)); // its trim band
+  const n = bristles;
+  for (let i = 0; i < n; i++) root.add(box(0.12, 0.22, 0.1, DARK, -0.75 + (i * 1.0) / (n - 1), 1.4, 0)); // bristles down the spine
+}
+
+// A: a low tusked tank. A steel snout block out front with two amber eyes, two long bone tusks curving up out of it.
+registerModel('boarTank', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  boarHull(root, primary, secondary, 4);
+  root.add(box(0.55, 0.45, 1.1, METAL, 1.35, 0.68, 0)); // the snout
+  for (const side of [-1, 1]) root.add(box(0.05, 0.08, 0.12, EYE, 1.63, 0.84, side * 0.3));
+  const tusks = boarTusks(1.5, 0.6, 0.42, 1.35, 0.9);
+  root.add(tusks);
+  return boarRig(root, tusks);
+});
+
+// The Huntmaster's steed: a four-legged walker, its body under a scarlet caparison, a long neck and a narrow steel head.
+interface Steed {
+  body: THREE.Group;
+  legs: Leg[];
+  head: THREE.Group;
+}
+function steed(root: THREE.Group, primary: number, secondary: number, legLen: number, plated: boolean): Steed {
+  const body = new THREE.Group();
+  body.position.y = 2 * legLen + 0.1;
+  root.add(body);
+  body.add(box(2.0, 0.7, 0.85, primary, 0, 0, 0));
+  body.add(box(1.6, 0.36, 0.91, secondary, -0.05, -0.1, 0)); // the caparison over its flanks
+  if (plated) for (const x of [-0.48, 0.48]) body.add(box(0.66, 0.5, 0.95, METAL, x, 0.06, 0)); // barding plates
+  // A long neck carrying the head high in front, nose down a little.
+  const neck = box(0.36, 1.3, 0.4, primary, 1.05, 0.75, 0);
+  neck.rotation.z = -0.35;
+  body.add(neck);
+  const head = new THREE.Group();
+  head.position.set(1.55, 1.42, 0);
+  const skull = box(0.8, 0.3, 0.34, METAL, 0, 0, 0);
+  skull.rotation.z = -0.3;
+  head.add(skull);
+  for (const side of [-1, 1]) {
+    head.add(box(0.1, 0.07, 0.04, EYE, 0.05, 0.05, side * 0.17));
+    head.add(box(0.08, 0.2, 0.08, METAL, -0.25, 0.2, side * 0.11)); // ears
+  }
+  body.add(head);
+  const tail = box(0.55, 0.09, 0.1, DARK, -1.2, 0.2, 0);
+  tail.rotation.z = 0.5;
+  body.add(tail);
+  const legs = [-0.7, 0.7].flatMap((x) => [-1, 1].map((side) => {
+    const leg = armouredLeg(legLen, legLen, 0.26, { guard: secondary });
+    leg.hip.position.set(x, -0.05, side * 0.3);
+    body.add(leg.hip);
+    return leg;
+  }));
+  return { body, legs, head };
+}
+
+/** How much bigger than a trooper the rider is built. */
+const RIDER = 1.25;
+
+/**
+ * The rider (the turret): saddle, coat in the side's colour with a trim belt, a cloak, a steel head; a lance
+ * couched in its right hand and a horn slung at its left hip. Built in `rider`, a group RIDER times the size
+ * inside the turret (the mount's muzzle, at the lance's tip, is in the turret's own space).
+ */
+function rider(body: THREE.Group, primary: number, secondary: number, cloak: number): { turret: THREE.Group; rider: THREE.Group } {
+  const turret = new THREE.Group();
+  turret.position.set(0.1, 0.35, 0);
+  const r = new THREE.Group();
+  r.scale.setScalar(RIDER);
+  turret.add(r);
+  r.add(box(0.6, 0.12, 0.7, DARK, 0, 0.06, 0)); // saddle
+  r.add(box(0.45, 0.8, 0.55, primary, 0, 0.5, 0)); // coat
+  r.add(box(0.47, 0.1, 0.57, secondary, 0, 0.3, 0)); // belt
+  r.add(box(0.08, 0.7, 0.6, cloak, -0.25, 0.5, 0)); // cloak down its back
+  r.add(box(0.3, 0.3, 0.3, METAL, 0.02, 1.05, 0)); // head
+  r.add(box(0.04, 0.08, 0.22, GLASS, 0.18, 1.08, 0)); // visor
+  // Right arm and the lance, couched forward.
+  r.add(box(0.2, 0.2, 0.2, primary, 0, 0.81, -0.32)); // shoulder
+  r.add(box(0.12, 0.3, 0.12, primary, 0.02, 0.63, -0.35)); // upper arm
+  r.add(box(0.14, 0.14, 0.14, DARK, 0.1, 0.55, -0.38)); // hand
+  r.add(box(2.3, 0.06, 0.06, METAL, 1.05, 0.55, -0.4)); // the lance
+  r.add(box(0.3, 0.12, 0.12, BLADE, 2.25, 0.55, -0.4)); // its head
+  r.add(box(0.3, 0.16, 0.03, secondary, 1.85, 0.64, -0.4)); // its pennant
+  // The horn at the left hip.
+  r.add(box(0.12, 0.1, 0.12, DARK, 0.05, 0.35, 0.3)); // its strap clip
+  r.add(horn(0.1, 0.03, 0.36, BONE, -0.12, 0.35, 0.36));
+  body.add(turret);
+  return { turret, rider: r };
+}
+
+/** Antlers on a head at (x, y): two beams leaning out with two tines each. */
+function antlers(parent: THREE.Group, x: number, y: number, size: number): void {
+  for (const side of [-1, 1]) {
+    const beam = box(0.06 * size, 0.42 * size, 0.06 * size, BONE, x, y + 0.18 * size, side * 0.11 * size);
+    beam.rotation.x = side * 0.4;
+    parent.add(beam);
+    // Tines run forward off the beam, where it has leaned out to at their height.
+    for (const [h, l] of [[0.12, 0.2], [0.27, 0.16]]) parent.add(box(l * size, 0.05 * size, 0.05 * size, BONE, x + l * size * 0.4, y + h * size, side * (0.11 + (h - 0.18) * 0.42) * size));
+  }
+}
+
+/** The Huntmaster's rig. Its saddle gun rides on the steed's rump (on the body, so it bobs with it), where its mount says at rest. */
+function huntmasterRig(root: THREE.Group, s: Steed, turret: THREE.Group): THREE.Object3D {
+  const gun = ownMount(s.body, 'huntmaster#gun', (t) => {
+    t.add(box(0.3, 0.2, 0.3, DARK, 0, 0.05, 0));
+  }, (pivot) => {
+    pivot.add(box(0.2, 0.16, 0.16, DARK, 0, 0, 0)); // receiver
+    for (const z of [-0.05, 0.05]) pivot.add(box(0.5, 0.05, 0.05, DARK, 0.3, 0, z)); // twin barrels
+  });
+  // Its mount is in the model's space; the body is up on the legs.
+  gun.turret.position.y -= 2 * 1.15 + 0.1;
+  return setRig(root, {
+    turret,
+    ...walker(s.legs, s.body, 1.6, 0.45),
+    ...mounted('huntmaster', root, turret),
+    mounts: [gun],
+  });
+}
+
+// A: a horse-like steed-walker under a scarlet caparison, its rider antlered, lance couched, horn at its hip.
+registerModel('huntmaster', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const s = steed(root, primary, secondary, 1.15, false);
+  const { turret, rider: r } = rider(s.body, primary, secondary, secondary);
+  antlers(r, 0.02, 1.2, 1);
+  return huntmasterRig(root, s, turret);
+});
+
 // ---------------------------------------------------------------------------
 // Model variants up for a pick: each is registered as '<model>~<letter>' and
 // shown beside the model it would replace by the model viewer's "Model
 // variants" list (?models&doctrine=variants). The winner replaces its model
 // and the rest are deleted.
 // ---------------------------------------------------------------------------
+
+// Wild Hunt, round 1 (pick one of each; the plain key is A).
+// Boar tank B: a boar's head for a front, ears and a snout disc, tusks out of the snout, a taller bristle crest.
+registerModel('boarTank~b', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  boarHull(root, primary, secondary, 6);
+  root.add(box(0.7, 0.62, 1.1, primary, 1.35, 0.78, 0)); // the head
+  for (const side of [-1, 1]) {
+    const ear = box(0.12, 0.28, 0.2, secondary, 1.2, 1.18, side * 0.42);
+    ear.rotation.x = side * 0.35;
+    root.add(ear);
+    root.add(box(0.05, 0.09, 0.14, EYE, 1.71, 0.95, side * 0.3));
+  }
+  root.add(cylinder(0.3, 0.3, 0.14, 12, METAL, 1.75, 0.62, 0).rotateZ(-Math.PI / 2)); // the snout disc
+  root.add(cylinder(0.24, 0.24, 0.02, 12, DARK, 1.83, 0.62, 0).rotateZ(-Math.PI / 2));
+  const tusks = boarTusks(1.68, 0.52, 0.36, 1.25, 1.1);
+  root.add(tusks);
+  return boarRig(root, tusks);
+});
+// Boar tank C: a heavy brow plate over the front, side skirts, and long straight tusks like a pair of forks.
+registerModel('boarTank~c', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  boarHull(root, primary, secondary, 4);
+  root.add(box(0.5, 0.5, 1.3, METAL, 1.35, 0.74, 0)); // the snout, as wide as the hull
+  const brow = box(0.6, 0.14, 1.4, primary, 1.25, 1.02, 0); // the brow plate
+  brow.rotation.z = -0.25;
+  root.add(brow);
+  for (const side of [-1, 1]) {
+    root.add(box(2.0, 0.36, 0.06, secondary, -0.1, 0.6, side * 0.99)); // side skirt over the tracks
+    root.add(box(0.05, 0.08, 0.12, EYE, 1.61, 0.86, side * 0.35));
+  }
+  const tusks = boarTusks(1.5, 0.55, 0.5, 1.6, 0.45);
+  root.add(tusks);
+  return boarRig(root, tusks);
+});
+// Huntmaster B: the steed is a stag, antlered; the rider is hooded under its cloak, no antlers of its own.
+registerModel('huntmaster~b', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const s = steed(root, primary, secondary, 1.15, false);
+  antlers(s.head, -0.15, 0.12, 1.7);
+  const { turret, rider: r } = rider(s.body, primary, secondary, secondary);
+  r.add(box(0.36, 0.22, 0.36, secondary, -0.02, 1.2, 0)); // the hood over its head
+  return huntmasterRig(root, s, turret);
+});
+// Huntmaster C: a taller steed in steel barding plates, the rider in a plumed helm with its cloak in the side's colour.
+registerModel('huntmaster~c', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const s = steed(root, primary, secondary, 1.35, true);
+  const { turret, rider: r } = rider(s.body, primary, secondary, primary);
+  r.add(box(0.34, 0.08, 0.34, METAL, 0.02, 1.22, 0)); // helm rim
+  r.add(box(0.36, 0.1, 0.08, secondary, -0.05, 1.3, 0)); // the plume
+  return huntmasterRig(root, s, turret);
+});

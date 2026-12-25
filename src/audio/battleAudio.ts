@@ -20,6 +20,7 @@ const LOUDNESS: Record<SoundId, number> = {
   shatter: 0.4,
   glitch: 0.3,
   shieldHit: 0.3,
+  horn: 0.45,
   blast: 0.95,
   wreck: 0.65,
   collapse: 0.75,
@@ -176,6 +177,7 @@ export class BattleAudio {
     on('arc', (e) => this.cue('zap', 'cannons', e.x, e.z, 0.45));
     on('hacked', (e) => this.cue('glitch', 'cannons', e.x, e.z, e.back ? 0.6 : 1));
     on('shieldHit', (e) => this.cue('shieldHit', 'cannons', e.x, e.z, 1));
+    on('hornCall', (e) => this.cue('horn', 'alerts', e.x, e.z, 1));
     on('shieldDown', (e) => this.cue('collapse', 'explosions', e.x, e.z, 0.7));
     on('constructionStarted', (e) => this.cue('build', 'buildings', e.x, e.z, 1));
     on('earthwork', (e) => this.cue('dig', 'buildings', e.x, e.z, 1));
