@@ -1,7 +1,8 @@
 import { patient } from '../serum';
+import { challengePull, seeking, SEEK } from '../undefeated';
 import { Entity, System, World } from '../../core/ecs';
 import { MOVE_RULES } from '../../world/moveClasses';
-import { Ai, Ammo, Armed, Arsenal, BoardFight, Building, Collider, Construction, Faction, Health, Mover, Targetable, Transform, Unit } from '../components';
+import { Ai, Ammo, Armed, Arsenal, BoardFight, Building, Challenge, Collider, Construction, Faction, Health, Mover, Targetable, Transform, Unit } from '../components';
 import { damageThrough } from './projectiles';
 import { aimPoint, clearShot, elevationFor, mountFor, Point3, weaponMuzzle } from '../lineOfFire';
 import { pivotHeight } from '../mounts';
@@ -101,7 +102,10 @@ function findTarget(world: World, ctx: SimContext, e: Entity, armed: Armed, spot
   const candidates: { e: Entity; score: number }[] = [];
   // A weapon that outranges its own sight can use an allied spotter's eyes for the difference.
   const ours = armed.weapon.range > armed.sight ? spotters.filter((s) => ctx.sides.allied(s.faction, faction) && D.hypot(s.x - t.x, s.z - t.z) < s.radius + armed.weapon.range) : [];
-  const reach = ours.length > 0 ? armed.weapon.range : armed.sight;
+  // A champion that made a challenge (see undefeated.ts) looks for the challenged from further than it can see.
+  const challenge = world.get(e, Challenge);
+  const seeks = challenge !== undefined && challenge.until >= world.time && challenge.guard === undefined && world.get(e, Unit)?.def.challenges !== undefined;
+  const reach = Math.max(ours.length > 0 ? armed.weapon.range : armed.sight, armed.sight + (seeks ? SEEK : 0));
   // Walkers step over walls and spiders climb them, so they don't waste shots on them (see MoveRules.over).
   const over = MOVE_RULES[world.get(e, Mover)?.move ?? 'tracked'].over;
   // A squad hunting a gun shoots it before anything else in reach (see commander/hunts.ts).
@@ -134,13 +138,14 @@ function findTarget(world: World, ctx: SimContext, e: Entity, armed: Armed, spot
     // Stealthed, and nobody spotting it (see smoke.ts).
     if (!canSee(world, ctx, faction, other, d - (world.get(other, Collider)?.radius ?? 0), spotters)) return;
     if (d < armed.weapon.minRange) return;
-    if (d > armed.sight) {
+    const sought = seeks && seeking(world, e, challenge, other);
+    if (d > armed.sight + (sought ? SEEK : 0)) {
       const ot = world.req(other, Transform);
       if (!ours.some((s) => D.sq(s.x - ot.x) + D.sq(s.z - ot.z) <= s.radius * s.radius)) return;
     }
     const isBuilding = world.req(other, Targetable).kind === 'building';
     const waste = WASTE_PENALTY * (1 - hitWorth(world, armed, other));
-    candidates.push({ e: other, score: d + waste + (isBuilding ? (armed.siege ? -BUILDING_PENALTY * 3 : BUILDING_PENALTY) : 0) - (other === prey ? HUNT_PULL : 0) });
+    candidates.push({ e: other, score: d + waste + (isBuilding ? (armed.siege ? -BUILDING_PENALTY * 3 : BUILDING_PENALTY) : 0) - (other === prey ? HUNT_PULL : 0) - (challenge ? challengePull(world, challenge, other) + (sought ? SEEK : 0) : 0) });
   });
   armed.blocked = false;
   if (candidates.length === 0) return null;

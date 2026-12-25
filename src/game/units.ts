@@ -1,5 +1,6 @@
 import { MoveClass } from '../world/moveClasses';
 import { assemble, Kit, MAIN_GUNS } from './kits';
+import type { ChallengeDef } from './undefeated';
 
 /**
  * Unit and weapon definitions. Adding a unit type is a new entry here plus a
@@ -550,6 +551,10 @@ export interface UnitDef {
    * for the battle before that.
    */
   grows?: { radius: number; rate: number; perWreck: number; from: number; most: number; perMinute: number };
+  /** A champion (the Undefeated; see undefeated.ts): every so often it challenges the enemy kind that has hurt it most, and goes for it first. */
+  challenges?: ChallengeDef;
+  /** Carries its side's banner (the Undefeated's squires; see undefeated.ts): its side's units this close hear their champion's challenge. */
+  banner?: number;
   /**
    * Knows when to break off (see retreat.ts): below `below` of its health it
    * falls back to its base, fighting only what gets in its way, and mends
@@ -5039,6 +5044,129 @@ export const UNIT_DEFS = {
     turretTurnRate: 1.4,
     weapon: weapon({ name: 'Fists', range: 1.4, damage: 68, cooldown: 2.2, projectile: 'shell', speed: 1, muzzleHeight: 2.5, pierce: 0.35, melee: { style: 'stomp', lunge: 2, knock: 1.8, sweep: 1.4, sweepMost: 4, charge: 1.5 } }),
     wreckTime: 35,
+    siege: false,
+  },
+  // The Undefeated: a sworn order. Its own units are the squires who carry its banners, the shield walkers that haul
+  // its bombard carts and the champion itself; its knights are Sabre's, its men-at-arms Armsmaster's power suits and
+  // its cavalry lance sleds (Slipstream's, when that doctrine is built). See undefeated.ts for the challenge.
+  // A squire with the order's banner on a tall pole: a pistol for a weapon, but the order hears the challenge through it.
+  squire: {
+    id: 'squire',
+    name: 'Banner Squire',
+    class: 'infantry',
+    category: 'infantry',
+    capCost: 0.5,
+    move: 'foot',
+    role: 'frontline',
+    model: 'squire',
+    hp: 45,
+    armor: 1,
+    speed: 1.55,
+    turnRate: 5,
+    radius: 0.32,
+    sight: 13,
+    turret: false,
+    turretTurnRate: 5,
+    weapon: weapon({ name: 'Pistol', range: 8, damage: 4, cooldown: 1.2, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 0.5 }),
+    banner: 10,
+    wreckTime: 0,
+    siege: false,
+  },
+  // A low anti-grav sled with a long lance out front: it charges in at speed and runs what it hits through, knocking
+  // it back. Slipstream's lance sled; that doctrine's run-up loops (the ram hitting harder the longer the run) are still to build.
+  lanceSled: {
+    id: 'lanceSled',
+    name: 'Lance Sled',
+    class: 'vehicle',
+    category: 'vehicle',
+    capCost: 1,
+    move: 'hover',
+    role: 'frontline',
+    model: 'lanceSled',
+    hp: 160,
+    armor: 4,
+    speed: 5.2,
+    turnRate: 2.6,
+    radius: 0.9,
+    sight: 17,
+    turret: false,
+    turretTurnRate: 2.6,
+    weapon: weapon({ name: 'Lance', range: 0.9, damage: 42, cooldown: 2.6, projectile: 'shell', speed: 1, muzzleHeight: 0.8, pierce: 0.5, melee: { style: 'thrust', lunge: 2.6, knock: 1.3, charge: 1.5 } }),
+    wreckTime: 15,
+    siege: false,
+  },
+  // Breacher's shield walker in harness, hauling a bombard cart behind it (segments.ts): the walker holds the line in
+  // front of the cart, and the cart's huge bombard lobs shells over it at short range. Lose the walker and the cart
+  // stays where it stopped and fires on from there.
+  shieldHauler: {
+    id: 'shieldHauler',
+    name: 'Shield Walker',
+    class: 'mech',
+    category: 'vehicle',
+    // The walker and its cart together.
+    capCost: 2,
+    move: 'walker',
+    role: 'frontline',
+    model: 'shieldWalker',
+    hp: 240,
+    armor: 5,
+    speed: 2.4,
+    turnRate: 1.6,
+    radius: 1.0,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 2.4,
+    weapon: weapon({ name: 'Shotgun arm', range: 8, damage: 7.5, cooldown: 2, projectile: 'shell', speed: 50, muzzleHeight: 2.1, pierce: 0.5, pellets: { count: 7, cone: 0.26 }, targets: 'both' }),
+    mounts: [{ weapon: weapon({ name: 'Long cannon', range: 18, damage: 14, cooldown: 4, projectile: 'shell', speed: 45, splash: 0.4, spread: 0.04, muzzleHeight: 2.75 }), mount: 'shieldWalker#cannon', turnRate: 1.8 }],
+    frontShield: { arc: 1.0, block: 0.65, hp: 240 },
+    chain: { cars: ['bombardCart'], spacing: 2.7, track: true, road: true },
+    wreckTime: 22,
+    siege: false,
+  },
+  // The cart a shield walker hauls: two big wheels under one squat, fat bombard for breaking walls.
+  bombardCart: {
+    id: 'bombardCart',
+    name: 'Bombard Cart',
+    class: 'vehicle',
+    category: 'vehicle',
+    capCost: 0,
+    move: 'wheeled',
+    role: 'artillery',
+    model: 'bombardCart',
+    hp: 200,
+    armor: 6,
+    speed: 2.4,
+    turnRate: 1.6,
+    radius: 0.95,
+    sight: 16,
+    turret: true,
+    turretTurnRate: 1.2,
+    weapon: weapon({ name: 'Bombard', range: 14, minRange: 3, damage: 70, cooldown: 8, projectile: 'shell', speed: 24, splash: 2, spread: 0.06, arc: true, muzzleHeight: 1.2 }),
+    wreckTime: 18,
+    siege: true,
+  },
+  // The Undefeated: a towering champion mech in old enamel, with a greatblade and a cloak that tatters as it's hurt.
+  // One weapon. It challenges whatever has hurt it most and walks out to fight it (see undefeated.ts).
+  champion: {
+    id: 'champion',
+    name: 'The Undefeated',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'frontline',
+    model: 'champion',
+    hp: 1450,
+    armor: 16,
+    speed: 1.9,
+    turnRate: 1.2,
+    radius: 1.9,
+    sight: 22,
+    turret: true,
+    turretTurnRate: 1.6,
+    weapon: weapon({ name: 'Greatblade', range: 1.6, damage: 100, cooldown: 2.4, projectile: 'shell', speed: 1, muzzleHeight: 3.6, pierce: 0.4, melee: { style: 'swing', lunge: 2, knock: 2, sweep: 1.6, sweepMost: 4, charge: 1.4 } }),
+    challenges: { every: 12 },
+    wreckTime: 35,
+    // It's after the challenged, not the walls: buildings count as further off, like for any unit.
     siege: false,
   },
 } satisfies Record<string, UnitDef>;

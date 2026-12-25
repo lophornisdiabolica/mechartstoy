@@ -13,7 +13,7 @@ import type { BuildingDef } from './buildings';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'undefeated';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -76,6 +76,9 @@ const spotterTeam = (weight = 1): ProductionEntry => ({ unit: 'spotter', weight,
 
 /** Pivot's squads: mantis troopers and a shoulder rocketeer. */
 const mantisSquad = (troopers: number, weight = 1): ProductionEntry => ({ unit: 'mantisTrooper', weight, count: troopers, with: { unit: 'shoulderTrooper', count: 1 } });
+
+/** The Undefeated's squads: two power suits (its men-at-arms) and a squire carrying the banner. */
+const orderSquad = (weight = 1): ProductionEntry => ({ unit: 'powerSuit', weight, count: 2, with: { unit: 'squire', count: 1 } });
 
 const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
   armour: {
@@ -898,7 +901,30 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     signature: 'kennels',
     waves: [{ unit: 'wolf', weight: 3, count: 4 }, rifleSquad(4, 2), { unit: 'penTruck', weight: 1.5, count: 1 }, { unit: 'dartTruck', weight: 1, count: 1 }],
   },
-
+  undefeated: {
+    id: 'undefeated',
+    name: 'The Undefeated',
+    blurb: 'A sworn order, few and strong. Squads of power suits (Armsmaster\'s, as its men-at-arms) march with a squire carrying the order\'s banner; its hall adds legionaries. Sabre\'s duelists and Reavers are its knights, lance sleds its cavalry, and Breacher\'s shield walkers haul its bombard carts up behind their shields. Flak tanks and scout copters cover the sky. Every so often the order challenges the enemy kind that has hurt it most, and everything under a banner turns on that kind. Super unit: the Undefeated, a towering champion with a greatblade and a cloak that tatters as it\'s hurt. Once it\'s out the challenge is its own: it picks the kind that has hurt it most, raises its blade and walks out to fight them, while its order holds the others back round it. Kill the squires and nobody hears the challenge.',
+    caps: { infantry: 0.9, vehicle: 1.05 },
+    production: {
+      barracks: { table: [orderSquad(1)], interval: 24 },
+      hq: { table: [orderSquad(1)] },
+      barracksBlock: { table: [orderSquad(1)] },
+      factory: {
+        table: [
+          { unit: 'duelist', weight: 2, count: 3 },
+          { unit: 'reaver', weight: 2, count: 1 },
+          { unit: 'lanceSled', weight: 2, count: 2 },
+          { unit: 'shieldHauler', weight: 1.4, count: 1 },
+          { unit: 'flakTank', weight: 0.8, count: 1 },
+          { unit: 'scout', weight: 0.5, count: 1 },
+        ],
+      },
+      mechbay: { table: [{ unit: 'champion', weight: 1, count: 1 }] },
+    },
+    signature: 'orderHall',
+    waves: [orderSquad(3), { unit: 'duelist', weight: 2, count: 3 }, { unit: 'lanceSled', weight: 2, count: 2 }, { unit: 'shieldHauler', weight: 1, count: 1 }],
+  },
 };
 
 /**
@@ -916,7 +942,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'undefeated'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

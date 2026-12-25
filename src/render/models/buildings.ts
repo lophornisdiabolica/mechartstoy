@@ -1422,6 +1422,29 @@ registerModel('bld:duelHall', (faction) => {
   return g;
 });
 
+// The Undefeated: the order's hall, a high stone hall under a steep roof in its second colour, a squat tower at
+// each front corner, an arched door, and the order's banners hanging from poles either side of it.
+registerModel('bld:orderHall', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const stone = 0xa29d92;
+  const g = new THREE.Group();
+  g.add(box(5.0, 0.25, 4.8, CONCRETE, 0, 0.12, 0));
+  g.add(box(3.8, 2.6, 3.2, stone, 0, 1.55, 0)); // the hall
+  g.add(gableRoof(4.0, 3.4, 1.4, secondary, 2.85));
+  for (const side of [-1, 1]) {
+    g.add(box(1.0, 3.4, 1.0, stone, 1.6, 1.95, side * 1.5)); // corner tower
+    g.add(box(1.1, 0.2, 1.1, primary, 1.6, 3.75, side * 1.5)); // its parapet
+    g.add(box(0.06, 0.4, 0.2, DARK, 2.11, 2.6, side * 1.5)); // an arrow slit
+    g.add(box(0.1, 2.8, 0.1, METAL, 2.3, 1.65, side * 0.75)); // banner pole
+    g.add(box(0.08, 0.08, 0.6, METAL, 2.3, 3.0, side * 1.07)); // its arm
+    g.add(box(0.04, 1.4, 0.5, primary, 2.3, 2.26, side * 0.75 + 0.3 * side)); // the banner
+    g.add(box(0.05, 0.4, 0.2, secondary, 2.3, 2.5, side * 0.75 + 0.3 * side)); // its device
+  }
+  g.add(box(0.1, 1.5, 1.0, DARK, 1.92, 1.0, 0)); // arched door: the doorway
+  g.add(box(0.1, 0.3, 0.6, DARK, 1.92, 1.9, 0)); // and its arch
+  return g;
+});
+
 /** Cipher's signal glow. */
 const CIPHER_GLOW = 0x6ab8aa;
 

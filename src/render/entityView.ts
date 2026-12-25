@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Entity, World } from '../core/ecs';
-import { Armed, Arsenal, Building, Collider, Construction, Faction, Morph, Nomad, Plate, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment, Moods } from '../game/components';
+import { Armed, Arsenal, Building, Collider, Construction, Faction, Morph, Nomad, Plate, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment, Moods, Health, Challenge } from '../game/components';
 import { UNIT_DEFS, UnitDef } from '../game/units';
 import { hullMatrix, mountOf, turretYaw } from '../game/mounts';
 import { Batcher } from './batcher';
@@ -96,6 +96,8 @@ const FADE_IN = 0.25;
 
 /** How much of the turn and pitch to the piece in front a segment's neck takes (the piece in front's back plate meets it the rest of the way). */
 const NECK_TURN = 0.8;
+/** How long a champion takes to raise its blade and bring it down again when it challenges (see ModelRig.salute). */
+const CHALLENGE_POSE = 2.5;
 /** Seconds a melee blow takes to draw. */
 const STRIKE_TIME = 0.35;
 
@@ -405,6 +407,15 @@ export class EntityView {
       // A breakable shield shows its cracks, and is gone once broken (see game/breacher.ts).
       const plate = rig?.plate ? w.get(e, Plate) : undefined;
       if (plate) rig!.plate!(plate.broken ? 0 : plate.hp / plate.max);
+      // A champion's cloak tatters as it's hurt, and it raises its blade when it challenges (see game/undefeated.ts).
+      if (rig?.wear) {
+        const h = w.get(e, Health);
+        if (h) rig.wear(h.max > 0 ? Math.max(0, h.hp) / h.max : 1);
+      }
+      if (rig?.salute) {
+        const ch = w.get(e, Challenge);
+        rig.salute(ch ? (w.time - ch.at) / CHALLENGE_POSE : 1);
+      }
       // A shape-changer's fold (see game/pivot.ts).
       const morph = rig?.morph ? w.get(e, Morph) : undefined;
       if (morph) rig!.morph!(morph.pose);

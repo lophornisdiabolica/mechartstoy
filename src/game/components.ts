@@ -421,6 +421,22 @@ export interface Shield {
 }
 export const Shield = defineComponent<Shield>('Shield');
 
+/**
+ * Set on a unit its side's challenge reached (the Undefeated's; see
+ * undefeated.ts), until `until`. `kind` is the enemy unit kind challenged.
+ * Without `guard` it goes for that kind first; with one (the champion who
+ * made the challenge, near by) it holds the other kinds off round the
+ * champion instead, leaving the challenged to it. `at` is when the
+ * challenge was made, for the champion raising its blade.
+ */
+export interface Challenge {
+  kind: string;
+  until: number;
+  at: number;
+  guard?: Entity;
+}
+export const Challenge = defineComponent<Challenge>('Challenge');
+
 /** A breakable front shield (UnitDef.frontShield with hp; see breacher.ts): what it can still soak up, and whether it's broken. */
 export interface Plate {
   hp: number;

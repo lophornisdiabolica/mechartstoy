@@ -330,6 +330,15 @@ reads the battle, so its decisions take effect next tick.
   vehicles or supers are nearer than infantry and nothing flies within 16,
   and stands up as a walker (flak up) for aircraft within 16 or infantry
   nearer than armour.
+- **Challenges** (`findTarget` in `systems/targeting.ts`,
+  `game/undefeated.ts`). A unit under its side's challenge (a `Challenge`,
+  until the next one) either goes for the challenged kind, counting it 10
+  nearer, or, as a guard near the champion that made it, counts every
+  other enemy within 16 of the champion as 10 nearer, so the order holds
+  the rest off while the champion fights. The champion itself counts the
+  challenged 22 nearer and takes them from 12 past its sight. Which kind
+  is challenged is the champion's (or hall's) pick from what hurt it, not
+  the Commander's.
 - **Spotting** (`findTarget` and `spotterFor` in `systems/targeting.ts`).
   A weapon that outranges its owner's sight can take a target beyond it
   only while an allied spotter has the target in view (a sensor mast,
