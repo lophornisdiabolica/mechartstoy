@@ -130,7 +130,10 @@ replays, the page's view of the worker's battle, and who fights whom.
 - **Mines** (`ctx.mines`, `game/minefield.ts`): a unit with
   `UnitDef.lays` drops mines near the front (behind itself, or with
   `ahead` out toward the nearest enemy), never on water,
-  roads, paving, bridge decks or a bridge's ends, up to a cap that grows
+  roads, paving or bridge decks, and never within `CLEAR` (5 m) of water,
+  ground tracked vehicles can't cross or a bridge's end, so every shore,
+  cliff and narrow neck keeps a clear lane (mined-shut chokes stalled wet
+  and rugged battles for an hour), up to a cap that grows
   with the map. Only vehicles set them off (`setsOff`). Each side knows
   its own and its allies' fields, and learns an enemy field when one goes
   off in view or an aircraft passes near it; from then on its vehicles

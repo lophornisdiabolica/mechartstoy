@@ -667,7 +667,9 @@ A map style re-roll gives most maps a trait or two (the link key is
     throw mines out toward the enemy, onto its way in (you see each one arc
     out and land); **sappers** (one to a team, with three riflemen) plant a
     few a step or two ahead of them. Mines are small discs you can see,
-    in the side's colour; they never go on roads, paving or bridges, and a
+    in the side's colour; they never go on roads, paving or bridges, nor
+    within a few metres of water, a cliff or a bridge's end (so a narrow
+    crossing always keeps a clear lane), and a
     map holds only so many (more on a bigger map). Only vehicles set them
     off, and a blast hurts the vehicle on it and, less, vehicles beside it.
     A side knows its own fields; the enemy doesn't, until a mine goes off

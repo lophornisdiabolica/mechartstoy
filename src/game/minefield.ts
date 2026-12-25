@@ -17,7 +17,8 @@ import type { NavGrid } from '../world/navGrid';
  * within FRONT): behind it, or with `lays.ahead` out toward the nearest
  * enemy, where the enemy will come (the tracks throw theirs well out, the
  * sappers plant theirs a few steps forward), at least `spacing` from any other mine, never
- * on a road, a street, a bridge, rails or water. Mines a layer puts down
+ * on a road, a street, a bridge, rails or water, nor within CLEAR of water,
+ * a cliff or a bridge's end (see layable). Mines a layer puts down
  * close together are one field. A side has at most `mineCap` mines out at
  * once, by the size of the map; fields never wear out, so the doctrine
  * simply lays more where the front has moved to.
@@ -352,9 +353,21 @@ export class Mines {
 
 /** Ground mines aren't laid on: roads, streets, rails, aprons, and bridges and water. */
 const NO_MINES = new Set(['road', 'paving', 'ballast', 'apron']);
-function layable(field: Battlefield, x: number, z: number): boolean {
-  if (field.isWater(x, z) || field.deckAt(x, z) !== null || field.nearBridge(x, z, 1.5)) return false;
-  return !NO_MINES.has(field.groundAt(x, z).id);
+/**
+ * How far a mine keeps from water, cliffs and other ground vehicles can't cross, and from a bridge's ends: a lane at
+ * least this wide stays clear along every shore and cliff, so a narrow neck of land or a pass between cliffs is never
+ * mined shut, and the enemy always has a way past a field (without it, wet and rugged maps stalled for an hour).
+ */
+const CLEAR = 5;
+const AROUND = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [D.cos((k * Math.PI) / 4), D.sin((k * Math.PI) / 4)]);
+function layable(ctx: SimContext, x: number, z: number): boolean {
+  const field = ctx.field;
+  if (field.isWater(x, z) || field.deckAt(x, z) !== null || field.nearBridge(x, z, CLEAR)) return false;
+  if (NO_MINES.has(field.groundAt(x, z).id)) return false;
+  const land = ctx.navs.land;
+  if (land.terrainBlocksCell(x, z)) return false;
+  for (const [cx, cz] of AROUND) if (land.terrainBlocksCell(x + cx * CLEAR, z + cz * CLEAR)) return false;
+  return true;
 }
 
 /** The nearest enemy unit within FRONT of (x, z), if any: the front is here, and that's the way it lies. */
@@ -487,7 +500,7 @@ export function mineSystem(ctx: SimContext): System {
           x = t.x - D.cos(t.heading) * back - D.sin(t.heading) * side;
           z = t.z + D.sin(t.heading) * back - D.cos(t.heading) * side;
         }
-        if (!layable(ctx.field, x, z)) continue;
+        if (!layable(ctx, x, z)) continue;
         let crowded = false;
         mines.near(x, z, lays.spacing, () => (crowded = true));
         if (crowded) continue;
