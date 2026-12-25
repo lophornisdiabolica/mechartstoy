@@ -677,7 +677,7 @@ A map style re-roll gives most maps a trait or two (the link key is
     across the field (one for every few metres of it, not one a mine) and
     its vehicles drive round it. Fields don't wear out. Fire
     sets mines off where it burns, and so does lightning. The factory makes
-    **flail tanks** (a heavy melee tank with a spinning chain drum), the
+    **flail tanks** (a heavy melee tank with a spinning chain drum that goes for buildings first), the
     mine-laying tracks, flak tanks and scout copters, and the barracks
     adds **AT gun crews**; no battle tanks. Its **Mine Works** turns out
     more mine-laying tracks and flail tanks. Super unit: the Sower, a big walker with twin

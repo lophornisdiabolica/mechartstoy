@@ -5210,7 +5210,8 @@ export const UNIT_DEFS = {
     wreckTime: 8,
     siege: false,
   },
-  // A heavy tank with a flail drum on two arms out in front: chains that thrash whatever it drives into.
+  // A heavy tank with a flail drum on two arms out in front: chains that thrash whatever it drives into. It goes for
+  // buildings first (siege), so its attacks smash into an enemy base rather than trade at the front.
   flailTank: {
     id: 'flailTank',
     name: 'Flail Tank',
@@ -5229,7 +5230,7 @@ export const UNIT_DEFS = {
     turretTurnRate: 1.6,
     weapon: weapon({ name: 'Flail', range: 1.0, damage: 34, cooldown: 1.1, projectile: 'shell', speed: 1, muzzleHeight: 0.6, pierce: 0.4, melee: { style: 'thrust', lunge: 0.8, knock: 0.6, sweep: 0.6, sweepMost: 2, charge: 1.3 } }),
     wreckTime: 20,
-    siege: false,
+    siege: true, // goes for buildings: it smashes its way into a base
   },
   // Minefield's super: a great four-legged walker with a hopper of mines on its back, sowing a field behind it as it
   // walks (wherever the front is), with twin cannons in its head.
