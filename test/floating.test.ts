@@ -16,7 +16,7 @@ import { pieces } from './modelPieces';
  */
 
 /** Sprite models need a canvas, which tests don't have. */
-const SKIP = new Set(['trooper', 'atTrooper', 'mortar', 'flameTrooper', 'cryoTrooper', 'droneOperator', 'shadeTrooper', 'engineer', 'civilian:0', 'civilian:1', 'civilian:2', 'militia', 'cultist', 'zealot', 'gunner', 'boarder', 'arcTrooper', 'powerSuit', 'spotter', 'breacher', 'mantisTrooper', 'shoulderTrooper', 'legionary', 'crossbowman']);
+const SKIP = new Set(['trooper', 'atTrooper', 'mortar', 'flameTrooper', 'cryoTrooper', 'droneOperator', 'shadeTrooper', 'engineer', 'civilian:0', 'civilian:1', 'civilian:2', 'militia', 'cultist', 'zealot', 'gunner', 'boarder', 'arcTrooper', 'powerSuit', 'spotter', 'breacher', 'mantisTrooper', 'shoulderTrooper', 'legionary', 'crossbowman', 'marine']);
 
 /** Models whose parts float apart on purpose. */
 const MEANT = new Set<string>(['rubble']); // scattered debris, drawn at random

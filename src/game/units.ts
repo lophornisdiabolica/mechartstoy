@@ -390,6 +390,21 @@ export interface UnitDef {
    * `haze`, in its own side's haze it stays out of sight even as it fires.
    */
   stealth?: { after: number; still?: boolean; cover?: boolean; haze?: boolean };
+  /**
+   * Walks along the bottom of the water (movement class `deep`; see
+   * throne.ts), and with water deeper than this over it, it's under: out of
+   * sight and out of reach, and it can't fire until it comes up again.
+   */
+  dives?: number;
+  /**
+   * A tide engine (the Tidal Throne; see throne.ts): it stops by a hollow
+   * where enemies on foot or wheels stand, within `reach` of it, and pumps
+   * it full: after `warn` seconds (white water, and everyone gets clear)
+   * the ground within `radius` sinks into a pond `depth` deep at the
+   * middle, which drains again after `lasts` seconds. Then it can do it
+   * again `every` seconds after it started.
+   */
+  pumps?: { reach: number; radius: number; depth: number; warn: number; lasts: number; every: number };
   /** Seconds a wreck stays on the field (0 = removed immediately). */
   wreckTime: number;
   /** Siege units shell buildings in sight before bothering with units. */
@@ -5040,6 +5055,122 @@ export const UNIT_DEFS = {
     weapon: weapon({ name: 'Fists', range: 1.4, damage: 68, cooldown: 2.2, projectile: 'shell', speed: 1, muzzleHeight: 2.5, pierce: 0.35, melee: { style: 'stomp', lunge: 2, knock: 1.8, sweep: 1.4, sweepMost: 4, charge: 1.5 } }),
     wreckTime: 35,
     siege: false,
+  },
+  // The Tidal Throne (see throne.ts): marines who land from launches, deep walkers that cross under the water,
+  // tide engines that flood the hollows, and the Throne, a harbour city on stilt legs.
+  marine: {
+    id: 'marine',
+    name: 'Marine',
+    class: 'infantry',
+    category: 'infantry',
+    move: 'foot',
+    role: 'frontline',
+    model: 'marine',
+    hp: 24,
+    armor: 0,
+    speed: 1.7,
+    turnRate: 6,
+    radius: 0.3,
+    sight: 14,
+    turret: false,
+    turretTurnRate: 6,
+    weapon: rifle,
+    wreckTime: 0,
+    siege: false,
+  },
+  // A landing launch on a hover skirt: it runs a marine squad in over water or land and lets them off by the fight.
+  marineLaunch: {
+    id: 'marineLaunch',
+    name: 'Marine Launch',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'hover',
+    role: 'frontline',
+    model: 'marineLaunch',
+    hp: 160,
+    armor: 4,
+    speed: 3.8,
+    turnRate: 2,
+    radius: 1.1,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 3,
+    weapon: weapon({ name: 'Bow gun', range: 11, damage: 6, cooldown: 1, burst: 3, burstGap: 0.1, projectile: 'bullet', speed: 55, splash: 0.3, spread: 0.07, muzzleHeight: 1.0, targets: 'both' }),
+    carries: { squad: [{ unit: 'marine', count: 4 }, { unit: 'atTrooper', count: 1 }], every: 50 },
+    wreckTime: 18,
+    siege: false,
+  },
+  // A squat walker that walks along the bottom of the water and comes up on the far side (see throne.ts).
+  deepWalker: {
+    id: 'deepWalker',
+    name: 'Deep Walker',
+    class: 'mech',
+    category: 'vehicle',
+    move: 'deep',
+    role: 'frontline',
+    model: 'deepWalker',
+    hp: 220,
+    armor: 6,
+    speed: 2.7,
+    turnRate: 2.4,
+    radius: 0.95,
+    sight: 16,
+    turret: true,
+    turretTurnRate: 2.5,
+    weapon: weapon({ name: 'Twin cannon', range: 12, damage: 20, cooldown: 2, burst: 2, burstGap: 0.2, projectile: 'shell', speed: 40, splash: 0.7, spread: 0.06, muzzleHeight: 1.0, pierce: 0.2 }),
+    dives: 0.5,
+    wreckTime: 18,
+    siege: false,
+  },
+  // A pump truck, a small sluice on wheels: it floods the hollow enemies are standing in (see throne.ts).
+  tideEngine: {
+    id: 'tideEngine',
+    name: 'Tide Engine',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'wheeled',
+    role: 'support',
+    escorts: { alone: true, trail: 5 },
+    model: 'tideEngine',
+    hp: 150,
+    armor: 3,
+    speed: 3,
+    turnRate: 2.2,
+    radius: 1,
+    sight: 16,
+    turret: true,
+    turretTurnRate: 3,
+    weapon: weapon({ name: 'Machine gun', range: 9, damage: 4, cooldown: 1.2, burst: 3, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 1.6 }),
+    pumps: { reach: 14, radius: 4.5, depth: 0.55, warn: 5, lasts: 45, every: 30 },
+    wreckTime: 15,
+    siege: false,
+  },
+  // The Tidal Throne's super: a harbour city of linked hulls on six stilt legs, which walks the bottom of any water.
+  // A lighthouse gun on its tallest tower, cannon on its sluice towers, and marines over the side every so often.
+  tidalThrone: {
+    id: 'tidalThrone',
+    name: 'Tidal Throne',
+    class: 'mech',
+    category: 'super',
+    move: 'deep',
+    role: 'frontline',
+    model: 'tidalThrone',
+    hp: 1650,
+    armor: 14,
+    speed: 1.3,
+    turnRate: 0.6,
+    radius: 2.4,
+    sight: 24,
+    turret: true,
+    turretTurnRate: 0.9,
+    weapon: weapon({ name: 'Lighthouse gun', range: 22, damage: 82, cooldown: 3.9, projectile: 'shell', speed: 34, splash: 1.6, spread: 0.06, muzzleHeight: 6.6, pierce: 0.3 }),
+    mounts: [
+      { weapon: weapon({ name: 'Sluice tower guns', range: 15, damage: 21, cooldown: 2, burst: 2, burstGap: 0.2, projectile: 'shell', speed: 40, splash: 0.7, spread: 0.07, muzzleHeight: 4.4 }), mount: 'tidalThrone#port', turnRate: 1.6 },
+      { weapon: weapon({ name: 'Sluice tower guns', range: 15, damage: 21, cooldown: 2, burst: 2, burstGap: 0.2, projectile: 'shell', speed: 40, splash: 0.7, spread: 0.07, muzzleHeight: 4.4 }), mount: 'tidalThrone#starboard', turnRate: 1.6 },
+    ],
+    carries: { squad: [{ unit: 'marine', count: 4 }], every: 45 },
+    wreckTime: 35,
+    siege: true,
   },
 } satisfies Record<string, UnitDef>;
 

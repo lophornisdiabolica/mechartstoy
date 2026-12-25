@@ -267,6 +267,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Set the pack on that {unit}.', 'Dose them and send them at the {unit}.'],
     lost: ['We lost the {unit}.', 'The {unit} is down. Breed another.'],
   },
+  throne: {
+    attack: ['Raise the tide. Marines, land on {enemy}.', 'The Throne moves. All hulls against {enemy}.'],
+    regroup: ['Back to the quays. Regroup.', 'Fall back on the harbour.'],
+    defend: ['They are at the harbour! Man the batteries!', 'Hold the quays. Open the sluices.'],
+    took: ['{where} is ours.', 'The tide holds {where}.'],
+    hunt: ['Flood them out. Put the engines on that {unit}.', 'Walkers, come up under the {unit}.'],
+    lost: ['We lost the {unit}.', 'The {unit} is sunk.'],
+  },
   howl: {
     attack: ['Turn it up. Advance on {enemy}.', 'All horns forward. Drown out {enemy}.'],
     regroup: ['Quiet down and fall back.', 'Pull the horns back to the line.'],

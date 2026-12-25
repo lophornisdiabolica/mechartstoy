@@ -9,14 +9,14 @@ import { AnimState, ModelRig, barrelPivot, box, cylinder, glowBox, glowMaterial,
  * turrets and legs as separate groups so the rig can animate them.
  */
 
-const DARK = 0x2b2b2e;
-const METAL = 0x5d6066;
-const GLASS = 0x9fe3ff;
+export const DARK = 0x2b2b2e;
+export const METAL = 0x5d6066;
+export const GLASS = 0x9fe3ff;
 /** Bare steel, lighter than METAL: the Colossus's fists. */
-const STEEL = 0x7b7f86;
+export const STEEL = 0x7b7f86;
 
 /** A two-segment walker leg. Rotating `hip` swings it; `knee` bends the shin. */
-interface Leg {
+export interface Leg {
   hip: THREE.Group;
   knee: THREE.Group;
 }
@@ -25,7 +25,7 @@ interface Leg {
 const sideOf = (leg: Leg) => (leg.hip.position.z < 0 ? -1 : 1);
 const endOf = (leg: Leg) => Math.sign(leg.hip.position.x);
 
-function makeLeg(thigh: number, shin: number, thickness: number, color: number, footColor: number): Leg {
+export function makeLeg(thigh: number, shin: number, thickness: number, color: number, footColor: number): Leg {
   const hip = new THREE.Group();
   hip.name = 'leg';
   hip.add(box(thickness, thigh, thickness, color, 0, -thigh / 2, 0));
@@ -41,7 +41,7 @@ function makeLeg(thigh: number, shin: number, thickness: number, color: number, 
  * A walker's rig: the walk cycle, legs swinging in opposite phase with the
  * amplitude easing in with speed, and how it falls when wrecked.
  */
-function walker(legs: Leg[], body: THREE.Object3D, stride: number, swing: number) {
+export function walker(legs: Leg[], body: THREE.Object3D, stride: number, swing: number) {
   return { animate: walkCycle(legs, body, stride, swing), wreck: walkerWreck(legs, body) };
 }
 
@@ -163,7 +163,7 @@ function mountedSized(model: string, turret: THREE.Object3D, k: number): Pick<Mo
 }
 
 /** A walker leg like makeLeg's, with an optional light knee guard (`guard`) and a longer foot (`footLen`, in leg thicknesses; makeLeg's is 2.2). */
-function armouredLeg(thigh: number, shin: number, t: number, opts: { guard?: number; footLen?: number }): Leg {
+export function armouredLeg(thigh: number, shin: number, t: number, opts: { guard?: number; footLen?: number }): Leg {
   const hip = new THREE.Group();
   hip.name = 'leg';
   hip.add(box(t, thigh, t, METAL, 0, -thigh / 2, 0));
@@ -368,12 +368,12 @@ registerModel('howitzer', (faction) => {
  * or a raised mount stands on something. The barrel turns about the pivot,
  * which stays inside it, so they touch however it's aimed.
  */
-function gunPost(turret: THREE.Object3D, pivot: THREE.Object3D, width = 0.07, color = DARK): void {
+export function gunPost(turret: THREE.Object3D, pivot: THREE.Object3D, width = 0.07, color = DARK): void {
   const { x, y, z } = pivot.position;
   turret.add(box(width, y + 0.06, width, color, x, y / 2 - 0.03, z));
 }
 
-function wheels(xs: number[], gap: number, size: number): THREE.Object3D[] {
+export function wheels(xs: number[], gap: number, size: number): THREE.Object3D[] {
   return xs.flatMap((x) => [-1, 1].map((side) => box(size, size, size * 0.45, DARK, x, size / 2, side * gap)));
 }
 
@@ -652,7 +652,7 @@ const TROOPER_H = 12;
 
 /** Pixel-art soldier, two walk frames side by side. Coloured per faction. */
 /** What an infantry sprite carries: a rifle, an AT launcher on the shoulder, a mortar tube, a flamethrower and its fuel tank, or an engineer's wrench (with a hard hat). */
-type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit' | 'shotgun' | 'spotter' | 'mantis' | 'shoulder' | 'legionary' | 'crossbowman';
+type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit' | 'shotgun' | 'spotter' | 'mantis' | 'shoulder' | 'legionary' | 'crossbowman' | 'marine';
 
 /** A sheet's frame size in pixels: Armsmaster's power suits are bigger than a soldier (3 px taller, 3 wider for the halberd). */
 function sheetSize(kit: Kit): [number, number] {
@@ -867,6 +867,12 @@ function drawSheet(canvas: HTMLCanvasElement, primary: number, secondary: number
       px(0, 4, 2, 1, '#c8a030'); // its warning stripe
       px(4, 5, 4, 1, '#2a2a2a'); // shotgun
       px(5, 6, 1, 1, '#6a5030'); // its pump
+    } else if (kit === 'marine') {
+      // The Tidal Throne's marines: a sea helmet with a wide brim and a life vest over the tunic.
+      px(1, 2, 6, 1, hex(secondary)); // the helmet's brim
+      px(2, 4, 4, 2, '#d88a3a'); // life vest
+      px(3, 4, 2, 1, '#e8e0d0'); // its collar strap
+      px(5, 4, 3, 1, '#222'); // rifle
     } else if (kit === 'cutlass') {
       px(0, 1, 8, 1, hex(secondary)); // headscarf in the side's second colour
       px(6, 3, 1, 4, '#c8ccd0'); // cutlass held up
@@ -1438,7 +1444,7 @@ registerModel('juggernaut', (faction) => {
 });
 
 /** Hovers bob gently on their air cushion; boats rock on the water. */
-function bob(part: THREE.Object3D, height: number, roll: number) {
+export function bob(part: THREE.Object3D, height: number, roll: number) {
   let phase = Math.random() * 6;
   const y = part.position.y;
   return (s: AnimState) => {
@@ -2942,7 +2948,7 @@ registerModel('glacier', (faction) => {
 const BLADE = 0xc8ccd2;
 
 /** A gun on a mount of its own (see UnitDef.mounts): a turret group at the mount's point, for the rig's `mounts`. */
-function ownMount(root: THREE.Object3D, key: string, build: (turret: THREE.Group) => void, barrels?: (pivot: THREE.Group) => void): { turret: THREE.Group; barrels?: THREE.Object3D[]; rides?: boolean } {
+export function ownMount(root: THREE.Object3D, key: string, build: (turret: THREE.Group) => void, barrels?: (pivot: THREE.Group) => void): { turret: THREE.Group; barrels?: THREE.Object3D[]; rides?: boolean } {
   const mount = mountOf(key);
   if (!mount) throw new Error(`No mount for "${key}"`);
   const turret = new THREE.Group();
@@ -3970,6 +3976,7 @@ const SKIN = 0xd9b38c;
 // Antiquity's foot soldiers are sprites, like every other side's infantry (see trooperSheet).
 registerModel('legionary', (faction) => infantry(faction, 'legionary'));
 registerModel('crossbowman', (faction) => infantry(faction, 'crossbowman'));
+registerModel('marine', (faction) => infantry(faction, 'marine'));
 
 /** A plain wooden cart: bed and four wheels. */
 function cart(root: THREE.Group, length: number, width: number) {
@@ -5470,3 +5477,6 @@ registerModel('shatterbird', (faction) => {
 // variants" list (?models&doctrine=variants). The winner replaces its model
 // and the rest are deleted.
 // ---------------------------------------------------------------------------
+
+// The Tidal Throne's models are in a file of their own.
+import './throne';

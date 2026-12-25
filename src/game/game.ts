@@ -1,3 +1,4 @@
+import { diveSystem, tideEngineSystem } from './throne';
 import { segmentSystem } from './segments';
 import { myriadSystem } from './myriad';
 import { railheadSystem, Tracks } from './railhead';
@@ -199,6 +200,7 @@ export class Game {
       ice: this.field.traits.ice ? new Ice(this.field.traits.ice, this.field.config.cols, this.field.config.rows) : null,
       flood: this.field.traits.flood ? new Flood(this.field.traits.flood, this.field.config.cols, this.field.config.rows) : null,
       traffic: new Traffic(nav),
+      ponds: [],
     };
 
     this.ctx.mods = sideMods(this.ctx.units, settings.factions);
@@ -226,6 +228,8 @@ export class Game {
       retreatSystem(ctx),
       plateSystem(),
       aiSystem(ctx),
+      // The Tidal Throne's tide engines hold still while they pump, and their ponds fill and drain (see throne.ts).
+      tideEngineSystem(ctx),
       // Pivot's units changing shape hold still while they do (see pivot.ts).
       pivotSystem(ctx),
       // Intimidation wearing off (see moods.ts).
@@ -239,6 +243,8 @@ export class Game {
       // Segments follow their front once it has moved (see segments.ts).
       segmentSystem(ctx),
       groundFollowSystem(this.field, ctx),
+      // Deep walkers going under the water and coming up (see throne.ts).
+      diveSystem(ctx),
       tiltSystem(ctx),
       toppleSystem(),
       shieldSystem(ctx),

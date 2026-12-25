@@ -125,6 +125,18 @@ replays, the page's view of the worker's battle, and who fights whom.
   `Armed.spotter` holds whose eyes the current target came from, and
   firing on it sends a `spotted` event, drawn as a line. An aircraft can
   fly at its own `UnitDef.altitude` instead of its class's.
+- **Deep walkers and ponds** (movement class `deep`, `UnitDef.dives`,
+  `UnitDef.pumps`, `game/throne.ts`): a `deep` unit's feet keep to the
+  bottom of the water (`MoveRules.seabed`, in `groundFollowSystem`), so
+  it walks into any depth. One with `dives` gets a `Diver`; with the
+  water over it deeper than that it's `under` and sinks out of sight:
+  targeting skips it, shots pass over it and land on nothing, its own
+  weapons hold fire, and the AI has it walk on at its target (ask
+  `submerged`). A tide engine's pond (`ctx.ponds`) changes the map
+  through `field.heights` and `changed` like the Dam's flood, warns
+  routes off it first through the nav hazard, and has the AI walk units
+  out (`pondEscape`, beside `floodEscape` in `systems/ai.ts`); it puts
+  the old heights back when it drains.
 - **Ground patch fields** (`FrostField` with its `PatchRules`, `game/frost.ts`):
   frost, Verdant's tangle and Tempest's wet ground are the same coarse-grid
   field with different numbers. A new one goes in `SimContext`, in what

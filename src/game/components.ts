@@ -410,6 +410,33 @@ export interface Veiled {
 }
 export const Veiled = defineComponent<Veiled>('Veiled');
 
+/**
+ * A unit that walks along the bottom of the water (the Tidal Throne's deep
+ * walkers; see UnitDef.dives and throne.ts): `under` while the water over it
+ * is deeper than it dives at. Under, nothing can see or hit it and it can't
+ * fire.
+ */
+export interface Diver {
+  under: boolean;
+  /** How far it has sunk below where its feet would be, to go out of sight under even shallow water (and back up). */
+  sink: number;
+}
+export const Diver = defineComponent<Diver>('Diver');
+
+/**
+ * A tide engine (UnitDef.pumps; see throne.ts): idle, or pumping a hollow
+ * full at (x, z) until `until`, when the pond fills. It can start another
+ * once the sim time passes `readyAt`.
+ */
+export interface Pump {
+  pumping: boolean;
+  x: number;
+  z: number;
+  until: number;
+  readyAt: number;
+}
+export const Pump = defineComponent<Pump>('Pump');
+
 /** An energy dome over an entity (see ShieldDef and shields.ts). */
 export interface Shield {
   def: ShieldDef;

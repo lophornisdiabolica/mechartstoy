@@ -82,6 +82,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'Sound that moves armies. Its sonic cannons throw vehicles back off their line, off bridges and into rivers, and its subwoofer trucks rattle whole formations so their shots go wide, soldiers worst of all. Its guns are short, so it has to get close: spread out, keep away from water and kill the trucks behind the line.',
   serum:
     'Beasts, and the trucks that dose them. Wolves and tigers rush in to fight in melee while dart trucks behind them mend the worst hurt and send them into a rage. Hold the beasts off with massed guns, or hunt down the dart trucks, and the pack burns out.',
+  throne:
+    'An army that works the water. Its deep walkers cross rivers along the bottom, out of reach until they rise on your bank, and its tide engines flood the hollows your army stands in, then let the boats in. Watch the far bank of every river, get out of the hollows when the white water boils, and kill the pump trucks behind the line.',
   overwatch:
     'Shots from far off, on a spotter\'s word. Its sniper drones hang high and well back and fire at what the spotter teams on the ground can see. Kill the spotters, or keep out of their sight, and the drones have to come in close, where flak can reach them.',
   bastionSpider:
@@ -269,6 +271,11 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   penTruck: 'A truck with a cage on the back. It drives up to the fight and lets a tiger out, then grows another.',
   dartTruck: 'A truck that fires stimulant darts into its own side\'s worst hurt beasts and soldiers (never machines): the dart mends them and sends them into a rage. A long cannon for the enemy. It hangs back, and is the thing to hunt.',
   gorilla: 'Serum\'s super unit: a giant mutant gorilla in a harness, which wades in and smashes everything round it with its fists.',
+  marine: 'A Tidal Throne marine: a rifleman in a sea helmet and a life vest, a little tougher than a trooper. They come in squads with an AT trooper, from the barracks and over the side of a launch.',
+  marineLaunch: 'A landing launch on a hover skirt, a bow gun up front: it runs a marine squad in over water or land, lets them off by the fight and goes back for more.',
+  deepWalker: 'A squat walker that walks into any river or sea and across along the bottom. Under the water nothing can see it or hit it, and it can\'t fire; it comes up dripping on the far bank and opens up with its twin cannon.',
+  tideEngine: 'A pump truck, a small sluice on wheels. It stops by a hollow where enemies on foot or wheels stand and pumps it full: white water first, then a pond that drowns whoever didn\'t get out and lets boats and hovers in, until it drains again.',
+  tidalThrone: 'The Tidal Throne\'s super unit: a harbour city of linked hulls on six stilt legs, a stepped citadel in the middle, a lighthouse gun on its tallest tower and cannon on its sluice towers. It wades through water of any depth and puts marines over the side every so often.',
   janus: 'Pivot\'s super unit: a great walker with twin cannons, and flak pods held up on an arm at its shoulder. It stands like this while aircraft or infantry are the nearest threat.',
   janusTank: 'The Janus folded down onto the tracks on its feet, the flak arm swung down against its side: no anti-air, but its cannons, steadied on the hull, fire armour-piercing rounds. It takes this shape when enemy vehicles or super units are nearest.',
   starfallMissile: 'The Starfall\'s great missile: tough for a missile, and it splits into six warheads near its target.',

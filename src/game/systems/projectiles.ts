@@ -1,4 +1,5 @@
 import { dose, onPatient } from '../serum';
+import { submerged } from '../throne';
 import { sonicHit } from '../howl';
 import { hitTaker } from '../segments';
 import { chainArcs } from '../tempest';
@@ -38,7 +39,8 @@ export function applyDamage(world: World, ctx: SimContext, e: Entity, amount: nu
   // A myriad loses segments, not its life (see segments.ts).
   e = hitTaker(world, e);
   const h = world.get(e, Health);
-  if (!h) return;
+  // The water takes what lands on a unit under it (see throne.ts).
+  if (!h || submerged(world, e)) return;
   const before = h.hp;
   const building = world.get(e, Building);
   // As a battle escalates, sieges bite harder so a won field turns into a won battle.

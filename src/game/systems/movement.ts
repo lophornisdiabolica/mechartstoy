@@ -442,7 +442,7 @@ export function movementSystem(ctx: SimContext): System {
           // A side at home in the woods steps between the trunks instead.
           if (CRUSHERS.has(m.move) && stepLen > 0 && !woods) {
             const r = world.get(e, Collider)?.radius ?? 0.5;
-            if (m.move !== 'walker' || r >= 1.2) {
+            if ((m.move !== 'walker' && m.move !== 'deep') || r >= 1.2) {
               field.woods.crush(nx, nz, r * 0.8, { x: t.x - D.cos(t.heading), z: t.z + D.sin(t.heading) });
               // And press the fallen trunks they drive over into the ground, wearing tracks through.
               const ground = field.groundAt(nx, nz).id;
@@ -512,7 +512,7 @@ function cruise(ctx: SimContext, world: World, e: Entity, t: Transform, m: Mover
 }
 
 /** Movement classes that knock trees flat by driving into them (infantry and spiders slip between them; walkers only if they're big). */
-const CRUSHERS = new Set<MoveClass>(['tracked', 'wheeled', 'amphibious', 'hover', 'walker']);
+const CRUSHERS = new Set<MoveClass>(['tracked', 'wheeled', 'amphibious', 'hover', 'walker', 'deep']);
 
 /** Keeps the nav grid's building obstacles in sync as buildings fall and rise. */
 export function navObstacleSystem(ctx: SimContext): System {
@@ -668,7 +668,8 @@ export function groundFollowSystem(field: Battlefield, ctx?: SimContext): System
         // Boats ride the water, under bridges; everything else stands on the ground or a deck.
         const mover = world.get(e, Mover);
         const rules = mover ? MOVE_RULES[mover.move] : null;
-        const floor = rules && rules.minDepth > 0 ? field.waterSurfaceAt(t.x, t.z) : field.surfaceAt(t.x, t.z);
+        // Deep walkers keep their feet on the bottom, under the water (see throne.ts).
+        const floor = rules && rules.minDepth > 0 ? field.waterSurfaceAt(t.x, t.z) : rules?.seabed ? Math.max(field.heightAt(t.x, t.z), field.deckAt(t.x, t.z) ?? -Infinity) : field.surfaceAt(t.x, t.z);
         const g = world.req(e, GroundFollow);
         // Aircraft come down onto their airpad to rearm, and climb back up after (see Ammo).
         if (rules?.flies) {
