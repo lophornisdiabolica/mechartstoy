@@ -5080,7 +5080,7 @@ export const UNIT_DEFS = {
     move: 'walker',
     role: 'frontline',
     model: 'huntmaster',
-    hp: 1200,
+    hp: 1050,
     armor: 11,
     speed: 3.2,
     turnRate: 1.6,
@@ -5088,7 +5088,7 @@ export const UNIT_DEFS = {
     sight: 22,
     turret: true,
     turretTurnRate: 2,
-    weapon: weapon({ name: 'Hunting lance', range: 1.6, damage: 80, cooldown: 2.2, projectile: 'shell', speed: 1, muzzleHeight: 3.2, pierce: 0.4, melee: { style: 'thrust', lunge: 2.2, knock: 1.6, charge: 1.5 } }),
+    weapon: weapon({ name: 'Hunting lance', range: 1.6, damage: 65, cooldown: 2.2, projectile: 'shell', speed: 1, muzzleHeight: 3.2, pierce: 0.4, melee: { style: 'thrust', lunge: 2.2, knock: 1.6, charge: 1.5 } }),
     mounts: [{ weapon: weapon({ name: 'Saddle gun', range: 15, damage: 9, cooldown: 1.2, burst: 3, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.05, muzzleHeight: 4, targets: 'both' }), mount: 'huntmaster#gun', turnRate: 4 }],
     // Its horn calls more often than the lodge's, but only as far as it carries.
     horn: { every: 18, reach: 40 },

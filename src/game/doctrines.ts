@@ -902,7 +902,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     id: 'wildhunt',
     name: 'Wild Hunt',
     blurb: 'A hunt. No soldiers: wolf packs run out of its barracks and its hunt lodge, pen trucks let tigers out near the fight, and its own boar tanks charge in to gore what they hit and toss light vehicles aside. Howl\'s sonic cannons drive prey out of cover and Talon\'s warhounds give it some reach; flak tanks and scout copters cover the sky. Every so often a horn calls, from the lodge across the whole field or from the Huntmaster where it rides: it picks the kind of enemy unit standing most alone, puts a red flare over them, and everything that hears it turns on that kind, the beasts and boars running it down from past where they can see. Super unit: the Huntmaster, a rider on a tall steed-walker with a hunting lance and a horn of its own that calls twice as often.',
-    caps: { infantry: 1.4, vehicle: 1.1 },
+    caps: { infantry: 1.1, vehicle: 1.1 },
     production: {
       barracks: { table: [{ unit: 'wolf', weight: 1, count: 4 }] },
       hq: { table: [{ unit: 'wolf', weight: 1, count: 2 }] },

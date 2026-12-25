@@ -529,7 +529,7 @@ export const BUILDING_DEFS = {
     armor: 8,
     radius: 2.6,
     height: 2.4,
-    production: { table: [{ unit: 'wolf', weight: 1, count: 4 }], interval: 18 },
+    production: { table: [{ unit: 'wolf', weight: 1, count: 4 }], interval: 24 },
     horn: { every: 36, reach: Infinity },
     rebuildDelay: 40,
     buildTime: 10,

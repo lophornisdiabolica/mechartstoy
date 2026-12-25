@@ -16,6 +16,13 @@ history, not a baseline.
 
 ---
 
+### 2026-12-25 · Wild Hunt first draft probe (branch `claude/project-thread-hejqae`) · cloud · 72 battles
+
+Question: is the first draft of the Wild Hunt broken? `--latin --only 1v1 --involving wildhunt --maps medium --niche`, 36 battles a run, same seeds.
+- First build (infantry cap 1.4, lodge wolves every 18 s, Huntmaster 1200 hp / 80 a blow): **75% ±14**. Wolves were three quarters of its army (about 290 built a battle, trading 0.24 but razing buildings), and the Huntmaster did 1018 damage a minute alive.
+- Shipped: infantry cap 1.1, lodge every 24 s, Huntmaster 1050 hp / 65: **44% ±16**, strength 1.05x; still 72% wolves by count; wins short battles (67%), loses long ones (22%).
+Owed before merge: the 5-ground PC pass (`--maps medium,wet,dry,hilly,rugged`, about 175 battles), then fresh seeds.
+
 ### 2026-12-22 · Howl and Serum final PC passes, then a Serum trim and fresh-seed checks (branches `-4nmxd2-howl`, `-4nmxd2-serum`) · PC + cloud · 875 + 70 battles
 
 PC, at serum `9404acf` (main and the melee squaring fix in), `--latin --involving <doctrine> --only 1v1 --maps medium,wet,dry,hilly,rugged --niche`, 175 battles each:
