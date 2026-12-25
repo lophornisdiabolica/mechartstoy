@@ -16,6 +16,14 @@ history, not a baseline.
 
 ---
 
+### 2026-12-25 · Bulwark first draft (branch `claude/project-thread-yddgyy` 1d7fbd2) · cloud · 36 battles
+
+`npm run sims -- --latin --involving bulwark --only 1v1` (medium maps only, untuned draft, a smoke check):
+
+- **Bulwark 14% ±12** (5 of 35), strength 0.84x, median 21.5 min, 1 undecided. Well under band; no tuning done yet.
+- The Keep, set down, does the most damage of anything it has (5,065 kills over the run, it lasts); assault guns trade 1.59, battle tanks 1.11. Bunkers do little (844 kills in all; base towers 1,661), and engineers die a lot (132 of 141, scout copters the top killer).
+- Owed before merge: a tuning round, then the PC 5-terrain pass on fresh seeds.
+
 ### 2026-12-22 · Howl and Serum final PC passes, then a Serum trim and fresh-seed checks (branches `-4nmxd2-howl`, `-4nmxd2-serum`) · PC + cloud · 875 + 70 battles
 
 PC, at serum `9404acf` (main and the melee squaring fix in), `--latin --involving <doctrine> --only 1v1 --maps medium,wet,dry,hilly,rugged --niche`, 175 battles each:
