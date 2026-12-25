@@ -58,6 +58,10 @@ import { Shortcuts } from './shortcuts';
  *   footbridge back over the canal.
  * - Skyline puts up forward helipads at outposts it holds out toward the
  *   enemy, where its aircraft rearm without flying all the way home.
+ * - The Halo's anchor crews stake sky anchors (see halo.ts): the first a
+ *   little over a quarter of the way toward the nearest enemy, then behind
+ *   outposts it holds out front, ANCHORS_MOST at most, so its ring can
+ *   move up on their cables.
  * - Quartermaster puts up forward dumps (see magazines.ts): the first a
  *   third of the way toward the nearest enemy, then behind outposts it
  *   holds out front, two at most between them, where its supply trucks load
@@ -263,6 +267,9 @@ const GUARD_SLACK = 4;
 export const HELIPADS_MOST = 2;
 const HELIPAD_BACK = 6;
 const HELIPAD_APART = 14;
+/** The Halo's sky anchors: most a side has standing (they share the helipads' count), and how far out the first goes. */
+export const ANCHORS_MOST = 3;
+const ANCHOR_OUT = 0.28;
 
 /** Engineers' bridges: most a side has standing, how far either side of a canal's middle the ends go, seconds to put one up, health and armour, and how long one lasts. */
 export const SPANS_MOST = 3;
@@ -657,7 +664,7 @@ export class Engineers {
       const f = world.req(e, Faction).id;
       const def = world.req(e, Building).def;
       if (f >= 0 && f < n && def.id === 'hq') hq[f] = true;
-      if (f >= 0 && f < n && (def.id === 'helipad' || def.id === 'ammoDump')) this.pads[f]++;
+      if (f >= 0 && f < n && (def.id === 'helipad' || def.id === 'ammoDump' || def.id === 'skyAnchor')) this.pads[f]++;
       if (f < 0 || f >= n || !def.lasts) continue;
       if (isFieldTower(def.id)) this.towers[f]++;
       else if (def.id === 'commsArray') this.arrays[f]++;
@@ -758,6 +765,12 @@ export class Engineers {
       const dump = this.approachArray(world, ctx, side, ctx.buildings.ammoDump, DUMP_OUT);
       if (dump) out.push({ ...dump, urgent: true });
       else out.push(...this.helipadJobs(world, ctx, side, ctx.buildings.ammoDump));
+    }
+    // The Halo: a sky anchor out along the way to the enemy, then more at outposts out front (sharing the helipads' count).
+    if (doctrine === 'halo' && (this.pads[side] ?? 0) < ANCHORS_MOST) {
+      const anchor = this.approachArray(world, ctx, side, ctx.buildings.skyAnchor, ANCHOR_OUT);
+      if (anchor) out.push({ ...anchor, urgent: true });
+      out.push(...this.helipadJobs(world, ctx, side, ctx.buildings.skyAnchor, ANCHORS_MOST));
     }
     // Everyone but Tidewater: bridges over an enemy Tidewater's canals, where they cut the way short.
     if (doctrine !== 'tidewater') {
@@ -1473,8 +1486,8 @@ export class Engineers {
    * enemy (the furthest out first), up to HELIPADS_MOST. Quartermaster puts
    * its forward dumps (`def`) in the same places.
    */
-  private helipadJobs(world: World, ctx: SimContext, side: number, def: BuildingDef = ctx.buildings.helipad): BuildJob[] {
-    let room = HELIPADS_MOST - (this.pads[side] ?? 0);
+  private helipadJobs(world: World, ctx: SimContext, side: number, def: BuildingDef = ctx.buildings.helipad, most = HELIPADS_MOST): BuildJob[] {
+    let room = most - (this.pads[side] ?? 0);
     if (room <= 0) return [];
     const { field, lanes } = ctx;
     const enemy = this.nearestEnemy(ctx, side);
@@ -2088,8 +2101,8 @@ export class Engineers {
           ? this.towers[side] >= TOWERS_MOST
           : id === 'commsArray'
             ? this.arrays[side] >= ARRAYS_MOST
-            : id === 'helipad' || id === 'ammoDump'
-              ? this.pads[side] >= HELIPADS_MOST
+            : id === 'helipad' || id === 'ammoDump' || id === 'skyAnchor'
+              ? this.pads[side] >= (id === 'skyAnchor' ? ANCHORS_MOST : HELIPADS_MOST)
               : id === 'shoreBattery'
                 ? this.batteries[side] >= BATTERIES_MOST
                 : job.def.lasts
@@ -2101,7 +2114,7 @@ export class Engineers {
       if (job.def.lasts) this.crumbling.push(b);
       if (isFieldTower(id)) this.towers[side]++;
       else if (id === 'commsArray') this.arrays[side]++;
-      else if (id === 'helipad' || id === 'ammoDump') this.pads[side]++;
+      else if (id === 'helipad' || id === 'ammoDump' || id === 'skyAnchor') this.pads[side]++;
       else if (id === 'shoreBattery') this.batteries[side]++;
       else if (job.def.lasts) this.walls[side]++;
       this.open[side] = Math.max(0, this.open[side] - 1);
@@ -2122,9 +2135,11 @@ export class Engineers {
         this.trainAt[side] = world.time + TRAIN_EVERY;
         const t = world.req(hq, Transform);
         const r = def.radius + 1.2;
-        const spot = spawnSpot(ctx, t.x + D.cos(t.heading) * r, t.z - D.sin(t.heading) * r, ctx.units.engineer.radius, 'foot');
+        // The side's own engineers, if its doctrine has them (the Halo's anchor crews).
+        const crewDef = ctx.units[doctrineOf(ctx, side).engineer ?? 'engineer'];
+        const spot = spawnSpot(ctx, t.x + D.cos(t.heading) * r, t.z - D.sin(t.heading) * r, crewDef.radius, 'foot');
         if (!spot) continue;
-        spawnUnit(world, ctx, ctx.units.engineer, side, spot.x, spot.z);
+        spawnUnit(world, ctx, crewDef, side, spot.x, spot.z);
         this.engineers[side]++;
       }
     }

@@ -51,6 +51,7 @@ import { productionSystem } from './systems/production';
 import { territorySystem } from './territory';
 import { carrierSystem } from './systems/carriers';
 import { doctrineOf, navyReach } from './doctrines';
+import { haloSystem } from './halo';
 import { projectileSystem } from './systems/projectiles';
 import { reinforcementSystem, spawnWave } from './systems/reinforcements';
 import { snapshotSystem } from './systems/snapshot';
@@ -228,6 +229,8 @@ export class Game {
       aiSystem(ctx),
       // Pivot's units changing shape hold still while they do (see pivot.ts).
       pivotSystem(ctx),
+      // The Halo on its cables, and what glides or is lowered from it, only in a battle with a side that plays it (see halo.ts).
+      ...(settings.factions.some((_, f) => doctrineOf(ctx, f).id === 'halo') ? [haloSystem(ctx)] : []),
       // Intimidation wearing off (see moods.ts).
       moodsSystem(),
       windUpSystem(ctx),

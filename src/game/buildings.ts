@@ -90,6 +90,10 @@ export interface BuildingDef {
   yard?: UnitId;
   /** A Railhead rail yard (see railhead.ts): it plans a line of track toward the enemy and keeps track layers laying it. */
   railYard?: boolean;
+  /** Holds the Halo's cables (see halo.ts): its anchor fort and the sky anchors its crews stake out. */
+  anchor?: boolean;
+  /** Infantry it turns out launch from this high up its mast and glide down (the Halo's anchor fort; see halo.ts). */
+  glideFrom?: number;
   /** A Mirage projector (see mirage.ts). */
   projects?: ProjectsDef;
 }
@@ -515,6 +519,36 @@ export const BUILDING_DEFS = {
     production: { table: [{ unit: 'wolf', weight: 1, count: 4 }], interval: 17 },
     rebuildDelay: 40,
     buildTime: 10,
+  },
+  // The Halo: its anchor fort, a squat keep under a tall winch mast that holds the ring's first cable; glider
+  // troops launch from the top of the mast and glide out, and interceptor drones go up from its deck.
+  anchorFort: {
+    id: 'anchorFort',
+    name: 'Anchor Fort',
+    model: 'bld:anchorFort',
+    hp: 1100,
+    armor: 9,
+    radius: 2.6,
+    height: 6,
+    production: { table: [{ unit: 'gliderTrooper', weight: 2, count: 4 }, { unit: 'interceptor', weight: 0.6, count: 2 }], interval: 22 },
+    anchor: true,
+    glideFrom: 7,
+    rebuildDelay: 45,
+    buildTime: 12,
+  },
+  // A sky anchor: a winch on a staked base, put up by anchor crews out toward the front to hold the Halo's cables.
+  skyAnchor: {
+    id: 'skyAnchor',
+    name: 'Sky Anchor',
+    model: 'bld:skyAnchor',
+    hp: 520,
+    armor: 7,
+    radius: 1.4,
+    height: 2.4,
+    anchor: true,
+    field: true,
+    rebuildDelay: 0,
+    buildTime: 12,
   },
   // Tempest: a works under a tall arc pylon that throws bolts at what comes near; it turns out arc tanks, hose trucks and capacitor spiders.
   pylonWorks: {

@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import type { Rng } from '../../core/rng';
 import { MODEL_SIZE, mountOf } from '../../game/mounts';
 import './kits';
-import { AnimState, ModelRig, barrelPivot, box, cylinder, glowBox, glowMaterial, factionColors, flatMaterial, markShared, mounted, registerModel, setRig } from '../models';
+import './halo';
+import { AnimState, ModelRig, barrelPivot, box, cylinder, getRig, glowBox, glowMaterial, factionColors, flatMaterial, markShared, mounted, registerModel, setRig } from '../models';
 
 /**
  * Low-poly unit models. Each is a handful of boxes built facing +x, with
@@ -25,7 +26,7 @@ interface Leg {
 const sideOf = (leg: Leg) => (leg.hip.position.z < 0 ? -1 : 1);
 const endOf = (leg: Leg) => Math.sign(leg.hip.position.x);
 
-function makeLeg(thigh: number, shin: number, thickness: number, color: number, footColor: number): Leg {
+export function makeLeg(thigh: number, shin: number, thickness: number, color: number, footColor: number): Leg {
   const hip = new THREE.Group();
   hip.name = 'leg';
   hip.add(box(thickness, thigh, thickness, color, 0, -thigh / 2, 0));
@@ -41,7 +42,7 @@ function makeLeg(thigh: number, shin: number, thickness: number, color: number, 
  * A walker's rig: the walk cycle, legs swinging in opposite phase with the
  * amplitude easing in with speed, and how it falls when wrecked.
  */
-function walker(legs: Leg[], body: THREE.Object3D, stride: number, swing: number) {
+export function walker(legs: Leg[], body: THREE.Object3D, stride: number, swing: number) {
   return { animate: walkCycle(legs, body, stride, swing), wreck: walkerWreck(legs, body) };
 }
 
@@ -652,7 +653,7 @@ const TROOPER_H = 12;
 
 /** Pixel-art soldier, two walk frames side by side. Coloured per faction. */
 /** What an infantry sprite carries: a rifle, an AT launcher on the shoulder, a mortar tube, a flamethrower and its fuel tank, or an engineer's wrench (with a hard hat). */
-type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit' | 'shotgun' | 'spotter' | 'mantis' | 'shoulder' | 'legionary' | 'crossbowman';
+type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit' | 'shotgun' | 'spotter' | 'mantis' | 'shoulder' | 'legionary' | 'crossbowman' | 'glider' | 'anchor';
 
 /** A sheet's frame size in pixels: Armsmaster's power suits are bigger than a soldier (3 px taller, 3 wider for the halberd). */
 function sheetSize(kit: Kit): [number, number] {
@@ -920,6 +921,17 @@ function drawSheet(canvas: HTMLCanvasElement, primary: number, secondary: number
       px(0, 0, 1, 3, '#6a6f78'); // antenna
       px(0, 0, 1, 1, '#6ab8aa');
       px(5, 5, 2, 1, '#333'); // carbine
+    } else if (kit === 'glider') {
+      // The Halo's glider trooper: a wing pack folded flat on the back (it opens as a 3D wing in the air), and a carbine.
+      px(0, 3, 2, 4, '#c8ccd2'); // folded wing pack
+      px(0, 3, 1, 1, hex(secondary));
+      px(5, 4, 3, 1, '#222'); // carbine
+    } else if (kit === 'anchor') {
+      // The Halo's anchor crew: a coil of cable over the shoulder, and a stake mallet held up.
+      px(0, 3, 2, 3, '#7a6a52'); // cable coil on the back
+      px(1, 4, 1, 1, '#5a4a38');
+      px(6, 1, 1, 6, '#6b4a2a'); // mallet handle
+      px(5, 0, 3, 2, '#8a9098'); // mallet head
     } else if (kit === 'wrench') {
       px(1, 2, 1, 1, '#f0c419'); // hard hat brim, either side of the face
       px(6, 2, 1, 1, '#f0c419');
@@ -1011,7 +1023,7 @@ registerModel('flakTank', (faction) => {
 });
 
 /** Spins rotor groups round their mast: `spin` is radians per second. */
-function rotors(parts: { group: THREE.Group; spin: number }[]) {
+export function rotors(parts: { group: THREE.Group; spin: number }[]) {
   return (s: AnimState) => {
     for (const p of parts) p.group.rotation.y += p.spin * s.dt;
   };
@@ -1019,7 +1031,7 @@ function rotors(parts: { group: THREE.Group; spin: number }[]) {
 
 /** A two-blade rotor on a mast, as a group to spin. */
 /** Rotor blades on a hub, with a mast `mast` long down into the cabin roof. */
-function rotor(span: number, y: number, x = 0, mast = 0.16): THREE.Group {
+export function rotor(span: number, y: number, x = 0, mast = 0.16): THREE.Group {
   const g = new THREE.Group();
   g.position.set(x, y, 0);
   g.add(box(span, 0.03, 0.12, DARK, 0, 0, 0));
@@ -1655,6 +1667,27 @@ registerModel('mantisTrooper', (faction) => infantry(faction, 'mantis'));
 registerModel('shoulderTrooper', (faction) => infantry(faction, 'shoulder'));
 registerModel('spotter', (faction) => infantry(faction, 'spotter'));
 registerModel('engineer', (faction) => infantry(faction, 'wrench'));
+registerModel('anchorCrew', (faction) => infantry(faction, 'anchor'));
+// The Halo's glider trooper: a sprite soldier whose wing pack opens into a wide flat wing over its shoulders while it's
+// up in the air (see game/halo.ts), and folds away once it lands.
+registerModel('gliderTrooper', (faction) => {
+  const { secondary } = factionColors(faction);
+  const root = infantry(faction, 'glider');
+  const wing = new THREE.Group();
+  wing.position.set(-0.05, 0.62, 0);
+  wing.add(box(0.22, 0.03, 1.3, secondary, 0, 0, 0)); // the wing, across the shoulders
+  wing.add(box(0.06, 0.05, 1.32, METAL, 0.09, 0.01, 0)); // its leading spar
+  wing.add(box(0.1, 0.2, 0.1, METAL, 0, -0.1, 0)); // the pack it opens from, on the back
+  wing.visible = false;
+  root.add(wing);
+  const rig = getRig(root)!;
+  const walk = rig.animate;
+  rig.animate = (st) => {
+    walk?.(st);
+    wing.visible = (st.above ?? 0) > 0.4;
+  };
+  return root;
+});
 // Townsfolk (see game/towns.ts): three sets of everyday clothes, and the militia.
 registerModel('civilian:0', (faction) => infantry(faction, 'civilian0'));
 registerModel('civilian:1', (faction) => infantry(faction, 'civilian1'));

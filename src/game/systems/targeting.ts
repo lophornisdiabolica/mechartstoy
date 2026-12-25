@@ -1,7 +1,7 @@
 import { patient } from '../serum';
 import { Entity, System, World } from '../../core/ecs';
 import { MOVE_RULES } from '../../world/moveClasses';
-import { Ai, Ammo, Armed, Arsenal, BoardFight, Building, Collider, Construction, Faction, Health, Mover, Targetable, Transform, Unit } from '../components';
+import { Ai, Ammo, Armed, Arsenal, BoardFight, Building, Collider, Construction, Faction, Health, Mover, Targetable, Tether, Transform, Unit } from '../components';
 import { damageThrough } from './projectiles';
 import { aimPoint, clearShot, elevationFor, mountFor, Point3, weaponMuzzle } from '../lineOfFire';
 import { pivotHeight } from '../mounts';
@@ -36,7 +36,8 @@ const HEIGHT_RANGE_MAX = 0.15;
 /** Whether a weapon that hits `targets` can shoot at this entity (aircraft need an anti-air weapon). */
 export function canHit(world: World, armed: Armed, target: Entity): boolean {
   const m = world.get(target, Mover);
-  const air = m !== undefined && MOVE_RULES[m.move].flies;
+  // The Halo sagging on too few cables hangs low enough for anything to shoot at (see halo.ts).
+  const air = m !== undefined && MOVE_RULES[m.move].flies && world.get(target, Tether)?.low !== true;
   return armed.weapon.targets === 'both' || (armed.weapon.targets === 'air') === air;
 }
 
