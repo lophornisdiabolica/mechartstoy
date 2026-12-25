@@ -68,6 +68,8 @@ const EVENT_TYPES: Record<keyof GameEvents, true> = {
   arc: true,
   starfallSplit: true,
   shieldBroke: true,
+  glanced: true,
+  rallied: true,
   pellet: true,
   switched: true,
   shoved: true,

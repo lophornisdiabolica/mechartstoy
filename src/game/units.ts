@@ -531,6 +531,21 @@ export interface UnitDef {
    */
   frontShield?: { arc: number; block: number; hp?: number };
   /**
+   * Sloped plates (the Triumvirate's titans and wedge tanks, borrowing
+   * Glacis; see triumvirate.ts): a direct shot striking within `arc` radians
+   * of straight ahead may glance off and do nothing, with up to `chance`
+   * odds: likelier the shallower it strikes, less likely the heavier it is.
+   */
+  glance?: { chance: number; arc: number };
+  /**
+   * Leads the units round it (the Triumvirate's titans and command cars;
+   * see triumvirate.ts): allies within `radius` hit harder (`damage`), reach
+   * further (`range`), take less (`guard`, a share of each hit) and reload
+   * faster (`pace`). Auras don't stack: each unit takes the best of each
+   * from whatever leads it. `color` is the ring it sends out now and then.
+   */
+  aura?: { radius: number; damage?: number; range?: number; guard?: number; pace?: number; color: number };
+  /**
    * A clockwork toy (Tin Soldiers; see windup.ts): after `run` seconds of
    * marching and shooting it stops to wind itself up for `rewind` seconds,
    * and a hit taking `topple` of its health in one go can tip it over.
@@ -5039,6 +5054,171 @@ export const UNIT_DEFS = {
     turretTurnRate: 1.4,
     weapon: weapon({ name: 'Fists', range: 1.4, damage: 68, cooldown: 2.2, projectile: 'shell', speed: 1, muzzleHeight: 2.5, pierce: 0.35, melee: { style: 'stomp', lunge: 2, knock: 1.8, sweep: 1.4, sweepMost: 4, charge: 1.5 } }),
     wreckTime: 35,
+    siege: false,
+  },
+  // The Triumvirate (a boss's sandbox doctrine; see triumvirate.ts): three titans at once, each leading one domain.
+  // The shield titan leads defence: a planted tower shield, sloped plates that turn shots aside, a light autocannon,
+  // and a weak aura that has the units round it take a little less.
+  shieldTitan: {
+    id: 'shieldTitan',
+    name: 'Shield Titan',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'frontline',
+    model: 'shieldTitan',
+    hp: 1300,
+    armor: 26,
+    speed: 1.5,
+    turnRate: 0.9,
+    radius: 1.7,
+    sight: 20,
+    turret: true,
+    turretTurnRate: 1.4,
+    weapon: weapon({ name: 'Autocannon', range: 14, damage: 16, cooldown: 1.8, burst: 3, burstGap: 0.15, projectile: 'shell', speed: 45, splash: 0.5, spread: 0.05, muzzleHeight: 3.3, targets: 'both' }),
+    frontShield: { arc: 0.9, block: 0.5, hp: 450 },
+    glance: { chance: 0.5, arc: 1.0 },
+    aura: { radius: 9, guard: 0.88, color: 0x9aa86a },
+    wreckTime: 35,
+    siege: true,
+  },
+  // The gun titan leads firepower: a long railgun down its spine, a weaker shield, and a weak aura for damage and range.
+  gunTitan: {
+    id: 'gunTitan',
+    name: 'Gun Titan',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'artillery',
+    model: 'gunTitan',
+    hp: 860,
+    armor: 20,
+    speed: 1.5,
+    turnRate: 0.9,
+    radius: 1.6,
+    sight: 22,
+    turret: true,
+    turretTurnRate: 0.7,
+    weapon: weapon({ name: 'Spine railgun', range: 30, minRange: 4, damage: 130, cooldown: 6.5, projectile: 'shell', speed: 110, splash: 0.6, spread: 0.015, muzzleHeight: 3.4, pierce: 0.4 }),
+    frontShield: { arc: 0.8, block: 0.3, hp: 200 },
+    aura: { radius: 9, damage: 1.1, range: 1.08, color: 0xe0c070 },
+    wreckTime: 35,
+    siege: true,
+  },
+  // The banner titan leads the army round it: strong auras for damage, range and defence, and spotting for every gun;
+  // a weaker sloped front and a light gun. It walks behind the line on long legs, under its mast and standard.
+  bannerTitan: {
+    id: 'bannerTitan',
+    name: 'Banner Titan',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'support',
+    escorts: { trail: 4 },
+    model: 'bannerTitan',
+    hp: 860,
+    armor: 18,
+    speed: 1.9,
+    turnRate: 1,
+    radius: 1.5,
+    sight: 24,
+    turret: true,
+    turretTurnRate: 1.6,
+    weapon: weapon({ name: 'Heavy machine gun', range: 13, damage: 7, cooldown: 1.2, burst: 5, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.06, muzzleHeight: 3.9, targets: 'both' }),
+    glance: { chance: 0.25, arc: 0.9 },
+    spots: 20,
+    aura: { radius: 12, damage: 1.2, range: 1.12, guard: 0.85, color: 0xd8443a },
+    wreckTime: 35,
+    siege: false,
+  },
+  // A wedge tank (borrowed from Glacis, not built yet): a battle tank with a steep wedge of a glacis that turns shots aside.
+  wedgeTank: {
+    id: 'wedgeTank',
+    name: 'Wedge Tank',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'wedgeTank',
+    hp: 200,
+    armor: 7,
+    speed: 2.4,
+    turnRate: 1.5,
+    radius: 1.1,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 1.6,
+    weapon: weapon({ name: 'Cannon', range: 15, damage: 42, cooldown: 3.2, projectile: 'shell', speed: 32, splash: 1.3, spread: 0.05, muzzleHeight: 0.9 }),
+    glance: { chance: 0.45, arc: 0.85 },
+    wreckTime: 25,
+    siege: false,
+  },
+  // A command car: a light armoured car with a mast, that tags along behind the line; units round it fire a little faster.
+  commandCar: {
+    id: 'commandCar',
+    name: 'Command Car',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'wheeled',
+    role: 'support',
+    escorts: { alone: true, trail: 3 },
+    model: 'commandCar',
+    hp: 140,
+    armor: 4,
+    speed: 3.8,
+    turnRate: 2.6,
+    radius: 0.8,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 4,
+    weapon: weapon({ name: 'Machine gun', range: 10, damage: 5, cooldown: 1.2, burst: 4, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.07, muzzleHeight: 1.1, targets: 'both' }),
+    aura: { radius: 7, pace: 1.15, color: 0xc8ccd2 },
+    wreckTime: 20,
+    siege: false,
+  },
+  // A drone relay: a truck that hangs back and sends spotter drones up over the front, which spot for every gun.
+  droneRelay: {
+    id: 'droneRelay',
+    name: 'Drone Relay',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'wheeled',
+    role: 'support',
+    escorts: { alone: true, trail: 6 },
+    model: 'droneRelay',
+    hp: 120,
+    armor: 3,
+    speed: 3.4,
+    turnRate: 2.4,
+    radius: 0.85,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 4,
+    weapon: weapon({ name: 'Pintle gun', range: 9, damage: 4, cooldown: 1.3, burst: 3, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 1.3, targets: 'both' }),
+    wreckTime: 20,
+    siege: false,
+    carries: { squad: [{ unit: 'spotterDrone', count: 2 }], every: 45, dropRange: 14 },
+  },
+  // A spotter drone: a small quad-rotor over the front that spots for every allied gun; it carries only a light gun.
+  spotterDrone: {
+    id: 'spotterDrone',
+    name: 'Spotter Drone',
+    class: 'aircraft',
+    category: 'air',
+    move: 'air',
+    role: 'frontline',
+    model: 'spotterDrone',
+    hp: 40,
+    armor: 0,
+    speed: 5.5,
+    turnRate: 3.2,
+    radius: 0.45,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 5,
+    weapon: weapon({ name: 'Drone gun', range: 8, damage: 3, cooldown: 1.2, burst: 3, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 0.3, targets: 'both' }),
+    spots: 14,
+    wreckTime: 0,
     siege: false,
   },
 } satisfies Record<string, UnitDef>;

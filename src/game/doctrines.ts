@@ -13,7 +13,7 @@ import type { BuildingDef } from './buildings';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'triumvirate';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -898,7 +898,41 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     signature: 'kennels',
     waves: [{ unit: 'wolf', weight: 3, count: 4 }, rifleSquad(4, 2), { unit: 'penTruck', weight: 1.5, count: 1 }, { unit: 'dartTruck', weight: 1, count: 1 }],
   },
-
+  // A boss's sandbox doctrine (the campaign tech tree's Triumvirate): the modern army under three titans at once.
+  triumvirate: {
+    id: 'triumvirate',
+    name: 'Triumvirate',
+    blurb: 'Three titans at once. Its mech bay builds one of each, and only one of each: the shield titan, which leads the defence with a planted tower shield and sloped plates that turn shots aside, and has the units round it take a little less; the gun titan, with a long railgun down its spine and a weak aura for damage and range; and the long-legged banner titan under its mast and standard, which spots for every gun and has strong auras for damage, range and defence round it. Each is weaker at the other two. Round them, the modern army: battle tanks and wedge tanks whose sloped fronts turn shots aside, howitzers, striders, Breacher\'s shield walkers and big Legion squads, with command cars that make the units round them fire faster and drone relays that send spotter drones up over the front. Its engineers put up rail batteries, fixed railguns that fire very far and very slowly.',
+    caps: { infantry: 1, vehicle: 1.2, super: 3 },
+    production: {
+      barracks: { table: [rifleSquad(4, 3, 2), { unit: 'mortar', weight: 0.8, count: 2 }] },
+      hq: { table: [rifleSquad(4, 1)] },
+      barracksBlock: { table: [rifleSquad(5, 1, 2)] },
+      factory: {
+        table: [
+          { unit: 'tank', weight: 2.2, count: 1 },
+          { unit: 'wedgeTank', weight: 1.6, count: 1 },
+          { unit: 'howitzer', weight: 1.4, count: 1 },
+          { unit: 'strider', weight: 1.2, count: 2 },
+          { unit: 'shieldWalker', weight: 0.8, count: 1 },
+          { unit: 'commandCar', weight: 0.6, count: 1 },
+          { unit: 'droneRelay', weight: 0.4, count: 1 },
+          { unit: 'flakTank', weight: 0.8, count: 1 },
+          { unit: 'scout', weight: 0.5, count: 1 },
+        ],
+      },
+      mechbay: {
+        table: [
+          { unit: 'shieldTitan', weight: 1, count: 1, alone: true },
+          { unit: 'gunTitan', weight: 1, count: 1, alone: true },
+          { unit: 'bannerTitan', weight: 1, count: 1, alone: true },
+        ],
+        interval: 40,
+      },
+    },
+    signature: 'sensorMast',
+    waves: [rifleSquad(4, 3, 2), { unit: 'tank', weight: 2, count: 1 }, { unit: 'wedgeTank', weight: 2, count: 1 }, { unit: 'howitzer', weight: 1, count: 1 }, { unit: 'strider', weight: 1, count: 2 }],
+  },
 };
 
 /**
@@ -916,7 +950,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'triumvirate'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

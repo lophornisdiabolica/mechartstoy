@@ -640,6 +640,36 @@ A map style re-roll gives most maps a trait or two (the link key is
     troopers come from the barracks (with scout copters, its only
     anti-air); no tanks. Super unit: the giant gorilla, a melee brute in a
     harness that wades in and smashes everything round it with its fists.
+  - *Triumvirate* (a boss's sandbox doctrine, first draft): three titans
+    at once (`game/triumvirate.ts`), in Field-Grey Triumvirate colours
+    (olive and grey), each with a stripe in its seat's colour (cobalt,
+    gold, violet). Its super cap is three and its mech bay builds one of
+    each titan, never two of one: the **shield titan** (defence) behind a
+    planted tower shield that soaks up direct fire from in front until it
+    breaks (like Breacher's shield walkers), with sloped plates, a light
+    autocannon, and an aura that has its own units within 9 take 12% less;
+    the **gun titan** (firepower), which hangs back with a long railgun
+    down its spine (range 30), a weaker shield, and an aura of 10% more
+    damage and 8% more range within 9; and the long-legged **banner
+    titan** (the army), which walks behind the line under a sensor mast
+    and a standard, spots for every gun out to 20, has a weaker sloped
+    front and only a heavy machine gun, and an aura within 12 of 20% more
+    damage, 12% more range and 15% less damage taken. Auras don't stack:
+    each unit takes the best of each from whatever leads it, and a leader
+    sends a faint ring in its colour out along the ground every few
+    seconds. **Sloped plates** (the titans and **wedge tanks**, a battle
+    tank with a steep wedge of a front) can turn a direct shot from in
+    front aside altogether, with a spark and a streak skipping off: likelier
+    the shallower it strikes, less likely the heavier the shot (a railgun
+    slug glances half as often as a rifle round). Lobbed shots and splash
+    land as usual. **Command cars** tag along behind the line and have the
+    units round them reload 15% faster; **drone relays** hang back and send
+    pairs of **spotter drones** up over the front to spot for every gun.
+    Battle tanks, howitzers, striders, Breacher's shield walkers, flak
+    tanks and big Legion squads (two AT troopers each) with mortar teams
+    make up the rest, and its engineers put up **rail batteries** (a field
+    tower variant: a fixed railgun, range 32, very slow) instead of field
+    towers.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:

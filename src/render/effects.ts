@@ -216,6 +216,19 @@ export class Effects {
     events.on('camp', (e) => this.dust(e.x, e.y, e.z, 3, 12));
     // A shot glancing off a shield wall: a spark of struck bronze.
     events.on('blocked', (e) => this.flashes.spawn({ x: e.x, y: e.y, z: e.z, life: 0.18, size: 0.25, endSize: 0.6, color: 0xffd890, endColor: 0x000000 }));
+    // A shot skipping off sloped plates (game/triumvirate.ts): a hot spark on the plate and a streak flicked off along the slope.
+    events.on('glanced', (e) => {
+      this.flashes.spawn({ x: e.x, y: e.y, z: e.z, life: 0.16, size: 0.3, endSize: 0.7, color: 0xfff0c0, endColor: 0x000000 });
+      for (let i = 0; i < 3; i++) {
+        const sp = rand(6, 10);
+        this.flashes.spawn({ x: e.x, y: e.y, z: e.z, vx: e.dx * sp, vy: rand(1.5, 4), vz: e.dz * sp, life: rand(0.18, 0.3), size: 0.1, endSize: 0.03, color: 0xffd890, endColor: 0x603000, drag: 1 });
+      }
+    });
+    // A leader's aura (game/triumvirate.ts): a faint ring in its colour running out along the ground to the aura's edge.
+    events.on('rallied', (e) => {
+      const g = this.groundAt(e.x, e.z, e.y);
+      this.shocks.spawn({ x: e.x, y: g + 0.12, z: e.z, life: 1.1, size: 1, endSize: e.radius, color: e.color, endColor: 0x000000 });
+    });
     events.on('pellet', (e) => this.pellet(e.x, e.y, e.z));
     events.on('shieldBroke', (e) => this.shieldBroke(e.x, e.y, e.z));
     // A toy tipped over: a little puff of dust where it lands.
