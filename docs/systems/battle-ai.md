@@ -344,7 +344,12 @@ reads the battle, so its decisions take effect next tick.
   from the objective, so the drones spread along the line; with no
   spotter alive it goes over the army's lead to see for itself. Its
   spotters are support units 2 steps behind a frontline ally each; its
-  watch striders are frontline and spot too.
+  watch striders are frontline and spot too. The Long Gun lives by it
+  too: its Gun is set down behind its base with no AI (`game/longgun.ts`)
+  and fires only where its observer walkers, scout copters and comms masts
+  see; the walkers are ordinary frontline units, so they walk with the
+  army. Its engineers do Legion's, Bastion's and Quartermaster's works
+  (`DoctrineDef.works`).
 - **Steering by target** (`WeaponDef.steers`, `steeringArm` in
   `game/arsenal.ts`). Usually only the main weapon decides where a unit
   stands. A weapon on a mount of its own with `steers: 'foot'` takes over

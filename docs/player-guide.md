@@ -662,6 +662,27 @@ A map style re-roll gives most maps a trait or two (the link key is
     a tall walker whose head is one great optic: it sees 30 round, far
     enough for its own heavy rifle (range 29), and twin point guns on the
     side of its head shoot at aircraft too.
+  - *The Long Gun:* a boss's sandbox doctrine (`game/longgun.ts`), in
+    Oxblood Ordnance colours (oxblood red with a bone trim). Its super,
+    **the Long Gun**, crawls out of the mech bay to a turntable behind its
+    base and sets down there for good. It fires a long way (range 78,
+    lobbed) but its crew see only 14 round, so everything further off is on
+    a spotter's word: its **observer walkers** (a small cab high on two
+    stilt legs with a periscope, 21 sight, a light machine gun), its scout
+    copters and the comms masts its engineers put up. Its turret turns very
+    slowly (a half turn takes about 15 seconds). It picks its shell by its
+    target, and you can tell which in flight: red airburst (wide splash, little
+    against armour) at soldiers, white armour-piercing at vehicles and
+    buildings, green flak (fast and flat) at aircraft. Its **rail yard**
+    lays track toward the enemy like Railhead's and sends out **little
+    brothers**, short rail guns (range 36) that pick red or white shells
+    the same way, and war trains. Its barracks makes Legion's big squads
+    (four riflemen and two AT troopers) and mortar teams; its engineers
+    dig Legion's trenches and put up Bastion's comms masts and
+    Quartermaster's forward ammunition dumps. Its factory makes howitzers,
+    which carry their own rounds and drop back to resupply when dry,
+    supply trucks to feed them, observer walkers, battle tanks, flak tanks
+    and scout copters.
   - *Tempest:* arcs and wet ground (`game/tempest.ts`), in Electrum League
     colours. Its arc troopers, arc tanks, pylon and the Thunderhead fire
     bolts that, after a direct hit, jump on to the nearest enemy unit close

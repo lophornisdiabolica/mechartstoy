@@ -254,7 +254,7 @@ export class Offensive {
       // A segment is part of its front's unit (segments.ts), and a missile is on its way already (see salvo.ts). A train
       // can't go anywhere off its track, so it joins no attack (see railhead.ts), but it pushes up its line as far as it
       // can anyway, so it counts toward whether the side is strong enough to attack: its strength, cars and all, and as
-      // many units as the cap room it takes.
+      // many units as the cap room it takes. The Long Gun, set down behind its base (longgun.ts), likewise.
       if (world.has(e, Segment) || world.req(e, Unit).def.warhead) continue;
       count[f] += onRails(world, e) ? capCost(world.req(e, Unit).def) : 1;
     }
@@ -323,7 +323,7 @@ export class Offensive {
         plan.target = target;
         plan.roster = [];
         for (const e of world.query(Unit, Faction, Armed, Health)) {
-          if (!world.has(e, Guard) && members.includes(world.req(e, Faction).id) && !onRails(world, e) && !world.req(e, Unit).def.warhead) plan.roster.push(e);
+          if (!world.has(e, Guard) && members.includes(world.req(e, Faction).id) && !onRails(world, e) && !world.req(e, Unit).def.warhead && !world.req(e, Unit).def.emplaced) plan.roster.push(e);
         }
         plan.launch = plan.roster.reduce((s, e) => s + fightingStrength(world, e), 0);
       }

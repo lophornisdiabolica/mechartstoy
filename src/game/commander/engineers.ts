@@ -720,7 +720,10 @@ export class Engineers {
 
   /** Everything a side's engineers could be doing now, most wanted first, within the caps. */
   private jobsFor(world: World, ctx: SimContext, side: number): EngineerJob[] {
-    const doctrine = canonicalDoctrine(doctrineOf(ctx, side).id);
+    const def = doctrineOf(ctx, side);
+    const doctrine = canonicalDoctrine(def.id);
+    // Its own works, and those it borrows from another doctrine (DoctrineDef.works).
+    const does = (d: 'legion' | 'bastion' | 'quartermaster') => doctrine === d || (def.works?.includes(d) ?? false);
     const out: EngineerJob[] = [];
     // A way across for the big units, if craters have cut it.
     out.push(...this.crossingJobs(world, ctx, side));
@@ -750,11 +753,11 @@ export class Engineers {
       if (isFieldTower(id) ? towers-- > 0 : id === 'commsArray' ? arrays-- > 0 : walls-- > 0) out.push(job);
     };
     // Bastion's first comms array goes out along the way to the nearest enemy, past the base mast's reach.
-    if (doctrine === 'bastion') add(this.approachArray(world, ctx, side));
+    if (does('bastion')) add(this.approachArray(world, ctx, side));
     // Skyline: forward helipads at outposts out front.
     if (doctrine === 'skyline') out.push(...this.helipadJobs(world, ctx, side));
     // Quartermaster: a forward dump out along the way to the enemy, then more at outposts out front (they share the helipads' count).
-    if (doctrine === 'quartermaster' && (this.pads[side] ?? 0) < HELIPADS_MOST) {
+    if (does('quartermaster') && (this.pads[side] ?? 0) < HELIPADS_MOST) {
       const dump = this.approachArray(world, ctx, side, ctx.buildings.ammoDump, DUMP_OUT);
       if (dump) out.push({ ...dump, urgent: true });
       else out.push(...this.helipadJobs(world, ctx, side, ctx.buildings.ammoDump));
@@ -771,17 +774,17 @@ export class Engineers {
     for (const site of sites) {
       const heading = D.atan2(-site.dz, site.dx);
       // Legion plans its trench line first, so the tower can't take the trench's ground.
-      if (doctrine === 'legion') out.push(...this.earthworkJobs(world, ctx, side, site));
+      if (does('legion')) out.push(...this.earthworkJobs(world, ctx, side, site));
       // A field tower just behind the middle of the line (further back behind a trench, clear of it).
-      const back = doctrine === 'legion' ? LEGION_TOWER_BACK : TOWER_BACK;
+      const back = does('legion') ? LEGION_TOWER_BACK : TOWER_BACK;
       // Rime's have a frost mortar on the roof; Tempest's are arc pylons.
       const tower = doctrine === 'rime' ? ctx.buildings.frostTower : doctrine === 'tempest' ? ctx.buildings.arcPylon : ctx.buildings.fieldTower;
       add(this.buildAt(world, ctx, side, tower, site.x - site.dx * back, site.z - site.dz * back, heading, site.dx, site.dz));
       // Bastion: a comms array behind lines out at the front.
-      if (doctrine === 'bastion' && site.kind !== 'rally') {
+      if (does('bastion') && site.kind !== 'rally') {
         add(this.buildAt(world, ctx, side, ctx.buildings.commsArray, site.x - site.dx * ARRAY_BACK + site.dz * 3, site.z - site.dz * ARRAY_BACK - site.dx * 3, heading, site.dx, site.dz));
       }
-      if (doctrine === 'legion') {
+      if (does('legion')) {
         // And a couple of walls out in front, a gap between them for the trench's fire, to draw the enemy's.
         for (const off of [-LEGION_WALL_OFF, LEGION_WALL_OFF]) {
           add(this.buildAt(world, ctx, side, ctx.buildings.wall, site.x + site.dx * LEGION_WALL_AHEAD - site.dz * off, site.z + site.dz * LEGION_WALL_AHEAD + site.dx * off, heading, site.dx, site.dz));

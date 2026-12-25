@@ -59,6 +59,15 @@ const looks: Record<ProjectileKind, () => THREE.Object3D> = {
   orbital: () => new THREE.Group(),
 };
 
+// Tracers a weapon's shots can wear instead of their kind's look (WeaponDef.tracer): the Long Gun's shells,
+// red airburst, white armour-piercing and green flak, bigger and brighter than a howitzer's so they read in flight.
+const TRACERS: Record<string, () => THREE.Object3D> = {
+  shellRed: () => projectile(0.55, 0.3, 0xff3a2a),
+  shellWhite: () => projectile(0.55, 0.3, 0xf2f4ff),
+  shellGreen: () => projectile(0.55, 0.3, 0x5aff6a),
+};
+for (const [key, look] of Object.entries(TRACERS)) registerModel(`projectile:${key}`, look);
+
 for (const kind of Object.keys(looks) as ProjectileKind[]) {
   registerModel(`projectile:${kind}`, looks[kind]);
 }
