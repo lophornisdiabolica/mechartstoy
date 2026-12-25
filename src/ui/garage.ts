@@ -31,7 +31,7 @@ import { setFactionPalette } from '../render/models';
 import '../render/models/buildings';
 import '../render/models/projectiles';
 import '../render/models/units';
-import '../render/models/kits';
+import '../render/models/units';
 import { arenaLink } from './arenaScreen';
 import { el } from './dom';
 import { loadDesigns, saveDesigns } from './garageStore';
@@ -474,12 +474,12 @@ export class Garage {
     const fill = () => {
       const parts = this.browsable(slot);
       const top = { dps: Math.max(1, ...parts.map((p) => gunStats(p.weapon).dps)), range: Math.max(1, ...parts.map((p) => p.weapon.range)) };
-      count.textContent = `${parts.length} part${parts.length === 1 ? '' : 's'} fit a ${hardpoint} hardpoint (its own class or one smaller).`;
+      count.textContent = `${parts.length} part${parts.length === 1 ? '' : 's'} fit a ${hardpoint} hardpoint (power its own class or one smaller, size its own or one bigger).`;
       list.replaceChildren(
         ...parts.slice(0, 80).map((p) => {
           const g = gunStats(p.weapon);
           const cost = this.costWith(slot, p);
-          const row = el('button', { type: 'button', class: 'part', title: `${p.name} (${p.class}): ${g.range} range, ${g.dps.toFixed(1)} dmg/s, hits ${g.targets === 'both' ? 'ground and air' : g.targets}${g.arc ? ', lobbed' : ''}` });
+          const row = el('button', { type: 'button', class: 'part', title: `${p.name} (${p.class} power, ${p.size} size${p.lifted ? '' : ', drawn as a scrap gun'}): ${g.range} range, ${g.dps.toFixed(1)} dmg/s, hits ${g.targets === 'both' ? 'ground and air' : g.targets}${g.arc ? ', lobbed' : ''}` });
           row.classList.toggle('on', p.id === this.design.weapons[slot]);
           const delta = cost - now;
           const bars = el('span', { class: 'bars' });
@@ -492,7 +492,7 @@ export class Garage {
           bar(g.range / top.range, `range ${g.range}`);
           row.append(
             el('strong', {}, p.name),
-            el('span', { class: 'from' }, `${partSource(p)} · ${p.class}`),
+            el('span', { class: 'from' }, `${partSource(p)} · ${p.class}${p.size !== p.class ? ` · ${p.size} size` : ''}`),
             bars,
             el('span', { class: `delta ${delta > 0.5 ? 'up' : delta < -0.5 ? 'down' : ''}` }, Math.abs(delta) < 0.5 ? '±0' : `${delta > 0 ? '+' : '−'}${Math.abs(delta).toFixed(0)}`),
           );

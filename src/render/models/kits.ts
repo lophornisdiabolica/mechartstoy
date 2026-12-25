@@ -20,7 +20,7 @@ const METAL = 0x5d6066;
 const RUST = 0x7a4a32;
 const LENS = 0xfff0c0;
 
-type Colors = { primary: number; secondary: number };
+export type Colors = { primary: number; secondary: number };
 
 function tracks(length: number, width: number, height: number, gap: number): THREE.Object3D[] {
   return [-1, 1].map((side) => box(length, height, width, DARK, 0, height / 2, side * gap));
@@ -34,7 +34,7 @@ const SPOTS: Record<HullId, { rear: [number, number]; plate: { y: number; z: num
   heavy: { rear: [-1.12, 0], plate: { y: 0.42, z: 1.07, length: 2.1, height: 0.34 } },
 };
 
-function hull(root: THREE.Group, kit: Kit, c: Colors): void {
+export function hull(root: THREE.Group, kit: Kit, c: Colors): void {
   const h = HULLS[kit.hull];
   const b = h.body;
   root.add(box(b.length, b.height, b.width, c.primary, 0, b.y, 0));
@@ -66,7 +66,7 @@ function hull(root: THREE.Group, kit: Kit, c: Colors): void {
 }
 
 /** The main gun on its turret: returns the turret and its pitching barrels. */
-function mainGun(root: THREE.Group, key: string, kit: Kit, c: Colors): { turret: THREE.Group; barrels: THREE.Group[] } {
+export function mainGun(root: THREE.Group, key: string, kit: Kit, c: Colors): { turret: THREE.Group; barrels: THREE.Group[] } {
   const turret = new THREE.Group();
   turret.position.set(...HULLS[kit.hull].main);
   root.add(turret);
@@ -105,7 +105,7 @@ function mainGun(root: THREE.Group, key: string, kit: Kit, c: Colors): { turret:
 }
 
 /** A side gun on its own mount, with its muzzles as the mount says. */
-function sideGun(root: THREE.Group, kit: Kit, slot: number, gun: SideGun, c: Colors): { turret: THREE.Group } {
+export function sideGun(root: THREE.Group, kit: Kit, slot: number, gun: SideGun, c: Colors): { turret: THREE.Group } {
   const mount = mountOf(sideMountKey(kit.hull, slot, gun))!;
   const t = new THREE.Group();
   t.position.set(...mount.turret);
@@ -133,7 +133,7 @@ function sideGun(root: THREE.Group, kit: Kit, slot: number, gun: SideGun, c: Col
   return { turret: t };
 }
 
-function system(root: THREE.Group, kit: Kit, sys: SystemId, c: Colors): void {
+export function system(root: THREE.Group, kit: Kit, sys: SystemId, c: Colors): void {
   const h = HULLS[kit.hull];
   const b = h.body;
   const deck = deckOf(h);

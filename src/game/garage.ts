@@ -1,11 +1,13 @@
-import { assemble, HULLS, HullId, Kit, parseKitKey, SYSTEMS, SystemId } from './kits';
+import { assemble, HULLS, HullId, Kit, kitKey, kitMount, parseKitKey, SYSTEMS, SystemId } from './kits';
+import { Mount, mountOf, registerMountFamily, V3 } from './mounts';
 import { unitCost } from './pools';
 import { UNIT_DEFS, UnitDef, UnitId, WeaponDef } from './units';
 import { weaponDps } from './offensive';
 import { BUILDING_DEFS, ProductionEntry } from './buildings';
 import { DOCTRINES, DoctrineId } from './doctrines';
 import type { SideOverrides } from './overrides';
-import { fits, HARDPOINTS, weaponPart, WeaponPart } from './parts';
+import { PART_SHAPES } from './partShapes';
+import { fits, HARDPOINTS, partSlot, weaponPart, WeaponPart } from './parts';
 
 /*
  * The garage (campaign-tech-tree.md, "The garage"; the "Full garage plan"
@@ -13,8 +15,9 @@ import { fits, HARDPOINTS, weaponPart, WeaponPart } from './parts';
  * weapon part (parts.ts: any gun in the game, by mount class) on each of
  * the hull's hardpoints, its systems, and a name. `designUnit` turns it
  * into a UnitDef with the same `assemble` that welds Patchwork's scrap
- * units: the kit it's drawn as (kits.ts) gives the model, the moves and
- * where the guns sit, and then each hardpoint gets its part's own weapon.
+ * units: the kit (kits.ts) gives the hull, the moves and where the guns
+ * sit, and then each hardpoint gets its part's own weapon, drawn as on its
+ * own unit (model key `gd:`, below; render/models/designs.ts).
  *
  * What a design doesn't take from its parts it takes from its hull's
  * frame: health, armour and sight are the same for every design on one
@@ -135,7 +138,9 @@ export function designUnit(d: Design): UnitDef {
   def.weapon = parts[0].weapon;
   def.role = parts[0].weapon.arc && parts[0].weapon.range >= 18 ? 'artillery' : 'frontline';
   def.siege = def.role === 'artillery';
-  if (def.mounts) def.mounts = def.mounts.map((m, i) => ({ ...m, weapon: parts[i + 1].weapon }));
+  if (def.mounts) def.mounts = def.mounts.map((m, i) => ({ ...m, weapon: parts[i + 1].weapon, ...(parts[i + 1].lifted ? { mount: sideKey(d.hull, i + 1, parts[i + 1].id) } : {}) }));
+  // Drawn with each weapon as it is on its own unit (render/models/designs.ts), unless all of them are scrap guns.
+  if (parts.some((p) => p.lifted)) def.model = designKey(d);
   // It sees far enough to use its longest gun.
   def.sight = Math.max(def.sight, ...parts.map((p) => p.weapon.range + 2));
   if (d.name) def.name = d.name;
@@ -236,6 +241,70 @@ export function statsOf(def: UnitDef): DesignStats {
   const guns = weapons.map(gunStats);
   return { hp: def.hp, armor: def.armor, speed: def.speed, move: def.move, sight: def.sight, guns, dps: guns.reduce((a, g) => a + g.dps, 0), cost: designCost(def) };
 }
+
+/*
+ * Model and mount keys. A design is drawn from `gd:<hull>:<parts>:<systems>`
+ * (render/models/designs.ts), which is also the key of its main weapon's
+ * mount; a side weapon lifted off another unit has the mount
+ * `gd:<hull>#<slot>:<part>`. A lifted weapon's mount is its source mount
+ * (pivot, muzzles, elevation) with the turret moved to the hardpoint, so
+ * shots leave the barrels where the drawn turret has them.
+ */
+
+/** A design's model key. */
+export function designKey(d: Pick<Design, 'hull' | 'weapons' | 'systems'>): string {
+  return `gd:${d.hull}:${d.weapons.join('/')}:${d.systems.join('.')}`;
+}
+
+/** A design (unnamed) from its model key, or null. */
+export function parseDesignKey(key: string): Design | null {
+  const m = /^gd:(\w+):([\w./]+):([\w.]*)$/.exec(key);
+  if (!m) return null;
+  const d: Design = { name: '', hull: m[1] as HullId, weapons: m[2].split('/'), systems: m[3] ? (m[3].split('.') as SystemId[]) : [] };
+  return validDesign(d) ? d : null;
+}
+
+/** The mount key of a lifted side weapon. */
+export function sideKey(hull: HullId, slot: number, part: string): string {
+  return `gd:${hull}#${slot}:${part}`;
+}
+
+/** Where a hull's hardpoint `slot` (0 the main turret) is, in model space. */
+export function hardpointAt(hull: HullId, slot: number): V3 {
+  const h = HULLS[hull];
+  return slot === 0 ? h.main : h.sides[slot - 1];
+}
+
+/** Where a lifted weapon's turret goes on a hardpoint: lowered onto it if the turret's lowest point is above its pivot (it stood on something). */
+export function seat(p: WeaponPart, at: V3): V3 {
+  const floor = PART_SHAPES[p.id]?.[3] ?? 0;
+  return floor > 0 ? [at[0], at[1] - floor, at[2]] : at;
+}
+
+/** A lifted weapon's own mount, moved onto a hardpoint. */
+function liftedMount(p: WeaponPart, at: V3): Mount | undefined {
+  const slot = partSlot(p);
+  if (!slot) return undefined;
+  const key = slot.mount === null ? slot.unit.model : slot.unit.mounts?.[slot.mount]?.mount;
+  const m = key ? mountOf(key) : undefined;
+  if (!m) return undefined;
+  // It stands on its own: not on the hull, not riding another turret, and free to turn all the way round.
+  const { hull: _h, rides: _r, yaw: _y, ...own } = m;
+  return { ...own, turret: seat(p, at) };
+}
+
+registerMountFamily('gd:', (key) => {
+  const side = /^gd:(\w+)#(\d+):([\w.]+)$/.exec(key);
+  if (side) {
+    const p = weaponPart(side[3]);
+    const hull = side[1] as HullId;
+    return p && hull in HULLS && HULLS[hull].sides[+side[2] - 1] ? liftedMount(p, hardpointAt(hull, +side[2])) : undefined;
+  }
+  const d = parseDesignKey(key);
+  if (!d) return undefined;
+  const main = weaponPart(d.weapons[0])!;
+  return main.lifted ? liftedMount(main, hardpointAt(d.hull, 0)) : kitMount(kitKey(lookOf(d)));
+});
 
 /** A name escaped so the line holds no space, comma, plus, star or tilde: it goes into line-ups ("a*4+b,c") and lists. */
 const escapeName = (name: string): string => encodeURIComponent(name).replace(/[*~!'()]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);

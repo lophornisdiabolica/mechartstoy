@@ -124,7 +124,7 @@ src/
     units.ts, buildings.ts, doctrines.ts   unit, weapon, building and doctrine data (stats are data)
     spawn.ts, mounts.ts, arsenal.ts        assembling entities; turret/muzzle points; all of a unit's weapons
     kits.ts                                units put together from parts (hull, guns, system): Patchwork's welds and garage designs
-    garage.ts, parts.ts                    garage designs (frames, cost, the one-line save format, fielding them in a battle) and the parts catalogue (every weapon, by mount class)
+    garage.ts, parts.ts, partShapes.ts     garage designs (frames, cost, the one-line save format, fielding them in a battle, their mounts), the parts catalogue (every weapon, by power and size class) and the turret sizes measured from the models
     sides.ts         who fights whom (teams, hostility, knock-outs): always ask here
     tide.ts, offensive.ts, lanes.ts        when and where teams attack
     outposts.ts, hill.ts, territory.ts, caps.ts, towns.ts, traffic.ts, lineOfFire.ts, retreat.ts
@@ -153,7 +153,7 @@ src/
     bench.ts · leaks.ts · mapTool.ts   tools behind npm run bench / leaks / map
   render/    three.js view
     stage.ts         renderer, scene, lights, post-processing; load(game) swaps battles
-    entityView.ts, batcher.ts, models.ts, models/   ECS entities into posed, instanced models (models/kits.ts draws kits from their keys)
+    entityView.ts, batcher.ts, models.ts, models/   ECS entities into posed, instanced models (models/kits.ts draws kits from their keys, models/designs.ts garage designs with weapons lifted off their own units)
     terrainMesh.ts, woodsMesh.ts, propsMesh.ts, plantLod.ts, roadTops.ts   the ground and scenery
     effects.ts, wrecks.ts, wreckageGround.ts, and one file per ground effect (fire, frost, smoke, ice...)
     beams.ts         Lumen's steady beams, drawn from what Armed says a beam weapon is held on

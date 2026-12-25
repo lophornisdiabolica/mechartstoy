@@ -250,6 +250,16 @@ replays, the page's view of the worker's battle, and who fights whom.
   new part goes in its table in `kits.ts` (stats and where it sits) and
   in the matching switch in `render/models/kits.ts`; `sampleKits()` puts
   it on every hull for the tests and the model viewer.
+- **Garage designs** (`game/garage.ts`, `game/parts.ts`) use any unit's
+  weapon, drawn by lifting its turret off that unit's model
+  (`render/models/designs.ts`, model key `gd:<hull>:<parts>:<systems>`).
+  The game can't read models, so each weapon's turret size lives in
+  `game/partShapes.ts`, generated from the models. **After changing a
+  unit's turret or weapon model, run
+  `UPDATE_PART_SHAPES=1 npx vitest run test/partShapes.test.ts`** (the
+  test fails until you do); `test/designModels.test.ts` then checks every
+  lifted weapon stays bolted on and fires from its barrels. A weapon that
+  looks wrong lifted off its unit goes in `NOT_PARTS` in `parts.ts`.
 - **Effects** listen to game events (`fired`, `impact`, `unitDestroyed`) and
   never touch the simulation.
 - **Transforms** keep previous-tick values (`px`, `py`, ...) so rendering can

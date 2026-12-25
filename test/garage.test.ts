@@ -3,7 +3,7 @@ import { Faction, Unit } from '../src/game/components';
 import { DOCTRINE_IDS } from '../src/game/doctrines';
 import { productionFor } from '../src/game/doctrines';
 import { decodeDesign, Design, designCost, designId, designUnit, encodeDesign, FRAMES, refit, sideDesigns, validDesign } from '../src/game/garage';
-import { fits, HARDPOINTS, weaponParts } from '../src/game/parts';
+import { fits, HARDPOINTS, weaponPart, weaponParts } from '../src/game/parts';
 import { HullId } from '../src/game/kits';
 import { Game } from '../src/game/game';
 import { BUILDING_DEFS } from '../src/game/buildings';
@@ -93,6 +93,25 @@ describe('the garage', () => {
     expect(groupLabel(duel.a)).toBe(`${crawler.name} ×2`);
     const r = runDuel(duel, 1, { seconds: 20 });
     expect(r.sides[0].units).toBe(2);
+  });
+
+  it('fights with weapons lifted off other units, their shots leaving the drawn barrels', () => {
+    const titan: Design = { name: '', hull: 'heavy', weapons: ['titan.main', 'flakTank.main', 'lanceWalker.main'], systems: [] };
+    const def = designUnit(titan);
+    expect(def.model).toBe('gd:heavy:titan.main/flakTank.main/lanceWalker.main:');
+    expect(def.mounts?.map((m) => m.mount)).toEqual(['gd:heavy#1:flakTank.main', 'gd:heavy#2:lanceWalker.main']);
+    const r = runDuel(parseDuel(`${encodeDesign(titan)} vs tank*3`), 1, { seconds: 30 });
+    expect(r.sides[0].dealt).toBeGreaterThan(0);
+  });
+
+  it('leaves out infantry weapons and creature parts, and checks size as well as power', () => {
+    const ids = weaponParts().map((p) => p.id);
+    expect(ids.some((id) => id.startsWith('trooper.') || id.startsWith('leviathan.'))).toBe(false);
+    // The Titan's torso: too big for a buggy's hardpoint, at home on a crawler.
+    const torso = weaponPart('titan.main')!;
+    expect(torso.size).toBe('heavy');
+    expect(fits(torso, 'wheels', 0)).toBe(false);
+    expect(fits(torso, 'heavy', 0)).toBe(true);
   });
 
   it('builds a side’s designs at its factory in a sandbox battle, and keeps them in the link', () => {
