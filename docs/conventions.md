@@ -108,6 +108,13 @@ replays, the page's view of the worker's battle, and who fights whom.
   `moods.ts`): add the next one there, and have the systems it changes
   read it (reload pace in `systems/weapons.ts`, speed in
   `systems/movement.ts`, the look in `render/entityView.ts`).
+- **A squad's own escort** (Maelstrom; `game/maelstrom.ts`): with a
+  doctrine's `banners`, `squadLineUp` (`systems/production.ts`) adds the
+  banner bearer of the main unit's element to every batch it makes, and
+  production and waves pass the flag. A unit's element is read from what
+  it fires (`elementOf`), never listed per unit, so another doctrine's
+  units fit. A support unit with `escorts.squad` follows a frontline unit
+  of its own squad (`Ai.squad`) before any other.
 - **Shots for your own side** (`WeaponDef.heals`, `game/serum.ts`):
   targeting picks the ally in range with the most health missing
   (`patient`), and the projectile system mends it where the shot lands

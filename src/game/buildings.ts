@@ -503,6 +503,19 @@ export const BUILDING_DEFS = {
     rebuildDelay: 40,
     buildTime: 10,
   },
+  // Maelstrom: a tall weather mast with a vane at the top, which turns out weathervane mortars.
+  weatherMast: {
+    id: 'weatherMast',
+    name: 'Weather Mast',
+    model: 'bld:weatherMast',
+    hp: 900,
+    armor: 8,
+    radius: 2.4,
+    height: 5,
+    production: { table: [{ unit: 'vaneMortar', weight: 1, count: 1 }], interval: 30 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
   // Serum: kennels that let out packs of mutant wolves.
   kennels: {
     id: 'kennels',

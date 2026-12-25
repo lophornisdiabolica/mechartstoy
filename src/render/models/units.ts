@@ -5470,3 +5470,252 @@ registerModel('shatterbird', (faction) => {
 // variants" list (?models&doctrine=variants). The winner replaces its model
 // and the rest are deleted.
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// Maelstrom (see game/maelstrom.ts): banner bearers in each element's colour,
+// the weathervane mortar, and the Storm Walker in its ring of cloud.
+// ---------------------------------------------------------------------------
+
+/** Each element's colour, for its banners. */
+const ELEMENT_COLOUR = { fire: 0xd8462a, frost: 0xdcefff, vine: 0x4f8a34, storm: 0x3f7fd8 } as const;
+type ElementName = keyof typeof ELEMENT_COLOUR;
+/** The emblem's glow on each banner: small, the element's own light. */
+const ELEMENT_GLOW = { fire: 0xff9a3a, frost: 0x9fe3ff, vine: 0xbfe86a, storm: 0x9fd0ff } as const;
+const CLOUD = 0xb8bec8;
+const CLOUD_DARK = 0x7c8490;
+
+/**
+ * A banner on its pole, standing on (x, y, z) of `parent`, `height` tall. Styles: 'standard' (a square cloth
+ * hung from a crossbar, a small glowing emblem on it), 'pennant' (a long swallow-tailed pennant streaming back
+ * from the top of the pole), 'lantern' (no cloth: the element itself in a cage at the top, a brazier, a crystal,
+ * a seed bulb or a coil). Returns the part that sways, for the walk.
+ */
+function bannerPole(parent: THREE.Object3D, el: ElementName, style: 'standard' | 'pennant' | 'lantern', x: number, y: number, z: number, height: number, k = 1): THREE.Group {
+  const colour = ELEMENT_COLOUR[el];
+  const pole = new THREE.Group();
+  pole.position.set(x, y, z);
+  parent.add(pole);
+  pole.add(box(0.12 * k, 0.16 * k, 0.12 * k, DARK, 0, 0.08 * k, 0)); // socket
+  pole.add(box(0.06 * k, height, 0.06 * k, METAL, 0, height / 2, 0));
+  pole.add(box(0.1 * k, 0.1 * k, 0.1 * k, BRONZE, 0, height + 0.04 * k, 0)); // finial
+  if (style === 'standard') {
+    pole.add(box(0.075 * k, 0.05 * k, 0.7 * k, DARK, 0, height - 0.06 * k, 0)); // crossbar
+    pole.add(box(0.03 * k, 0.62 * k, 0.64 * k, colour, -0.03 * k, height - 0.4 * k, 0)); // the cloth
+    pole.add(box(0.035 * k, 0.08 * k, 0.68 * k, DARK, -0.03 * k, height - 0.7 * k, 0)); // its weighted hem
+    const emblem = glowBox(0.04 * k, 0.16 * k, 0.16 * k, ELEMENT_GLOW[el]);
+    emblem.position.set(-0.04 * k, height - 0.38 * k, 0);
+    pole.add(emblem);
+  } else if (style === 'pennant') {
+    // Streaming back (-x) from the top of the pole, narrowing, with a forked tail.
+    pole.add(box(0.5 * k, 0.32 * k, 0.034 * k, colour, -0.25 * k, height - 0.2 * k, 0));
+    pole.add(box(0.4 * k, 0.24 * k, 0.028 * k, colour, -0.68 * k, height - 0.2 * k, 0));
+    pole.add(box(0.3 * k, 0.07 * k, 0.022 * k, colour, -1.0 * k, height - 0.125 * k, 0));
+    pole.add(box(0.3 * k, 0.07 * k, 0.022 * k, colour, -1.0 * k, height - 0.275 * k, 0));
+    const emblem = glowBox(0.12 * k, 0.12 * k, 0.04 * k, ELEMENT_GLOW[el]);
+    emblem.position.set(-0.24 * k, height - 0.2 * k, 0);
+    pole.add(emblem);
+  } else {
+    // A cage of four bars round the element, under a cap.
+    const top = height - 0.2 * k;
+    pole.add(box(0.42 * k, 0.05 * k, 0.42 * k, DARK, 0, top - 0.22 * k, 0));
+    pole.add(box(0.42 * k, 0.05 * k, 0.42 * k, DARK, 0, top + 0.22 * k, 0));
+    for (const [cx, cz] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) pole.add(box(0.04 * k, 0.44 * k, 0.04 * k, DARK, cx * 0.16 * k, top, cz * 0.16 * k));
+    pole.add(box(0.24 * k, 0.06 * k, 0.24 * k, colour, 0, top - 0.17 * k, 0)); // a bowl in the element's colour
+    const core = glowBox(0.16 * k, 0.24 * k, 0.16 * k, ELEMENT_GLOW[el]);
+    core.position.set(0, top - 0.02 * k, 0);
+    pole.add(core);
+    pole.add(box(0.06 * k, 0.12 * k, 0.06 * k, BRONZE, 0, top + 0.3 * k, 0));
+  }
+  return pole;
+}
+
+/** A banner bearer: a light two-legged walker, a machine gun turret at its chest, its banner up from its back. */
+function bannerBearerModel(faction: number, el: ElementName, style: 'standard' | 'pennant' | 'lantern', model: string): THREE.Object3D {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 1.2;
+  root.add(body);
+  body.add(box(0.8, 0.5, 0.7, primary, 0, 0.1, 0));
+  body.add(box(0.5, 0.1, 0.72, secondary, -0.05, 0.4, 0));
+  body.add(box(0.24, 0.3, 0.4, DARK, -0.48, 0.15, 0)); // the pole's back plate
+  const turret = new THREE.Group();
+  turret.position.set(0.25, 0.35, 0);
+  turret.add(box(0.36, 0.22, 0.34, secondary, 0, 0.05, 0));
+  turret.add(box(0.36, 0.05, 0.05, DARK, 0.36, 0.05, 0)); // the machine gun
+  body.add(turret);
+  const sway = bannerPole(body, el, style, -0.48, 0.3, 0, 1.9);
+  const legs = [-1, 1].map((side) => {
+    const leg = makeLeg(0.55, 0.6, 0.15, METAL, DARK);
+    leg.hip.position.set(0, -0.1, side * 0.24);
+    body.add(leg.hip);
+    return leg;
+  });
+  const gait = walker(legs, body, 0.7, 0.45);
+  let phase = 0;
+  const animate = (s: AnimState) => {
+    gait.animate(s);
+    phase += s.dt * (1.6 + s.speed);
+    sway.rotation.x = Math.sin(phase) * 0.05;
+  };
+  return setRig(root, { turret, ...gait, animate, ...mounted(model.split('~')[0], root, turret) });
+}
+
+for (const [el, id] of [['fire', 'fireBanner'], ['frost', 'frostBanner'], ['vine', 'vineBanner'], ['storm', 'stormBanner']] as const) {
+  registerModel(id, (faction) => bannerBearerModel(faction, el, 'standard', id));
+  // Variants: B a swallow-tailed pennant streaming back, C the element itself in a cage on the pole.
+  registerModel(`${id}~b`, (faction) => bannerBearerModel(faction, el, 'pennant', id));
+  registerModel(`${id}~c`, (faction) => bannerBearerModel(faction, el, 'lantern', id));
+}
+
+/** A weathervane on a mast at (x, y, z): a cross of the four quarters and an arrow that turns on top. `cups` swaps the arrow for spinning wind cups. Returns what spins. */
+function weathervane(parent: THREE.Object3D, x: number, y: number, z: number, height: number, cups = false): THREE.Group {
+  parent.add(box(0.06, height, 0.06, METAL, x, y + height / 2, z));
+  parent.add(box(0.5, 0.03, 0.03, DARK, x, y + height - 0.12, z)); // the quarters
+  parent.add(box(0.03, 0.03, 0.5, DARK, x, y + height - 0.15, z));
+  const spin = new THREE.Group();
+  spin.position.set(x, y + height, z);
+  parent.add(spin);
+  spin.add(box(0.08, 0.08, 0.08, BRONZE, 0, 0, 0));
+  if (cups) {
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2;
+      const arm = box(0.34, 0.025, 0.025, DARK, Math.cos(a) * 0.17, 0.02 + i * 0.006, -Math.sin(a) * 0.17);
+      arm.rotation.y = a;
+      spin.add(arm);
+      spin.add(box(0.1, 0.1, 0.1, BRONZE, Math.cos(a) * 0.34, 0.02, -Math.sin(a) * 0.34));
+    }
+  } else {
+    spin.add(box(0.6, 0.03, 0.03, DARK, 0, 0.05, 0)); // the arrow's shaft
+    spin.add(box(0.12, 0.08, 0.04, BRONZE, 0.3, 0.05, 0)); // its head
+    spin.add(box(0.03, 0.18, 0.2, BRONZE, -0.3, 0.07, 0)); // its tail fin
+  }
+  return spin;
+}
+
+/**
+ * The weathervane mortar: an agrav sled on four glowing lift pads, a squat mortar turret, and a weathervane on a
+ * mast at the back. Variants: B wind cups for the vane, C a twin-tubed mortar with the vane on the turret.
+ */
+function vaneMortarModel(faction: number, style: 'a' | 'b' | 'c'): THREE.Object3D {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const hull = new THREE.Group();
+  root.add(hull);
+  for (const x of [-0.55, 0.55]) {
+    for (const z of [-0.42, 0.42]) {
+      hull.add(box(0.45, 0.14, 0.3, METAL, x, 0.27, z)); // lift pad
+      const glow = glowBox(0.36, 0.04, 0.22, 0x7adcff);
+      glow.position.set(x, 0.18, z);
+      hull.add(glow);
+    }
+  }
+  hull.add(box(1.7, 0.34, 0.9, primary, 0, 0.5, 0));
+  hull.add(box(0.4, 0.24, 0.8, primary, 0.95, 0.44, 0)); // nose
+  hull.add(box(0.9, 0.08, 0.6, secondary, -0.3, 0.7, 0)); // deck plate
+  const turret = new THREE.Group();
+  turret.position.set(0.2, 0.8, 0);
+  turret.add(box(0.7, 0.3, 0.64, secondary, 0, 0.1, 0));
+  const tube = barrelPivot('vaneMortar', turret);
+  if (style === 'c') {
+    for (const z of [-0.13, 0.13]) tube.add(box(0.7, 0.2, 0.2, DARK, 0.25, 0, z));
+    tube.add(box(0.3, 0.34, 0.5, METAL, -0.05, 0, 0)); // breech
+  } else {
+    tube.add(box(0.75, 0.28, 0.28, DARK, 0.25, 0, 0));
+    tube.add(box(0.12, 0.34, 0.34, METAL, 0.58, 0, 0)); // muzzle band
+    tube.add(box(0.28, 0.36, 0.36, METAL, -0.08, 0, 0)); // breech
+  }
+  hull.add(turret);
+  const spin = style === 'c' ? weathervane(turret, -0.25, 0.25, 0, 0.9) : weathervane(hull, -0.7, 0.67, 0, 1.3, style === 'b');
+  const float = bob(hull, 0.05, 0.02);
+  const animate = (s: AnimState) => {
+    float(s);
+    spin.rotation.y += s.dt * (style === 'b' ? 5 : 0.4);
+  };
+  return setRig(root, { turret, ...mounted('vaneMortar', root, turret, [tube]), animate });
+}
+registerModel('vaneMortar', (faction) => vaneMortarModel(faction, 'a'));
+registerModel('vaneMortar~b', (faction) => vaneMortarModel(faction, 'b'));
+registerModel('vaneMortar~c', (faction) => vaneMortarModel(faction, 'c'));
+
+/** A ring of cloud puffs `r` out round the y axis at height y, each puff touching the next, on four spokes back to the middle. */
+function cloudRing(r: number, y: number, puff: number): THREE.Group {
+  const ring = new THREE.Group();
+  ring.position.y = y;
+  const n = Math.ceil((Math.PI * 2 * r) / (puff * 1.4));
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const s = puff * (0.8 + 0.4 * ((i * 7) % 5) / 4);
+    const m = new THREE.Mesh(markShared(new THREE.IcosahedronGeometry(s, 0)), flatMaterial(i % 3 === 0 ? CLOUD_DARK : CLOUD));
+    m.position.set(Math.cos(a) * r, ((i * 3) % 4) * 0.04, -Math.sin(a) * r);
+    m.rotation.set(i, i * 2, 0);
+    ring.add(m);
+  }
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+    const spoke = box(r, 0.06, 0.06, DARK, (Math.cos(a) * r) / 2, (i % 2) * 0.05, (-Math.sin(a) * r) / 2);
+    spoke.rotation.y = a;
+    ring.add(spoke);
+  }
+  ring.add(cylinder(0.3, 0.3, 0.2, 8, DARK, 0, 0, 0)); // the hub
+  return ring;
+}
+
+/**
+ * The Storm Walker: a tall walker, a lightning cannon on its upper body, the four element banners up from a
+ * frame on its back, and a ring of storm cloud turning slowly round it. Base: two legs, the ring round its
+ * waist. Variant B: four legs, the ring higher, round its shoulders, and pennants.
+ */
+function stormWalkerModel(faction: number, four: boolean): THREE.Object3D {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 3.0;
+  root.add(body);
+  body.add(box(1.8, 1.0, 1.5, primary, 0, 0.05, 0)); // the hull
+  body.add(box(1.4, 0.18, 1.56, secondary, -0.1, 0.5, 0));
+  body.add(box(0.5, 0.7, 1.2, METAL, -1.0, 0.25, 0)); // the banner frame on its back
+  // The banners, one per element, two each side of the frame.
+  const poles: THREE.Group[] = [];
+  (['fire', 'frost', 'vine', 'storm'] as const).forEach((el, i) => {
+    // Staggered high and low, so no two flags hang across each other.
+    const z = [-0.66, -0.22, 0.22, 0.66][i];
+    poles.push(bannerPole(body, el, four ? 'pennant' : 'standard', -1.05 - (i % 2) * 0.06, 0.6, z, 2.0 + (i % 2) * 0.8));
+  });
+  const turret = new THREE.Group();
+  turret.position.set(0.6, 0.6, 0);
+  turret.add(box(0.9, 0.55, 1.0, secondary, 0, 0.2, 0));
+  turret.add(box(0.2, 0.18, 0.7, GLASS, 0.46, 0.3, 0));
+  const gun = barrelPivot('stormWalker', turret);
+  gun.add(box(1.6, 0.22, 0.22, DARK, 0.9, 0, 0)); // the cannon
+  for (const x of [0.6, 1.0, 1.4]) {
+    const coil = glowBox(0.07, 0.3, 0.3, 0x9fd0ff); // small glowing coils down the barrel
+    coil.position.set(x, 0, 0);
+    gun.add(coil);
+  }
+  gun.add(box(0.4, 0.4, 0.4, METAL, 0.1, 0, 0)); // breech
+  body.add(turret);
+  const ring = cloudRing(four ? 2.2 : 2.0, four ? 0.6 : -0.4, 0.42);
+  body.add(ring);
+  const legs = four
+    ? [[0.6, -0.6], [0.6, 0.6], [-0.6, 0.6], [-0.6, -0.6]].map(([x, z]) => {
+        const leg = makeLeg(1.4, 1.35, 0.3, METAL, DARK);
+        leg.hip.position.set(x, -0.35, z * 1.04);
+        body.add(leg.hip);
+        return leg;
+      })
+    : [-1, 1].map((side) => {
+        const leg = makeLeg(1.45, 1.4, 0.36, METAL, DARK);
+        leg.hip.position.set(0, -0.4, side * 0.55);
+        body.add(leg.hip);
+        return leg;
+      });
+  const gait = walker(legs, body, four ? 1.4 : 1.2, four ? 0.3 : 0.4);
+  const animate = (s: AnimState) => {
+    gait.animate(s);
+    ring.rotation.y += s.dt * 0.35;
+  };
+  return setRig(root, { turret, ...gait, animate, ...mounted('stormWalker', root, turret, [gun]) });
+}
+registerModel('stormWalker', (faction) => stormWalkerModel(faction, false));
+registerModel('stormWalker~b', (faction) => stormWalkerModel(faction, true));

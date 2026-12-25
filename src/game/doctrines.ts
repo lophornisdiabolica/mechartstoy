@@ -13,7 +13,7 @@ import type { BuildingDef } from './buildings';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'maelstrom';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -61,6 +61,12 @@ export interface DoctrineDef {
    * between the trunks instead of hitting them (see woodland()).
    */
   woodland?: boolean;
+  /**
+   * Squads of the elements (Maelstrom; see maelstrom.ts): every squad whose
+   * main unit fights in an element comes out with that element's banner
+   * bearer, and units near a banner of their element reload faster.
+   */
+  banners?: boolean;
 }
 
 const rifleSquad = (riflemen: number, weight = 1, at = 1): ProductionEntry => ({ unit: 'trooper', weight, count: riflemen, with: { unit: 'atTrooper', count: at } });
@@ -898,6 +904,45 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     signature: 'kennels',
     waves: [{ unit: 'wolf', weight: 3, count: 4 }, rifleSquad(4, 2), { unit: 'penTruck', weight: 1.5, count: 1 }, { unit: 'dartTruck', weight: 1, count: 1 }],
   },
+  maelstrom: {
+    id: 'maelstrom',
+    name: 'Maelstrom',
+    blurb: 'The elements, each under its banner. Its squads are borrowed: flame troopers and cinder walkers for fire, cryo troopers, shard tanks and freezer trucks for frost, stranglers for vine, arc troopers, arc tanks and hose trucks for storm. Every squad marches out with a banner bearer of its element, a light walker with a tall flag; units of that element near the banner reload faster, and a squad that loses its bearer fights on alone. Its weather mast turns out weathervane mortars, agrav mortars whose shells take the element of the nearest banner. Flak tanks and scout copters. Super unit: the Storm Walker, a tall walker in a slow ring of cloud that carries all four banners and fires lightning.',
+    caps: { infantry: 1, vehicle: 0.9 },
+    production: {
+      barracks: {
+        table: [
+          { unit: 'flameTrooper', weight: 1.5, count: 3, with: { unit: 'atTrooper', count: 1 } },
+          { unit: 'cryoTrooper', weight: 1.5, count: 3, with: { unit: 'atTrooper', count: 1 } },
+          { unit: 'arcTrooper', weight: 1.5, count: 4 },
+          { unit: 'atTrooper', weight: 0.8, count: 3 },
+        ],
+      },
+      hq: { table: [{ unit: 'arcTrooper', weight: 1, count: 3 }] },
+      barracksBlock: { table: [{ unit: 'cryoTrooper', weight: 1, count: 3 }] },
+      factory: {
+        table: [
+          { unit: 'cinderWalker', weight: 1.2, count: 1 },
+          { unit: 'shardTank', weight: 1.2, count: 1 },
+          { unit: 'freezerTruck', weight: 0.7, count: 1 },
+          { unit: 'strangler', weight: 1.4, count: 1 },
+          { unit: 'arcTank', weight: 1.2, count: 1 },
+          { unit: 'hoseTruck', weight: 0.7, count: 1 },
+          { unit: 'flakTank', weight: 0.9, count: 1 },
+          { unit: 'scout', weight: 0.6, count: 1 },
+        ],
+      },
+      mechbay: { table: [{ unit: 'stormWalker', weight: 1, count: 1 }] },
+    },
+    signature: 'weatherMast',
+    banners: true,
+    waves: [
+      { unit: 'flameTrooper', weight: 2, count: 3, with: { unit: 'atTrooper', count: 1 } },
+      { unit: 'cryoTrooper', weight: 2, count: 3, with: { unit: 'atTrooper', count: 1 } },
+      { unit: 'strangler', weight: 1.5, count: 2 },
+      { unit: 'arcTank', weight: 1.5, count: 1 },
+    ],
+  },
 
 };
 
@@ -916,7 +961,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'maelstrom'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

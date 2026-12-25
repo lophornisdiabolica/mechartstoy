@@ -640,6 +640,26 @@ A map style re-roll gives most maps a trait or two (the link key is
     troopers come from the barracks (with scout copters, its only
     anti-air); no tanks. Super unit: the giant gorilla, a melee brute in a
     harness that wades in and smashes everything round it with its fists.
+  - *Maelstrom:* the elements under their banners (`game/maelstrom.ts`),
+    in the colours of The Unbound (storm slate with pale silver). A boss
+    doctrine in the campaign; in a skirmish it is an ordinary doctrine.
+    Its squads are borrowed: flame troopers and cinder walkers (fire),
+    cryo troopers, shard tanks and freezer trucks (frost), stranglers
+    (vine), arc troopers, arc tanks and hose trucks (storm), with AT
+    troopers, flak tanks and scout copters. A unit's element is whatever
+    it fires. Every squad with an element marches out with a **banner
+    bearer** of that element, a light walker with a tall flag in the
+    element's colour (half a vehicle slot), which keeps with its squad.
+    Units of that element within 10 of a living banner of their side
+    reload 20% faster; kill the bearer and the squad fights on at its
+    normal pace. Its **weather mast** turns out a **weathervane mortar**
+    every 30 seconds: an agrav mortar (range 24) whose shells take the
+    element of the nearest banner within 16: fire that leaves the ground
+    burning, frost, vines that tangle, or storm shells that soak the
+    ground and arc to the next enemy. Near no banner, plain shells. Super
+    unit: the **Storm Walker**, a tall walker in a slow ring of cloud with
+    all four banners on its back (it rallies every element round it), and
+    a lightning cannon whose bolt jumps from enemy to enemy.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:

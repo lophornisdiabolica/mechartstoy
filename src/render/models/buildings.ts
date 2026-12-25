@@ -1220,6 +1220,46 @@ registerModel('bld:echoHall', (faction) => {
   return g;
 });
 
+// Maelstrom: the weather mast, a tall four-legged lattice mast over a low instrument house, a weathervane and
+// wind cups at the top, and four small element pennants on its crosstree (fire, frost, vine, storm).
+registerModel('bld:weatherMast', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(4.8, 0.25, 4.8, CONCRETE, 0, 0.12, 0));
+  g.add(box(2.4, 1.2, 1.6, WALLS[1], -0.9, 0.85, 1.2)); // the instrument house
+  g.add(box(2.6, 0.14, 1.8, primary, -0.9, 1.52, 1.2));
+  g.add(box(0.5, 0.7, 0.06, DARK, -0.4, 0.6, 0.38)); // its door
+  // The mast: four legs leaning in, braced every so often.
+  const H = 6.2;
+  for (const [x, z] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+    const leg = box(0.14, H, 0.14, METAL, x * 0.5 + 0.8, 0.25 + H / 2, z * 0.5 - 0.8);
+    leg.rotation.set(-z * 0.06, 0, x * 0.06);
+    g.add(leg);
+  }
+  for (const y of [1.6, 3.2, 4.6]) {
+    const w = 1.2 - (y / H) * 0.65;
+    g.add(box(w, 0.08, 0.08, METAL, 0.8, y, -0.8 - w / 2));
+    g.add(box(w, 0.08, 0.08, METAL, 0.8, y, -0.8 + w / 2));
+    g.add(box(0.08, 0.08, w, METAL, 0.8 - w / 2, y + 0.09, -0.8));
+    g.add(box(0.08, 0.08, w, METAL, 0.8 + w / 2, y + 0.09, -0.8));
+  }
+  g.add(box(0.1, H, 0.1, DARK, 0.8, 0.25 + H / 2, -0.8)); // the mast's core
+  g.add(box(0.6, 0.12, 0.6, secondary, 0.8, H + 0.2, -0.8)); // the top platform
+  g.add(box(0.08, 1.0, 0.08, DARK, 0.8, H + 0.75, -0.8)); // the vane's spindle
+  g.add(box(1.0, 0.05, 0.05, DARK, 0.8, H + 1.0, -0.8)); // the quarters
+  g.add(box(0.05, 0.05, 1.0, DARK, 0.8, H + 1.04, -0.8));
+  g.add(box(1.1, 0.06, 0.06, DARK, 0.8, H + 1.3, -0.8)); // the arrow
+  g.add(box(0.2, 0.14, 0.08, 0xc08a3a, 1.35, H + 1.3, -0.8));
+  g.add(box(0.06, 0.3, 0.36, 0xc08a3a, 0.25, H + 1.34, -0.8));
+  // The crosstree, an element pennant hanging off each end.
+  g.add(box(2.0, 0.08, 0.08, DARK, 0.8, 4.0, -0.8));
+  g.add(box(0.08, 0.08, 2.0, DARK, 0.8, 4.07, -0.8));
+  for (const [dx, dz, c] of [[1, 0, 0xd8462a], [-1, 0, 0xdcefff], [0, 1, 0x4f8a34], [0, -1, 0x3f7fd8]] as const) {
+    g.add(box(dx ? 0.04 : 0.4, 0.5, dz ? 0.04 : 0.4, c, 0.8 + dx * 0.95, dz ? 3.8 : 3.73, -0.8 + dz * 0.95));
+  }
+  return g;
+});
+
 // Serum: kennels, a long low shed with a fenced run in front, where its wolf packs come from.
 registerModel('bld:kennels', (faction) => {
   const { primary, secondary } = factionColors(faction);

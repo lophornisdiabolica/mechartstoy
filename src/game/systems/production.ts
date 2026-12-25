@@ -11,6 +11,7 @@ import { MoveClass } from '../../world/moveClasses';
 import { adviceFactor, STYLES } from '../commander/advice';
 import * as D from '../../core/dmath';
 import { doctrineOf } from '../doctrines';
+import { bannerFor } from '../maelstrom';
 import { dropSite, launchPod } from '../zenith';
 
 /**
@@ -35,10 +36,15 @@ export function spawnSpot(ctx: SimContext, x: number, z: number, radius: number,
   return !naval && !ctx.field.isWater(x, z) && ctx.field.contains(x, z, 1) ? { x, z } : null;
 }
 
-/** Every unit in a production or wave entry's squad, in order: its main unit, then any it comes `with`. */
-export function squadLineUp(entry: { unit: UnitId; count: number; with?: { unit: UnitId; count: number } }): UnitId[] {
+/**
+ * Every unit in a production or wave entry's squad, in order: its main unit, then any it comes `with`, then,
+ * with `banners` (a Maelstrom side; see maelstrom.ts), the banner bearer of the main unit's element, if it has one.
+ */
+export function squadLineUp(entry: { unit: UnitId; count: number; with?: { unit: UnitId; count: number } }, banners = false): UnitId[] {
   const out: UnitId[] = new Array(entry.count).fill(entry.unit);
   if (entry.with) for (let i = 0; i < entry.with.count; i++) out.push(entry.with.unit);
+  const bearer = banners ? bannerFor(entry.unit) : null;
+  if (bearer) out.push(bearer);
   return out;
 }
 
@@ -217,7 +223,7 @@ export function productionSystem(ctx: SimContext): System {
         const doorZ = t.z - D.sin(t.heading) * r;
         // A batch is a squad: it takes the same lane.
         const squad = newSquad(ctx);
-        const lineUp = squadLineUp(entry);
+        const lineUp = squadLineUp(entry, faction >= 0 && doctrineOf(ctx, faction).banners === true);
         recordSquad(ctx, squad, faction, lineUp);
         for (const id of lineUp) {
           let def = ctx.units[id];

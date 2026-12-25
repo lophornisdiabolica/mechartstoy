@@ -442,7 +442,7 @@ export function aiSystem(ctx: SimContext): System {
         if (role === 'support' && !post) {
           const escorts = def?.escorts;
           // A supply truck goes where the guns need it most, whichever lane they're on (see neediestGun).
-          if (lookAround) ai.escort = (def?.resupplies && world.has(e, Cargo) ? neediestGun(world, e, faction) : null) ?? nearestFrontline(world, ctx, e, faction, escorts?.alone ?? false, escorts?.follows);
+          if (lookAround) ai.escort = (def?.resupplies && world.has(e, Cargo) ? neediestGun(world, e, faction) : null) ?? (escorts?.squad ? squadLead(world, ctx, e, ai.squad) : null) ?? nearestFrontline(world, ctx, e, faction, escorts?.alone ?? false, escorts?.follows);
           const lead = ai.escort !== null && world.isAlive(ai.escort) ? ai.escort : null;
           if (lead !== null) {
             const lt = world.req(lead, Transform);
@@ -882,6 +882,19 @@ function neediestGun(world: World, e: Entity, faction: number): Entity | null {
       bestScore = score;
     }
   }
+  return best;
+}
+
+/** The closest living frontline unit of `e`'s own squad within ESCORT_RANGE (a banner bearer's squad; see UnitDef.escorts). */
+function squadLead(world: World, ctx: SimContext, e: Entity, squad: number): Entity | null {
+  const t = world.req(e, Transform);
+  let best: Entity | null = null;
+  let bestD2 = ESCORT_RANGE * ESCORT_RANGE;
+  ctx.grid.forEachNear(t.x, t.z, ESCORT_RANGE, (other, d2) => {
+    if (other === e || d2 >= bestD2 || world.get(other, Ai)?.squad !== squad || !isFrontline(world, other)) return;
+    best = other;
+    bestD2 = d2;
+  });
   return best;
 }
 

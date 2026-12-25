@@ -16,6 +16,10 @@ history, not a baseline.
 
 ---
 
+### 2026-12-25 · Maelstrom first draft, cloud probes (branch `claude/project-thread-ymicb2`) · cloud · 72 battles
+
+`npm run sims -- --only 1v1 --latin --involving maelstrom --workers 4` (medium maps only), 36 battles each. Probe 1: **83% ±13** with two-vehicle factory squads (shard tank + freezer truck, arc tank + hose truck, 2 stranglers), vehicle cap 1.1 and banners at 1.25x reload. Probe 2, one unit per factory slot, vehicle cap 0.9, banners 1.2x: **61% ±16**, strength 1.18x. Storm Walker does about a quarter of the super's usual share; arc troopers do the most damage (7,659 built over 36 battles), and storm bearers are built very often (2,620), since every arc squad brings one. A draft only: the five-ground PC pass is owed when the doctrine is worked on.
+
 ### 2026-12-22 · Howl and Serum final PC passes, then a Serum trim and fresh-seed checks (branches `-4nmxd2-howl`, `-4nmxd2-serum`) · PC + cloud · 875 + 70 battles
 
 PC, at serum `9404acf` (main and the melee squaring fix in), `--latin --involving <doctrine> --only 1v1 --maps medium,wet,dry,hilly,rugged --niche`, 175 battles each:

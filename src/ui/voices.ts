@@ -267,6 +267,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Set the pack on that {unit}.', 'Dose them and send them at the {unit}.'],
     lost: ['We lost the {unit}.', 'The {unit} is down. Breed another.'],
   },
+  maelstrom: {
+    attack: ['Raise the banners. March on {enemy}.', 'Let the storm break over {enemy}.'],
+    regroup: ['Banners back. Gather in the eye.', 'Fall back under the banners.'],
+    defend: ['They are at the mast! Every banner home!', 'Hold the eye. Let them come.'],
+    took: ['{where} is ours.', 'The storm holds {where}.'],
+    hunt: ['Every element on that {unit}.', 'Bring the weather down on the {unit}.'],
+    lost: ['The {unit} is down.', 'Lost the {unit}. The storm goes on.'],
+  },
   howl: {
     attack: ['Turn it up. Advance on {enemy}.', 'All horns forward. Drown out {enemy}.'],
     regroup: ['Quiet down and fall back.', 'Pull the horns back to the line.'],

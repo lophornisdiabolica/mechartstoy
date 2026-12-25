@@ -38,7 +38,9 @@ reads the battle, so its decisions take effect next tick.
   `UnitDef.escorts.follows`, and nobody shoots a vehicle their own side's
   boarders are fighting aboard, `targeting.ts`), and a salvage truck with
   a hulk picked out drives to it, then tows it to its junkyard
-  (`salvage.ts`).
+  (`salvage.ts`). A Maelstrom banner bearer is support that keeps with a
+  frontline unit of its own squad (`UnitDef.escorts.squad`), and any
+  frontline ally once its squad is gone.
   A flier that keeps with its army (`UnitDef.keepsUp`, Tempest's
   Thunderhead) goes after a target only while some of its team's ground
   frontline is that near it; otherwise it flies over the nearest of them,
