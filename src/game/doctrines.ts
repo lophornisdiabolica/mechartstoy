@@ -943,7 +943,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
           { unit: 'scout', weight: 0.6, count: 1 },
         ],
       },
-      mineWorks: { table: [{ unit: 'mineLayer', weight: 1, count: 1 }, { unit: 'flailTank', weight: 0.5, count: 1 }], interval: 40 },
+      mineWorks: { table: [{ unit: 'mineLayer', weight: 1, count: 1 }, { unit: 'flailTank', weight: 0.5, count: 1 }], interval: 32 },
       mechbay: { table: [{ unit: 'sower', weight: 1, count: 1 }] },
     },
     signature: 'mineWorks',

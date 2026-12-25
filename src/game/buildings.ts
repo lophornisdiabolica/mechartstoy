@@ -499,7 +499,7 @@ export const BUILDING_DEFS = {
     armor: 8,
     radius: 2.6,
     height: 2.4,
-    production: { table: [{ unit: 'mineLayer', weight: 1, count: 1 }, { unit: 'flailTank', weight: 0.5, count: 1 }], interval: 40 },
+    production: { table: [{ unit: 'mineLayer', weight: 1, count: 1 }, { unit: 'flailTank', weight: 0.5, count: 1 }], interval: 32 },
     rebuildDelay: 40,
     buildTime: 10,
   },
