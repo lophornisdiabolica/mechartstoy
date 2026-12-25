@@ -25,6 +25,22 @@ Medium 1v1 latin, `--niche`, same seeds as the probes before:
 - Then fields broken up smaller (`FIELD_GAP` 3.5), cap area/140, mines 200, flail weight 2.2 (`52067d1`): **41% ±16**, 0 undecided. Per battle 142 laid, 64 set off, 8,300 damage, 31 kills: **11% of its damage, 22% of its damage to vehicles and supers**. Enemy routes knowing of a field went round it 12% of the time, 10 m longer each. Damage from: flail tanks 30%, Sower 29%, mines 11%, AT troopers 10%.
 - A PC five-ground pass is owed for both.
 
+### 2026-12-25 · Lighter flail tank, Horologe re-check, Minefield stalls (branches `-bcaoj4-horologe`, `-bcaoj4-minefield`) · PC + cloud · 1,290 + 12 battles
+
+PC, `--latin --involving <doctrine> --only 1v1 --maps medium,wet,dry,hilly,rugged --niche`, same seeds as the first passes (180 Horologe, 185 Minefield each):
+
+- Horologe `53f809f` (every gun, melee blow and launch on the beat): **47% ±8** (medium 39, wet 48, dry 49, hilly 67, rugged 30), 8% undecided, median 18.5 min. In band.
+- Minefield, after Jbt asked for a less beefy flail tank and no more mine damage:
+  - pc4 `a30d730` flail 380 hp, armour 8: **19% ±6**, 19% undecided, median 27 min. Damage: Sower 36%, flail 23%, mines 11%.
+  - pc5 `7ee9fdd` same, flail speed 3.2: **16% ±6**. Speed doesn't help.
+  - pc6 `1081c68` flail 440 hp, armour 9: **32% ±7**. Win rate follows flail health almost linearly.
+  - pc7 `c922e23` pc6 plus AT guns 110 hp, 52 damage, in pairs from the barracks: **48% ±8** (56, wet 16, 50, 62, 40), 23% undecided, median 29 min.
+  - pc8 pc7 plus Mine Works every 32 s: **56% ±8** (60, 29, 69, 61, 45), 19% undecided.
+  - pc9 `050e814` pc7 plus mines kept 5 m from water, cliffs and bridge ends: **48% ±8** (53, wet 32, 58, 53, rugged 24), 23% undecided (wet 15, rugged 20 of 37 each), median 26 min. Mines 8% of damage, 31 kills a battle.
+  - pc10 pc9 plus Mine Works every 32 s: **58% ±8** (58, 33, 77, 64, 35), 23% undecided.
+- Stalls: nearly all undecided battles are on wet and rugged maps (Horologe 5 and 9 of its 15 there too), against many opponents. Traced, they are even attrition at a choke (two bridges, shielded base), both armies at home and attacks bouncing. Four stalled wet battles with mines switched off (cloud) all finished, but Minefield lost three of them quickly, so that test showed mines hold the front, not that they jam it: the clear lanes (pc9) lifted wet from 16% to 32% but left the stall rate where it was.
+- Open: rugged 24% is under the 30% floor; a quarter of battles hit the hour. Fresh seeds still owed.
+
 ### 2026-12-24 · What Minefield's mines do (branch `-bcaoj4-minefield`) · cloud · 37 battles
 
 At `b5228a4` plus the new mine report, `--latin --involving minefield --only 1v1 --maps medium --niche --name c4-mines-try`, 37 battles: Minefield 47% ±16. Per battle it laid 66 mines and 28 went off, doing 2,040 damage and 7 kills: **3% of its damage to enemy units, 7% of its damage to vehicles and supers**. Only 9% of the enemy's vehicle routes planned knowing of a field went round it, 8 m longer each. Where its damage came from: flail tanks 39%, the Sower 29%, AT troopers 10%, troopers 6%, AT guns 4%, flak 4%, **mines 4%**, mine-laying tracks 3%. Jbt's read from playtesting (mines don't do much; the flail tank carries it) holds.
