@@ -640,6 +640,30 @@ A map style re-roll gives most maps a trait or two (the link key is
     troopers come from the barracks (with scout copters, its only
     anti-air); no tanks. Super unit: the giant gorilla, a melee brute in a
     harness that wades in and smashes everything round it with its fists.
+  - *The Halo:* a sky fortress on cables (`game/halo.ts`), in the
+    colours of the Dawn Firmament (dusky rose with cloud white). A boss
+    doctrine in the campaign; in a skirmish it is an ordinary doctrine.
+    Its rifle squads come down by drop pod at its **beacon runners**, as
+    Zenith's do. Its **anchor fort** holds the ring's first cable and
+    turns out **glider troopers**, riflemen with wing packs who launch
+    from the top of its mast (7 up) and glide out over the field, sinking
+    1.3 a second and covering ground 2.4 times as fast as they walk, and
+    now and then a pair of **interceptor drones**, fast little drones
+    that shoot only at aircraft. The factory makes battle tanks and
+    **rotor walkers**, light three-legged walkers that hop up cliffs and
+    across rivers and lakes on their rotors. Its engineers are **anchor
+    crews**, who stake up to three **sky anchors** out toward the front.
+    Super unit: **the Halo**, a great ring that turns slowly round its
+    hub, held by cables (drawn as dark dotted lines) to every anchor of
+    its side within 46, the nearest four. It can only go where an anchor
+    holds it. On two cables or more it rides high (14 up), where only
+    anti-air reaches it; on fewer it sags low (5 up) and leans, the side
+    without cables lowest, and anything can shoot it. With no anchor left
+    anywhere it drifts off the battle after 25 seconds. It fires beams
+    from under the hub (range 20), and while it fights it drops a squad of
+    four glider troopers every 30 seconds, lowers a battle tank on a cable
+    every 48 seconds and sends up interceptor drones. So break its anchors
+    to bring it down.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:

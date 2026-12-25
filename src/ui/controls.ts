@@ -65,6 +65,7 @@ const MOVE_LABELS: Record<MoveClass, string> = {
   amphibious: 'Amphibious',
   naval: 'Naval',
   climber: 'Climber (takes any slope)',
+  rotor: 'Rotor walker (hops cliffs and rivers)',
   air: 'Aircraft',
 };
 /** A side's goals in words, e.g. "Massing at its rally point, 40% ready to push Blue". */

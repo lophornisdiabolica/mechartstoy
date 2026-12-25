@@ -398,7 +398,7 @@ export class EntityView {
       }
       if (rig?.animate) {
         const moved = Math.hypot(x - entry.lastX, z - entry.lastZ);
-        rig.animate({ dt, speed: dt > 0 ? moved / dt : 0 });
+        rig.animate({ dt, speed: dt > 0 ? moved / dt : 0, above: this.surface ? y - this.surface(x, z) : 0 });
       }
       entry.lastX = x;
       entry.lastZ = z;

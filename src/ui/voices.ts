@@ -259,6 +259,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Mark that {unit}.', 'Spotters on the {unit}. Drones, take it.'],
     lost: ['The {unit} is down.', 'Lost the {unit}. Find another angle.'],
   },
+  halo: {
+    attack: ['Pay out the cables. Over {enemy}.', 'Gliders ready. Bring the ring over {enemy}.'],
+    regroup: ['Reel in. Back over the anchors.', 'Draw the ring home.'],
+    defend: ['They are at the anchors! Hold the cables!', 'Guard the fort. Keep the ring tied down.'],
+    took: ['{where} is under the ring.', 'Took {where}. Stake an anchor there.'],
+    hunt: ['Drop on that {unit}.', 'Gliders, on the {unit}.'],
+    lost: ['The {unit} is down.', 'Lost the {unit}. Send down another.'],
+  },
   serum: {
     attack: ['Open the pens. Loose them on {enemy}.', 'Let the pack run. Take {enemy}.'],
     regroup: ['Call them back. Back to the trucks.', 'Whistle them in. Regroup.'],

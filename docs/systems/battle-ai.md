@@ -166,7 +166,11 @@ reads the battle, so its decisions take effect next tick.
   where its aircraft rearm. Quartermaster puts up forward dumps in the
   same way (two at most, sharing the count): the first a third of the way
   toward the nearest enemy, then behind outposts it holds, where its supply
-  trucks load up and its units resupply. Everyone else throws timber bridges across an
+  trucks load up and its units resupply. The Halo's anchor crews (its
+  own engineers, `DoctrineDef.engineer`) stake sky anchors the same way,
+  three at most: the first a little over a quarter of the way toward the
+  nearest enemy, then behind outposts it holds, each one another cable for
+  its ring (see `game/halo.ts`). Everyone else throws timber bridges across an
   enemy Tidewater's canals where one cuts the land way to the enemy to
   80% or less (two at most per side): a bridge comes down after ten
   minutes, or when enemy shells landing on it have done 600 damage, and

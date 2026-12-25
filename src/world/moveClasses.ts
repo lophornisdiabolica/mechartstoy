@@ -3,7 +3,7 @@
  * nav grid for a class (see NavGrid) and the movement system read these
  * rules, so a new kind of mover is a new entry here.
  */
-export type MoveClass = 'foot' | 'tracked' | 'wheeled' | 'walker' | 'climber' | 'hover' | 'amphibious' | 'naval' | 'air';
+export type MoveClass = 'foot' | 'tracked' | 'wheeled' | 'walker' | 'climber' | 'rotor' | 'hover' | 'amphibious' | 'naval' | 'air';
 
 export interface MoveRules {
   /** Deepest water (below sea level) it can enter: 0 keeps it on dry land, Infinity lets it go anywhere wet. */
@@ -122,6 +122,13 @@ export const MOVE_RULES: Record<MoveClass, MoveRules> = {
    * and up sheer cliffs.
    */
   climber: { ...land, maxDepth: 0.6, steep: 1, town: 1, rail: 3, queues: false, waterCost: 2, waterSpeed: 0.6, over: 'all', scales: true, climb: Infinity, climbHeight: Infinity },
+  /**
+   * Rotor walkers (the Halo): light three-legged walkers that spin up a
+   * rotor and hop over what stops other walkers: up and down cliffs, and
+   * across rivers and lakes, a little slower than on land. Routes go
+   * straight over both, so they turn up where nothing else can follow.
+   */
+  rotor: { ...land, maxDepth: Infinity, steep: 1, town: 1.5, rail: 3, queues: false, waterCost: 1.3, waterSpeed: 0.85, over: 'low', scales: true, climb: Infinity, climbHeight: Infinity },
   /**
    * Hovercraft: skim water as easily as land, but steep ground is the worst
    * going of any class. Running down a river they hop a bridge's deck rather

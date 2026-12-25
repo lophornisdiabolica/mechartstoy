@@ -78,6 +78,8 @@ export interface GroundFollow {
   lift?: number;
   /** An aircraft setting down on its airpad to rearm (see Ammo): it sinks to just above the ground. */
   landing?: boolean;
+  /** An aircraft's flying height for now, instead of its unit's or class's (the Halo rises and sags on its cables; see halo.ts). */
+  want?: number;
 }
 export const GroundFollow = defineComponent<GroundFollow>('GroundFollow');
 
@@ -445,6 +447,34 @@ export interface Morph {
   replantAt?: number;
 }
 export const Morph = defineComponent<Morph>('Morph');
+
+/**
+ * The Halo held on its cables (see halo.ts): the anchors it's tied to now
+ * (nearest first, at most four), whether it hangs low enough for ground
+ * guns to reach, and since when it has had no anchor at all within reach
+ * (NaN while it has one). Drop and lowering clocks are world times.
+ */
+export interface Tether {
+  anchors: Entity[];
+  low: boolean;
+  adrift: number;
+  nextGliders: number;
+  nextTank: number;
+  cableAt: number;
+}
+export const Tether = defineComponent<Tether>('Tether');
+
+/**
+ * A soldier gliding down on a wing pack, or a tank being lowered on a cable
+ * (see halo.ts): it sinks `sink` metres a second until it's on the ground.
+ * A glider covers ground faster as it goes; a tank on a cable hangs where
+ * it is, under `from` (the Halo), until it touches down.
+ */
+export interface Glider {
+  sink: number;
+  from: Entity | null;
+}
+export const Glider = defineComponent<Glider>('Glider');
 
 /**
  * Timed states on a unit (see moods.ts), as world times; 0 for never.

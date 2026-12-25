@@ -71,6 +71,22 @@ replays, the page's view of the worker's battle, and who fights whom.
   Railhead's track lengths are plain entities (a Transform, a model and a
   faction, no Building or Health), so nothing targets or routes round them;
   their wear lives in `ctx.tracks` and only blasts reach it.
+- **Cables and gliders** (the Halo; `game/halo.ts`): a unit with
+  `UnitDef.tether` hangs on cables to its side's buildings with
+  `BuildingDef.anchor` within `CABLE_REACH`; `haloSystem` (between the
+  AI and movement) pulls its goal in to an anchor's reach, sets its
+  flying height through `GroundFollow.want` (which `groundFollowSystem`
+  eases to, instead of the class's altitude), leans it with its own
+  `Tilt` (`tiltSystem` leaves it alone) and marks it `Tether.low` when it
+  sags, which `canHit` reads so ground guns can shoot it. Cables are drawn
+  with the harpoon's `cable` event. Anything that should come down out
+  of the sky gets `launchGlider` (a `Glider` that sinks its
+  `GroundFollow.offset` to the ground, with a faster `Mover.pace` for
+  soldiers, or none for a tank on a cable): units from a building with
+  `glideFrom` do (`systems/production.ts`), on any doctrine. A doctrine
+  with its own engineers names them in `DoctrineDef.engineer`.
+  The `rotor` move class (rotor walkers) plans across water and up
+  cliffs like a spider, and the same system lifts it on its rotor there.
 - **Dropships** (`UnitDef.carries.home`, `systems/carriers.ts`): an
   aircraft carrier with `home` drops its squad, then goes home to rearm
   like any aircraft out of ammunition (it needs `UnitDef.ammo`), and is

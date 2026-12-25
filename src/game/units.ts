@@ -408,6 +408,12 @@ export interface UnitDef {
    * shooting at, instead of DROP_RANGE (Breacher's van drives right in).
    */
   carries?: { squad: { unit: string; count: number }[]; every: number; boarding?: boolean; home?: boolean; dropRange?: number };
+  /**
+   * Hangs on cables to its side's anchors (the Halo; see halo.ts): rides
+   * high on two or more, sags within reach of ground guns on fewer, and
+   * drops glider troops and lowers tanks while it fights.
+   */
+  tether?: boolean;
   /** Spots for allies' long-range weapons, like a sensor mast (see BuildingDef.spots). */
   spots?: number;
   /** A builder (see commander/engineers.ts): it isn't part of the army, takes no cap and never joins an attack. */
@@ -5039,6 +5045,118 @@ export const UNIT_DEFS = {
     turretTurnRate: 1.4,
     weapon: weapon({ name: 'Fists', range: 1.4, damage: 68, cooldown: 2.2, projectile: 'shell', speed: 1, muzzleHeight: 2.5, pierce: 0.35, melee: { style: 'stomp', lunge: 2, knock: 1.8, sweep: 1.4, sweepMost: 4, charge: 1.5 } }),
     wreckTime: 35,
+    siege: false,
+  },
+  // The Halo: a sky fortress on cables to its anchors, and what comes down from it (see halo.ts).
+  // Interceptor drone: small, fast and anti-air only; it chases aircraft, so a side short of flak can still fight in the air.
+  interceptor: {
+    id: 'interceptor',
+    name: 'Interceptor Drone',
+    class: 'aircraft',
+    category: 'air',
+    move: 'air',
+    role: 'frontline',
+    model: 'interceptor',
+    hp: 55,
+    armor: 1,
+    speed: 7.5,
+    turnRate: 3.6,
+    radius: 0.5,
+    sight: 20,
+    turret: true,
+    turretTurnRate: 6,
+    weapon: weapon({ name: 'Interceptor cannon', range: 10, damage: 7, cooldown: 1.1, burst: 3, burstGap: 0.08, projectile: 'bullet', speed: 70, spread: 0.05, muzzleHeight: 0.2, targets: 'air' }),
+    capCost: 0.5,
+    wreckTime: 10,
+    siege: false,
+  },
+  // Glider trooper: a rifleman with a wing pack, who comes down from the Halo or the anchor fort's mast and glides in.
+  gliderTrooper: {
+    id: 'gliderTrooper',
+    name: 'Glider Trooper',
+    class: 'infantry',
+    category: 'infantry',
+    move: 'foot',
+    role: 'frontline',
+    model: 'gliderTrooper',
+    hp: 22,
+    armor: 0,
+    speed: 1.7,
+    turnRate: 6,
+    radius: 0.3,
+    sight: 14,
+    turret: false,
+    turretTurnRate: 6,
+    weapon: { ...rifle, name: 'Carbine' },
+    wreckTime: 0,
+    siege: false,
+  },
+  // Anchor crew: the Halo's engineers, who stake sky anchors out toward the front and mend them.
+  anchorCrew: {
+    id: 'anchorCrew',
+    name: 'Anchor Crew',
+    class: 'infantry',
+    category: 'infantry',
+    move: 'foot',
+    role: 'support',
+    model: 'anchorCrew',
+    hp: 30,
+    armor: 0,
+    speed: 1.7,
+    turnRate: 6,
+    radius: 0.3,
+    sight: 12,
+    turret: false,
+    turretTurnRate: 6,
+    weapon: { ...rifle, name: 'Sidearm', damage: 2, range: 8 },
+    wreckTime: 0,
+    siege: false,
+    builds: true,
+  },
+  // Rotor walker: a light three-legged walker with a rotor on its back, which it spins up to hop over cliffs and rivers.
+  rotorWalker: {
+    id: 'rotorWalker',
+    name: 'Rotor Walker',
+    class: 'mech',
+    category: 'vehicle',
+    move: 'rotor',
+    role: 'frontline',
+    model: 'rotorWalker',
+    hp: 150,
+    armor: 4,
+    speed: 3,
+    turnRate: 2.8,
+    radius: 0.9,
+    sight: 17,
+    turret: true,
+    turretTurnRate: 3.5,
+    weapon: weapon({ name: 'Autocannon', range: 12, damage: 12, cooldown: 1.3, burst: 3, burstGap: 0.12, projectile: 'bullet', speed: 60, splash: 0.4, spread: 0.06, muzzleHeight: 1.3 }),
+    wreckTime: 18,
+    siege: false,
+  },
+  // The Halo's super unit: the ring itself, high on its cables, with beam emitters under its rim.
+  halo: {
+    id: 'halo',
+    name: 'The Halo',
+    class: 'aircraft',
+    category: 'super',
+    move: 'air',
+    role: 'frontline',
+    model: 'halo',
+    hp: 1300,
+    armor: 12,
+    speed: 1.4,
+    turnRate: 0.5,
+    radius: 3.4,
+    sight: 26,
+    turret: true,
+    turretTurnRate: 1.4,
+    weapon: weapon({ name: 'Ring beams', range: 20, damage: 21, cooldown: 2.6, burst: 3, burstGap: 0.25, projectile: 'ray', speed: 140, splash: 0.8, spread: 0.05, muzzleHeight: -0.4 }),
+    hangs: true,
+    tether: true,
+    // And a rack of interceptor drones, sent up when it meets the enemy.
+    carries: { squad: [{ unit: 'interceptor', count: 2 }], every: 60 },
+    wreckTime: 30,
     siege: false,
   },
 } satisfies Record<string, UnitDef>;

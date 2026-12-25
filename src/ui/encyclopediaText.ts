@@ -80,6 +80,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'Units that change shape. Siege tanks plant to outrange everything around them and walker-jets fly over the fight to land where they\'re needed, but every switch leaves a unit standing still and holding fire for a moment. Catch them mid-switch, or get in close to a planted gun before it folds up.',
   howl:
     'Sound that moves armies. Its sonic cannons throw vehicles back off their line, off bridges and into rivers, and its subwoofer trucks rattle whole formations so their shots go wide, soldiers worst of all. Its guns are short, so it has to get close: spread out, keep away from water and kill the trucks behind the line.',
+  halo:
+    'A sky fortress on cables. The Halo, a great turning ring, hangs high over the field on cables to its anchors, out of reach of anything but anti-air, and drops glider troops and lowers tanks on cables while it fights. Glider squads come down off its anchor fort too, and rotor walkers hop the cliffs and rivers others go round. Break its anchors: on one cable it sags low and leans, and every gun can reach it.',
   serum:
     'Beasts, and the trucks that dose them. Wolves and tigers rush in to fight in melee while dart trucks behind them mend the worst hurt and send them into a rage. Hold the beasts off with massed guns, or hunt down the dart trucks, and the pack burns out.',
   overwatch:
@@ -268,6 +270,11 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   tiger: 'A mutant tiger, let out of a pen truck one at a time. Tough for a beast, it leaps in and claws vehicles and soldiers alike.',
   penTruck: 'A truck with a cage on the back. It drives up to the fight and lets a tiger out, then grows another.',
   dartTruck: 'A truck that fires stimulant darts into its own side\'s worst hurt beasts and soldiers (never machines): the dart mends them and sends them into a rage. A long cannon for the enemy. It hangs back, and is the thing to hunt.',
+  interceptor: 'A small fast drone with a cannon that only shoots at aircraft. It chases enemy aircraft down, so the Halo can fight in the air without flak.',
+  gliderTrooper: 'A rifleman with a wing pack. Glider squads launch from the top of the anchor fort\'s mast, or drop from the Halo, and glide on down over the field before they land and fight.',
+  anchorCrew: 'The Halo\'s engineers. They stake sky anchors out toward the front, each one another cable for the Halo, and mend them when they\'re hit.',
+  rotorWalker: 'A light three-legged walker with a rotor on its back. It spins the rotor up to hop up cliffs and across rivers and lakes, so it turns up where nothing else can follow.',
+  halo: 'The Halo\'s super unit: a great ring of armoured sections, slowly turning, held down by cables to its side\'s anchors. On two cables or more it rides high, where only anti-air reaches it; on fewer it sags low and leans, and anything can shoot it. It fires beams from under its rim, drops glider troops, lowers battle tanks on cables and sends up interceptor drones. With no anchors left it drifts away.',
   gorilla: 'Serum\'s super unit: a giant mutant gorilla in a harness, which wades in and smashes everything round it with its fists.',
   janus: 'Pivot\'s super unit: a great walker with twin cannons, and flak pods held up on an arm at its shoulder. It stands like this while aircraft or infantry are the nearest threat.',
   janusTank: 'The Janus folded down onto the tracks on its feet, the flak arm swung down against its side: no anti-air, but its cannons, steadied on the hull, fire armour-piercing rounds. It takes this shape when enemy vehicles or super units are nearest.',

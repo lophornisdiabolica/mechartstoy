@@ -13,7 +13,7 @@ import type { BuildingDef } from './buildings';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'halo';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -61,6 +61,8 @@ export interface DoctrineDef {
    * between the trunks instead of hitting them (see woodland()).
    */
   woodland?: boolean;
+  /** Its engineers, instead of the plain one (the Halo's anchor crews; see commander/engineers.ts). */
+  engineer?: UnitId;
 }
 
 const rifleSquad = (riflemen: number, weight = 1, at = 1): ProductionEntry => ({ unit: 'trooper', weight, count: riflemen, with: { unit: 'atTrooper', count: at } });
@@ -898,6 +900,28 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     signature: 'kennels',
     waves: [{ unit: 'wolf', weight: 3, count: 4 }, rifleSquad(4, 2), { unit: 'penTruck', weight: 1.5, count: 1 }, { unit: 'dartTruck', weight: 1, count: 1 }],
   },
+  halo: {
+    id: 'halo',
+    name: 'The Halo',
+    blurb: 'A sky fortress on cables, and an army that comes down out of the sky. Its rifle squads come down by drop pod at its beacon runners, as Zenith\'s do, and glider troops launch from the top of its anchor fort\'s mast and glide out over the field. Rotor walkers, light three-legged walkers, spin up their rotors to hop over cliffs and rivers; interceptor drones chase aircraft; battle tanks hold the line. Its anchor crews stake sky anchors out toward the front. Super unit: the Halo itself, a great turning ring held down by cables to every anchor in reach. On two cables or more it rides high, where only anti-air reaches it; on fewer it sags low and leans, and anything can shoot it. While it fights it drops glider squads, lowers battle tanks on cables and sends up interceptors. Cut its anchors to bring it down.',
+    caps: { infantry: 0.9, vehicle: 0.9, air: 1.4 },
+    production: {
+      barracks: { table: [rifleSquad(4, 3)], interval: 20 },
+      factory: {
+        table: [
+          { unit: 'tank', weight: 2.2, count: 1 },
+          { unit: 'rotorWalker', weight: 2.4, count: 1 },
+          { unit: 'beaconRunner', weight: 0.8, count: 1 },
+          { unit: 'scout', weight: 0.6, count: 1 },
+        ],
+      },
+      mechbay: { table: [{ unit: 'halo', weight: 1, count: 1 }] },
+    },
+    signature: 'anchorFort',
+    drops: ['barracks'],
+    engineer: 'anchorCrew',
+    waves: [rifleSquad(4, 3), { unit: 'gliderTrooper', weight: 2, count: 4 }, { unit: 'rotorWalker', weight: 2, count: 1 }, { unit: 'tank', weight: 1.5, count: 1 }, { unit: 'beaconRunner', weight: 0.6, count: 1 }],
+  },
 
 };
 
@@ -916,7 +940,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'halo'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

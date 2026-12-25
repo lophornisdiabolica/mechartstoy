@@ -7,11 +7,12 @@ import { tide } from '../tide';
 import { berthFree, canBuild, countBoats, countByCategory, countFlagships, flagshipFree, isBoat, isFlagship, capCost } from '../caps';
 import { recordSquad } from '../territory';
 import { UnitDef, UnitId } from '../units';
-import { MoveClass } from '../../world/moveClasses';
+import { MoveClass, MOVE_RULES } from '../../world/moveClasses';
 import { adviceFactor, STYLES } from '../commander/advice';
 import * as D from '../../core/dmath';
 import { doctrineOf } from '../doctrines';
 import { dropSite, launchPod } from '../zenith';
+import { launchGlider } from '../halo';
 
 /**
  * The nearest spot to (x, z) with room for a unit of this radius and
@@ -231,7 +232,9 @@ export function productionSystem(ctx: SimContext): System {
             spot = spawnSpot(ctx, x, z, def.radius, def.move);
           }
           if (spot) {
-            spawnUnit(world, ctx, def, faction, spot.x, spot.z, squad);
+            const unit = spawnUnit(world, ctx, def, faction, spot.x, spot.z, squad);
+            // The Halo's soldiers launch from the top of the anchor fort's mast and glide out (see halo.ts).
+            if (building.glideFrom && !MOVE_RULES[def.move].flies) launchGlider(world, unit, building.glideFrom);
             alive[faction]++;
             if (isBoat(def)) boats[faction]++;
             else counts[faction][def.category] += capCost(def);
