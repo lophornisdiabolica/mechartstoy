@@ -1,0 +1,391 @@
+import { assemble, HULLS, HullId, Kit, kitKey, kitMount, parseKitKey, SYSTEMS, SystemId } from './kits';
+import { Mount, mountOf, registerMountFamily, V3 } from './mounts';
+import { unitCost } from './pools';
+import { UNIT_DEFS, UnitDef, UnitId, WeaponDef } from './units';
+import { weaponDps } from './offensive';
+import { BUILDING_DEFS, ProductionEntry } from './buildings';
+import { DOCTRINES, DoctrineId } from './doctrines';
+import type { SideOverrides } from './overrides';
+import { PART_SHAPES } from './partShapes';
+import { fits, GARAGE_TURRETS, HARDPOINTS, partSlot, weaponPart, WeaponPart } from './parts';
+
+/*
+ * The garage (campaign-tech-tree.md, "The garage"; the "Full garage plan"
+ * doc): custom units a player designs from parts. A design is a hull, a
+ * weapon part (parts.ts: any gun in the game, by mount class) on each of
+ * the hull's hardpoints, its systems, and a name. `designUnit` turns it
+ * into a UnitDef with the same `assemble` that welds Patchwork's scrap
+ * units: the kit (kits.ts) gives the hull, the moves and where the guns
+ * sit, and then each hardpoint gets its part's own weapon, drawn as on its
+ * own unit (model key `gd:`, below; render/models/designs.ts).
+ *
+ * What a design doesn't take from its parts it takes from its hull's
+ * frame: health, armour and sight are the same for every design on one
+ * hull (the owner's call, docs/vision.md: keeping those fixed across a
+ * family of designs is how the garage stays balanced). The light hulls
+ * carry one gun, the tank hull two and the crawler three, as the design
+ * doc's light/medium/heavy chassis do.
+ *
+ * What a design costs starts from `unitCost` (pools.ts), the strength the
+ * battle generator already charges for every unit, so a design that
+ * copies an existing unit costs what that unit costs. That number only
+ * sees health, armour and damage, so `designCost` scales it for what it
+ * can't see: range, speed and each system (first guesses, to be fitted by
+ * duels; see the plan's valuing section). Build time follows the cost,
+ * scaled from the Scrap Tank's weld; cap cost is the default for now.
+ *
+ * A design is saved as one line of text (`encodeDesign`:
+ * `g2:<hull>:<part>/<part>:<system>.<system>~<name>`, with no space,
+ * comma, plus or star, so it sits in line-ups and lists), the same
+ * everywhere: the browser's list of designs, the duel arena's line-ups
+ * (sim/duel.ts), a sandbox side's `garage` setting (link key `garage1`,
+ * `garage2`...), and a campaign nation's `garage`. The first draft's lines
+ * (`kit:<kit key>~<name>`) still read, as the scrap guns. In a battle,
+ * `fieldDesigns` gives each side's designs unit ids of their own
+ * (`garage1_1`...) and has its factory build them alongside the rest.
+ */
+
+/** What every design on a hull shares: how tough it is. */
+export interface FrameDef {
+  /** Light, medium or heavy, as the design doc's chassis. */
+  weight: 'light' | 'medium' | 'heavy';
+  hp: number;
+  armor: number;
+  sight: number;
+  /** One word for the hull in a design's name, e.g. "Mortar Crawler". */
+  noun: string;
+}
+
+export const FRAMES: Record<HullId, FrameDef> = {
+  wheels: { weight: 'light', hp: 140, armor: 2, sight: 18, noun: 'Buggy' },
+  hover: { weight: 'light', hp: 125, armor: 2, sight: 17, noun: 'Skimmer' },
+  tracks: { weight: 'medium', hp: 200, armor: 5, sight: 17, noun: 'Tank' },
+  heavy: { weight: 'heavy', hp: 330, armor: 8, sight: 16, noun: 'Crawler' },
+};
+
+export const SYSTEM_NAMES: Record<SystemId, string> = { plating: 'Extra plating', smoke: 'Smoke pots', jaws: 'Salvage jaws', mast: 'Spotter mast', pd: 'Point-defence laser' };
+
+/** What each system does, in a line, for the screen. */
+export const SYSTEM_HINTS: Record<SystemId, string> = {
+  plating: '+3 armour, 12% slower',
+  smoke: 'A thin smoke haze round it',
+  jaws: 'Eats hulks it drives past to patch itself up',
+  mast: 'Sees further and spots for its side’s artillery',
+  pd: 'Shoots incoming shells and missiles down',
+};
+
+/** Systems a design can carry: one for now (several per hull size come with systems from units). */
+export const MAX_SYSTEMS = 1;
+
+export interface Design {
+  name: string;
+  hull: HullId;
+  /** A weapon part id (parts.ts) for each of the hull's hardpoints, main turret first. */
+  weapons: string[];
+  systems: SystemId[];
+}
+
+/** The Scrap Tank's weld time, seconds: what a design of the same cost takes to build. */
+const BASE_BUILD = 18;
+
+/** The base a design on `hull` is assembled on: the Scrap Tank with the frame's toughness. */
+const bases = new Map<HullId, UnitDef>();
+function baseFor(hull: HullId): UnitDef {
+  let b = bases.get(hull);
+  if (!b) {
+    const f = FRAMES[hull];
+    b = { ...(UNIT_DEFS.scrapTank as UnitDef), hp: f.hp, armor: f.armor, sight: f.sight };
+    bases.set(hull, b);
+  }
+  return b;
+}
+
+/** The parts a design carries, one per hardpoint. */
+export function partsOf(d: Design): WeaponPart[] {
+  return d.weapons.map((id) => weaponPart(id)!);
+}
+
+/** The kit a design is drawn as: its hull, and the kit gun nearest each of its weapons. */
+export function lookOf(d: Design): Kit {
+  const [main, ...sides] = partsOf(d);
+  return { hull: d.hull, main: main.look.main, sides: sides.map((p) => p.look.side), ...(d.systems[0] ? { system: d.systems[0] } : {}) };
+}
+
+/** Whether a design is whole and legal: every hardpoint filled with a part that fits it, and known systems. */
+export function validDesign(d: Design): boolean {
+  return (
+    d.hull in HULLS &&
+    d.weapons.length === HARDPOINTS[d.hull].length &&
+    d.weapons.every((id, slot) => {
+      const p = weaponPart(id);
+      return !!p && fits(p, d.hull, slot);
+    }) &&
+    d.systems.length <= MAX_SYSTEMS &&
+    d.systems.every((s) => s in SYSTEMS)
+  );
+}
+
+const units = new Map<string, UnitDef>();
+
+/** The unit a design makes, under its own name (cached, so every unit of one design shares one def). */
+export function designUnit(d: Design): UnitDef {
+  const key = encodeDesign(d);
+  const have = units.get(key);
+  if (have) return have;
+  const def: UnitDef = { ...assemble(baseFor(d.hull), lookOf(d)) };
+  const parts = partsOf(d);
+  // Each hardpoint fires its own part's weapon, from where the kit gun it's drawn as sits.
+  def.weapon = parts[0].weapon;
+  def.role = parts[0].weapon.arc && parts[0].weapon.range >= 18 ? 'artillery' : 'frontline';
+  def.siege = def.role === 'artillery';
+  if (def.mounts) def.mounts = def.mounts.map((m, i) => ({ ...m, weapon: parts[i + 1].weapon, ...(parts[i + 1].lifted ? { mount: sideKey(d.hull, i + 1, parts[i + 1].id) } : {}) }));
+  // Drawn with each weapon as it is on its own unit (render/models/designs.ts), unless all of them are scrap guns.
+  if (parts.some((p) => p.lifted)) def.model = designKey(d);
+  // It sees far enough to use its longest gun.
+  def.sight = Math.max(def.sight, ...parts.map((p) => p.weapon.range + 2));
+  if (d.name) def.name = d.name;
+  units.set(key, def);
+  return def;
+}
+
+/** A name from the parts, e.g. "Mortar Crawler" (the player can rename it). */
+export function defaultName(d: Pick<Design, 'hull' | 'weapons'>): string {
+  const main = weaponPart(d.weapons[0]);
+  const words = (main?.name ?? 'Gun').split(/\s+/).filter((w) => !/^(twin|heavy|light|scrap|junk|quad|great|bolted-on)$/i.test(w));
+  const word = words.pop() ?? 'Gun';
+  return `${word[0].toUpperCase()}${word.slice(1)} ${FRAMES[d.hull].noun}`;
+}
+
+/** A design moved to a new hull: weapons kept where they still fit, a scrap gun in the rest. */
+export function refit(d: Design, hull: HullId): Design {
+  const weapons = HARDPOINTS[hull].map((_, slot) => {
+    const old = d.weapons[slot];
+    const p = old ? weaponPart(old) : undefined;
+    return p && fits(p, hull, slot) ? old : slot === 0 ? 'kit.cannon' : 'kit.mg';
+  });
+  return { ...d, hull, weapons };
+}
+
+export interface DesignCost {
+  /** Strength, as the battle generator charges it (pools.ts unitCost), times the factors. */
+  strength: number;
+  /** Seconds to build. */
+  build: number;
+  /** The plain strength before the factors, and each factor by name: what the stat sheet's breakdown shows. */
+  base: number;
+  factors: { label: string; times: number }[];
+}
+
+/**
+ * Factors on the plain strength for what it can't see (first guesses until
+ * the duel fit, see the plan): range against the roster's typical 14,
+ * speed against 2.3, and a share for each system. Plating needs none: the
+ * armour it adds is in the strength already.
+ */
+const RANGE_REF = 14;
+const RANGE_SLOPE = 0.025;
+const SPEED_REF = 2.3;
+const SPEED_SLOPE = 0.12;
+export const SYSTEM_WORTH: Record<SystemId, number> = { plating: 0, smoke: 0.08, jaws: 0.06, mast: 0.08, pd: 0.15 };
+
+const scrapCost = (): number => unitCost(UNIT_DEFS.scrapTank as UnitDef);
+
+/** What a unit costs. A design's factors apply only to designs (anything with a kit); the roster's units cost their plain strength. */
+export function designCost(def: UnitDef): DesignCost {
+  const base = unitCost(def);
+  const factors: DesignCost['factors'] = [];
+  if (def.kit) {
+    const weapons = [def.weapon, ...(def.mounts ?? []).map((m) => m.weapon)];
+    const range = Math.max(...weapons.map((w) => w.range));
+    const r = 1 + Math.max(-0.25, Math.min(0.5, (range - RANGE_REF) * RANGE_SLOPE));
+    if (Math.abs(r - 1) > 0.005) factors.push({ label: `Range ${range}`, times: r });
+    const s = 1 + Math.max(-0.2, Math.min(0.3, (def.speed - SPEED_REF) * SPEED_SLOPE));
+    if (Math.abs(s - 1) > 0.005) factors.push({ label: `Speed ${def.speed.toFixed(2)}`, times: s });
+    const sys = def.kit.system;
+    if (sys && SYSTEM_WORTH[sys] > 0) factors.push({ label: SYSTEM_NAMES[sys], times: 1 + SYSTEM_WORTH[sys] });
+  }
+  const strength = factors.reduce((a, f) => a * f.times, base);
+  return { strength, build: Math.round((BASE_BUILD * strength) / scrapCost()), base, factors };
+}
+
+/** One weapon's line on the stat sheet. */
+export interface GunStats {
+  name: string;
+  range: number;
+  dps: number;
+  /** 'ground', 'air' or 'both'. */
+  targets: string;
+  /** Lobbed (artillery), or direct fire. */
+  arc: boolean;
+}
+
+export interface DesignStats {
+  hp: number;
+  armor: number;
+  speed: number;
+  move: string;
+  sight: number;
+  guns: GunStats[];
+  /** Damage a second from every gun together. */
+  dps: number;
+  cost: DesignCost;
+}
+
+export function gunStats(w: WeaponDef): GunStats {
+  return { name: w.name, range: w.range, dps: weaponDps(w), targets: w.targets, arc: w.arc };
+}
+
+/** The numbers the garage shows for a unit (a design, or an existing unit to compare with). */
+export function statsOf(def: UnitDef): DesignStats {
+  const weapons = [def.weapon, ...(def.mounts ?? []).map((m) => m.weapon)].filter((w) => w.range > 0 || w.damage > 0);
+  const guns = weapons.map(gunStats);
+  return { hp: def.hp, armor: def.armor, speed: def.speed, move: def.move, sight: def.sight, guns, dps: guns.reduce((a, g) => a + g.dps, 0), cost: designCost(def) };
+}
+
+/*
+ * Model and mount keys. A design is drawn from `gd:<hull>:<parts>:<systems>`
+ * (render/models/designs.ts), which is also the key of its main weapon's
+ * mount; a side weapon lifted off another unit has the mount
+ * `gd:<hull>#<slot>:<part>`. A lifted weapon's mount is its source mount
+ * (pivot, muzzles, elevation) with the turret moved to the hardpoint, so
+ * shots leave the barrels where the drawn turret has them; a mech's gun
+ * on a garage turret pitches round that turret's pivot instead, or, fixed
+ * to it, fires from where partShapes.ts says the drawing put its muzzles.
+ */
+
+/** A design's model key. */
+export function designKey(d: Pick<Design, 'hull' | 'weapons' | 'systems'>): string {
+  return `gd:${d.hull}:${d.weapons.join('/')}:${d.systems.join('.')}`;
+}
+
+/** A design (unnamed) from its model key, or null. */
+export function parseDesignKey(key: string): Design | null {
+  const m = /^gd:(\w+):([\w./]+):([\w.]*)$/.exec(key);
+  if (!m) return null;
+  const d: Design = { name: '', hull: m[1] as HullId, weapons: m[2].split('/'), systems: m[3] ? (m[3].split('.') as SystemId[]) : [] };
+  return validDesign(d) ? d : null;
+}
+
+/** The mount key of a lifted side weapon. */
+export function sideKey(hull: HullId, slot: number, part: string): string {
+  return `gd:${hull}#${slot}:${part}`;
+}
+
+/** Where a hull's hardpoint `slot` (0 the main turret) is, in model space. */
+export function hardpointAt(hull: HullId, slot: number): V3 {
+  const h = HULLS[hull];
+  return slot === 0 ? h.main : h.sides[slot - 1];
+}
+
+/** Where a lifted weapon's turret goes on a hardpoint: lowered onto it if the turret's lowest point is above its pivot (it stood on something). */
+export function seat(p: WeaponPart, at: V3): V3 {
+  const floor = PART_SHAPES[p.id]?.box[3] ?? 0;
+  return floor > 0 ? [at[0], at[1] - floor, at[2]] : at;
+}
+
+/** A lifted weapon's own mount, moved onto a hardpoint. */
+function liftedMount(p: WeaponPart, at: V3): Mount | undefined {
+  const slot = partSlot(p);
+  if (!slot) return undefined;
+  const key = slot.mount === null ? slot.unit.model : slot.unit.mounts?.[slot.mount]?.mount;
+  const m = key ? mountOf(key) : undefined;
+  if (!m) return undefined;
+  // It stands on its own: not on the hull, not riding another turret, and free to turn all the way round.
+  const { hull: _h, rides: _r, yaw: _y, ...own } = m;
+  const turret = seat(p, at);
+  if (p.mode === 'turret') return { ...own, turret };
+  // A mech's gun on a garage turret: its barrels pitch round that turret's pivot, the muzzles where they were from it.
+  if (p.mode === 'barrels') return { ...own, turret, pivot: GARAGE_TURRETS[p.class].pivot };
+  // Its guns fixed to the turret, where the drawing put them (measured into partShapes.ts).
+  const muzzles = PART_SHAPES[p.id]?.muzzles;
+  return muzzles ? { muzzles, turret, ...(m.salvo ? { salvo: m.salvo } : {}) } : undefined;
+}
+
+registerMountFamily('gd:', (key) => {
+  const side = /^gd:(\w+)#(\d+):([\w.]+)$/.exec(key);
+  if (side) {
+    const p = weaponPart(side[3]);
+    const hull = side[1] as HullId;
+    return p && hull in HULLS && HULLS[hull].sides[+side[2] - 1] ? liftedMount(p, hardpointAt(hull, +side[2])) : undefined;
+  }
+  const d = parseDesignKey(key);
+  if (!d) return undefined;
+  const main = weaponPart(d.weapons[0])!;
+  return main.lifted ? liftedMount(main, hardpointAt(d.hull, 0)) : kitMount(kitKey(lookOf(d)));
+});
+
+/** A name escaped so the line holds no space, comma, plus, star or tilde: it goes into line-ups ("a*4+b,c") and lists. */
+const escapeName = (name: string): string => encodeURIComponent(name).replace(/[*~!'()]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+
+/** A design written as one line (see the header). */
+export function encodeDesign(d: Design): string {
+  return `g2:${d.hull}:${d.weapons.join('/')}:${d.systems.join('.')}~${escapeName(d.name)}`;
+}
+
+function decodeName(text: string, fallback: string): string {
+  try {
+    return decodeURIComponent(text) || fallback;
+  } catch {
+    // A mangled name: keep the default.
+    return fallback;
+  }
+}
+
+/** A design from its line, or null if it isn't one, or names a part that's gone or doesn't fit. */
+export function decodeDesign(text: string): Design | null {
+  const at = text.indexOf('~');
+  const head = at < 0 ? text : text.slice(0, at);
+  const name = at < 0 ? '' : text.slice(at + 1);
+  let d: Design | null = null;
+  const g2 = /^g2:(\w+):([\w./]*):([\w.]*)$/.exec(head);
+  if (g2) d = { name: '', hull: g2[1] as HullId, weapons: g2[2] ? g2[2].split('/') : [], systems: g2[3] ? (g2[3].split('.') as SystemId[]) : [] };
+  else {
+    // A first-draft line: a kit key, its guns the scrap guns.
+    const kit = parseKitKey(head);
+    if (kit) d = { name: '', hull: kit.hull, weapons: [`kit.${kit.main}`, ...kit.sides.map((s) => `kit.${s}`)], systems: kit.system ? [kit.system] : [] };
+  }
+  if (!d || !validDesign(d)) return null;
+  d.name = decodeName(name, defaultName(d));
+  return d;
+}
+
+/** The design a new garage starts from. */
+export function starterDesign(): Design {
+  const d: Design = { name: '', hull: 'tracks', weapons: ['kit.cannon', 'kit.mg'], systems: [] };
+  return { ...d, name: defaultName(d) };
+}
+
+/** Designs a side can field in one battle: an army's three kit slots. */
+export const MAX_SIDE_DESIGNS = 3;
+
+/** The unit id of a side's `i`th design in a battle. */
+export function designId(faction: number, i: number): UnitId {
+  return `garage${faction + 1}_${i + 1}` as UnitId;
+}
+
+/** The designs a side's `garage` setting names (bad lines dropped, at most MAX_SIDE_DESIGNS). */
+export function sideDesigns(lines: readonly string[] | undefined): Design[] {
+  return (lines ?? []).map(decodeDesign).filter((d): d is Design => d !== null).slice(0, MAX_SIDE_DESIGNS);
+}
+
+/**
+ * Put every side's designs into a battle: their units are added to `units`
+ * under their own ids, and each side with designs gets overrides that add
+ * them to its factory's table, each as common as the table's average entry,
+ * built one at a time. Sides with none get nothing, so battles without
+ * designs are unchanged.
+ */
+export function fieldDesigns(units: Record<UnitId, UnitDef>, factions: readonly { doctrine: DoctrineId; garage?: string[] }[]): (SideOverrides | undefined)[] {
+  return factions.map((f, faction) => {
+    const designs = sideDesigns(f.garage);
+    if (!designs.length) return undefined;
+    const table: ProductionEntry[] = DOCTRINES[f.doctrine]?.production.factory?.table ?? BUILDING_DEFS.factory.production?.table ?? [];
+    const weight = table.length ? table.reduce((a, e) => a + e.weight, 0) / table.length : 1;
+    const produce = designs.map((d, i) => {
+      const id = designId(faction, i);
+      units[id] = { ...designUnit(d), id };
+      return { building: 'factory' as const, entry: { unit: id, weight, count: 1 } };
+    });
+    return { produce };
+  });
+}

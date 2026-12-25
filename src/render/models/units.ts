@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Rng } from '../../core/rng';
 import { MODEL_SIZE, mountOf } from '../../game/mounts';
 import './kits';
+import './designs';
 import { AnimState, ModelRig, barrelPivot, box, cylinder, glowBox, glowMaterial, factionColors, flatMaterial, markShared, mounted, registerModel, setRig } from '../models';
 
 /**

@@ -34,7 +34,7 @@ import { PhotoMode } from './ui/photoMode';
 import { DebugPanel } from './ui/debugPanel';
 import { RemoteSim } from './sim/remoteSim';
 import { BattleAudio, listenerFrom } from './audio/battleAudio';
-import { DuelSetup, duelState, parseDuel, setupDuel } from './sim/duel';
+import { DuelSetup, duelState, groupLabel, parseDuel, setupDuel } from './sim/duel';
 
 /** Seconds an arena round can run before it's called a draw, and the pause before the next one (battle time). */
 const ARENA_SECONDS = 180;
@@ -261,6 +261,8 @@ export class App implements MatchControls {
       arena: () => this.openArenaScreen(),
       // The model viewer is its own page (main.ts picks it from the link).
       models: () => (location.href = `${location.pathname}?models`),
+      // So is the garage.
+      garage: () => (location.href = `${location.pathname}?garage`),
     });
     this.arenaScreen = new ArenaScreen(() => this.leaveArenaScreen());
     this.settingsMenu = new SettingsMenu(this.audio, this.stage, () => this.openMenu());
@@ -503,7 +505,7 @@ export class App implements MatchControls {
       row.append(name, ` · ${st.left[i]}/${setup.units[i]} left · ${Math.round(st.health[i] * 100)}% health · ${Math.round(st.dealt[i])} damage dealt`);
       return row;
     };
-    const groups = a.duel.label.split(/\s+vs\s+|,/).map((g) => g.trim());
+    const groups = [groupLabel(a.duel.a), groupLabel(a.duel.b)];
     const rounds = a.wins[0] + a.wins[1] + a.wins[2];
     const result = a.ended === null ? `Round ${a.round + 1} · ${clock(now)}` : `Round ${a.round + 1} over at ${clock(a.ended)}: ${st.left[0] > 0 && st.left[1] === 0 ? 'A wins' : st.left[1] > 0 && st.left[0] === 0 ? 'B wins' : 'draw'}`;
     this.arenaInfo.replaceChildren(

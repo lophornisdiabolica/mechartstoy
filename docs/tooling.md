@@ -420,6 +420,9 @@ hand-picked groups on open ground in the real page, the duel tool's rounds
 and damage dealt on screen, and the tally of rounds won. `gap=40` sets the
 starting distance and the link's other settings (unit multipliers such as
 `tank=1.2,1,1,1`, `hills=1.2`) apply as they do to `--duel --set`.
+A unit in a line-up can also be a garage design, written as the garage
+saves it (`g2:heavy:kit.rockets/kit.pod/kit.torch:mast~Long%20Watch*4`, see
+`game/garage.ts`), in the arena and in `--duel` alike.
 
 In the browser, **O** opens the **debug overlays**: every side's lanes
 and rally points, each unit's planned route, targets and line of fire

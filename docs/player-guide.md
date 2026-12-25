@@ -8,8 +8,8 @@ in [architecture.md](architecture.md) and [systems/](systems/).
 ## Main menu
 
 The page opens on the main menu, with a battle playing behind it:
-**Sandbox battle** (the battle setup below), **Campaign**, **Settings**,
-**Encyclopedia**, and two testing tools, **Duel arena** and **Model
+**Sandbox battle** (the battle setup below), **Campaign**, **Garage**,
+**Settings**, **Encyclopedia**, and two testing tools, **Duel arena** and **Model
 viewer**. A link with battle settings in it skips the menu and
 opens the setup as the link has it; `?campaign` opens the campaign and
 `?menu` the menu. The setup and campaign screens have a **Menu** button
@@ -36,6 +36,39 @@ back to it, and Esc leaves the settings menu or the encyclopedia.
   damage dealt, rounds won). The scoreboard's *Change line-up* reopens the
   picker and *Main menu* leaves. The last line-up is remembered; the
   arena's link (`?arena=...`, see [tooling.md](tooling.md)) has it too.
+- **Garage** (its own page, `?garage`): design units from parts. Pick a
+  hull (Buggy and Skimmer are light, one hardpoint; Tank is medium, two;
+  Crawler is heavy, three), then click each hardpoint under *Weapons* to
+  open the parts browser: every weapon in the game that fits that
+  hardpoint, with a
+  search box (part or unit name), filters for doctrine and targets, a sort
+  (damage, range, cheapest, name), bars for damage and range, and the
+  change to the design's cost. *Done* goes back to the stat sheet. Add at
+  most one system. A weapon fits a hardpoint (small, medium, large or
+  heavy) if it passes two checks: its power (what one volley does, and
+  whether it lobs shells far) is the hardpoint's class or one smaller,
+  and its size (how big its turret is on its own unit) is the
+  hardpoint's or one bigger, so oversized guns on small hulls happen but
+  a Titan's torso doesn't go on a buggy. Infantry weapons and creature
+  parts (the Leviathan's, the Myriad bodies') aren't in the list. The
+  model on the pad is the one a battle draws, in the design's colours: a
+  vehicle's weapon is drawn as it is on its own unit, its turret lifted
+  off whole; a mech's main gun comes off without its torso, its barrels
+  (or the gun pieces round its muzzles) on a plain garage turret, with
+  shoulder guns against the turret's sides. The one weapon fixed to its
+  unit's body (the Track Layer's) is drawn as a scrap gun. Every design
+  on one hull has that hull's health and armour; the guns, speed and
+  system come from the parts. The stat sheet compares it with any ground
+  vehicle (green is better, red worse) and shows its cost: fighting
+  strength, what a battle charges for every unit, times factors for range,
+  speed and its system (first guesses, listed under *Cost*), and a build
+  time from that. *Beside* stands the compared unit next to it for size.
+  Designs are kept in this browser (*Save*, *Save copy*, *New*, × scraps
+  one); the link holds the design being edited. *Try it in the duel arena*
+  plays four of it against the compared unit in about equal strength.
+  Saved designs show up in the arena's unit lists (under Garage) and in
+  each side's *Garage* list in the battle setup. Every part is open here;
+  a campaign will open parts through its techs.
 - **Model viewer:** every unit of a doctrine, or every building, on a
   slope, to look at the models up close (see [tooling.md](tooling.md)).
   Its *Main menu* link goes back.
@@ -79,7 +112,11 @@ battles fought for real.
 The page opens on a **setup screen** over a battle that's already running.
 Pick a mode, map size, water and hills, army pacing, per-unit stat
 multipliers and the sides (two to eight, each with a name, colour and team),
-then start. Each side also picks a **doctrine** (see below). Setup sections fold away; the page remembers which are open. Everything you change
+then start. Each side also picks a **doctrine** (see below), and can
+field up to three **garage designs** (its *Garage* list, from the designs
+saved in the Garage; link key `garage1`, `garage2`...): its factory builds
+them alongside its own units, each about as often as the factory's average
+unit. Setup sections fold away; the page remembers which are open. Everything you change
 is written to the page URL, so a link reproduces a setup (and, during a
 battle, its exact map via `seed`).
 

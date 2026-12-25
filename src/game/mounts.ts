@@ -338,7 +338,22 @@ export const MOUNTS: Record<string, Mount> = {
 };
 
 export function mountOf(model: string): Mount | undefined {
-  return MOUNTS[model] ?? (model.startsWith('kit:') ? kitMountOf(model) : undefined);
+  const have = MOUNTS[model];
+  if (have) return have;
+  if (model.startsWith('kit:')) return kitMountOf(model);
+  // Families worked out from their keys by the module that owns them (garage designs: see garage.ts), once each.
+  const at = model.indexOf(':');
+  const family = at > 0 ? families.get(model.slice(0, at + 1)) : undefined;
+  const m = family?.(model);
+  if (m) MOUNTS[model] = m;
+  return m;
+}
+
+const families = new Map<string, (key: string) => Mount | undefined>();
+
+/** Mounts for every model key starting with `prefix` (e.g. 'gd:'), from the key alone. */
+export function registerMountFamily(prefix: string, mountFor: (key: string) => Mount | undefined): void {
+  families.set(prefix, mountFor);
 }
 
 /** Kits' mounts (see kits.ts) work out from their keys, once each. */

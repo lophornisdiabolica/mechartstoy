@@ -104,6 +104,8 @@ export interface FactionSettings {
    * spent. Unset is no limit.
    */
   strength?: number;
+  /** Garage designs it fields, as `encodeDesign` lines (see garage.ts): built at its factory. At most three. */
+  garage?: string[];
   /** Changes to its own army on top of its doctrine and techs (see overrides.ts); set by the battle generator, not kept in the link. */
   overrides?: SideOverrides;
   /** The map edge its base or camp sits at (see world/battlefield.ts edgeSpot). Unset is its usual seat. */

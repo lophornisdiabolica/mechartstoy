@@ -4,7 +4,9 @@ import { Game, SIM_HZ } from '../game/game';
 import { defaultFaction, defaultSettings } from '../game/settings';
 import { newSquad, spawnUnit } from '../game/spawn';
 import { spawnSpot } from '../game/systems/production';
-import { UNIT_DEFS, UnitId } from '../game/units';
+import { UNIT_DEFS, UnitDef, UnitId } from '../game/units';
+import { decodeDesign, designUnit } from '../game/garage';
+import type { SimContext } from '../game/context';
 import { applyParams } from '../ui/settingsUrl';
 import { margin } from './simulate';
 import * as D from '../core/dmath';
@@ -17,8 +19,33 @@ import * as D from '../core/dmath';
  * --duel "tank*4 vs trooper*12"` runs them (see scripts/sims.mjs).
  */
 
-/** One side's line-up: unit types and how many of each. */
+/**
+ * One side's line-up: unit types and how many of each. A unit is a unit id
+ * or a garage design (`kit:tracks:cannon.mg:smoke~Name`, see
+ * game/garage.ts encodeDesign), so the garage can send a design to the arena.
+ */
 export type Group = { unit: UnitId; count: number }[];
+
+/** The unit a line-up entry names: the battle's own version of a unit, or a garage design. */
+export function groupUnit(ctx: SimContext, unit: string): UnitDef {
+  const design = unit in UNIT_DEFS ? null : decodeDesign(unit);
+  return design ? designUnit(design) : ctx.units[unit as UnitId];
+}
+
+/** A line-up entry's name for people: the unit's, or the design's. */
+export function groupUnitName(unit: string): string {
+  return (UNIT_DEFS[unit as UnitId] as UnitDef | undefined)?.name ?? decodeDesign(unit)?.name ?? unit;
+}
+
+/** A line-up written for people: "Battle Tank ×4 + Gun Tank ×2". */
+export function groupLabel(g: Group): string {
+  return g.map((e) => `${groupUnitName(e.unit)} ×${e.count}`).join(' + ');
+}
+
+/** Whether a line-up can name this: a unit id or a garage design's kit key. */
+export function isGroupUnit(name: string): boolean {
+  return name in UNIT_DEFS || decodeDesign(name) !== null;
+}
 
 /** A line-up written as "tank*4+trooper*12" (a bare name is one unit). */
 export function parseGroup(text: string): Group {
@@ -28,7 +55,7 @@ export function parseGroup(text: string): Group {
     .filter(Boolean)
     .map((part) => {
       const [name, n = '1'] = part.split('*').map((s) => s.trim());
-      if (!(name in UNIT_DEFS)) throw new Error(`Unknown unit "${name}" (units: ${Object.keys(UNIT_DEFS).join(', ')})`);
+      if (!isGroupUnit(name)) throw new Error(`Unknown unit "${name}" (units: ${Object.keys(UNIT_DEFS).join(', ')})`);
       const count = Number(n);
       if (!Number.isInteger(count) || count < 1) throw new Error(`Bad count in "${part}"`);
       return { unit: name as UnitId, count };
@@ -107,7 +134,7 @@ export function setupDuel(duel: { a: Group; b: Group }, round: number, options: 
     const squad = newSquad(ctx);
     let i = 0;
     for (const { unit, count } of group) {
-      const def = ctx.units[unit];
+      const def = groupUnit(ctx, unit);
       for (let n = 0; n < count; n++, i++) {
         // A loose block of rows across the line between the groups.
         const across = ((i % 6) - 2.5) * 2.2 + rng.range(-0.5, 0.5);

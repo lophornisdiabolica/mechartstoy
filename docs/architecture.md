@@ -24,7 +24,7 @@ audio/     synthesized sound, driven by game events
 ui/        main menu, setup screen, campaign screen, settings menu, encyclopedia, panels, overlays;
            changes a battle only via Game.command
 app.ts     session flow: one renderer and loop, a battle at a time, menus in between
-main.ts    entry point (?models opens the model viewer instead)
+main.ts    entry point (?models opens the model viewer, ?garage the garage, instead)
 ```
 
 `core`, `world`, `game` and `campaign` never import `render`, `ui` or
@@ -133,7 +133,8 @@ src/
     settings.ts      BattleSettings: everything a battle can be set up with, and what it derives
     units.ts, buildings.ts, doctrines.ts   unit, weapon, building and doctrine data (stats are data)
     spawn.ts, mounts.ts, arsenal.ts        assembling entities; turret/muzzle points; all of a unit's weapons
-    kits.ts                                units put together from parts (hull, guns, system): Patchwork's welds, later the garage
+    kits.ts                                units put together from parts (hull, guns, system): Patchwork's welds and garage designs
+    garage.ts, parts.ts, partShapes.ts     garage designs (frames, cost, the one-line save format, fielding them in a battle, their mounts), the parts catalogue (every weapon, by power and size class) and the turret sizes measured from the models
     sides.ts         who fights whom (teams, hostility, knock-outs): always ask here
     tide.ts, offensive.ts, lanes.ts        when and where teams attack
     outposts.ts, hill.ts, territory.ts, caps.ts, towns.ts, traffic.ts, lineOfFire.ts, retreat.ts
@@ -163,7 +164,7 @@ src/
     bench.ts · leaks.ts · mapTool.ts   tools behind npm run bench / leaks / map
   render/    three.js view
     stage.ts         renderer, scene, lights, post-processing; load(game) swaps battles
-    entityView.ts, batcher.ts, models.ts, models/   ECS entities into posed, instanced models (models/kits.ts draws kits from their keys)
+    entityView.ts, batcher.ts, models.ts, models/   ECS entities into posed, instanced models (models/kits.ts draws kits from their keys, models/designs.ts garage designs with weapons lifted off their own units)
     terrainMesh.ts, woodsMesh.ts, propsMesh.ts, plantLod.ts, roadTops.ts   the ground and scenery
     effects.ts, wrecks.ts, wreckageGround.ts, and one file per ground effect (fire, frost, smoke, ice...)
     beams.ts         Lumen's steady beams, drawn from what Armed says a beam weapon is held on
@@ -177,7 +178,7 @@ src/
   ui/        mainMenu.ts (the first screen), setupScreen.ts, campaignScreen.ts, settingsMenu.ts, arenaScreen.ts (duel arena setup),
              encyclopedia.ts + encyclopediaText.ts (doctrines and units, read from the game data),
              controls.ts, godPanel.ts, ticker.ts, voices.ts, perfOverlay.ts, photoMode.ts, keybinds.ts (rebindable keys),
-             modelViewer.ts, readinessDial.ts, settingsUrl.ts (settings <-> link), ...
+             modelViewer.ts, garage.ts + garageStore.ts (designing units; its own page), readinessDial.ts, settingsUrl.ts (settings <-> link), ...
   app.ts     session flow · main.ts  entry point
 scripts/     the npm run tools (thin wrappers over src/sim and src/campaign)
 test/        vitest, one file per feature; all headless

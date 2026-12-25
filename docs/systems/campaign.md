@@ -138,7 +138,8 @@ says what's missing.
 | C26 Briefing and outro | Not built |
 | C27 Saving | Built (browser storage: map, seed, turns) |
 | C38 Zones of control and stances | Built |
-| Human seat, garage | Not built. Groundwork: `game/kits.ts` assembles a unit from a hull, guns and a system (Patchwork's welds use it) |
+| Human seat | Not built |
+| Garage | First draft: the design screen with a parts browser over every weapon in the game (`game/parts.ts`, by mount class), designs in the duel arena and sandbox battles, and `Nation.garage` (designs a nation's battles field, carried into its battles' settings). Nothing gives a nation designs yet. Plan for the rest (hulls from real units, systems from behaviours, fitted costs): the "Full garage plan" doc. See `game/garage.ts` |
 
 Battlefield variety (C31 to C37) is largely built for single battles too:
 terrain styles, outlines, map traits, more biomes, outpost kinds.

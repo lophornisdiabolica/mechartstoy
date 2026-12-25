@@ -4,6 +4,7 @@ import { DEFAULT_BASE_TIER, isBaseTier, isMapEdge } from '../game/baseTiers';
 import { MAP_TRAIT_IDS } from '../world/traits';
 import { isStyle } from '../game/commander/advice';
 import { DOCTRINE_IDS, isDoctrine } from '../game/doctrines';
+import { decodeDesign, MAX_SIDE_DESIGNS } from '../game/garage';
 import { VARIETY_AFTER, VARIETY_KEYS } from '../game/variety';
 import { rollable } from '../game/rollables';
 import { BattleSettings, CITY_MODES, MapSpot, defaultFaction, defaultSettings, LIMITS, MAP_SIZES, MapSize, MAX_FACTIONS, TOWN_SIZES, TownSize, UNIT_IDS } from '../game/settings';
@@ -133,6 +134,7 @@ export function settingsToParams(s: BattleSettings): URLSearchParams {
     if (f.edge) p.set(`edge${i + 1}`, f.edge);
     if (f.techs?.length) p.set(`tech${i + 1}`, f.techs.join(','));
     if (f.strength !== undefined && f.strength > 0) p.set(`pool${i + 1}`, fmt(f.strength));
+    if (f.garage?.length) p.set(`garage${i + 1}`, f.garage.join(','));
   });
   // Variety between battles: vary=size,biome,... and its options.
   const v = s.variety;
@@ -288,6 +290,8 @@ export function applyParams(s: BattleSettings, p: URLSearchParams): void {
     if (techs.length) f.techs = techs;
     const pool = Number(p.get(`pool${i + 1}`) ?? NaN);
     if (Number.isFinite(pool) && pool > 0) f.strength = clamp(pool, 'strength');
+    const garage = (p.get(`garage${i + 1}`) ?? '').split(',').filter((t) => decodeDesign(t) !== null).slice(0, MAX_SIDE_DESIGNS);
+    if (garage.length) f.garage = garage;
   });
   const vary = p.get('vary');
   if (vary !== null) {

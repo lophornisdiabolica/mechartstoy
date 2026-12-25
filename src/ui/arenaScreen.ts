@@ -2,6 +2,8 @@ import { DOCTRINE_IDS, DOCTRINES, doctrineUnits } from '../game/doctrines';
 import { UNIT_DEFS, UnitId } from '../game/units';
 import { Group, parseDuel } from '../sim/duel';
 import { el } from './dom';
+import { decodeDesign, encodeDesign } from '../game/garage';
+import { loadDesigns } from './garageStore';
 
 /*
  * The arena's setup screen, from the main menu (or the arena's own
@@ -10,7 +12,8 @@ import { el } from './dom';
  * (`?arena=tank*4,trooper*12&gap=30&hills=0.4`, played by app.ts). The
  * link stays the arena's real form, so the `?arena=` links that tools and
  * notes use keep working; this screen only writes one. The last line-up
- * is remembered in the browser.
+ * is remembered in the browser. Designs saved in the garage are offered
+ * too, under Garage (a design goes in the link as its kit key).
  */
 
 const STORE_KEY = 'arenaSetup';
@@ -143,6 +146,15 @@ export class ArenaScreen {
   private addRow(side: 0 | 1, entry: { unit: UnitId; count: number }): void {
     const row = el('div', { class: 'row' });
     const unit = el('select', { 'aria-label': 'Unit' });
+    // The garage's designs first, and the one in the line-up if it isn't saved.
+    const designs = new Map(loadDesigns().map((d) => [encodeDesign(d), d.name]));
+    const mine = entry.unit in UNIT_DEFS ? null : decodeDesign(entry.unit);
+    if (mine && !designs.has(entry.unit)) designs.set(entry.unit, mine.name);
+    if (designs.size) {
+      const group = el('optgroup', { label: 'Garage' });
+      for (const [key, name] of designs) group.append(el('option', { value: key }, name));
+      unit.append(group);
+    }
     for (const g of this.groups) {
       const group = el('optgroup', { label: g.label });
       for (const u of g.units) group.append(el('option', { value: u }, UNIT_DEFS[u].name));
