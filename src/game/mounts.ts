@@ -210,6 +210,16 @@ export const MOUNTS: Record<string, Mount> = {
   atGun: { turret: [0, 0, 0], muzzles: [[1.0, 0.55, 0]], hull: true },
   flailTank: { turret: [0, 0, 0], muzzles: [[2.07, 0.6, 0]], hull: true },
   'flailTank~b': { turret: [0, 0, 0], muzzles: [[2.08, 0.37, 0]], hull: true },
+  // Model variants up for a pick (render/models/units.ts): the same mounts, with the muzzles where the new models' weapons are.
+  'mineLayer~a': { turret: [0.45, 0.91, 0], muzzles: [[0.55, 0.12, 0]] },
+  'mineLayer~b': { turret: [0.45, 0.91, 0], muzzles: [[0.55, 0.12, 0]] },
+  'atGun~a': { turret: [0, 0, 0], muzzles: [[1.02, 0.55, 0]], hull: true },
+  'atGun~b': { turret: [0, 0, 0], muzzles: [[1.05, 0.52, 0]], hull: true },
+  'atGun~c': { turret: [0, 0, 0], muzzles: [[1.05, 0.52, 0]], hull: true },
+  'flailTank~c': { turret: [0, 0, 0], muzzles: [[2.65, 0.7, 0]], hull: true },
+  'flailTank~d': { turret: [0, 0, 0], muzzles: [[2.62, 0.45, 0]], hull: true },
+  'sower~a': { turret: [1.0, 2.75, 0], muzzles: pair(1.45, -0.05, 0.28), salvo: 'together' },
+  'sower~b': { turret: [1.0, 2.75, 0], muzzles: pair(1.45, -0.05, 0.28), salvo: 'together' },
   sower: { turret: [1.0, 2.75, 0], muzzles: pair(1.45, -0.05, 0.28), salvo: 'together' },
   // Horologe: a walker with a cannon either side of its clock-face chest, a mortar walker, and the Grand Orrery
   // (its planet guns fire from the sun, its sun gun from a mount on top).
@@ -217,6 +227,10 @@ export const MOUNTS: Record<string, Mount> = {
   clockMortar: { turret: [0, 1.45, 0], pivot: [0, 0.15, 0], muzzles: [[0.6, 0, 0]], elev: [0.5, 1.3], rest: 0.9 },
   orrery: { turret: [0, 0, 0], muzzles: [[0.41, 4.3, 0]], hull: true },
   'orrery#sun': { turret: [0, 4.82, 0], pivot: [0, 0.1, 0], muzzles: [[1.05, 0, 0]], elev: GUN },
+  'orrery~a': { turret: [0, 0, 0], muzzles: [[0.41, 4.3, 0]], hull: true },
+  'orrery~b': { turret: [0, 0, 0], muzzles: [[0.41, 4.3, 0]], hull: true },
+  'orrery~c': { turret: [0, 0, 0], muzzles: [[0.41, 4.3, 0]], hull: true },
+  'orrery~d': { turret: [0, 0, 0], muzzles: [[0.41, 4.3, 0]], hull: true },
   // Howl: a truck with a cluster of loudspeaker horns, a tank with one great horn, and the Shatterbird.
   loudspeakerTruck: { turret: [-0.45, 1.0, 0], pivot: [0, 0.42, 0], muzzles: [[0.385, 0, 0]], elev: GUN },
   'loudspeakerTruck#gun': { turret: [0.85, 1.25, 0], pivot: [0.05, 0.12, 0], muzzles: [[0.5, 0, 0]], elev: GUN },
