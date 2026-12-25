@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Rng } from '../../core/rng';
 import { MODEL_SIZE, mountOf } from '../../game/mounts';
 import './kits';
+import './longgun';
 import { AnimState, ModelRig, barrelPivot, box, cylinder, glowBox, glowMaterial, factionColors, flatMaterial, markShared, mounted, registerModel, setRig } from '../models';
 
 /**
@@ -16,7 +17,7 @@ const GLASS = 0x9fe3ff;
 const STEEL = 0x7b7f86;
 
 /** A two-segment walker leg. Rotating `hip` swings it; `knee` bends the shin. */
-interface Leg {
+export interface Leg {
   hip: THREE.Group;
   knee: THREE.Group;
 }
@@ -25,7 +26,7 @@ interface Leg {
 const sideOf = (leg: Leg) => (leg.hip.position.z < 0 ? -1 : 1);
 const endOf = (leg: Leg) => Math.sign(leg.hip.position.x);
 
-function makeLeg(thigh: number, shin: number, thickness: number, color: number, footColor: number): Leg {
+export function makeLeg(thigh: number, shin: number, thickness: number, color: number, footColor: number): Leg {
   const hip = new THREE.Group();
   hip.name = 'leg';
   hip.add(box(thickness, thigh, thickness, color, 0, -thigh / 2, 0));
@@ -41,7 +42,7 @@ function makeLeg(thigh: number, shin: number, thickness: number, color: number, 
  * A walker's rig: the walk cycle, legs swinging in opposite phase with the
  * amplitude easing in with speed, and how it falls when wrecked.
  */
-function walker(legs: Leg[], body: THREE.Object3D, stride: number, swing: number) {
+export function walker(legs: Leg[], body: THREE.Object3D, stride: number, swing: number) {
   return { animate: walkCycle(legs, body, stride, swing), wreck: walkerWreck(legs, body) };
 }
 
@@ -2204,7 +2205,7 @@ registerModel('trackLayer', (faction) => {
   return setRig(root, { ...mounted('trackLayer', root, null) });
 });
 /** A railway bogie: a frame on two axles, its wheels showing either side, and a spring box over each axle. */
-function bogie(root: THREE.Group, x: number, top = 0.42) {
+export function bogie(root: THREE.Group, x: number, top = 0.42) {
   root.add(box(1.0, top - 0.14, 0.86, DARK, x, 0.14 + (top - 0.14) / 2, 0)); // frame, up to the floor
   for (const ax of [-0.28, 0.28]) {
     // An axle out through the frame to wheels on the rails' gauge.
@@ -2220,7 +2221,7 @@ function bogie(root: THREE.Group, x: number, top = 0.42) {
   for (const z of [-0.44, 0.44]) root.add(box(0.26, 0.16, 0.08, METAL, x, top - 0.12, z)); // springs
 }
 /** Buffers and a coupling hook at each end of a car's frame, at `x` either side of the middle. */
-function buffers(root: THREE.Group, x: number, y: number) {
+export function buffers(root: THREE.Group, x: number, y: number) {
   for (const side of [-1, 1]) {
     for (const z of [-0.45, 0.45]) {
       const b = cylinder(0.08, 0.08, 0.24, 8, METAL, side * (x + 0.1), y, z);
@@ -2248,7 +2249,7 @@ function carTurret(at: [number, number, number], size: [number, number, number],
   return turret;
 }
 /** A gun's mantlet and barrel on a pitching pivot: `length` long, `r` thick, with a muzzle brake at the end. */
-function railBarrel(key: string, turret: THREE.Group, length: number, r: number) {
+export function railBarrel(key: string, turret: THREE.Group, length: number, r: number) {
   const g = barrelPivot(key, turret);
   g.add(box(0.3, r * 2.6, r * 3.2, DARK, 0.05, 0, 0)); // mantlet
   g.add(box(length - r, r * 2, r * 2, DARK, (length - r) / 2, 0, 0));
@@ -4944,7 +4945,7 @@ registerModel('janusTank', (faction) => janus(faction, true));
 
 // Overwatch's telescope optic: a tube along +x from 0 to `len`, a glowing lens set at its mouth and a hood of
 // short plates round the rim standing out past it, so the lens sits inside the end of the barrel.
-function telescope(r: number, len: number, tubeColor: number, lensColor = 0x9fdcff): THREE.Group {
+export function telescope(r: number, len: number, tubeColor: number, lensColor = 0x9fdcff): THREE.Group {
   const g = new THREE.Group();
   const tube = cylinder(r, r, len, 12, tubeColor);
   tube.rotation.z = Math.PI / 2;

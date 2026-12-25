@@ -2,6 +2,7 @@ import { BUILDING_DEFS, BuildingId, ProductionEntry } from './buildings';
 import { UNIT_DEFS, UnitCategory, UnitDef, UnitId } from './units';
 import type { SimContext } from './context';
 import type { BuildingDef } from './buildings';
+import type { SideOverrides } from './overrides';
 
 /**
  * Doctrines: what kind of army a side fields. Every side picks one freely
@@ -13,7 +14,7 @@ import type { BuildingDef } from './buildings';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'longgun';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -61,6 +62,20 @@ export interface DoctrineDef {
    * between the trunks instead of hitting them (see woodland()).
    */
   woodland?: boolean;
+  /**
+   * Another doctrine's engineer works its engineers do too (see
+   * commander/engineers.ts): Legion's trenches and walls, Bastion's comms
+   * masts at the front, Quartermaster's forward ammunition dumps. A boss
+   * that borrows from those doctrines borrows their engineering with them.
+   */
+  works?: ('legion' | 'bastion' | 'quartermaster')[];
+  /**
+   * Changes to its units on top of their own stats, as a campaign tech would
+   * make them (see overrides.ts): applied to every side of this doctrine
+   * before the side's own overrides. The Long Gun's borrowed howitzers carry
+   * Quartermaster's ammunition this way.
+   */
+  overrides?: SideOverrides;
 }
 
 const rifleSquad = (riflemen: number, weight = 1, at = 1): ProductionEntry => ({ unit: 'trooper', weight, count: riflemen, with: { unit: 'atTrooper', count: at } });
@@ -899,6 +914,37 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     waves: [{ unit: 'wolf', weight: 3, count: 4 }, rifleSquad(4, 2), { unit: 'penTruck', weight: 1.5, count: 1 }, { unit: 'dartTruck', weight: 1, count: 1 }],
   },
 
+  longgun: {
+    id: 'longgun',
+    name: 'The Long Gun',
+    blurb: 'Artillery that fires only where its spotters see. Its super, the Long Gun, sits on a turntable behind its base and fires right across the field, but its crew see only the base: every shot is on the word of an observer walker, a scout copter or a comms mast out at the front, so kill the spotters and the Gun is blind. It turns very slowly, and picks its shell by its target: red airburst at soldiers, white armour-piercing at armour, green flak at aircraft. Its rail yard lays track toward the enemy and sends out little brothers, short rail guns that pick their shells the same way, and war trains. Big trench squads hold the line, its engineers dig Legion\'s trenches and put up Bastion\'s masts, and its howitzers carry their own rounds, fed by supply trucks.',
+    caps: { infantry: 1.4, vehicle: 0.8 },
+    production: {
+      // Legion's big trench squads, two AT troopers each.
+      barracks: { table: [rifleSquad(4, 3, 2), { unit: 'mortar', weight: 0.8, count: 2 }], interval: 11.5 },
+      hq: { table: [rifleSquad(4, 1, 2)] },
+      barracksBlock: { table: [rifleSquad(5, 1, 2)] },
+      factory: {
+        table: [
+          { unit: 'howitzer', weight: 1.4, count: 1 },
+          { unit: 'observerWalker', weight: 2.2, count: 1 },
+          { unit: 'tank', weight: 1.4, count: 1 },
+          { unit: 'flakTank', weight: 0.8, count: 1 },
+          { unit: 'supplyTruck', weight: 0.7, count: 1 },
+          { unit: 'scout', weight: 1, count: 1 },
+        ],
+      },
+      railYard: { table: [{ unit: 'littleBrother', weight: 2, count: 1 }, { unit: 'warTrain', weight: 1, count: 1 }], interval: 45 },
+      mechbay: { table: [{ unit: 'longGun', weight: 1, count: 1 }] },
+    },
+    signature: 'railYard',
+    waves: [rifleSquad(4, 4, 2), { unit: 'observerWalker', weight: 2, count: 1 }, { unit: 'howitzer', weight: 1.5, count: 1 }, { unit: 'tank', weight: 1.5, count: 1 }],
+    // Its three kinds of spotter: observer walkers and scout copters (and the comms masts its engineers put up, which spot for anyone).
+    spotters: { observerWalker: 18, scout: 14 },
+    works: ['legion', 'bastion', 'quartermaster'],
+    // Bastion's howitzers with Quartermaster's ammunition: they fire faster well fed, and drop back to the trucks when dry.
+    overrides: { units: [{ match: { units: ['howitzer'] }, set: { magazine: { rounds: 10, fed: 1 } } }] },
+  },
 };
 
 /**
@@ -916,7 +962,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'longgun'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];
@@ -953,8 +999,8 @@ export function doctrineUnits(d: DoctrineDef): UnitId[] {
     if (e.ifDry) out.add(e.ifDry);
   }
   for (const p of Object.values(d.production)) if (p!.flagship) out.add(p!.flagship.unit);
-  // And what its own building turns out (the Quartermaster depot's supply trucks).
-  const own: BuildingDef | undefined = d.signature ? BUILDING_DEFS[d.signature] : undefined;
+  // And what its own building turns out (the Quartermaster depot's supply trucks), unless the doctrine gives it a table of its own.
+  const own: BuildingDef | undefined = d.signature && !d.production[d.signature] ? BUILDING_DEFS[d.signature] : undefined;
   for (const e of own?.production?.table ?? []) out.add(e.unit);
   // And what its carriers let out that nothing builds (Serum's tigers, from the pen trucks).
   for (const id of [...out]) for (const q of (UNIT_DEFS[id] as UnitDef).carries?.squad ?? []) out.add(q.unit as UnitId);

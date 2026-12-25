@@ -16,6 +16,15 @@ history, not a baseline.
 
 ---
 
+### 2026-12-25 · The Long Gun boss, first draft (branch `claude/project-thread-xjw5i0`) · cloud · 72 battles
+
+Cloud smoke check only, `--latin --involving longgun --only 1v1` (36 battles, medium maps, same seeds both times):
+
+- First version: **62% ±16**, strength 1.27x. Howitzers (with Quartermaster magazines, fed 1.2x) traded 8.2; the Gun 15% of the side's damage, rarely killed.
+- Trimmed: Gun 9 s reload (7), shells 54/170/60 (64/200/70), 1300 hp (1500); howitzer factory weight 1.4 (2), magazine `fed` 1 (1.2). **36% ±16**, strength 1.14x; wins 67% of short battles, 6% of long ones.
+
+Owed before merge: a PC 5-ground pass (`--maps medium,wet,dry,hilly,rugged`), then fresh seeds.
+
 ### 2026-12-22 · Howl and Serum final PC passes, then a Serum trim and fresh-seed checks (branches `-4nmxd2-howl`, `-4nmxd2-serum`) · PC + cloud · 875 + 70 battles
 
 PC, at serum `9404acf` (main and the melee squaring fix in), `--latin --involving <doctrine> --only 1v1 --maps medium,wet,dry,hilly,rugged --niche`, 175 battles each:

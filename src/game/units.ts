@@ -101,6 +101,16 @@ export interface WeaponDef {
   heavy?: WeaponDef;
   heavyAt?: number;
   /**
+   * Shells picked by target (the Long Gun; see longgun.ts): fired instead of
+   * this weapon's own round, airburst at soldiers, armour-piercing at
+   * vehicles and buildings, flak at aircraft. Each shares this weapon's range
+   * and is told apart in flight by its `tracer`. A missing kind fires this
+   * weapon's own round.
+   */
+  shells?: { foot?: WeaponDef; armour?: WeaponDef; air?: WeaponDef };
+  /** The projectile model this weapon's shots wear in flight, instead of its projectile kind's (`projectile:<tracer>`, see render/models/projectiles.ts). */
+  tracer?: string;
+  /**
    * A close-quarters weapon (see MeleeDef and systems/melee.ts): it fires no
    * projectile but strikes what it's touching. Its `range` is measured from
    * the striker's edge to the target's, and `projectile` only sets how the
@@ -410,6 +420,14 @@ export interface UnitDef {
   carries?: { squad: { unit: string; count: number }[]; every: number; boarding?: boolean; home?: boolean; dropRange?: number };
   /** Spots for allies' long-range weapons, like a sensor mast (see BuildingDef.spots). */
   spots?: number;
+  /**
+   * Set down for good when it's built (the Long Gun; see longgun.ts): it
+   * crawls out at its `speed` to a turntable spot behind its base, sets down
+   * there and never moves again. It answers to nobody (no AI), only turning
+   * on the spot to fire, and counts toward its side's strength but joins no
+   * attack.
+   */
+  emplaced?: boolean;
   /** A builder (see commander/engineers.ts): it isn't part of the army, takes no cap and never joins an attack. */
   builds?: boolean;
   /**
@@ -1902,7 +1920,7 @@ export const UNIT_DEFS = {
     sight: 22,
     turret: true,
     turretTurnRate: 1.1,
-    weapon: weapon({ name: 'Twin lances', range: 18, damage: 50, cooldown: 3.6, burst: 2, burstGap: 0.3, projectile: 'beam', speed: 90, spread: 0.03, muzzleHeight: 3.4, pierce: 0.5, breaker: 2.5 }),
+    weapon: weapon({ name: 'Twin lances', range: 18, damage: 50, cooldown: 3.6, burst: 2, burstGap: 0.3, projectile: 'beam', speed: 90, spread: 0.03, muzzleHeight: 2.1, pierce: 0.5, breaker: 2.5 }),
     // A dome over itself and the army round it.
     shield: { radius: 10, hp: 900, regen: 35, rest: 4, downTime: 14 },
     wreckTime: 35,
@@ -2985,6 +3003,116 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 4,
     weapon: weapon({ name: 'Short cannon', range: 9, damage: 14, cooldown: 1.2, burst: 2, burstGap: 0.12, projectile: 'bullet', speed: 55, splash: 0.4, spread: 0.06, muzzleHeight: 1.35 }),
+    wreckTime: 18,
+    siege: false,
+  },
+  // The Long Gun (boss sandbox doctrine; see longgun.ts). Its super: a great gun on a turntable behind the base,
+  // which turns very slowly and fires right across the field at whatever its spotters can see. It picks its
+  // shell by what it's firing at, and each kind shows its colour in flight.
+  longGun: {
+    id: 'longGun',
+    name: 'The Long Gun',
+    class: 'vehicle',
+    category: 'super',
+    move: 'tracked',
+    role: 'artillery',
+    model: 'longGun',
+    hp: 1300,
+    armor: 14,
+    // Only how fast it crawls out to its turntable; then it never moves.
+    speed: 1.2,
+    turnRate: 1,
+    radius: 2.4,
+    // The crew see only the base: everything further off is a spotter's word.
+    sight: 14,
+    turret: true,
+    // A whole turn takes about half a minute, so a flank it isn't facing has time.
+    turretTurnRate: 0.2,
+    weapon: weapon({
+      name: 'Long gun',
+      range: 78,
+      minRange: 14,
+      damage: 110,
+      cooldown: 9,
+      projectile: 'artillery',
+      speed: 30,
+      splash: 2.6,
+      spread: 0.035,
+      arc: true,
+      muzzleHeight: 2.1,
+      pierce: 0.3,
+      targets: 'both',
+      shells: {
+        // Red: bursts over the heads of soldiers, a wide spray that hardly troubles armour.
+        foot: weapon({ name: 'Airburst shell', range: 78, minRange: 14, damage: 54, cooldown: 9, projectile: 'artillery', speed: 30, splash: 4.4, spread: 0.035, arc: true, muzzleHeight: 2.1, tracer: 'shellRed' }),
+        // White: a heavy armour-piercing round with little splash.
+        armour: weapon({ name: 'Armour-piercing shell', range: 78, minRange: 14, damage: 170, cooldown: 9, projectile: 'artillery', speed: 30, splash: 1.1, spread: 0.03, arc: true, muzzleHeight: 2.1, pierce: 0.6, tracer: 'shellWhite' }),
+        // Green: a fast flat flak shell that bursts round aircraft.
+        air: weapon({ name: 'Flak shell', range: 78, minRange: 14, damage: 60, cooldown: 9, projectile: 'shell', speed: 70, splash: 2.6, spread: 0.02, muzzleHeight: 2.1, targets: 'both', tracer: 'shellGreen' }),
+      },
+    }),
+    emplaced: true,
+    wreckTime: 45,
+    siege: true,
+  },
+  // A short rail gun on a bogie of its own: the Long Gun's little brother, which runs out on its side's track
+  // and lobs shells at middling range on whatever the spotters can see.
+  littleBrother: {
+    id: 'littleBrother',
+    name: 'Little Brother',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'artillery',
+    model: 'littleBrother',
+    hp: 380,
+    armor: 10,
+    speed: 3.2,
+    turnRate: 3,
+    radius: 1.2,
+    sight: 14,
+    turret: true,
+    turretTurnRate: 0.8,
+    weapon: weapon({
+      name: 'Rail gun',
+      range: 36,
+      minRange: 8,
+      damage: 56,
+      cooldown: 6.5,
+      projectile: 'artillery',
+      speed: 24,
+      splash: 2.2,
+      spread: 0.06,
+      arc: true,
+      muzzleHeight: 1.8,
+      shells: {
+        foot: weapon({ name: 'Airburst shell', range: 36, minRange: 8, damage: 40, cooldown: 6.5, projectile: 'artillery', speed: 24, splash: 3.4, spread: 0.06, arc: true, muzzleHeight: 1.8, tracer: 'shellRed' }),
+        armour: weapon({ name: 'Armour-piercing shell', range: 36, minRange: 8, damage: 90, cooldown: 6.5, projectile: 'artillery', speed: 24, splash: 0.9, spread: 0.05, arc: true, muzzleHeight: 1.8, pierce: 0.5, tracer: 'shellWhite' }),
+      },
+    }),
+    rides: true,
+    capCost: 1.6,
+    wreckTime: 30,
+    siege: true,
+  },
+  // A tall, thin stilt walker with a periscope on its cab: one of the Long Gun's three kinds of spotter.
+  observerWalker: {
+    id: 'observerWalker',
+    name: 'Observer Walker',
+    class: 'mech',
+    category: 'vehicle',
+    move: 'walker',
+    role: 'frontline',
+    model: 'observerWalker',
+    hp: 95,
+    armor: 2,
+    speed: 3.4,
+    turnRate: 3,
+    radius: 0.7,
+    sight: 21,
+    turret: true,
+    turretTurnRate: 4,
+    weapon: weapon({ name: 'Cab machine gun', range: 10, damage: 5, cooldown: 1, burst: 3, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 2.6 }),
     wreckTime: 18,
     siege: false,
   },
@@ -4378,7 +4506,7 @@ export const UNIT_DEFS = {
     sight: 18,
     turret: true,
     turretTurnRate: 1.4,
-    weapon: weapon({ name: 'Great sword', range: 2.4, damage: 72, cooldown: 2.6, projectile: 'shell', speed: 1, muzzleHeight: 3.4, pierce: 0.4, melee: { style: 'swing', lunge: 1.2, knock: 2.4, sweep: 2.4, sweepMost: 6, charge: 1.3 } }),
+    weapon: weapon({ name: 'Great sword', range: 2.4, damage: 72, cooldown: 2.6, projectile: 'shell', speed: 1, muzzleHeight: 2.1, pierce: 0.4, melee: { style: 'swing', lunge: 1.2, knock: 2.4, sweep: 2.4, sweepMost: 6, charge: 1.3 } }),
     wreckTime: 40,
     siege: true,
   },

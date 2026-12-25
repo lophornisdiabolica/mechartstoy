@@ -1,5 +1,6 @@
 import { segmentSystem } from './segments';
 import { myriadSystem } from './myriad';
+import { longGunSystem } from './longgun';
 import { railheadSystem, Tracks } from './railhead';
 import { tempestSystem, WET_RULES } from './tempest';
 import { salvoSystem } from './salvo';
@@ -266,6 +267,7 @@ export class Game {
       salvageSystem(ctx),
       myriadSystem(ctx),
       railheadSystem(ctx),
+      longGunSystem(ctx),
       tempestSystem(ctx),
       salvoSystem(ctx),
       deathSystem(ctx),

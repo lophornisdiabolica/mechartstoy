@@ -9,8 +9,7 @@ import { SimContext } from '../context';
 import { turnToward, wrapAngle } from './movement';
 import { aimPoint, clearShot, elevationFor, hullPose, mountFor, traceShot, weaponMuzzle } from '../lineOfFire';
 import { barrelDirection, Mount } from '../mounts';
-import { distanceToTarget, effectiveRange, volleyWeapon } from './targeting';
-import { Health } from '../components';
+import { distanceToTarget, effectiveRange, volleyFor } from './targeting';
 import type { WeaponDef } from '../units';
 import { MOVE_RULES } from '../../world/moveClasses';
 import * as D from '../../core/dmath';
@@ -137,7 +136,7 @@ function fire(world: World, ctx: SimContext, e: Entity, armed: Armed, target: En
   const p = world.create();
   world.add(p, Transform, makeTransform(sx, sy, sz, armed.aim));
   // A building-up beam is drawn thicker as it heats (see beams.ts).
-  world.add(p, Renderable, { model: `projectile:${w.projectile}`, scale: w.ramps ? 1 + RAMP_GLOW * beamHeat(armed, w, world.time) : 1 });
+  world.add(p, Renderable, { model: `projectile:${w.tracer ?? w.projectile}`, scale: w.ramps ? 1 + RAMP_GLOW * beamHeat(armed, w, world.time) : 1 });
   world.add(p, Projectile, {
     kind: w.projectile,
     weapon: w,
@@ -443,8 +442,8 @@ function operate(world: World, ctx: SimContext, e: Entity, armed: Armed, dt: num
       holdBeam(armed, target, world.time);
       heft *= rampFactor(armed.weapon, beamHeat(armed, armed.weapon, world.time));
     }
-    // A heavy round for armour (guard towers' AP shells): one shot on its own, slower cooldown.
-    const round = volleyWeapon(armed.weapon, world.get(target, Health)?.armor ?? 0);
+    // A heavy round for armour (guard towers' AP shells), or the shell this target calls for (the Long Gun's).
+    const round = volleyFor(world, armed.weapon, target);
     const w = heft === 1 ? round : { ...round, damage: round.damage * heft };
     armed.burstLeft = w.burst - 1;
     volley(world, ctx, e, armed, target, mount, w);

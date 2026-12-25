@@ -236,6 +236,10 @@ export const MOUNTS: Record<string, Mount> = {
   troopCar: { turret: [0.9, 1.35, 0], muzzles: [[0.45, 0.15, 0]] },
   // Rail guns lift their barrels for range, as a howitzer does (see lineOfFire.ts elevationFor).
   artilleryCar: { turret: [0.1, 0.7, 0], pivot: [0.3, 0.5, 0], muzzles: [[1.5, 0, 0]], elev: [0, 1.0], rest: 0.3 },
+  // The Long Gun (see render/models/longgun.ts): its variants share these.
+  longGun: { turret: [0, 0.62, 0], pivot: [0.6, 1.5, 0], muzzles: [[6.4, 0, 0]], elev: [0, 0.9], rest: 0.25 },
+  littleBrother: { turret: [0.35, 0.7, 0], pivot: [0.25, 0.5, 0], muzzles: [[2.2, 0, 0]], elev: [0, 1.0], rest: 0.3 },
+  observerWalker: { turret: [0, 2.45, 0], pivot: [0.3, 0, 0], muzzles: [[0.45, 0, 0]], elev: [-0.5, 0.5] },
   railwayGun: { turret: [-0.4, 0.87, 0], pivot: [1.0, 0.55, 0], muzzles: [[3.0, 0, 0]], elev: [0, 1.0], rest: 0.2 },
   tender: { turret: [-1.15, 1.45, 0], muzzles: pair(0.4, 0.12, 0.12) },
   skitterTank: { turret: [-0.075, 0.915, 0], pivot: [0.2625, 0.15, 0], muzzles: [[0.75, 0, 0]], elev: GUN },

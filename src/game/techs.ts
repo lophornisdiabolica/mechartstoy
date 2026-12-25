@@ -1,3 +1,4 @@
+import { DOCTRINES, DoctrineId } from './doctrines';
 import { combineOverrides, isEmptyOverride, SideMods, SideOverrides } from './overrides';
 import type { UnitDef, UnitId } from './units';
 
@@ -88,9 +89,11 @@ export function isTech(v: unknown): v is TechId {
 }
 
 /** Each side's techs and own overrides, worked out for the battle: null for a side with none, which plays as it always has. */
-export function sideMods(units: Record<UnitId, UnitDef>, factions: { techs?: TechId[]; overrides?: SideOverrides }[]): (SideMods | null)[] {
+export function sideMods(units: Record<UnitId, UnitDef>, factions: { techs?: TechId[]; overrides?: SideOverrides; doctrine?: DoctrineId }[]): (SideMods | null)[] {
   return factions.map((f) => {
-    const all = combineOverrides([...(f.techs ?? []).filter(isTech).map((t) => TECHS[t].overrides), f.overrides]);
+    // The doctrine's own changes to its units first (DoctrineDef.overrides), then its techs', then the side's own.
+    const own = f.doctrine ? DOCTRINES[f.doctrine]?.overrides : undefined;
+    const all = combineOverrides([own, ...(f.techs ?? []).filter(isTech).map((t) => TECHS[t].overrides), f.overrides]);
     return isEmptyOverride(all) ? null : new SideMods(units, all);
   });
 }

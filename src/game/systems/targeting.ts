@@ -61,9 +61,26 @@ export function effectiveRange(world: World, e: Entity, armed: Armed, target: En
 export function hitWorth(world: World, armed: Armed, target: Entity): number {
   const h = world.get(target, Health);
   if (!h) return 1;
-  const w = volleyWeapon(armed.weapon, h.armor);
+  const w = volleyFor(world, armed.weapon, target);
   if (w.damage <= 0) return 1;
   return Math.min(damageThrough(w.damage, h.armor, w.pierce ?? 0), h.max) / w.damage;
+}
+
+/**
+ * The round a weapon fires at this target: the shell its kind calls for, if
+ * the weapon picks shells (WeaponDef.shells: airburst at soldiers, flak at
+ * aircraft, armour-piercing at anything else), else its heavy round if the
+ * target's armour calls for one.
+ */
+export function volleyFor(world: World, weapon: WeaponDef, target: Entity): WeaponDef {
+  if (weapon.shells) {
+    const m = world.get(target, Mover);
+    const unit = world.get(target, Unit);
+    const kind = m !== undefined && MOVE_RULES[m.move].flies ? 'air' : unit?.def.class === 'infantry' ? 'foot' : 'armour';
+    const shell = weapon.shells[kind];
+    if (shell) return shell;
+  }
+  return volleyWeapon(weapon, world.get(target, Health)?.armor ?? 0);
 }
 
 /** The round a weapon fires at a target with this much armour: its heavy round if it has one and the armour calls for it (see WeaponDef.heavy). */

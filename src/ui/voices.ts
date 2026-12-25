@@ -259,6 +259,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Mark that {unit}.', 'Spotters on the {unit}. Drones, take it.'],
     lost: ['The {unit} is down.', 'Lost the {unit}. Find another angle.'],
   },
+  longgun: {
+    attack: ['Observers forward. Give the Gun {enemy}.', 'Spotters up. Range on {enemy}.'],
+    regroup: ['Pull the observers back. Trench and wait.', 'Fall back to the line. The Gun holds.'],
+    defend: ['They are at the turntable! Bring her round!', 'Fire over the base. Close in on them.'],
+    took: ['{where} is in range.', 'Took {where}. Lay track to it.'],
+    hunt: ['Mark that {unit} for the Gun.', 'White shell on the {unit}.'],
+    lost: ['The {unit} is gone.', 'Lost the {unit}. Find the Gun new eyes.'],
+  },
   serum: {
     attack: ['Open the pens. Loose them on {enemy}.', 'Let the pack run. Take {enemy}.'],
     regroup: ['Call them back. Back to the trucks.', 'Whistle them in. Regroup.'],

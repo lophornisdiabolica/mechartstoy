@@ -84,6 +84,7 @@ export const DOCTRINE_WORDS: Record<Exclude<DoctrineId, 'bastionSpider'>, readon
   howl: ['Assembly', 'Chorus', 'Clamour', 'Commons'],
   serum: ['Menagerie', 'Kennel', 'Pack', 'Clinic'],
   overwatch: ['Vigil', 'Watch', 'Lookout', 'Sentinel'],
+  longgun: ['Ordnance', 'Battery', 'Arsenal', 'Gunnery'],
 };
 
 /** Generic political and military organisation words, for when a doctrine's own pool runs out (or for variety). */

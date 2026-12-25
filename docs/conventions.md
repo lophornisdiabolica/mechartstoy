@@ -125,6 +125,24 @@ replays, the page's view of the worker's battle, and who fights whom.
   `Armed.spotter` holds whose eyes the current target came from, and
   firing on it sends a `spotted` event, drawn as a line. An aircraft can
   fly at its own `UnitDef.altitude` instead of its class's.
+- **Shells by target** (`WeaponDef.shells`, `volleyFor` in
+  `systems/targeting.ts`): a weapon with shells fires the one its target
+  calls for (airburst at soldiers, flak at aircraft, armour-piercing at
+  the rest) instead of its own round; each shares the weapon's range and
+  wears its own `WeaponDef.tracer` in flight (a projectile model
+  registered as `projectile:<tracer>`). Targeting still goes by the
+  weapon itself, so give it `targets: 'both'` if one of its shells is flak.
+- **Emplaced units** (`UnitDef.emplaced`, `game/longgun.ts`): the Long
+  Gun drives out at its `speed` to a spot behind its base, sets down and
+  never moves again; it has no `Ai` and joins no attack (`offensive.ts`
+  leaves it out of the roster, as it does trains).
+- **Borrowed engineering and doctrine-wide unit changes**
+  (`DoctrineDef.works`, `DoctrineDef.overrides`): a doctrine can have its
+  engineers do Legion's, Bastion's or Quartermaster's works
+  (`commander/engineers.ts` checks `does(...)`, not the doctrine id), and
+  change its units with the same patches a campaign tech uses
+  (`overrides.ts`), applied before the side's techs and own overrides in
+  `sideMods`. Prefer these to a doctrine's own copy of a common unit.
 - **Ground patch fields** (`FrostField` with its `PatchRules`, `game/frost.ts`):
   frost, Verdant's tangle and Tempest's wet ground are the same coarse-grid
   field with different numbers. A new one goes in `SimContext`, in what
