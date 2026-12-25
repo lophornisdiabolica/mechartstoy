@@ -12,6 +12,8 @@ export interface ProductionEntry {
   with?: { unit: UnitId; count: number };
   /** Built instead when there's no water at the door for this (naval) unit to launch into. */
   ifDry?: UnitId;
+  /** Only one at a time: not picked while the side has one of these alive (the Triumvirate's three titans). */
+  alone?: boolean;
 }
 
 export interface BuildingDef {
@@ -864,6 +866,24 @@ export const BUILDING_DEFS = {
     field: true,
     rebuildDelay: 0,
     buildTime: 10,
+  },
+  // The Triumvirate's field tower (gun seat): a fixed railgun battery that fires very far and very slowly,
+  // past its own sight at whatever a spotter sees.
+  railBattery: {
+    id: 'railBattery',
+    name: 'Rail Battery',
+    model: 'bld:railBattery',
+    hp: 380,
+    armor: 8,
+    radius: 1.0,
+    height: 2.0,
+    weapon: { name: 'Battery railgun', range: 32, minRange: 5, damage: 95, cooldown: 9, burst: 1, burstGap: 0.1, projectile: 'shell', speed: 110, splash: 0.5, spread: 0.015, arc: false, muzzleHeight: 1.7, targets: 'ground' },
+    sight: 16,
+    turretTurnRate: 0.6,
+    lasts: 900,
+    field: true,
+    rebuildDelay: 0,
+    buildTime: 12,
   },
   frostTower: {
     id: 'frostTower',

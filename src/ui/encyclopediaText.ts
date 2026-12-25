@@ -82,6 +82,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'Sound that moves armies. Its sonic cannons throw vehicles back off their line, off bridges and into rivers, and its subwoofer trucks rattle whole formations so their shots go wide, soldiers worst of all. Its guns are short, so it has to get close: spread out, keep away from water and kill the trucks behind the line.',
   serum:
     'Beasts, and the trucks that dose them. Wolves and tigers rush in to fight in melee while dart trucks behind them mend the worst hurt and send them into a rage. Hold the beasts off with massed guns, or hunt down the dart trucks, and the pack burns out.',
+  triumvirate:
+    'Three titans, each the best at one thing. The shield titan holds the line and the units round it take less; the gun titan out-shoots everything from the back; the banner titan makes everything round it hit harder, reach further and spot for the guns. Each is weak at the other two, so it is at its most dangerous with all three out together. Kill one and the army round it loses what it led until the mech bay builds another: the banner titan first leaves the rest half blind, the gun titan first takes away the long reach.',
   overwatch:
     'Shots from far off, on a spotter\'s word. Its sniper drones hang high and well back and fire at what the spotter teams on the ground can see. Kill the spotters, or keep out of their sight, and the drones have to come in close, where flak can reach them.',
   bastionSpider:
@@ -291,5 +293,12 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   galleon: 'Corsair’s super unit: a warship’s hull walking on two legs under its stern, with a broadside of deck cannons that puts a boarding party over the rail every so often.',
   pilgrimTruck: 'A rusty pilgrim truck with a gun in the bed.',
   harpoonTractor: 'A farm tractor with a whaling harpoon gun on its bonnet: a slow, heavy shot for vehicles.',
+  shieldTitan: 'One of the Triumvirate\'s three titans, leading the defence: a planted tower shield, sloped olive plates that turn many shots aside, and a light autocannon. The units round it take a little less.',
+  gunTitan: 'One of the Triumvirate\'s three titans, leading the firepower: a long railgun down its spine that fires very far and hits very hard, and a weaker shield. The units round it hit a little harder and reach a little further.',
+  bannerTitan: 'One of the Triumvirate\'s three titans, leading the army: long legs under a sensor mast and a standard. It spots for every gun, and the units round it hit harder, reach further and take less. Only a light gun of its own.',
+  wedgeTank: 'A battle tank with a steep wedge of a front that turns many shots aside, the heavier ones less often.',
+  commandCar: 'A light armoured car with a mast that tags along behind the line: the units round it fire a little faster.',
+  droneRelay: 'A truck that hangs back and sends spotter drones up over the front.',
+  spotterDrone: 'A little quad-rotor from a drone relay that hangs over the front and spots for every gun.',
   leviathan: 'The doctrine’s whole hope: a creature that hatches small, wades through water and eats wrecks to grow bigger, tougher and harder-hitting.',
 };

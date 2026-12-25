@@ -108,6 +108,20 @@ replays, the page's view of the worker's battle, and who fights whom.
   `moods.ts`): add the next one there, and have the systems it changes
   read it (reload pace in `systems/weapons.ts`, speed in
   `systems/movement.ts`, the look in `render/entityView.ts`).
+- **Auras and sloped plates** (`UnitDef.aura`, `UnitDef.glance`,
+  `game/triumvirate.ts`): a unit with an aura marks the allies round it
+  `Inspired` (the best of each multiplier, never stacked), and each
+  multiplier is read in one place: damage when a shot is fired
+  (`Projectile.boost`, applied to the direct hit and the splash), range in
+  `effectiveRange`, reload pace in `systems/weapons.ts`, and guard in
+  `applyDamage`. A new way of dealing damage that skips those (a weapon
+  that hurts without a projectile) won't feel the damage aura. Sloped
+  plates are checked with the front shield in `frontBlock`
+  (`systems/projectiles.ts`): a glance spends the whole shot. Both draw
+  randomness or add components only for units that have them, so battles
+  without them don't change. A production entry with `alone` is never
+  picked while the side has one of that unit alive (the Triumvirate's
+  three titans from one mech bay).
 - **Shots for your own side** (`WeaponDef.heals`, `game/serum.ts`):
   targeting picks the ally in range with the most health missing
   (`patient`), and the projectile system mends it where the shot lands

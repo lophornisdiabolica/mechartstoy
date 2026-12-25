@@ -463,6 +463,19 @@ export interface Moods {
 }
 export const Moods = defineComponent<Moods>('Moods');
 
+/**
+ * Led by an aura (UnitDef.aura; see triumvirate.ts): the best of each
+ * multiplier from whatever leads it. Dropped once it leaves every aura,
+ * so most units carry none.
+ */
+export interface Inspired {
+  damage: number;
+  range: number;
+  guard: number;
+  pace: number;
+}
+export const Inspired = defineComponent<Inspired>('Inspired');
+
 /** Carries an infantry squad and drops it off near the fight (see systems/carriers.ts and UnitDef.carries). */
 export interface Carrier {
   /** Whether a squad is aboard. */
@@ -535,6 +548,8 @@ export interface Projectile {
   from?: Entity;
   /** The emitter of an enemy energy dome the shot bursts on (see shields.ts), if one's in the way. */
   dome?: Entity;
+  /** Its damage times this, from an aura round the shooter when it fired (see triumvirate.ts). */
+  boost?: number;
   elapsed: number;
   duration: number;
 }

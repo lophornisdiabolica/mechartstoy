@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Rng } from '../../core/rng';
 import { MODEL_SIZE, mountOf } from '../../game/mounts';
 import './kits';
+import './triumvirate';
 import { AnimState, ModelRig, barrelPivot, box, cylinder, glowBox, glowMaterial, factionColors, flatMaterial, markShared, mounted, registerModel, setRig } from '../models';
 
 /**
@@ -9,14 +10,14 @@ import { AnimState, ModelRig, barrelPivot, box, cylinder, glowBox, glowMaterial,
  * turrets and legs as separate groups so the rig can animate them.
  */
 
-const DARK = 0x2b2b2e;
-const METAL = 0x5d6066;
-const GLASS = 0x9fe3ff;
+export const DARK = 0x2b2b2e;
+export const METAL = 0x5d6066;
+export const GLASS = 0x9fe3ff;
 /** Bare steel, lighter than METAL: the Colossus's fists. */
-const STEEL = 0x7b7f86;
+export const STEEL = 0x7b7f86;
 
 /** A two-segment walker leg. Rotating `hip` swings it; `knee` bends the shin. */
-interface Leg {
+export interface Leg {
   hip: THREE.Group;
   knee: THREE.Group;
 }
@@ -25,7 +26,7 @@ interface Leg {
 const sideOf = (leg: Leg) => (leg.hip.position.z < 0 ? -1 : 1);
 const endOf = (leg: Leg) => Math.sign(leg.hip.position.x);
 
-function makeLeg(thigh: number, shin: number, thickness: number, color: number, footColor: number): Leg {
+export function makeLeg(thigh: number, shin: number, thickness: number, color: number, footColor: number): Leg {
   const hip = new THREE.Group();
   hip.name = 'leg';
   hip.add(box(thickness, thigh, thickness, color, 0, -thigh / 2, 0));
@@ -41,7 +42,7 @@ function makeLeg(thigh: number, shin: number, thickness: number, color: number, 
  * A walker's rig: the walk cycle, legs swinging in opposite phase with the
  * amplitude easing in with speed, and how it falls when wrecked.
  */
-function walker(legs: Leg[], body: THREE.Object3D, stride: number, swing: number) {
+export function walker(legs: Leg[], body: THREE.Object3D, stride: number, swing: number) {
   return { animate: walkCycle(legs, body, stride, swing), wreck: walkerWreck(legs, body) };
 }
 
@@ -163,7 +164,7 @@ function mountedSized(model: string, turret: THREE.Object3D, k: number): Pick<Mo
 }
 
 /** A walker leg like makeLeg's, with an optional light knee guard (`guard`) and a longer foot (`footLen`, in leg thicknesses; makeLeg's is 2.2). */
-function armouredLeg(thigh: number, shin: number, t: number, opts: { guard?: number; footLen?: number }): Leg {
+export function armouredLeg(thigh: number, shin: number, t: number, opts: { guard?: number; footLen?: number }): Leg {
   const hip = new THREE.Group();
   hip.name = 'leg';
   hip.add(box(t, thigh, t, METAL, 0, -thigh / 2, 0));
@@ -183,7 +184,7 @@ function armouredLeg(thigh: number, shin: number, t: number, opts: { guard?: num
  * joints rest at DIGI_POSE (radians round z, positive swings the lower end
  * forward) and the foot is turned back flat on the ground.
  */
-interface DigiLeg extends Leg {
+export interface DigiLeg extends Leg {
   ankle: THREE.Group;
   foot: THREE.Group;
 }
@@ -244,12 +245,12 @@ function digiWalkCycle(legs: DigiLeg[], body: THREE.Object3D, stride: number, sw
 }
 
 /** A digitigrade walker's rig: its walk, and the usual walker wrecks (the folded ankle lies as it was). */
-function digiWalker(legs: DigiLeg[], body: THREE.Object3D, stride: number, swing: number) {
+export function digiWalker(legs: DigiLeg[], body: THREE.Object3D, stride: number, swing: number) {
   return { animate: digiWalkCycle(legs, body, stride, swing), wreck: walkerWreck(legs, body) };
 }
 
 /** Two digitigrade legs the Sprinter's proportions, `k` times its size, hung from `body` at height -0.1, `z` either side. */
-function talonLegs(body: THREE.Object3D, k: number, z: number): DigiLeg[] {
+export function talonLegs(body: THREE.Object3D, k: number, z: number): DigiLeg[] {
   return [-1, 1].map((side) => {
     const leg = makeDigiLeg(1.0 * k, 1.1 * k, 0.8 * k, 0.28 * k);
     leg.hip.position.set(0, -0.1, side * z);
@@ -322,7 +323,7 @@ registerModel('titan', (faction) => {
   return setRig(root, { turret, ...walker(legs, body, 1.6, 0.35), ...mounted('titan', root, turret) });
 });
 
-function tracks(length: number, width: number, height: number, gap: number): THREE.Object3D[] {
+export function tracks(length: number, width: number, height: number, gap: number): THREE.Object3D[] {
   return [-1, 1].map((side) => box(length, height, width, DARK, 0, height / 2, side * gap));
 }
 
@@ -368,12 +369,12 @@ registerModel('howitzer', (faction) => {
  * or a raised mount stands on something. The barrel turns about the pivot,
  * which stays inside it, so they touch however it's aimed.
  */
-function gunPost(turret: THREE.Object3D, pivot: THREE.Object3D, width = 0.07, color = DARK): void {
+export function gunPost(turret: THREE.Object3D, pivot: THREE.Object3D, width = 0.07, color = DARK): void {
   const { x, y, z } = pivot.position;
   turret.add(box(width, y + 0.06, width, color, x, y / 2 - 0.03, z));
 }
 
-function wheels(xs: number[], gap: number, size: number): THREE.Object3D[] {
+export function wheels(xs: number[], gap: number, size: number): THREE.Object3D[] {
   return xs.flatMap((x) => [-1, 1].map((side) => box(size, size, size * 0.45, DARK, x, size / 2, side * gap)));
 }
 
@@ -1011,7 +1012,7 @@ registerModel('flakTank', (faction) => {
 });
 
 /** Spins rotor groups round their mast: `spin` is radians per second. */
-function rotors(parts: { group: THREE.Group; spin: number }[]) {
+export function rotors(parts: { group: THREE.Group; spin: number }[]) {
   return (s: AnimState) => {
     for (const p of parts) p.group.rotation.y += p.spin * s.dt;
   };
@@ -1438,7 +1439,7 @@ registerModel('juggernaut', (faction) => {
 });
 
 /** Hovers bob gently on their air cushion; boats rock on the water. */
-function bob(part: THREE.Object3D, height: number, roll: number) {
+export function bob(part: THREE.Object3D, height: number, roll: number) {
   let phase = Math.random() * 6;
   const y = part.position.y;
   return (s: AnimState) => {
@@ -2942,7 +2943,7 @@ registerModel('glacier', (faction) => {
 const BLADE = 0xc8ccd2;
 
 /** A gun on a mount of its own (see UnitDef.mounts): a turret group at the mount's point, for the rig's `mounts`. */
-function ownMount(root: THREE.Object3D, key: string, build: (turret: THREE.Group) => void, barrels?: (pivot: THREE.Group) => void): { turret: THREE.Group; barrels?: THREE.Object3D[]; rides?: boolean } {
+export function ownMount(root: THREE.Object3D, key: string, build: (turret: THREE.Group) => void, barrels?: (pivot: THREE.Group) => void): { turret: THREE.Group; barrels?: THREE.Object3D[]; rides?: boolean } {
   const mount = mountOf(key);
   if (!mount) throw new Error(`No mount for "${key}"`);
   const turret = new THREE.Group();

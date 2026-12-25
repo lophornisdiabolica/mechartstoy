@@ -16,6 +16,14 @@ history, not a baseline.
 
 ---
 
+### 2026-12-25 · Triumvirate first draft smoke probe (branch `claude/project-thread-c5l4cz`) · cloud · 72 battles
+
+`npm run sims -- --latin --involving triumvirate --only 1v1 --quick`, 36 battles a run, same seeds:
+
+- First version (shield titan 1100 hp, gun titan 720, mech bay 45 s): **31% ±15**, strength 0.92x. Command cars and drone relays traded badly.
+- Shipped in the draft (shield titan 1300 hp, gun titan 860, mech bay 40 s, command cars and relays built less): **50% ±16**, strength 1.02x. Shield titan does the most (722 dmg/slot-min, mostly buildings), gun titan trade 1.08, banner titan rarely dies (19 of 43 lost), so the bay mostly rebuilds the other two.
+- A draft smoke check only: the confirming PC pass over the five terrains is owed when the doctrine is developed.
+
 ### 2026-12-22 · Howl and Serum final PC passes, then a Serum trim and fresh-seed checks (branches `-4nmxd2-howl`, `-4nmxd2-serum`) · PC + cloud · 875 + 70 battles
 
 PC, at serum `9404acf` (main and the melee squaring fix in), `--latin --involving <doctrine> --only 1v1 --maps medium,wet,dry,hilly,rugged --niche`, 175 battles each:
