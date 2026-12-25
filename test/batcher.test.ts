@@ -7,7 +7,7 @@ import '../src/render/models/projectiles';
 import '../src/render/models/units';
 
 /** Sprite models need a canvas, which tests don't have. */
-const SKIP = new Set(['trooper', 'atTrooper', 'mortar', 'flameTrooper', 'cryoTrooper', 'droneOperator', 'shadeTrooper', 'engineer', 'civilian:0', 'civilian:1', 'civilian:2', 'militia', 'cultist', 'zealot', 'gunner', 'boarder', 'arcTrooper', 'powerSuit', 'spotter', 'breacher', 'mantisTrooper', 'shoulderTrooper', 'clockTrooper', 'sapper']);
+const SKIP = new Set(['trooper', 'atTrooper', 'mortar', 'flameTrooper', 'cryoTrooper', 'droneOperator', 'shadeTrooper', 'engineer', 'civilian:0', 'civilian:1', 'civilian:2', 'militia', 'cultist', 'zealot', 'gunner', 'boarder', 'arcTrooper', 'powerSuit', 'spotter', 'breacher', 'mantisTrooper', 'shoulderTrooper', 'clockTrooper', 'sapper', 'sapper~a', 'sapper~b', 'sapper~c']);
 
 function meshesOf(root: THREE.Object3D): THREE.Mesh[] {
   const out: THREE.Mesh[] = [];

@@ -5791,8 +5791,8 @@ type OrreryGuns = 'planets' | 'sun' | 'ring' | 'deck' | null;
 function orreryTube(r: number, len: number): THREE.Group {
   const g = new THREE.Group();
   g.add(cylinder(r * 1.35, r * 1.35, len * 0.3, 8, METAL, 0, len * 0.15, 0)); // the collar
-  g.add(cylinder(r, r * 1.1, len, 8, DARK, 0, len * 0.5, 0)); // the tube
-  g.add(cylinder(r * 1.2, r * 1.2, len * 0.14, 8, METAL, 0, len * 0.93, 0)); // its muzzle band
+  g.add(cylinder(r, r * 1.1, len * 0.96, 8, DARK, 0, len * 0.52, 0)); // the tube
+  g.add(cylinder(r * 1.2, r * 1.2, len * 0.12, 8, METAL, 0, len * 0.88, 0)); // its muzzle band
   return g;
 }
 
@@ -5947,13 +5947,13 @@ function scatter(seed: number): () => number {
  */
 function boxHopper(parent: THREE.Object3D, w: number, h: number, d: number, x: number, y: number, z: number, color: number, cap: number, pile: boolean): void {
   const t = 0.07;
-  parent.add(box(w, t, d, DARK, x, y - h / 2 + t / 2, z)); // the bottom
+  parent.add(box(w - 0.04, t, d - 0.04, DARK, x, y - h / 2 + t / 2 + 0.01, z)); // the bottom
   for (const side of [-1, 1]) {
     parent.add(box(w, h, t, color, x, y, z + side * (d / 2 - t / 2)));
-    parent.add(box(t, h, d - 2 * t, color, x + side * (w / 2 - t / 2), y, z));
+    parent.add(box(t, h - 0.03, d - 2 * t, color, x + side * (w / 2 - t / 2 - 0.01), y - 0.005, z));
     parent.add(box(w + 0.04, 0.05, 0.05, METAL, x, y + h / 2, z + side * (d / 2))); // the rim
   }
-  parent.add(box(w - 2 * t, 0.04, d - 2 * t, DARK, x, y + h / 2 - 0.17, z)); // the load's floor, inside
+  parent.add(box(w - 2 * t - 0.04, 0.04, d - 2 * t - 0.02, DARK, x, y + h / 2 - 0.17, z)); // the load's floor, inside
   if (!pile) {
     const nx = Math.max(1, Math.round((w - 2 * t) / 0.42));
     const nz = Math.max(1, Math.round((d - 2 * t) / 0.42));
@@ -5978,10 +5978,11 @@ function roundHopper(parent: THREE.Object3D, r: number, h: number, x: number, y:
   const seg = 2 * r * Math.tan(Math.PI / sides) + 0.02;
   for (let k = 0; k < sides; k++) {
     const a = (k / sides) * Math.PI * 2;
-    const wall = box(0.09, h, seg, color, x + Math.cos(a) * r, y, z + Math.sin(a) * r);
+    const odd = k % 2;
+    const wall = box(0.09 - odd * 0.01, h - odd * 0.03, seg - odd * 0.01, color, x + Math.cos(a) * r, y - odd * 0.005, z + Math.sin(a) * r);
     wall.rotation.y = -a;
     parent.add(wall);
-    const rim = box(0.12, 0.06, seg, METAL, x + Math.cos(a) * r, y + h / 2, z + Math.sin(a) * r);
+    const rim = box(0.12, 0.06, seg + 0.02 + odd * 0.01, METAL, x + Math.cos(a) * r, y + h / 2 + odd * 0.01, z + Math.sin(a) * r);
     rim.rotation.y = -a;
     parent.add(rim);
   }
@@ -6018,7 +6019,7 @@ function mineLayerVariant(faction: number, pile: boolean, key: string): THREE.Ob
     root.add(box(1.7, 0.36, 0.06, primary, -0.05, 0.56, side * 0.755)); // a skirt over the track
     root.add(box(1.72, 0.05, 0.08, DARK, -0.05, 0.39, side * 0.755)); // its dark lower edge
   }
-  const glacis = box(0.4, 0.06, 1.05, secondary, 0.95, 0.73, 0); // the sloped nose plate
+  const glacis = box(0.4, 0.06, 1.0, secondary, 0.95, 0.73, 0); // the sloped nose plate
   glacis.rotation.z = -0.55;
   root.add(glacis);
   boxHopper(root, 0.95, 0.5, 0.95, -0.4, 1.16, 0, secondary, primary, pile);
@@ -6064,7 +6065,7 @@ function sowerVariant(faction: number, pile: boolean, key: string): THREE.Object
   turret.add(box(0.9, 0.6, 1.0, secondary, 0.1, 0, 0)); // the head
   turret.add(box(0.1, 0.12, 0.6, GLASS, 0.56, 0.12, 0)); // its eye slit
   turret.add(box(0.3, 0.08, 1.04, primary, 0.48, 0.27, 0)); // the brow over it
-  turret.add(box(0.06, 0.4, 1.04, DARK, 0.58, -0.12, 0)); // a dark chin plate
+  turret.add(box(0.06, 0.4, 1.04, DARK, 0.585, -0.12, 0)); // a dark chin plate
   for (const side of [-1, 1]) {
     const barrel = cylinder(0.08, 0.08, 0.9, 8, DARK, 1.0, -0.05, side * 0.28);
     barrel.rotation.z = -Math.PI / 2;
@@ -6101,7 +6102,7 @@ registerModel('atGun~a', (faction) => {
   }
   root.add(box(0.14, 0.12, 0.66, METAL, 0, 0.24, 0)); // the axle
   root.add(box(0.08, 0.55, 0.62, primary, 0.15, 0.52, 0)); // the shield
-  root.add(box(0.1, 0.06, 0.64, secondary, 0.16, 0.8, 0)); // its top edge
+  root.add(box(0.1, 0.06, 0.64, secondary, 0.165, 0.8, 0)); // its top edge
   root.add(box(0.42, 0.2, 0.22, METAL, 0.02, 0.52, 0)); // the breech
   root.add(box(0.5, 0.06, 0.06, DARK, 0.25, 0.66, 0.06)); // a recoil cylinder
   root.add(box(0.5, 0.06, 0.06, DARK, 0.25, 0.66, -0.06)); // and its pair
@@ -6118,9 +6119,9 @@ registerModel('atGun~b', (faction) => {
   const root = new THREE.Group();
   root.add(...tracks(1.0, 0.2, 0.24, 0.3));
   root.add(box(0.95, 0.16, 0.5, primary, -0.02, 0.3, 0)); // the carrier's deck
-  root.add(box(0.95, 0.04, 0.52, DARK, -0.02, 0.22, 0)); // its dark lower edge
+  root.add(box(0.97, 0.04, 0.52, DARK, -0.02, 0.23, 0)); // its dark lower edge
   root.add(box(0.07, 0.42, 0.66, primary, 0.25, 0.57, 0)); // the shield
-  root.add(box(0.09, 0.05, 0.68, secondary, 0.26, 0.79, 0)); // its top edge
+  root.add(box(0.09, 0.05, 0.68, secondary, 0.265, 0.79, 0)); // its top edge
   root.add(box(0.36, 0.16, 0.2, METAL, 0.12, 0.5, 0)); // the breech
   root.add(box(0.8, 0.08, 0.08, DARK, 0.62, 0.52, 0)); // the barrel
   root.add(box(0.1, 0.1, 0.1, DARK, 1.0, 0.52, 0)); // its muzzle brake
@@ -6142,7 +6143,7 @@ registerModel('atGun~c', (faction) => {
   }
   root.add(box(0.85, 0.14, 0.52, METAL, -0.02, 0.24, 0)); // the bed
   root.add(box(0.07, 0.45, 0.62, primary, 0.28, 0.54, 0)); // the shield
-  root.add(box(0.09, 0.05, 0.64, secondary, 0.29, 0.78, 0)); // its top edge
+  root.add(box(0.09, 0.05, 0.64, secondary, 0.295, 0.78, 0)); // its top edge
   root.add(box(0.36, 0.16, 0.2, METAL, 0.12, 0.5, 0)); // the breech
   root.add(box(0.8, 0.08, 0.08, DARK, 0.62, 0.52, 0)); // the barrel
   root.add(box(0.1, 0.1, 0.1, DARK, 1.0, 0.52, 0)); // its muzzle brake
@@ -6227,7 +6228,7 @@ registerModel('flailTank~c', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   heavyMeleeHull(root, primary, secondary);
-  for (const side of [-1, 1]) pushArm(root, 1.0, 1.05, 2.35, 0.7, side * 1.02, 0.24);
+  for (const side of [-1, 1]) pushArm(root, 1.0, 1.05, 2.35, 0.7, side * 1.04, 0.24);
   const drum = heavyFlail(root, 2.35, 0.7, 1.8);
   let spin = 0;
   return setRig(root, {
@@ -6254,13 +6255,14 @@ registerModel('flailTank~d', (faction) => {
   for (const side of [-1, 1]) {
     const cx = point - (Math.sin(turn) * len) / 2;
     const cz = (side * (Math.cos(turn) * len)) / 2;
-    const blade = box(0.16, 0.8, len, DARK, cx, 0.46, cz); // one half of the V
+    const lift = side > 0 ? 0.006 : 0; // so the halves' faces don't meet in one plane at the point
+    const blade = box(0.16, 0.8, len, DARK, cx, 0.46 + lift, cz); // one half of the V
     blade.rotation.y = -side * turn;
     root.add(blade);
-    const edge = box(0.18, 0.1, len, STEEL, cx, 0.09, cz); // its cutting edge
+    const edge = box(0.18, 0.1, len - 0.02, STEEL, cx, 0.09 + lift, cz); // its cutting edge
     edge.rotation.y = -side * turn;
     root.add(edge);
-    const top = box(0.2, 0.08, len, secondary, cx - 0.02, 0.88, cz); // a coloured lip along its top
+    const top = box(0.2, 0.08, len - 0.04, secondary, cx - 0.02, 0.88 + lift, cz); // a coloured lip along its top
     top.rotation.y = -side * turn;
     root.add(top);
     const brace = box(Math.hypot(beam - cx, cz * 0.6) + 0.1, 0.14, 0.14, METAL, (beam + cx) / 2 - 0.05, 0.62, cz * 0.8); // brace from beam to blade
