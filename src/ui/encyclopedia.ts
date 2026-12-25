@@ -48,6 +48,8 @@ export function doctrineRoster(d: DoctrineDef): RosterEntry[] {
     const table = own?.table ?? (BUILDING_DEFS[b] as BuildingDef).production?.table ?? [];
     for (const e of table) {
       add(e.unit, b);
+      // A drone entry prints any of an Overseer's drone shells (see game/overseer.ts).
+      if (e.pick === 'drone') for (const id of d.archive?.own ?? []) if ((UNIT_DEFS[id] as UnitDef).plated) add(id, b);
       if (e.with) add(e.with.unit, b);
       if (e.ifDry) add(e.ifDry, b);
     }

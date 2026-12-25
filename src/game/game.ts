@@ -3,6 +3,7 @@ import { myriadSystem } from './myriad';
 import { railheadSystem, Tracks } from './railhead';
 import { tempestSystem, WET_RULES } from './tempest';
 import { salvoSystem } from './salvo';
+import { overseerSystem } from './overseer';
 import { magazineSystem } from './magazines';
 import { corsairSystem } from './corsair';
 import { salvageSystem } from './salvage';
@@ -50,7 +51,7 @@ import { groundFollowSystem, movementSystem, navObstacleSystem, separationSystem
 import { productionSystem } from './systems/production';
 import { territorySystem } from './territory';
 import { carrierSystem } from './systems/carriers';
-import { doctrineOf, navyReach } from './doctrines';
+import { DOCTRINES, doctrineOf, navyReach } from './doctrines';
 import { projectileSystem } from './systems/projectiles';
 import { reinforcementSystem, spawnWave } from './systems/reinforcements';
 import { snapshotSystem } from './systems/snapshot';
@@ -268,6 +269,8 @@ export class Game {
       railheadSystem(ctx),
       tempestSystem(ctx),
       salvoSystem(ctx),
+      // Overseer: studying its drones' wrecks and remembering what it fights (see overseer.ts).
+      ...(settings.factions.some((f) => DOCTRINES[f.doctrine]?.archive) ? [overseerSystem(ctx)] : []),
       deathSystem(ctx),
       wreckSystem(ctx),
       scrapSystem(ctx),

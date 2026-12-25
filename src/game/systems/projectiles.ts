@@ -1,10 +1,11 @@
 import { dose, onPatient } from '../serum';
 import { sonicHit } from '../howl';
 import { hitTaker } from '../segments';
+import { platedShare, racksHurt } from '../overseer';
 import { chainArcs } from '../tempest';
 import { woodland } from '../doctrines';
 import { Entity, System, World } from '../../core/ecs';
-import { Building, Shield, Collider, Faction, Health, Hit, Projectile, Targetable, Transform, Unit } from '../components';
+import { Building, Shield, Collider, Faction, Health, Hit, Projectile, Racks, Targetable, Transform, Unit } from '../components';
 import { SimContext } from '../context';
 import { entityHeight, inTrench, UNIT_HIT_SLACK } from '../lineOfFire';
 import * as D from '../../core/dmath';
@@ -43,6 +44,8 @@ export function applyDamage(world: World, ctx: SimContext, e: Entity, amount: nu
   const building = world.get(e, Building);
   // As a battle escalates, sieges bite harder so a won field turns into a won battle.
   if (building) amount *= 1 + ctx.escalation.siege;
+  // An Overseer drone plated against this weapon's tag takes less of it (see overseer.ts).
+  amount *= platedShare(world, ctx, e, by);
   const through = damageThrough(amount, h.armor, pierce);
   h.hp -= through;
   h.hurtAt = world.time;
@@ -58,6 +61,8 @@ export function applyDamage(world: World, ctx: SimContext, e: Entity, amount: nu
   }
   // Only the blow that lands while it's still standing counts.
   if (by && before > 0) h.lastHit = by;
+  // An Overseer core walker loses a memory rack for every sixth of its health (see overseer.ts).
+  if (before > 0 && world.has(e, Racks)) racksHurt(world, ctx, e);
   if (building && before > h.max / 2 && h.hp <= h.max / 2 && h.hp > 0) {
     const t = world.req(e, Transform);
     ctx.events.emit('buildingDamaged', { entity: e, x: t.x, y: t.y, z: t.z, def: building.def });

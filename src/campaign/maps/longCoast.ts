@@ -35,7 +35,7 @@ export const LONG_COAST: CampaignMap = {
     {"id":"horologe","name":"Brass Chronarchy","color":11899706,"doctrine":"tin","style":"balanced","standIn":"Horologe"},
     {"id":"antiquity","name":"Imperial Senate","color":11740718,"doctrine":"antiquity","style":"balanced"},
     {"id":"tin","name":"Tinplate Regiment","color":3100584,"doctrine":"tin","style":"balanced"},
-    {"id":"overseer","name":"The Silent Archive","color":15263968,"doctrine":"cipher","style":"cautious","standIn":"Overseer (boss)"},
+    {"id":"overseer","name":"The Silent Archive","color":15263968,"doctrine":"overseer","style":"cautious"},
     {"id":"firestorm","name":"Ember Syndicate","color":14711327,"doctrine":"firestorm","style":"aggressive"},
     {"id":"rime","name":"Celeste Dominion","color":11130598,"doctrine":"rime","style":"cautious"},
     {"id":"tempest","name":"Electrum League","color":14207072,"doctrine":"tempest","style":"balanced"},

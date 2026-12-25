@@ -2,6 +2,7 @@ import { spawnSegments } from './segments';
 import { Entity, World } from '../core/ecs';
 import { BuildingDef } from './buildings';
 import { productionFor } from './doctrines';
+import { archives, archiveSpawned } from './overseer';
 import {
   Ai,
   Ammo,
@@ -207,6 +208,8 @@ export function spawnUnit(world: World, ctx: SimContext, def: UnitDef, faction: 
     if (!free) ctx.pools.charge(world, ctx, e, def, faction);
     leaveAtOnce(world, ctx, e, faction);
   }
+  // An Overseer's copies come out grey, its drones in their plating (see overseer.ts).
+  if (archives(ctx, faction)) archiveSpawned(world, ctx, e, def, faction);
   ctx.events.emit('spawned', { entity: e, def, faction });
   return e;
 }

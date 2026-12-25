@@ -259,6 +259,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Mark that {unit}.', 'Spotters on the {unit}. Drones, take it.'],
     lost: ['The {unit} is down.', 'Lost the {unit}. Find another angle.'],
   },
+  overseer: {
+    attack: ['Proceed against {enemy}. Record everything.', 'Print the drones. Engage {enemy}.'],
+    regroup: ['Withdraw to the archive. Index the losses.', 'Return. Consolidate what was learned.'],
+    defend: ['The archive is threatened. All shells to the printers.', 'Protect the records.'],
+    took: ['{where} is catalogued.', '{where} is filed under ours.'],
+    hunt: ['Study the {unit}. Then remove it.', 'Drones to the {unit}. Note its weapons.'],
+    lost: ['The {unit} is lost. Its record remains.', 'Lost the {unit}. Noted.'],
+  },
   serum: {
     attack: ['Open the pens. Loose them on {enemy}.', 'Let the pack run. Take {enemy}.'],
     regroup: ['Call them back. Back to the trucks.', 'Whistle them in. Regroup.'],

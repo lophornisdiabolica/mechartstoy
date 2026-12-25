@@ -82,6 +82,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'Sound that moves armies. Its sonic cannons throw vehicles back off their line, off bridges and into rivers, and its subwoofer trucks rattle whole formations so their shots go wide, soldiers worst of all. Its guns are short, so it has to get close: spread out, keep away from water and kill the trucks behind the line.',
   serum:
     'Beasts, and the trucks that dose them. Wolves and tigers rush in to fight in melee while dart trucks behind them mend the worst hurt and send them into a rage. Hold the beasts off with massed guns, or hunt down the dart trucks, and the pack burns out.',
+  overseer:
+    'A boss that learns what you fight it with. Drones printed to counter your army swarm ahead of tall archivist walkers, which study every drone that dies near them; whatever weapon kills enough of them, the next drones come out plated against it, in the colour of that plating. Switch weapons once it has learned yours, kill the archivists so it learns nothing, or break the racks on its core walker to make it forget.',
   overwatch:
     'Shots from far off, on a spotter\'s word. Its sniper drones hang high and well back and fire at what the spotter teams on the ground can see. Kill the spotters, or keep out of their sight, and the drones have to come in close, where flak can reach them.',
   bastionSpider:
@@ -264,6 +266,11 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   loudspeakerTruck: 'A truck with a subwoofer cabinet turning on its bed and a light machine gun on the cab. It fights at the long reach of its note: everything the note catches is rattled, shivering, its shots going wide (soldiers worst of all), and squads go to ground and fire slower for a few seconds.',
   sonicCannon: 'A tank with a great horn for a gun. Each pulse hurts and throws vehicles back, small ones further than big ones; off a bridge or a shore, into the water to drown.',
   shatterbird: 'Howl\'s super unit: a delta-winged plane that runs low along the front and drops a line of sonic booms, shoving vehicles out of the way and flattening infantry. Only anti-air can answer it.',
+  lanceDrone: 'An Overseer archive drone in its lance shell: a small hovering pod with a short beam that bores through armour. Printed when the enemy fields vehicles, and plated against whatever has been killing drones.',
+  needleDrone: 'An Overseer archive drone in its needle shell: a small hovering pod with a quick needle gun for infantry. Printed when the enemy fields soldiers.',
+  ringDrone: 'An Overseer archive drone in its ring shell: a ring of guns that only shoots at aircraft. Printed when the enemy flies.',
+  archivist: 'A tall, thin Overseer walker with a scanning lamp for a head. It follows the drones, and when one dies near it, it sweeps the wreck with its lamp to learn what killed it. Kill the archivists and the Overseer learns nothing.',
+  archiveCore: 'The Overseer\'s super unit: a filing tower on legs, six glowing memory racks down its sides, each lit in the colour of a lesson. Every sixth of its health shot away breaks a rack, and the drones forget that lesson.',
   wolf: 'A mutant wolf from the kennels, in packs of four. Fast and fragile; it runs down infantry and bites.',
   tiger: 'A mutant tiger, let out of a pen truck one at a time. Tough for a beast, it leaps in and claws vehicles and soldiers alike.',
   penTruck: 'A truck with a cage on the back. It drives up to the fight and lets a tiger out, then grows another.',

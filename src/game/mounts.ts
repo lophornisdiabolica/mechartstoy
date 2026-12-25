@@ -222,6 +222,13 @@ export const MOUNTS: Record<string, Mount> = {
   janus: { turret: [0, 3.0, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },
   janusTank: { turret: [0, 1.3, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },
   'janus#flak': { turret: [-0.2, 4.75, 1.05], pivot: [0, 0, 0], muzzles: pair(0.45, 0, 0.1), elev: AA, rides: true },
+  // Overseer: the drones' pods (drawn 1.4x) turn to aim at their hover height (the ring drone's guns tilt up at aircraft); the
+  // archivist's lamp head and the core walker's twin emitters are fixed in what turns.
+  lanceDrone: { turret: [0, 1.0, 0], muzzles: [[1.12, -0.056, 0]] },
+  needleDrone: { turret: [0, 1.0, 0], muzzles: pair(0.868, -0.14, 0.168) },
+  ringDrone: { turret: [0, 1.0, 0], pivot: [0, 0.476, 0], muzzles: [[0.7, 0, 0]], elev: AA, rest: 0.5 },
+  archivist: { turret: [0, 2.55, 0], muzzles: [[0.3, 0.09, 0]] },
+  archiveCore: { turret: [0, 2.45, 0], muzzles: pair(1.25, 1.45, 0.45) },
   // Overwatch: the sniper drone's long rifle hangs under its belly (the model is drawn 1.4x); the watch strider's short gun under its pod; the Eye's heavy rifle runs along the side of its head,
   // its point guns ride on the other side.
   sniperDrone: { turret: [0.07, -0.168, 0], pivot: [0, 0, 0], muzzles: [[1.89, 0, 0]], elev: [-1.3, 0.3] },

@@ -12,6 +12,13 @@ export interface ProductionEntry {
   with?: { unit: UnitId; count: number };
   /** Built instead when there's no water at the door for this (naval) unit to launch into. */
   ifDry?: UnitId;
+  /**
+   * Overseer (see overseer.ts): `drone` prints whichever drone shell the
+   * enemy's army calls for (the unit here is a stand-in); `copy` turns out a
+   * grey copy of an enemy type of the unit's category it has fought, or the
+   * unit itself before it has met any.
+   */
+  pick?: 'drone' | 'copy';
 }
 
 export interface BuildingDef {
@@ -500,6 +507,19 @@ export const BUILDING_DEFS = {
     radius: 2.6,
     height: 2.6,
     production: { table: [{ unit: 'sonicCannon', weight: 1, count: 1 }], interval: 30 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
+  // Overseer: a printer tower under a ring of relay masts, printing batches of archive drones (the shell the enemy calls for; see overseer.ts).
+  printerTower: {
+    id: 'printerTower',
+    name: 'Printer Tower',
+    model: 'bld:printerTower',
+    hp: 900,
+    armor: 8,
+    radius: 2.4,
+    height: 3.2,
+    production: { table: [{ unit: 'needleDrone', weight: 1, count: 3, pick: 'drone' }], interval: 26 },
     rebuildDelay: 40,
     buildTime: 10,
   },

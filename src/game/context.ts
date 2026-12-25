@@ -38,6 +38,7 @@ import { FactionOrders } from './orders';
 import { BattleSettings } from './settings';
 import { TideSettings } from './tide';
 import { MeleeDef, ProjectileKind, UnitDef, UnitId } from './units';
+import type { Archive } from './overseer';
 
 /** Events systems publish for other layers (effects, audio, UI) to react to. */
 export type GameEvents = {
@@ -76,7 +77,7 @@ export type GameEvents = {
    * Something took damage: `amount` is what actually came off its health
    * (after armour, and no more than it had left). `victim` is its unit or
    * building type and `category` its unit category, or 'building'. For balance
-   * stats; nothing in the sim listens.
+   * stats, and for what an Overseer has fought (see overseer.ts).
    */
   damaged: { victim: string; category: string; faction: number; amount: number; by: Hit | null };
   /** A building dropped below half health (fires once per building). */
@@ -163,6 +164,8 @@ export type GameEvents = {
   blocked: { x: number; y: number; z: number };
   /** A breakable front shield giving way (see breacher.ts). */
   shieldBroke: { x: number; y: number; z: number };
+  /** An Overseer archivist (or core walker) scanning a drone's wreck to learn what killed it (see overseer.ts): a beam from its lamp to the wreck. */
+  studied: { fx: number; fy: number; fz: number; x: number; y: number; z: number; faction: number };
   /** A dart landing on an ally (see serum.ts). */
   dosed: { entity: Entity; x: number; y: number; z: number };
   /** A vehicle shoved by a sonic hit (see howl.ts), `distance` at most. */
@@ -236,6 +239,8 @@ export interface SimContext {
   units: Record<UnitId, UnitDef>;
   /** Per side, its techs and overrides (see overrides.ts), or null for none; missing in contexts built by hand. */
   mods?: (SideMods | null)[];
+  /** Overseer sides' memory (see overseer.ts), by faction; made when first needed. */
+  archives?: (Archive | undefined)[];
   /** Each side's strength spent and kept, and its withdrawal (see pools.ts); missing in contexts built by hand. */
   pools?: Pools;
   buildings: Record<BuildingId, BuildingDef>;

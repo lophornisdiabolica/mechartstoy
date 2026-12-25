@@ -54,7 +54,7 @@ const ROWS: Row[] = [
   ['horologe', 'Brass Chronarchy', 'tin', 'Horologe', 'city', 355, 170, 'balanced', 0xb5933a],
   ['antiquity', 'Imperial Senate', 'antiquity', null, 'ruins', 660, 95, 'balanced'],
   ['tin', 'Tinplate Regiment', 'tin', null, 'city', 275, 115, 'balanced'],
-  ['overseer', 'The Silent Archive', 'cipher', 'Overseer (boss)', 'highland', 790, 142, 'cautious', 0xe8e8e0],
+  ['overseer', 'The Silent Archive', 'overseer', null, 'highland', 790, 142, 'cautious', 0xe8e8e0],
   // The elements and living things.
   ['firestorm', 'Ember Syndicate', 'firestorm', null, 'city', 355, 290, 'aggressive'],
   ['rime', 'Celeste Dominion', 'rime', null, 'frost', 165, 235, 'cautious'],

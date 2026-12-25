@@ -1220,6 +1220,33 @@ registerModel('bld:echoHall', (faction) => {
   return g;
 });
 
+// Overseer: the printer tower, a six-sided tower on a pad with a printing bay at its foot (the door faces +x,
+// where the drones come out), a teal band of small lights and a crown, and three relay masts round it.
+registerModel('bld:printerTower', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(4.8, 0.25, 4.8, CONCRETE, 0, 0.12, 0));
+  g.add(cylinder(1.3, 1.5, 3.0, 6, primary, 0, 1.75, 0)); // the tower
+  g.add(cylinder(1.35, 1.35, 0.2, 6, secondary, 0, 2.5, 0)); // its band
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+    const stud = glowBox(0.12, 0.08, 0.12, 0x5fe0d8);
+    stud.position.set(Math.cos(a) * 1.37, 2.5, Math.sin(a) * 1.37);
+    g.add(stud);
+  }
+  g.add(cylinder(0.9, 1.25, 0.4, 6, METAL, 0, 3.45, 0)); // the crown
+  g.add(box(0.5, 1.1, 1.3, DARK, 1.3, 0.8, 0)); // the printing bay's door
+  g.add(box(0.7, 0.14, 1.5, secondary, 1.3, 1.42, 0)); // its lintel
+  // Relay masts round the back and sides, each on a foot on the pad.
+  for (const [x, z] of [[-1.8, 0], [0.9, 1.8], [0.9, -1.8]]) {
+    g.add(box(0.4, 0.15, 0.4, METAL, x, 0.32, z));
+    g.add(box(0.1, 2.4, 0.1, METAL, x, 1.6, z));
+    g.add(box(0.5, 0.06, 0.06, METAL, x, 2.5, z));
+    g.add(box(0.06, 0.06, 0.5, METAL, x, 2.2, z));
+  }
+  return g;
+});
+
 // Serum: kennels, a long low shed with a fenced run in front, where its wolf packs come from.
 registerModel('bld:kennels', (faction) => {
   const { primary, secondary } = factionColors(faction);

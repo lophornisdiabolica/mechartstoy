@@ -108,6 +108,18 @@ replays, the page's view of the worker's battle, and who fights whom.
   `moods.ts`): add the next one there, and have the systems it changes
   read it (reload pace in `systems/weapons.ts`, speed in
   `systems/movement.ts`, the look in `render/entityView.ts`).
+- **Weapon tags and copies** (`game/overseer.ts`): a weapon's tag
+  (kinetic, blast, fire, energy) comes from its projectile kind (`tagOf`;
+  melee is kinetic), so a new `ProjectileKind` needs a line in `KIND_TAG`.
+  Plating changes damage in `applyDamage` through `platedShare`, and the
+  copies an Overseer fields go through `resolveEntry` (production and
+  waves; a `ProductionEntry.pick` of 'drone' or 'copy'), so a new way of
+  producing units should call it too. Copies can be any unit that isn't a
+  super, aircraft, boat, train or segment (`copyable`): a unit whose
+  behaviour needs its own doctrine's system has to work, or do nothing
+  harmful, when another doctrine fields it. A grey copy is drawn by
+  building its model for a stand-in faction (`greyOf` in
+  `render/models.ts`), so models need nothing for it.
 - **Shots for your own side** (`WeaponDef.heals`, `game/serum.ts`):
   targeting picks the ally in range with the most health missing
   (`patient`), and the projectile system mends it where the shot lands
