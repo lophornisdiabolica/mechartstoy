@@ -133,6 +133,8 @@ limit is the scarce resource. These rules save the most:
 - **Run only what answers the question.** One test file while iterating,
   the failing tests while fixing, `npm test` once before you push. A run
   that passed with no files changed since doesn't need running again.
+- **Campaign design and balance work uses quick-resolve** (`npm run
+  campaign`) unless the question needs real battles.
 - **Size sims to the question, with judgment.** No fixed rule fits, since
   the PC isn't always free and questions differ, but in this order:
   - *Narrow first.* Play only the battles your change can move:

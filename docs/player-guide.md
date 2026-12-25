@@ -44,6 +44,36 @@ The campaign mode has its own screen (**Campaign** on the main menu or
 beside the battle setup); see [systems/campaign.md](systems/campaign.md)
 for what it does today.
 
+**Battles** (on the start screen, and beside the turn buttons, where a
+change applies from the next turn) says how the campaign settles each
+battle:
+
+- *Real battles*: every battle is fought for real, in background workers
+  (all the cores but two). The default where there are four cores or more.
+- *Real when close*: quick-resolve gives each battle its attackers'
+  chance, and a battle whose chance falls between the two bounds (25% to
+  75% unless changed) is fought for real; lopsided ones are quick-resolved.
+- *Pick each turn*: the turn waits while you tick the battles to fight for
+  real, then **Send the turn off** quick-resolves the rest.
+- *Quick-resolve*: every battle is quick-resolved, so a turn takes a
+  moment. The only choice where web workers aren't available.
+
+While a turn's battles are being fought, the screen shows **Turn N under
+way**: a progress bar, and for each battle whether it's waiting for a
+worker, how many minutes in it is, or who won. **Watch** opens a battle of
+the turn under way, and its result is the one the campaign uses (god powers
+and all); leaving before it ends sends it back to the background.
+**Quick-resolve** settles one battle now, **Quick-resolve the rest** all
+those still being fought. The turn finishes, and the map moves, once every
+battle is in. **5 turns** and **To the end** keep starting turns until
+stopped (**Stop after this turn**). Watching is never required.
+
+A turn's report says of each battle whether it was fought for real or
+quick-resolved. **Watch** on a past turn's battle plays it again as the
+campaign asked for it; that changes nothing. The campaign is saved in the
+browser after every battle: the map, seed, turns and the reports of the
+battles fought for real.
+
 ## Setting up a battle
 
 The page opens on a **setup screen** over a battle that's already running.
