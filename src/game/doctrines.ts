@@ -907,8 +907,8 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
   maelstrom: {
     id: 'maelstrom',
     name: 'Maelstrom',
-    blurb: 'The elements, each under its banner. Its squads are borrowed: flame troopers and cinder walkers for fire, cryo troopers and shard tanks with freezer trucks for frost, stranglers for vine, arc troopers and arc tanks with hose trucks for storm. Every squad marches out with a banner bearer of its element, a light walker with a tall flag; units of that element near the banner reload faster, and a squad that loses its bearer fights on alone. Its weather mast turns out weathervane mortars, agrav mortars whose shells take the element of the nearest banner. Flak tanks and scout copters. Super unit: the Storm Walker, a tall walker in a slow ring of cloud that carries all four banners and fires lightning.',
-    caps: { infantry: 1, vehicle: 1.1 },
+    blurb: 'The elements, each under its banner. Its squads are borrowed: flame troopers and cinder walkers for fire, cryo troopers, shard tanks and freezer trucks for frost, stranglers for vine, arc troopers, arc tanks and hose trucks for storm. Every squad marches out with a banner bearer of its element, a light walker with a tall flag; units of that element near the banner reload faster, and a squad that loses its bearer fights on alone. Its weather mast turns out weathervane mortars, agrav mortars whose shells take the element of the nearest banner. Flak tanks and scout copters. Super unit: the Storm Walker, a tall walker in a slow ring of cloud that carries all four banners and fires lightning.',
+    caps: { infantry: 1, vehicle: 0.9 },
     production: {
       barracks: {
         table: [
@@ -922,10 +922,12 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
       barracksBlock: { table: [{ unit: 'cryoTrooper', weight: 1, count: 3 }] },
       factory: {
         table: [
-          { unit: 'cinderWalker', weight: 1.3, count: 1 },
-          { unit: 'shardTank', weight: 1.5, count: 1, with: { unit: 'freezerTruck', count: 1 } },
-          { unit: 'strangler', weight: 1.5, count: 2 },
-          { unit: 'arcTank', weight: 1.5, count: 1, with: { unit: 'hoseTruck', count: 1 } },
+          { unit: 'cinderWalker', weight: 1.2, count: 1 },
+          { unit: 'shardTank', weight: 1.2, count: 1 },
+          { unit: 'freezerTruck', weight: 0.7, count: 1 },
+          { unit: 'strangler', weight: 1.4, count: 1 },
+          { unit: 'arcTank', weight: 1.2, count: 1 },
+          { unit: 'hoseTruck', weight: 0.7, count: 1 },
           { unit: 'flakTank', weight: 0.9, count: 1 },
           { unit: 'scout', weight: 0.6, count: 1 },
         ],

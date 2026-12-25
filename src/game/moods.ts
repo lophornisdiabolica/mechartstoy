@@ -26,7 +26,7 @@ export const COWED_PACE = 0.4;
 export const RAGED_SPEED = 1.3;
 export const RAGED_PACE = 1.5;
 /** How much faster a unit rallied by its banner reloads. */
-export const RALLIED_PACE = 1.25;
+export const RALLIED_PACE = 1.2;
 /** How long after a rage ends before another can take, as a share of how long it lasted. */
 const RAGE_CALM_SHARE = 1;
 
