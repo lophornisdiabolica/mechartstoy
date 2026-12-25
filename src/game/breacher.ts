@@ -121,7 +121,7 @@ function missAt(ctx: SimContext, mx: number, mz: number, aim: number, angle: num
 export function shotgun(world: World, ctx: SimContext, e: Entity, armed: Armed, w: WeaponDef): void {
   const { count, cone } = w.pellets!;
   const muzzle = weaponMuzzle(world, e, armed, armed.aim, armed.elev, armed.shot, ctx);
-  const by: Hit = { source: world.get(e, Unit)?.def.id ?? 'unknown', faction: world.req(e, Faction).id, weapon: w.name };
+  const by: Hit = { source: world.get(e, Unit)?.def.id ?? 'unknown', faction: world.req(e, Faction).id, weapon: w.name, fromX: muzzle.x, fromZ: muzzle.z };
   const list = marks(world, ctx, e, armed, w, muzzle.x, muzzle.z);
   const tracer = (x: number, y: number, z: number) => ctx.events.emit('pellet', { fx: muzzle.x, fy: muzzle.y, fz: muzzle.z, x, y, z });
   for (let k = 0; k < count; k++) {

@@ -82,6 +82,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'Sound that moves armies. Its sonic cannons throw vehicles back off their line, off bridges and into rivers, and its subwoofer trucks rattle whole formations so their shots go wide, soldiers worst of all. Its guns are short, so it has to get close: spread out, keep away from water and kill the trucks behind the line.',
   serum:
     'Beasts, and the trucks that dose them. Wolves and tigers rush in to fight in melee while dart trucks behind them mend the worst hurt and send them into a rage. Hold the beasts off with massed guns, or hunt down the dart trucks, and the pack burns out.',
+  ironclad:
+    'Mass production on the move. Stamped tanks come out in numbers, from the base and from crawler camps behind the front, and when its super is in the field its army grows wherever that is: the Sovereign\'s three decks stamp out tanks, flak or rocket racks to answer what it\'s fighting. Knock the decks out one at a time from one flank, or catch the crawlers on the move, and the flood dries up. Its land cruisers are slow and costly; swarm them close.',
   overwatch:
     'Shots from far off, on a spotter\'s word. Its sniper drones hang high and well back and fire at what the spotter teams on the ground can see. Kill the spotters, or keep out of their sight, and the drones have to come in close, where flak can reach them.',
   bastionSpider:
@@ -269,6 +271,12 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   penTruck: 'A truck with a cage on the back. It drives up to the fight and lets a tiger out, then grows another.',
   dartTruck: 'A truck that fires stimulant darts into its own side\'s worst hurt beasts and soldiers (never machines): the dart mends them and sends them into a rage. A long cannon for the enemy. It hangs back, and is the thing to hunt.',
   gorilla: 'Serum\'s super unit: a giant mutant gorilla in a harness, which wades in and smashes everything round it with its fists.',
+  landCruiser: 'A land battleship with a funnel, a bridge and three turrets, each picking its own target. In a fight it pulls up side on so all three bear. Slow and costly: it takes three slots.',
+  stampedTank: 'A cheap pressed-steel tank with a short cannon, made in numbers. Weaker than a battle tank.',
+  stampedFlak: 'The stamped hull with twin flak guns, for aircraft (and infantry in a pinch).',
+  stampedRocket: 'The stamped hull with a rocket rack, which lobs rockets into infantry from a little way back.',
+  deckhand: 'A deckhand with a welding torch. Deckhands follow the tanks and weld up their own side\'s hurt machines; they barely fight.',
+  sovereign: 'The Ironclad\'s super unit: a land dreadnought with bow guns, two deck turrets and three factory decks that stamp out tanks while it lives, each choosing tanks, flak or rocket racks for the enemy round it (the lights over its doors change colour as the crane swaps the dies). Fire from one side knocks out the deck on that side first.',
   janus: 'Pivot\'s super unit: a great walker with twin cannons, and flak pods held up on an arm at its shoulder. It stands like this while aircraft or infantry are the nearest threat.',
   janusTank: 'The Janus folded down onto the tracks on its feet, the flak arm swung down against its side: no anti-air, but its cannons, steadied on the hull, fire armour-piercing rounds. It takes this shape when enemy vehicles or super units are nearest.',
   starfallMissile: 'The Starfall\'s great missile: tough for a missile, and it splits into six warheads near its target.',

@@ -54,7 +54,7 @@ reads the battle, so its decisions take effect next tick.
   and on gentle ground (rise over run 0.5 at most, under it, where it's
   going round to, and on the way: `sweeps` in `game/systems/ai.ts`).
   Otherwise it stands and fights like anything else. A unit with
-  `UnitDef.broadside` (the Land-train) drives round its target at 60 to
+  `UnitDef.broadside` (the Land-train, land cruisers) drives round its target at 60 to
   85% of its range until its front and last car both lie across the line
   to it, then stops side on so every car's guns bear (`broadside` in
   `game/systems/ai.ts`); its rocket racks lob, so the cars never block

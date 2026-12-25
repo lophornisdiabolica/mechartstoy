@@ -662,6 +662,36 @@ A map style re-roll gives most maps a trait or two (the link key is
     a tall walker whose head is one great optic: it sees 30 round, far
     enough for its own heavy rifle (range 29), and twin point guns on the
     side of its head shoot at aircraft too.
+  - *Ironclad:* mass-produced steel (`game/ironclad.ts`), the sandbox
+    doctrine of the Ironclad Sovereign boss, in Iron Sovereignty colours
+    (iron green with a red-lead trim; placeholders). Its factory and the
+    **crawler camps** it borrows from Nomad (its signature building is the
+    crawler yard) turn out **stamped tanks**: cheap pressed-steel hulls at
+    0.6 of a vehicle slot, weaker than a battle tank, with a short cannon,
+    and the same hull with twin flak (**stamped flak**) or a rocket rack
+    (**stamped rocket racks**, from the camps). Its factory also makes
+    **land cruisers** (Behemoth's, shared): land battleships with three
+    turrets that each pick their own target, three vehicle slots each, that
+    pull up side on to the fight so all three bear; the aft turret faces
+    astern and can't swing round through the funnels. Its barracks makes
+    rifle squads and pairs of **deckhands**, who follow the tanks and weld
+    up their own side's hurt machines (never soldiers or aircraft) with a
+    torch, 4 health a second each, and barely fight. No battle tanks, no
+    flak tanks. Super unit: the **Ironclad Sovereign** itself, a land
+    dreadnought on rows of road wheels with bow guns, two deck guns (one
+    on the bridge, one astern) and three **factory decks**. Each deck
+    stamps out one unit every 30 seconds out of the doors on its sides
+    (if the vehicle cap has room): tank hulls against armour, flak against
+    aircraft, rocket racks against infantry. Every 10 seconds the decks
+    look at the enemy within 45 of the Sovereign and share the dies out
+    to match, the most needed on most decks; a deck that changes dies
+    stops for 6 seconds while its crane swings round swapping them. The
+    three lamps over each deck's doors show what it's making (amber tank
+    hulls, blue flak, red rockets), and go dark while it retools. Each
+    deck has 450 health of its own on top of the hull's: a hit takes its
+    damage off the hull and off the deck nearest where it came from, so
+    fire from one end knocks out the deck at that end first. A knocked-out
+    deck is drawn as a burnt shell and builds nothing more.
   - *Tempest:* arcs and wet ground (`game/tempest.ts`), in Electrum League
     colours. Its arc troopers, arc tanks, pylon and the Thunderhead fire
     bolts that, after a direct hit, jump on to the nearest enemy unit close

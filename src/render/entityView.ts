@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Entity, World } from '../core/ecs';
-import { Armed, Arsenal, Building, Collider, Construction, Faction, Morph, Nomad, Plate, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment, Moods } from '../game/components';
+import { Armed, Arsenal, Building, Collider, Construction, Faction, Morph, Nomad, Plate, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment, Moods, Decks } from '../game/components';
 import { UNIT_DEFS, UnitDef } from '../game/units';
 import { hullMatrix, mountOf, turretYaw } from '../game/mounts';
 import { Batcher } from './batcher';
@@ -408,6 +408,9 @@ export class EntityView {
       // A shape-changer's fold (see game/pivot.ts).
       const morph = rig?.morph ? w.get(e, Morph) : undefined;
       if (morph) rig!.morph!(morph.pose);
+      // The Sovereign's decks: the lights over their doors, a swinging crane, a burnt-out hall (see game/ironclad.ts).
+      const decks = rig?.decks ? w.get(e, Decks) : undefined;
+      if (decks) rig!.decks!(decks.look, w.time);
       // An intimidated soldier is down flat on the ground, and an enraged one is swollen and red (see game/moods.ts):
       // each eases in and back out.
       const moods = w.get(e, Moods);

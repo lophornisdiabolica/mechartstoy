@@ -55,6 +55,12 @@ const looks: Record<ProjectileKind, () => THREE.Object3D> = {
   },
   // Serum's darts: a thin syringe with a red tip.
   dart: () => projectile(0.4, 0.06, 0xe04050),
+  // A deckhand's welding torch: a fleck of blue-white light (its sparks are drawn where it lands, see effects.ts).
+  weld: () => {
+    const root = new THREE.Group();
+    root.add(glowBox(0.07, 0.07, 0.07, 0xd8f0ff));
+    return root;
+  },
   // Zenith's strike: nothing to draw while it waits; its beam is drawn coming down with its ring (see strikeMarks.ts).
   orbital: () => new THREE.Group(),
 };
