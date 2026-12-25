@@ -5188,10 +5188,10 @@ export const UNIT_DEFS = {
     wreckTime: 0,
     siege: false,
   },
-  // A light anti-tank gun behind a shield, pushed along by its crew: long, hard-hitting shots at vehicles.
+  // A light anti-tank gun behind a shield, moving at walking pace (it counts as infantry): long, hard-hitting shots at vehicles.
   atGun: {
     id: 'atGun',
-    name: 'AT Gun Crew',
+    name: 'AT Gun',
     class: 'infantry',
     category: 'infantry',
     capCost: 2,
