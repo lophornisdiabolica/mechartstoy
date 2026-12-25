@@ -1012,7 +1012,9 @@ High / Low / Off trades looks for speed in huge battles; shadows are only
 drawn around the part of the map in view either way. **Resolution**
 Full / ¾ / ½ draws the battle with fewer pixels and scales it up, for big
 or high-DPI screens and slower GPUs. These are remembered
-in this browser rather than in the battle link. Click any unit or building
+in this browser rather than in the battle link. Infantry sprites are drawn
+mirrored when they face left on screen, so they point their weapons the way
+they face from any camera angle. Click any unit or building
 to inspect it. A small circle after each weapon, ability and build fills
 as it reloads, recharges or comes along, and turns solid gold when it's
 ready and waiting: one per weapon on a unit with several (a Leviathan has
