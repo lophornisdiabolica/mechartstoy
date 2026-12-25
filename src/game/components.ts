@@ -257,6 +257,13 @@ export interface Hit {
   faction: number;
   /** The weapon's name (WeaponDef.name), for damage by weapon in the stats; left out for burning ground, crushes and the like. */
   weapon?: string;
+  /**
+   * Where the blow came from (a shot's start, a striker's place), for what
+   * takes a hit on the part of itself facing it (the Sovereign's decks; see
+   * ironclad.ts). Left out where there's nowhere to put it (burning ground).
+   */
+  fromX?: number;
+  fromZ?: number;
 }
 
 export interface Health {
@@ -787,3 +794,21 @@ export interface Segment {
   lift: number;
 }
 export const Segment = defineComponent<Segment>('Segment');
+
+/**
+ * The Ironclad Sovereign's factory decks (see ironclad.ts and UnitDef.decks),
+ * one entry per deck, front to back. `hp`: what's left of each deck's own
+ * health (0 is knocked out for good). `die`: what each is set to stamp out
+ * (a unit id). `ready`: world time each finishes its next unit, or finishes
+ * retooling while `retooling` is set. `look` packs what the page draws, one
+ * letter a deck (see deckLook), so the mirror sends a change only when the
+ * lights over a door change.
+ */
+export interface Decks {
+  hp: number[];
+  die: string[];
+  ready: number[];
+  retooling: boolean[];
+  look: string;
+}
+export const Decks = defineComponent<Decks>('Decks');

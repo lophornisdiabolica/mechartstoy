@@ -28,7 +28,7 @@ export type Role = 'frontline' | 'artillery' | 'support';
 export type WeaponTargets = 'ground' | 'air' | 'both';
 
 /** How a projectile travels and looks. */
-export type ProjectileKind = 'bullet' | 'shell' | 'missile' | 'artillery' | 'flame' | 'beam' | 'ray' | 'frost' | 'hack' | 'orbital' | 'acid' | 'arrow' | 'stone' | 'seed' | 'vine' | 'scrap' | 'spine' | 'sonic' | 'dart';
+export type ProjectileKind = 'bullet' | 'shell' | 'missile' | 'artillery' | 'flame' | 'beam' | 'ray' | 'frost' | 'hack' | 'orbital' | 'acid' | 'arrow' | 'stone' | 'seed' | 'vine' | 'scrap' | 'spine' | 'sonic' | 'dart' | 'weld';
 
 export interface WeaponDef {
   name: string;
@@ -209,6 +209,11 @@ export interface WeaponDef {
   heals?: number;
   /** With `heals`: the ally it hits is enraged for this many seconds (see moods.ts). */
   enrages?: number;
+  /**
+   * With `heals`: it patches machines (vehicles, mechs and supers on the
+   * ground) instead of flesh and blood (Ironclad's deckhands; see ironclad.ts).
+   */
+  patches?: boolean;
 }
 
 /** A jamming field round a unit or building (Cipher; see hacking.ts). */
@@ -562,6 +567,29 @@ export interface UnitDef {
    * `turnRate` radians a second, to face its target with whichever is ready.
    */
   alternates?: { turnRate: number };
+  /**
+   * Factory decks along its hull (the Ironclad Sovereign; see ironclad.ts):
+   * `count` decks, each with `hp` of its own on top of the hull's, that
+   * build one unit every `every` seconds while they stand, choosing from
+   * `dies` the one that answers the enemy round it best, and taking
+   * `retool` seconds to swap dies. A hit lands on the deck nearest the
+   * shooter; a deck whose own health runs out is knocked out for good.
+   */
+  decks?: DecksDef;
+}
+
+/** A super's factory decks (see UnitDef.decks). */
+export interface DecksDef {
+  count: number;
+  hp: number;
+  every: number;
+  retool: number;
+  /** What a deck can stamp out: against armour, against aircraft, against infantry. */
+  dies: { armour: string; air: string; foot: string };
+  /** Where along the hull each deck is, in model space (x, toward the nose). */
+  at: number[];
+  /** How far out from the middle its doors are, either side. */
+  doors: number;
 }
 
 /** When a unit falls back to mend, and how fast it mends at home (see UnitDef.retreats). */
@@ -5040,6 +5068,156 @@ export const UNIT_DEFS = {
     weapon: weapon({ name: 'Fists', range: 1.4, damage: 68, cooldown: 2.2, projectile: 'shell', speed: 1, muzzleHeight: 2.5, pierce: 0.35, melee: { style: 'stomp', lunge: 2, knock: 1.8, sweep: 1.4, sweepMost: 4, charge: 1.5 } }),
     wreckTime: 35,
     siege: false,
+  },
+  // Ironclad Sovereign (a boss's sandbox doctrine; see ironclad.ts): a rolling factory and the stamped tanks it pours out.
+  // Behemoth's land cruiser, which the Ironclad shares: a land battleship with three turrets that each pick their own
+  // target. In a fight it pulls up side on so all three bear (a broadside). A strong unit in ordinary numbers, not a super:
+  // it takes three slots of the vehicle cap.
+  landCruiser: {
+    id: 'landCruiser',
+    name: 'Land Cruiser',
+    class: 'vehicle',
+    category: 'vehicle',
+    capCost: 3,
+    move: 'tracked',
+    role: 'frontline',
+    model: 'landCruiser',
+    hp: 650,
+    armor: 10,
+    speed: 1.8,
+    turnRate: 0.8,
+    radius: 1.9,
+    sight: 20,
+    turret: true,
+    turretTurnRate: 1.2,
+    weapon: weapon({ name: 'Fore turret', range: 17, damage: 22, cooldown: 3.8, burst: 2, burstGap: 0.3, projectile: 'shell', speed: 36, splash: 1.2, spread: 0.05, muzzleHeight: 1.4, pierce: 0.3 }),
+    mounts: [
+      { weapon: weapon({ name: 'Midships turret', range: 17, damage: 22, cooldown: 3.8, burst: 2, burstGap: 0.3, projectile: 'shell', speed: 36, splash: 1.2, spread: 0.05, muzzleHeight: 2.3, pierce: 0.3 }), mount: 'landCruiser#mid', turnRate: 1.2 },
+      { weapon: weapon({ name: 'Aft turret', range: 17, damage: 22, cooldown: 3.8, burst: 2, burstGap: 0.3, projectile: 'shell', speed: 36, splash: 1.2, spread: 0.05, muzzleHeight: 1.9, pierce: 0.3 }), mount: 'landCruiser#aft', turnRate: 1.2 },
+    ],
+    broadside: true,
+    wreckTime: 40,
+    siege: false,
+  },
+  // A stamped tank: a cheap pressed-steel hull with a short cannon, made in numbers. Weaker than a battle tank, and
+  // takes a little over half its slot.
+  stampedTank: {
+    id: 'stampedTank',
+    name: 'Stamped Tank',
+    class: 'vehicle',
+    category: 'vehicle',
+    capCost: 0.6,
+    move: 'tracked',
+    role: 'frontline',
+    model: 'stampedTank',
+    hp: 110,
+    armor: 3,
+    speed: 2.7,
+    turnRate: 1.8,
+    radius: 0.95,
+    sight: 17,
+    turret: true,
+    turretTurnRate: 2,
+    weapon: weapon({ name: 'Short cannon', range: 14, damage: 26, cooldown: 3, projectile: 'shell', speed: 32, splash: 1.1, spread: 0.06, muzzleHeight: 0.9 }),
+    wreckTime: 20,
+    siege: false,
+  },
+  // The same stamped hull with twin flak guns: what a deck stamps out against aircraft.
+  stampedFlak: {
+    id: 'stampedFlak',
+    name: 'Stamped Flak',
+    class: 'vehicle',
+    category: 'vehicle',
+    capCost: 0.6,
+    move: 'tracked',
+    role: 'frontline',
+    model: 'stampedFlak',
+    hp: 100,
+    armor: 3,
+    speed: 2.7,
+    turnRate: 1.8,
+    radius: 0.95,
+    sight: 17,
+    turret: true,
+    turretTurnRate: 3,
+    weapon: weapon({ name: 'Twin flak', range: 14, damage: 8, cooldown: 2.2, burst: 4, burstGap: 0.15, projectile: 'shell', speed: 40, splash: 1.2, spread: 0.12, muzzleHeight: 1.1, targets: 'both' }),
+    wreckTime: 20,
+    siege: false,
+  },
+  // The same stamped hull with a rocket rack: what a deck stamps out against infantry.
+  stampedRocket: {
+    id: 'stampedRocket',
+    name: 'Stamped Rocket Rack',
+    class: 'vehicle',
+    category: 'vehicle',
+    capCost: 0.6,
+    move: 'tracked',
+    role: 'frontline',
+    model: 'stampedRocket',
+    hp: 100,
+    armor: 3,
+    speed: 2.7,
+    turnRate: 1.8,
+    radius: 0.95,
+    sight: 17,
+    turret: true,
+    turretTurnRate: 1.8,
+    weapon: weapon({ name: 'Rocket rack', range: 16, minRange: 4, damage: 15, cooldown: 5.5, burst: 4, burstGap: 0.18, projectile: 'missile', speed: 24, splash: 1.5, spread: 0.08, arc: true, muzzleHeight: 1.2 }),
+    wreckTime: 20,
+    siege: false,
+  },
+  // Deckhands: the Ironclad's job infantry. They follow the tanks and weld up the hurt ones (any machine on the ground,
+  // its own side's), and carry nothing to fight with but a sidearm. The torch's sparks are lobbed (arc), so the line of fire
+  // never counts the very hull it's mending as in the way.
+  deckhand: {
+    id: 'deckhand',
+    name: 'Deckhand',
+    class: 'infantry',
+    category: 'infantry',
+    move: 'foot',
+    role: 'support',
+    escorts: { alone: true, trail: 2.5 },
+    model: 'deckhand',
+    hp: 30,
+    armor: 0,
+    speed: 1.7,
+    turnRate: 6,
+    radius: 0.3,
+    sight: 12,
+    turret: false,
+    turretTurnRate: 6,
+    weapon: weapon({ name: 'Welding torch', range: 3, damage: 0, cooldown: 1, projectile: 'weld', speed: 30, spread: 0.02, arc: true, muzzleHeight: 0.4, heals: 4, patches: true }),
+    mounts: [{ weapon: { ...rifle, name: 'Sidearm', damage: 2, range: 8 }, turret: false }],
+    wreckTime: 0,
+    siege: false,
+  },
+  // The Ironclad Sovereign's super, the boss itself: a land dreadnought on rows of road wheels, with bow guns, two deck
+  // turrets and three factory decks along its hull that stamp out tanks while it lives (see ironclad.ts). Each deck can be
+  // knocked out on its own; the lights over its doors say what it's stamping.
+  sovereign: {
+    id: 'sovereign',
+    name: 'Ironclad Sovereign',
+    class: 'vehicle',
+    category: 'super',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'sovereign',
+    hp: 2000,
+    armor: 18,
+    speed: 1.0,
+    turnRate: 0.45,
+    radius: 3.2,
+    sight: 22,
+    turret: true,
+    turretTurnRate: 0.9,
+    weapon: weapon({ name: 'Bow guns', range: 20, damage: 45, cooldown: 3.4, burst: 2, burstGap: 0.35, projectile: 'shell', speed: 42, splash: 1.6, spread: 0.04, muzzleHeight: 1.9, pierce: 0.4 }),
+    mounts: [
+      { weapon: weapon({ name: 'Deck turret', range: 15, damage: 8, cooldown: 1.2, burst: 5, burstGap: 0.08, projectile: 'bullet', speed: 60, spread: 0.07, muzzleHeight: 3.4, targets: 'both' }), mount: 'sovereign#fore', turnRate: 3 },
+      { weapon: weapon({ name: 'Deck turret', range: 15, damage: 8, cooldown: 1.2, burst: 5, burstGap: 0.08, projectile: 'bullet', speed: 60, spread: 0.07, muzzleHeight: 3.2, targets: 'both' }), mount: 'sovereign#aft', turnRate: 3 },
+    ],
+    decks: { count: 3, hp: 450, every: 30, retool: 6, dies: { armour: 'stampedTank', air: 'stampedFlak', foot: 'stampedRocket' }, at: [0.55, -1.1, -2.75], doors: 1.6 },
+    wreckTime: 50,
+    siege: true,
   },
 } satisfies Record<string, UnitDef>;
 

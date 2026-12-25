@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Rng } from '../../core/rng';
 import { MODEL_SIZE, mountOf } from '../../game/mounts';
 import './kits';
+import './ironclad';
 import { AnimState, ModelRig, barrelPivot, box, cylinder, glowBox, glowMaterial, factionColors, flatMaterial, markShared, mounted, registerModel, setRig } from '../models';
 
 /**
@@ -322,7 +323,7 @@ registerModel('titan', (faction) => {
   return setRig(root, { turret, ...walker(legs, body, 1.6, 0.35), ...mounted('titan', root, turret) });
 });
 
-function tracks(length: number, width: number, height: number, gap: number): THREE.Object3D[] {
+export function tracks(length: number, width: number, height: number, gap: number): THREE.Object3D[] {
   return [-1, 1].map((side) => box(length, height, width, DARK, 0, height / 2, side * gap));
 }
 
@@ -652,7 +653,7 @@ const TROOPER_H = 12;
 
 /** Pixel-art soldier, two walk frames side by side. Coloured per faction. */
 /** What an infantry sprite carries: a rifle, an AT launcher on the shoulder, a mortar tube, a flamethrower and its fuel tank, or an engineer's wrench (with a hard hat). */
-type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit' | 'shotgun' | 'spotter' | 'mantis' | 'shoulder' | 'legionary' | 'crossbowman';
+type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit' | 'shotgun' | 'spotter' | 'mantis' | 'shoulder' | 'legionary' | 'crossbowman' | 'deckhand' | 'deckhandB' | 'deckhandC';
 
 /** A sheet's frame size in pixels: Armsmaster's power suits are bigger than a soldier (3 px taller, 3 wider for the halberd). */
 function sheetSize(kit: Kit): [number, number] {
@@ -844,7 +845,8 @@ function drawSheet(canvas: HTMLCanvasElement, primary: number, secondary: number
       px(4, 11, 3, 1, '#2a2018');
       continue;
     }
-    px(2, 0, 4, 3, kit === 'wrench' ? '#f0c419' : hex(secondary)); // helmet (an engineer's hard hat)
+    // Helmet: an engineer's hard hat; a deckhand's welding mask (A), flat cap (B) or knitted watch cap (C).
+    px(2, 0, 4, 3, kit === 'wrench' ? '#f0c419' : kit === 'deckhand' ? '#3a3e44' : kit === 'deckhandB' ? '#2e3236' : hex(secondary));
     px(3, 2, 2, 1, '#e0b48a'); // face
     px(2, 3, 4, 4, hex(primary)); // torso
     if (kit === 'launcher') {
@@ -920,6 +922,24 @@ function drawSheet(canvas: HTMLCanvasElement, primary: number, secondary: number
       px(0, 0, 1, 3, '#6a6f78'); // antenna
       px(0, 0, 1, 1, '#6ab8aa');
       px(5, 5, 2, 1, '#333'); // carbine
+    } else if (kit === 'deckhand') {
+      // Welding mask flipped down, its dark glass over the face; the torch held out, its tip lit; a gas bottle on the back.
+      px(3, 2, 2, 1, '#1a1e22');
+      px(5, 5, 2, 1, '#5a5e64');
+      px(7, 5, 1, 1, '#bfe8ff');
+      px(0, 3, 1, 4, '#8a3a2a');
+    } else if (kit === 'deckhandB') {
+      // Flat cap with a peak, an apron, and a big spanner over the shoulder.
+      px(2, 2, 4, 1, '#2e3236');
+      px(6, 1, 1, 6, '#9aa0a8');
+      px(5, 1, 3, 1, '#9aa0a8');
+      px(3, 4, 2, 3, '#6a5a44');
+    } else if (kit === 'deckhandC') {
+      // Watch cap in the side's colour, a rivet gun held low, a coil of hose on the back.
+      px(5, 5, 3, 1, '#4a4f58');
+      px(5, 6, 1, 1, '#4a4f58');
+      px(0, 3, 1, 3, '#2a2a2a');
+      px(1, 4, 1, 1, '#2a2a2a');
     } else if (kit === 'wrench') {
       px(1, 2, 1, 1, '#f0c419'); // hard hat brim, either side of the face
       px(6, 2, 1, 1, '#f0c419');
@@ -1655,6 +1675,10 @@ registerModel('mantisTrooper', (faction) => infantry(faction, 'mantis'));
 registerModel('shoulderTrooper', (faction) => infantry(faction, 'shoulder'));
 registerModel('spotter', (faction) => infantry(faction, 'spotter'));
 registerModel('engineer', (faction) => infantry(faction, 'wrench'));
+// The Ironclad's deckhands, and two other looks for them to pick from.
+registerModel('deckhand', (faction) => infantry(faction, 'deckhand'));
+registerModel('deckhand~b', (faction) => infantry(faction, 'deckhandB'));
+registerModel('deckhand~c', (faction) => infantry(faction, 'deckhandC'));
 // Townsfolk (see game/towns.ts): three sets of everyday clothes, and the militia.
 registerModel('civilian:0', (faction) => infantry(faction, 'civilian0'));
 registerModel('civilian:1', (faction) => infantry(faction, 'civilian1'));
@@ -2942,7 +2966,7 @@ registerModel('glacier', (faction) => {
 const BLADE = 0xc8ccd2;
 
 /** A gun on a mount of its own (see UnitDef.mounts): a turret group at the mount's point, for the rig's `mounts`. */
-function ownMount(root: THREE.Object3D, key: string, build: (turret: THREE.Group) => void, barrels?: (pivot: THREE.Group) => void): { turret: THREE.Group; barrels?: THREE.Object3D[]; rides?: boolean } {
+export function ownMount(root: THREE.Object3D, key: string, build: (turret: THREE.Group) => void, barrels?: (pivot: THREE.Group) => void): { turret: THREE.Group; barrels?: THREE.Object3D[]; rides?: boolean } {
   const mount = mountOf(key);
   if (!mount) throw new Error(`No mount for "${key}"`);
   const turret = new THREE.Group();

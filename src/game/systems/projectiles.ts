@@ -1,10 +1,11 @@
 import { dose, onPatient } from '../serum';
 import { sonicHit } from '../howl';
 import { hitTaker } from '../segments';
+import { deckHit } from '../ironclad';
 import { chainArcs } from '../tempest';
 import { woodland } from '../doctrines';
 import { Entity, System, World } from '../../core/ecs';
-import { Building, Shield, Collider, Faction, Health, Hit, Projectile, Targetable, Transform, Unit } from '../components';
+import { Decks, Building, Shield, Collider, Faction, Health, Hit, Projectile, Targetable, Transform, Unit } from '../components';
 import { SimContext } from '../context';
 import { entityHeight, inTrench, UNIT_HIT_SLACK } from '../lineOfFire';
 import * as D from '../../core/dmath';
@@ -46,6 +47,8 @@ export function applyDamage(world: World, ctx: SimContext, e: Entity, amount: nu
   const through = damageThrough(amount, h.armor, pierce);
   h.hp -= through;
   h.hurtAt = world.time;
+  // The Sovereign's decks take the hit on the side it came from too (see ironclad.ts).
+  if (world.has(e, Decks)) deckHit(world, ctx, e, through, by);
   if (before > 0) {
     const unit = world.get(e, Unit);
     ctx.events.emit('damaged', {
@@ -106,7 +109,7 @@ export function projectileSystem(ctx: SimContext): System {
 
         const hit = new Set<Entity>();
         const w = p.weapon;
-        const by: Hit = { source: p.source, faction: p.faction, weapon: p.weapon.name };
+        const by: Hit = { source: p.source, faction: p.faction, weapon: p.weapon.name, fromX: p.sx, fromZ: p.sz };
         // Bursting on an enemy dome that's still up: the dome takes it all (see shields.ts).
         if (p.dome !== undefined && world.get(p.dome, Shield)?.downUntil === -Infinity) {
           hitDome(world, ctx, p.dome, w.damage * (w.breaker ?? 1), p.ex, p.ey, p.ez, by);

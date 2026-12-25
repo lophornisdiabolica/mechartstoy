@@ -356,7 +356,8 @@ function operate(world: World, ctx: SimContext, e: Entity, armed: Armed, dt: num
   if (target === null) {
     armed.burstLeft = 0;
     // Turrets drift back to face forward when idle, and barrels settle back to rest.
-    armed.aim = armed.turret ? turnToward(armed.aim, t.heading, armed.turnRate * dt) : t.heading;
+    // (A turret that faces off the nose, Mount.bearing, drifts back to that.)
+    armed.aim = armed.turret ? turnToward(armed.aim, t.heading + (mount?.bearing ?? 0), armed.turnRate * dt) : t.heading;
     if (mount?.pivot) armed.elev = approach(armed.elev, mount.rest ?? 0, ELEV_RATE * dt);
     return;
   }
@@ -365,10 +366,12 @@ function operate(world: World, ctx: SimContext, e: Entity, armed: Armed, dt: num
   const desired = D.atan2(-(tt.z - t.z), tt.x - t.x);
   if (armed.turret) {
     armed.aim = turnToward(armed.aim, desired, armed.turnRate * dt);
-    // A head on a neck turns only so far either side of the nose (Mount.yaw): past that it waits for the body to come round.
+    // A head on a neck turns only so far either side of the nose (Mount.yaw), and a ship's turret only so far either side
+    // of where it faces (Mount.bearing): past that it waits for the body to come round.
     if (mount?.yaw !== undefined) {
-      const off = wrapAngle(armed.aim - t.heading);
-      if (Math.abs(off) > mount.yaw) armed.aim = t.heading + Math.sign(off) * mount.yaw;
+      const centre = t.heading + (mount.bearing ?? 0);
+      const off = wrapAngle(armed.aim - centre);
+      if (Math.abs(off) > mount.yaw) armed.aim = centre + Math.sign(off) * mount.yaw;
     }
   } else {
     // Turret-less units turn the whole body once they've stopped to shoot (or, with weapons pointing

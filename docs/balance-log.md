@@ -16,6 +16,16 @@ history, not a baseline.
 
 ---
 
+### 2026-12-25 · Ironclad first-draft probes (branch `claude/project-thread-a1a9xq`) · cloud · 3 × 36 battles
+
+Cloud, `--latin --only 1v1 --involving ironclad` (medium maps, same seeds each time), a smoke check of the draft, not a balance pass:
+
+- First cut: **100% ±5**, strength 2.00x. Stamped tanks (130 hp, 32 dmg, two a batch) and land cruisers (950 hp, armour 14, trade 3.0) far too much for their slots, vehicle cap 1.5.
+- Trimmed (stamped tanks 110 hp / 26 dmg, one a batch; cruisers 800 hp; decks every 30 s; vehicle cap 1.2): **89% ±11**, strength 1.25x.
+- Trimmed again (cruisers 650 hp, armour 10, 22 dmg; Sovereign 2000 hp, bow guns 45): **56% ±17**, strength 1.07x, 2 undecided, median battle 21.8 min. Sovereign 954 dmg per slot-minute (trade 3.0); land cruisers trade 2.8.
+
+Owed before merging: a PC pass over the five ground types, then fresh seeds.
+
 ### 2026-12-22 · Howl and Serum final PC passes, then a Serum trim and fresh-seed checks (branches `-4nmxd2-howl`, `-4nmxd2-serum`) · PC + cloud · 875 + 70 battles
 
 PC, at serum `9404acf` (main and the melee squaring fix in), `--latin --involving <doctrine> --only 1v1 --maps medium,wet,dry,hilly,rugged --niche`, 175 battles each:

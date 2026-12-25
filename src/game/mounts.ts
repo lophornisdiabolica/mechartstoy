@@ -37,6 +37,12 @@ export interface Mount {
   /** How far the turret turns either side of the nose, radians (a neck); without it, all the way round. */
   yaw?: number;
   /**
+   * With `yaw`: the bearing off the nose its arc is centred on, radians
+   * counterclockwise (PI for a ship's aft turret, which can't swing round
+   * through its own funnels); it rests facing this way too.
+   */
+  bearing?: number;
+  /**
    * A mount of its own that sits on the main turret and is carried round
    * with it (a gun on a walker's shoulder): `turret` is where it is with the
    * main turret facing the nose (see `ridden`). It still aims on its own.
@@ -69,6 +75,25 @@ function sized(model: string, m: Mount): Mount {
   return { ...m, turret: s(m.turret), ...(m.pivot ? { pivot: s(m.pivot) } : {}), muzzles: m.muzzles.map(s) };
 }
 
+/** A land cruiser's three turrets (see render/models/ironclad.ts), for it and its variants. */
+function cruiser(key: string): Record<string, Mount> {
+  const turret = (x: number, y: number, extra: Partial<Mount> = {}): Mount => ({ turret: [x, y, 0], pivot: [0.3, 0.18, 0], muzzles: pair(1.0, 0, 0.14), elev: GUN, ...extra });
+  return {
+    [key]: turret(1.35, 1.15, { yaw: 2.4 }),
+    [`${key}#mid`]: turret(0.55, 1.5, { yaw: 2.4 }),
+    [`${key}#aft`]: turret(-1.75, 1.15, { yaw: 2.4, bearing: Math.PI }),
+  };
+}
+
+/** The Sovereign's bow guns and deck guns, for it and its variants. */
+function sovereign(key: string): Record<string, Mount> {
+  return {
+    [key]: { turret: [3.0, 1.6, 0], pivot: [0.5, 0.3, 0], muzzles: pair(1.6, 0, 0.32), elev: [-0.15, 0.4], yaw: 2.0 },
+    [`${key}#fore`]: { turret: [1.75, 3.3, 0], muzzles: pair(0.55, 0.14, 0.08) },
+    [`${key}#aft`]: { turret: [-3.0, 3.1, 0], muzzles: pair(0.55, 0.14, 0.08), yaw: 2.4, bearing: Math.PI },
+  };
+}
+
 export const MOUNTS: Record<string, Mount> = {
   // Walkers: the torso turns, and the guns are fixed in it (legs take the slopes, the body stays level).
   strider: { turret: [0, 1.55, 0], muzzles: pair(0.85, -0.08, 0.45) },
@@ -89,6 +114,21 @@ export const MOUNTS: Record<string, Mount> = {
   siegeSpider: { turret: [-0.3, 3.05, 0], pivot: [0.6, 0.55, 0], muzzles: [[3.55, 0, 0]], elev: [0.2, 1.1], rest: 0.55 },
 
   // Tracked and wheeled vehicles.
+  // Behemoth's land cruiser (shared with the Ironclad; see render/models/ironclad.ts): the aft turret faces astern and can't
+  // swing round through the funnels.
+  ...cruiser('landCruiser'),
+  ...cruiser('landCruiser~a'),
+  ...cruiser('landCruiser~b'),
+  // The Ironclad's stamped hulls.
+  stampedTank: { turret: [-0.1, 0.74, 0], pivot: [0.3, 0.15, 0], muzzles: [[0.75, 0, 0]], elev: GUN },
+  'stampedTank~a': { turret: [-0.1, 0.74, 0], pivot: [0.3, 0.15, 0], muzzles: [[0.75, 0, 0]], elev: GUN },
+  'stampedTank~b': { turret: [-0.1, 0.74, 0], pivot: [0.3, 0.15, 0], muzzles: [[0.75, 0, 0]], elev: GUN },
+  stampedFlak: { turret: [-0.1, 0.74, 0], pivot: [0.05, 0.28, 0], muzzles: pair(0.8, 0, 0.13), elev: [-0.12, 1.35], rest: 0.45 },
+  stampedRocket: { turret: [-0.2, 0.74, 0], pivot: [0, 0.35, 0], muzzles: [...pair(0.74, 0.09, 0.13), ...pair(0.74, -0.09, 0.13)], elev: [0, 0.9], rest: 0.45 },
+  // The Ironclad Sovereign: bow guns that can't swing back through the bridge, a deck gun on the bridge, another astern.
+  ...sovereign('sovereign'),
+  ...sovereign('sovereign~a'),
+  ...sovereign('sovereign~b'),
   tank: { turret: [-0.1, 0.83, 0], pivot: [0.4, 0.22, 0], muzzles: [[1.3, 0, 0]], elev: GUN },
   lancer: { turret: [-0.15, 1.03, 0], pivot: [0.55, 0.28, 0], muzzles: [[1.925, 0, 0]], elev: [-0.15, 0.35] },
   lightTank: { turret: [-0.05, 0.71, 0], pivot: [0.38, 0.18, 0], muzzles: [[0.97, 0, 0]], elev: GUN },

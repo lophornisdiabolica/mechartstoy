@@ -441,7 +441,7 @@ export class Effects {
       return;
     }
     // Bowstrings and throwing arms don't flash.
-    if (kind === 'arrow' || kind === 'spine' || kind === 'stone' || kind === 'seed' || kind === 'vine' || kind === 'scrap' || kind === 'sonic' || kind === 'dart') return;
+    if (kind === 'arrow' || kind === 'spine' || kind === 'stone' || kind === 'seed' || kind === 'vine' || kind === 'scrap' || kind === 'sonic' || kind === 'dart' || kind === 'weld') return;
     if (kind === 'beam' || kind === 'frost' || kind === 'ray') {
       this.flashes.spawn({ x, y, z, life: 0.08, size: kind === 'frost' ? 0.2 : 0.4, color: kind === 'beam' ? 0xc8f0ff : kind === 'ray' ? 0xfff2c0 : 0xf0faff, endColor: 0x000000 });
       return;
@@ -563,6 +563,12 @@ export class Effects {
     }
     // An arrow just sticks: a puff of dust. A stone thumps down in a cloud of earth.
     // A dart going in: a small red puff (the rage itself is drawn on the beast).
+    // A weld: a few bright sparks spitting off the hull it's mending.
+    if (kind === 'weld') {
+      this.flashes.spawn({ x, y, z, life: 0.15, size: 0.18, endSize: 0.05, color: 0xd8f0ff, endColor: 0x000000 });
+      for (let i = 0; i < 3; i++) this.debris.spawn({ x, y, z, vx: rand(-1.5, 1.5), vy: rand(1, 2.5), vz: rand(-1.5, 1.5), life: rand(0.25, 0.45), size: 0.05, endSize: 0.02, color: 0xffd890, gravity: 10 });
+      return;
+    }
     if (kind === 'dart') {
       this.flashes.spawn({ x, y, z, life: 0.2, size: 0.15, endSize: 0.35, color: 0xff6070, endColor: 0x000000 });
       return;

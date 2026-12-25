@@ -67,6 +67,12 @@ export interface ModelRig {
    */
   morph?(k: number): void;
   /**
+   * The Ironclad Sovereign's factory decks (see game/ironclad.ts): what each
+   * is doing, one letter a deck (deckLook), and the battle's time for the
+   * cranes that swing while a deck retools. Every frame.
+   */
+  decks?(look: string, time: number): void;
+  /**
    * Walkers: pose the legs and body broken, for a wreck (buckled, keeled
    * over, toppled), and return the part to drop until the wreck rests on the
    * ground. The entity view eases the parts from where they were.

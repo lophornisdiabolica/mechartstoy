@@ -163,6 +163,12 @@ export type GameEvents = {
   blocked: { x: number; y: number; z: number };
   /** A breakable front shield giving way (see breacher.ts). */
   shieldBroke: { x: number; y: number; z: number };
+  /** A Sovereign's deck stamping out a unit (see ironclad.ts). */
+  stamped: { entity: Entity; unit: Entity; x: number; y: number; z: number };
+  /** A Sovereign's deck starting to swap its dies for `unit` (see ironclad.ts). */
+  retooled: { entity: Entity; deck: number; unit: string };
+  /** A Sovereign's deck knocked out (see ironclad.ts). */
+  deckLost: { entity: Entity; x: number; y: number; z: number };
   /** A dart landing on an ally (see serum.ts). */
   dosed: { entity: Entity; x: number; y: number; z: number };
   /** A vehicle shoved by a sonic hit (see howl.ts), `distance` at most. */
