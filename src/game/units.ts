@@ -5155,7 +5155,7 @@ export const UNIT_DEFS = {
     move: 'walker',
     role: 'frontline',
     model: 'champion',
-    hp: 1500,
+    hp: 1450,
     armor: 16,
     speed: 1.9,
     turnRate: 1.2,
@@ -5163,10 +5163,11 @@ export const UNIT_DEFS = {
     sight: 22,
     turret: true,
     turretTurnRate: 1.6,
-    weapon: weapon({ name: 'Greatblade', range: 1.6, damage: 110, cooldown: 2.4, projectile: 'shell', speed: 1, muzzleHeight: 3.6, pierce: 0.4, melee: { style: 'swing', lunge: 2, knock: 2, sweep: 1.6, sweepMost: 4, charge: 1.4 } }),
+    weapon: weapon({ name: 'Greatblade', range: 1.6, damage: 100, cooldown: 2.4, projectile: 'shell', speed: 1, muzzleHeight: 3.6, pierce: 0.4, melee: { style: 'swing', lunge: 2, knock: 2, sweep: 1.6, sweepMost: 4, charge: 1.4 } }),
     challenges: { every: 12 },
     wreckTime: 35,
-    siege: true,
+    // It's after the challenged, not the walls: buildings count as further off, like for any unit.
+    siege: false,
   },
 } satisfies Record<string, UnitDef>;
 

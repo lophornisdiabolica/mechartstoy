@@ -16,6 +16,14 @@ history, not a baseline.
 
 ---
 
+### 2026-12-25 · Undefeated first draft probe (branch `claude/project-thread-ywh7hy`) · cloud · 108 battles
+
+Question: is the first draft of the Undefeated broken? `--latin --only 1v1 --involving undefeated --maps medium --niche`, 36 battles a run, same seeds.
+- First build (champion 1500 hp, greatblade 110 sweeping 4, siege): **75% ±14**. The champion did 1812 damage a minute alive, 71% of it to buildings, and won short battles 89%.
+- Champion 1300 hp, 80 sweeping 3, not siege: **28% ±15**; battles ran long and it won 6% of the long half.
+- Shipped: 1450 hp, 100 sweeping 4, not siege: **53% ±16**, strength 1.12x; champion 1294 damage a minute alive, trade 1.52; wins short battles 72%, long ones 33%.
+Owed before merge: the 5-ground PC pass (`--maps medium,wet,dry,hilly,rugged`, about 175 battles), then fresh seeds.
+
 ### 2026-12-22 · Howl and Serum final PC passes, then a Serum trim and fresh-seed checks (branches `-4nmxd2-howl`, `-4nmxd2-serum`) · PC + cloud · 875 + 70 battles
 
 PC, at serum `9404acf` (main and the melee squaring fix in), `--latin --involving <doctrine> --only 1v1 --maps medium,wet,dry,hilly,rugged --niche`, 175 battles each:
