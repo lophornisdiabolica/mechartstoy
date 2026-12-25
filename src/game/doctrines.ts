@@ -932,7 +932,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     blurb: 'Mines. Mine-laying tracks tag along behind its army and drop mines out of a chute as they go, and sappers bury them where they stand, wherever the front is: little mines on the ground, in fields, never on roads or bridges. A mine goes off under an enemy vehicle (soldiers walk over them) and hurts it. The enemy doesn\'t know a field is there until one goes off under it or one of its aircraft flies over it: then red flags go up, and its vehicles route round that field from then on. Fire cooks mines off, and so does lightning. Flail tanks thrash whatever they drive into, AT gun crews cover the fields, and its mine works turns out more mine-laying tracks. Super unit: the Sower, a great walker that sows a field behind it as it walks.',
     caps: { infantry: 1.1, vehicle: 1.1 },
     production: {
-      barracks: { table: [rifleSquad(4, 2), sapperTeam(1), { unit: 'atGun', weight: 1, count: 1 }] },
+      barracks: { table: [rifleSquad(4, 2), sapperTeam(1), { unit: 'atGun', weight: 1, count: 2 }] },
       hq: { table: [rifleSquad(4, 1)] },
       barracksBlock: { table: [rifleSquad(4, 1), sapperTeam(1)] },
       factory: {
