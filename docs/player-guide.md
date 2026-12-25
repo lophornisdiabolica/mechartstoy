@@ -640,6 +640,33 @@ A map style re-roll gives most maps a trait or two (the link key is
     troopers come from the barracks (with scout copters, its only
     anti-air); no tanks. Super unit: the giant gorilla, a melee brute in a
     harness that wades in and smashes everything round it with its fists.
+  - *Tidal Throne:* a boss's sandbox doctrine, a first draft
+    (`game/throne.ts`), in Tidal Throne colours (harbour blue with a
+    sandstone trim). Its barracks turn out **marines** (riflemen in sea
+    helmets and life vests, 24 health) in squads of four with an AT
+    trooper, and **marine launches** (hover landing craft with a bow
+    gun) run more of them in over water or land, a squad every 50
+    seconds. Battle tanks, Skimmer hover tanks, flak tanks and scout
+    copters fight beside **deep walkers**, squat walkers that walk into
+    water of any depth and across along the bottom: with more than half
+    a metre of water over one it sinks out of sight, and nothing can see
+    it or hit it, nor can it fire, until it comes up on the far bank.
+    **Tide engines** (pump trucks with a little sluice tower) follow the
+    army, and once three or more enemies on foot or wheels stand on low
+    ground within 14 of one (not by a building or a bridge), it stops and
+    pumps the hollow full: five seconds of warning while routes keep off
+    it and everyone who can't swim walks out, then the ground there
+    sinks into a pond 4.5 across, half a metre deep at the middle; land
+    units still in it out of their depth drown, and boats, hovers and
+    deep walkers can use it. It drains after 45 seconds (a boat still on
+    it runs aground), and the engine can pump another 30 seconds after
+    it started. Corsair's gunboats and launches put out from a dock on
+    the coast (a hover pad if its base has none). Super unit: the Tidal
+    Throne, a harbour city of linked hulls on six stilt legs, which walks
+    the bottom of any water standing far above it, shells from a
+    lighthouse gun (range 22) whose beam swings to what it'll shell
+    next, fires twin guns from the sluice towers on its outer hulls,
+    and puts a squad of marines over the side every 45 seconds.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:

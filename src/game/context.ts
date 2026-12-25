@@ -7,6 +7,7 @@ import type { TraitState } from './traits';
 import type { BridgeWear } from './bridges';
 import type { Tide } from './tides';
 import type { Flood } from './flood';
+import type { Pond } from './throne';
 import type { Ice } from './ice';
 import { Traffic } from './traffic';
 import { Entity } from '../core/ecs';
@@ -163,6 +164,12 @@ export type GameEvents = {
   blocked: { x: number; y: number; z: number };
   /** A breakable front shield giving way (see breacher.ts). */
   shieldBroke: { x: number; y: number; z: number };
+  /** A deep walker going under the water, or coming up out of it (see throne.ts). */
+  dived: { entity: Entity; x: number; y: number; z: number };
+  surfaced: { entity: Entity; x: number; y: number; z: number };
+  /** A tide engine starting to pump a hollow full, and the pond filling `warn` seconds later (see throne.ts). */
+  pumping: { entity: Entity; x: number; z: number; radius: number; warn: number };
+  flooded: { faction: number; x: number; z: number; radius: number };
   /** A dart landing on an ally (see serum.ts). */
   dosed: { entity: Entity; x: number; y: number; z: number };
   /** A vehicle shoved by a sonic hit (see howl.ts), `distance` at most. */
@@ -301,6 +308,8 @@ export interface SimContext {
   flood: Flood | null;
   /** The Frozen lake trait's ice, or null without one (see ice.ts). */
   ice: Ice | null;
+  /** The Tidal Throne's tide engines' ponds, flooding, full or draining (see throne.ts). */
+  ponds: Pond[];
   /** Narrow passages (bridges) and the vehicles taking turns on them (see traffic.ts). */
   traffic: Traffic;
 }

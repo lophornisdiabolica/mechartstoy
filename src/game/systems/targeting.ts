@@ -1,4 +1,5 @@
 import { patient } from '../serum';
+import { submerged } from '../throne';
 import { Entity, System, World } from '../../core/ecs';
 import { MOVE_RULES } from '../../world/moveClasses';
 import { Ai, Ammo, Armed, Arsenal, BoardFight, Building, Collider, Construction, Faction, Health, Mover, Targetable, Transform, Unit } from '../components';
@@ -131,6 +132,8 @@ function findTarget(world: World, ctx: SimContext, e: Entity, armed: Armed, spot
     // A hack weapon only goes for what it can turn (see hacking.ts), and a harpoon for what boarders can take (see corsair.ts).
     if ((armed.weapon.hack || armed.weapon.harpoon) && !hackable(world, other)) return;
     const d = Math.sqrt(d2);
+    // Under the water (see throne.ts): nobody sees it.
+    if (submerged(world, other)) return;
     // Stealthed, and nobody spotting it (see smoke.ts).
     if (!canSee(world, ctx, faction, other, d - (world.get(other, Collider)?.radius ?? 0), spotters)) return;
     if (d < armed.weapon.minRange) return;
@@ -253,7 +256,7 @@ export function targetingSystem(ctx: SimContext): System {
  */
 function retarget(world: World, ctx: SimContext, e: Entity, armed: Armed, spotting: Spotter[], main: boolean): void {
   // A dead target triggers an immediate re-think; otherwise re-think on a timer.
-  if (armed.target !== null && !world.has(armed.target, Targetable)) {
+  if (armed.target !== null && (!world.has(armed.target, Targetable) || submerged(world, armed.target))) {
     armed.target = null;
     armed.nextTargetAt = world.time;
   }

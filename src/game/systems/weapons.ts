@@ -1,4 +1,5 @@
 import { moodPace, moodSpread } from '../moods';
+import { submerged } from '../throne';
 import { launchMissile } from '../salvo';
 import { reloadPace } from '../hacking';
 import { Entity, System, World } from '../../core/ecs';
@@ -352,7 +353,7 @@ function operate(world: World, ctx: SimContext, e: Entity, armed: Armed, dt: num
       return;
     }
   }
-  const target = armed.target !== null && world.has(armed.target, Targetable) ? armed.target : null;
+  const target = armed.target !== null && world.has(armed.target, Targetable) && !submerged(world, armed.target) ? armed.target : null;
   if (target === null) {
     armed.burstLeft = 0;
     // Turrets drift back to face forward when idle, and barrels settle back to rest.
@@ -396,7 +397,8 @@ function operate(world: World, ctx: SimContext, e: Entity, armed: Armed, dt: num
 
   const melee = armed.weapon.melee;
   const d = distanceToTarget(world, e, target);
-  const inRange = d <= effectiveRange(world, e, armed, target) && d >= armed.weapon.minRange;
+  // Nothing fires from under the water (see throne.ts).
+  const inRange = d <= effectiveRange(world, e, armed, target) && d >= armed.weapon.minRange && !submerged(world, e);
   const tolerance = melee ? MELEE_TOLERANCE : AIM_TOLERANCE;
   const aligned = Math.abs(wrapAngle(desired - armed.aim)) < tolerance && (!pitch || Math.abs(armed.elev - pitch.elev) < ELEV_TOLERANCE);
   if (armed.cooldown <= 0 && inRange && aligned && !world.get(e, Ammo)?.rearming) {

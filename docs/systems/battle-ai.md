@@ -151,6 +151,7 @@ reads the battle, so its decisions take effect next tick.
   digs trench lines with a berm instead of walls (soldiers in a trench
   stand up to shoot over the berm, shots at them from afar mostly hit it,
   and bursts outside reach them halved), Bastion builds comms arrays, and
+  the Tidal Throne builds a missing dock or hover pad (no canals),
   Tidewater builds a missing dock or hover pad and digs canals of
   boat-deep water a few metres at a time (never one that cuts a base off
   by land; with no boat-deep water anywhere near, they dig a harbour

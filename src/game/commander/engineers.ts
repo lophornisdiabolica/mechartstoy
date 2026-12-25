@@ -724,6 +724,8 @@ export class Engineers {
     const out: EngineerJob[] = [];
     // A way across for the big units, if craters have cut it.
     out.push(...this.crossingJobs(world, ctx, side));
+    // The Tidal Throne: the base's missing hover pad or dock, and no canal (its deep walkers go under the water instead).
+    if (doctrine === 'throne') out.push(...this.harbourJobs(world, ctx, side));
     // Tidewater: the base's missing hover pad or dock first, then the canal.
     if (doctrine === 'tidewater') {
       const harbour = this.harbourJobs(world, ctx, side);

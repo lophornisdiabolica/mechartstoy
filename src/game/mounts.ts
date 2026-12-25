@@ -218,6 +218,15 @@ export const MOUNTS: Record<string, Mount> = {
   dartTruck: { turret: [-0.8, 1.67, 0], pivot: [0, 0.28, 0], muzzles: [[0.7, 0, 0]], elev: [-0.1, 0.9], rest: 0.3 },
   'dartTruck#gun': { turret: [0.9, 1.395, 0], pivot: [0.05, 0.16, 0], muzzles: [[1.05, 0, 0]], elev: GUN },
   gorilla: { turret: [0, 0, 0], muzzles: [[1.46, 0.45, -1.1]], hull: true },
+  // The Tidal Throne: the launch's bow gun, the deep walker's twin cannon on its dome, the tide engine's cab gun, and
+  // the Throne's lighthouse gun in the lantern room atop its tower, with a twin gun on each outer hull's sluice tower
+  // (they dip steeply: they're high up, and have to reach what comes in under the hulls).
+  marineLaunch: { turret: [0.55, 0.7, 0], pivot: [0, 0.25, 0], muzzles: [[0.55, 0, 0]], elev: AA },
+  deepWalker: { turret: [0, 1.58, 0], pivot: [0.3, 0.15, 0], muzzles: pair(0.8, 0, 0.15), elev: GUN },
+  tideEngine: { turret: [0.85, 1.395, 0], pivot: [0, 0.25, 0], muzzles: [[0.6, 0, 0]], elev: AA },
+  tidalThrone: { turret: [1.4, 6.52, 0], pivot: [0.2, 0.35, 0], muzzles: [[1.3, 0, 0]], elev: [-0.8, 0.4] },
+  'tidalThrone#port': { turret: [-1.3, 5.7, 1.45], pivot: [0.15, 0.15, 0], muzzles: pair(0.7, 0, 0.1), elev: [-1.1, 0.4] },
+  'tidalThrone#starboard': { turret: [-1.3, 5.7, -1.45], pivot: [0.15, 0.15, 0], muzzles: pair(0.7, 0, 0.1), elev: [-1.1, 0.4] },
   // Model variants up for a pick (see the end of render/models/units.ts); the losers go when one is picked.
   janus: { turret: [0, 3.0, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },
   janusTank: { turret: [0, 1.3, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },
@@ -336,6 +345,9 @@ export const MOUNTS: Record<string, Mount> = {
   'bld:bigGun': { turret: [0, 0.8, 0], pivot: [0.4, 0.5, 0], muzzles: [[2.6, 0, 0]], elev: [0, 0.9], rest: 0.25 },
   'bld:shoreBattery': { turret: [0, 0.52, 0], pivot: [0.38, 0.3, 0], muzzles: pair(0.99, 0, 0.24), elev: [-0.35, 0.6], rest: 0.08 },
 };
+
+// Model variants up for a pick (render/models/units.ts) aim from the same points as the model they'd replace.
+for (const key of ['deepWalker~b', 'deepWalker~c', 'marineLaunch~b', 'tideEngine~b', 'tidalThrone~b']) MOUNTS[key] = MOUNTS[key.slice(0, key.indexOf('~'))];
 
 export function mountOf(model: string): Mount | undefined {
   return MOUNTS[model] ?? (model.startsWith('kit:') ? kitMountOf(model) : undefined);

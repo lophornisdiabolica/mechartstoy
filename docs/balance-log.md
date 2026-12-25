@@ -16,6 +16,14 @@ history, not a baseline.
 
 ---
 
+### 2026-12-25 · Tidal Throne first draft cloud probes (branch `claude/project-thread-kzswc6`) · cloud · 36 battles each
+
+`npm run sims -- --latin --only 1v1 --involving throne --maps medium --workers 4`, same seeds each time (the first also on wet, 72 battles):
+
+- v1 **3%**: no battle tanks, and the Throne's high guns couldn't dip at anything close (it stood still and took melee). Added tanks to the factory, deep walkers 220 hp / armour 6, Throne guns dip to -0.8 (lighthouse) and -1.1 (sluice towers): **11%** before the dip fix, **77%** after it with a buffed Throne.
+- Shipped: Throne 1650 hp, lighthouse gun 82 per 3.9 s, sluice tower guns 21 x2 per 2 s: **53% ±16**, strength 1.02x. The Throne does 38% of the side's damage (trade 3.4); marines and the launches trade poorly (infantry 0.35x).
+- Owed before merge: the PC's five-ground pass (`--maps medium,wet,dry,hilly,rugged`), wet maps above all, where deep walkers and ponds matter most.
+
 ### 2026-12-22 · Howl and Serum final PC passes, then a Serum trim and fresh-seed checks (branches `-4nmxd2-howl`, `-4nmxd2-serum`) · PC + cloud · 875 + 70 battles
 
 PC, at serum `9404acf` (main and the melee squaring fix in), `--latin --involving <doctrine> --only 1v1 --maps medium,wet,dry,hilly,rugged --niche`, 175 battles each:

@@ -66,6 +66,7 @@ const MOVE_LABELS: Record<MoveClass, string> = {
   naval: 'Naval',
   climber: 'Climber (takes any slope)',
   air: 'Aircraft',
+  deep: 'Deep walker (walks along the bottom of any water)',
 };
 /** A side's goals in words, e.g. "Massing at its rally point, 40% ready to push Blue". */
 function describeGoals(goals: readonly Goal[], name: (side: number) => string, force: (goal: Goal) => string): string {

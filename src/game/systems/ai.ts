@@ -1,4 +1,5 @@
 import { fightNearHome } from './carriers';
+import { pondEscape, submerged } from '../throne';
 import { Entity, System, World } from '../../core/ecs';
 import { Ai, Ammo, Armed, Boarder, Cargo, Carrier, Chain, Salvager, Magazine, Building, Construction, FallingBack, Faction, GroundFollow, Guard, Health, Leaving, Mover, Nomad, Rearguard, Targetable, Transform, Unit } from '../components';
 import { SimContext } from '../context';
@@ -172,6 +173,17 @@ export function aiSystem(ctx: SimContext): System {
         // In the way of a flood coming down the valley: out of the valley (see flood.ts).
         if (ctx.flood && ctx.flood.state === 'flooding') {
           const out = floodEscape(ctx, mover.move, t.x, t.z);
+          if (out) {
+            mover.targetX = out.x;
+            mover.targetZ = out.z;
+            mover.faceX = out.x;
+            mover.faceZ = out.z;
+            continue;
+          }
+        }
+        // In a hollow a tide engine is about to flood: out of it (see throne.ts).
+        if (ctx.ponds.length > 0) {
+          const out = pondEscape(ctx, mover.move, t.x, t.z);
           if (out) {
             mover.targetX = out.x;
             mover.targetZ = out.z;
@@ -394,7 +406,8 @@ export function aiSystem(ctx: SimContext): System {
             // Square up to whatever we're fighting. Artillery stops near its longest range.
             mover.faceX = tt.x;
             mover.faceZ = tt.z;
-            if (armed.blocked) {
+            // Under the water it can't fire (see throne.ts), so it walks on at its target and comes up by it.
+            if (armed.blocked || submerged(world, e)) {
               // Something's in the way: go round to a spot with a clear shot, or failing that, close in.
               const spotted = armed.spotX !== null && armed.spotZ !== null;
               mover.targetX = spotted ? armed.spotX : tt.x;
