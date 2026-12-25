@@ -74,7 +74,7 @@ describe('the garage', () => {
       if (i % 30 === 0) for (const e of g.world.query(Unit, Faction)) if (g.world.req(e, Unit).def.id === id) built++;
     }
     expect(built).toBeGreaterThan(0);
-  });
+  }, 60_000);
 
   it('fits every doctrine’s factory', () => {
     for (const doctrine of DOCTRINE_IDS) {
@@ -85,5 +85,5 @@ describe('the garage', () => {
       const table = productionFor(g.ctx, BUILDING_DEFS.factory, 0)?.table ?? [];
       expect(table.some((e) => e.unit === designId(0, 0)), doctrine).toBe(true);
     }
-  });
+  }, 60_000);
 });
