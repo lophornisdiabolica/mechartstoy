@@ -1,3 +1,4 @@
+import type { BattleReport } from '../campaign/report';
 import type { Pools } from '../game/pools';
 import { ComponentType, Entity } from '../core/ecs';
 import { Armed, Arsenal, Cargo, Magazine, Shield, Plate, Morph, Veiled, Building, Tilt, Collider, Construction, Faction, Guard, Health, Mover, OutpostPart, Producer, Renderable, Rubble, Transform, Unit, Wreck, Segment, Moods } from '../game/components';
@@ -129,7 +130,8 @@ const EVENT_TYPES: Record<keyof GameEvents, true> = {
 /** Page to worker. */
 export type ToSim =
   /** `skip`: fast-forward this many seconds before the first frame (the `at` URL option). */
-  | { type: 'start'; battle: number; seed: number; settings: BattleSettings; skip?: number }
+  /** `report`: report on the battle in the campaign's terms when it ends (a watched campaign battle, campaign/report.ts). */
+  | { type: 'start'; battle: number; seed: number; settings: BattleSettings; skip?: number; report?: boolean }
   /** Play `steps` ticks, then send a Frame (`profile`: time each system). */
   | { type: 'step'; battle: number; steps: number; profile: boolean }
   | { type: 'command'; battle: number; command: Command }
@@ -146,6 +148,8 @@ export type FromSim =
   | { type: 'frame'; battle: number; frame: Frame }
   /** While fast-forwarding: how far it's got, in sim seconds. */
   | { type: 'progress'; battle: number; time: number }
+  /** A watched campaign battle has ended: its report (asked for with start's `report`). */
+  | { type: 'report'; battle: number; report: BattleReport }
   | { type: 'error'; message: string };
 
 export interface Frame {

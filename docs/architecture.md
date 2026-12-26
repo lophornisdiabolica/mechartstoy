@@ -51,6 +51,13 @@ each frame: the unit camera's goal, and the inspect panel's progress
 circles (`game/readiness.ts`, `Frame.readiness`). `?worker=0` plays the
 battle on the page instead, as before.
 
+The campaign screen has background battle workers too
+(`src/sim/battlePool.ts` and `fightWorker.ts`): each plays one campaign
+battle headless to its end and sends back only its `BattleReport`, so a
+turn's battles are fought side by side while you watch one. A watched
+campaign battle that counts asks the sim worker for its report when it
+ends (`report` on the start message).
+
 A battle starts from `BattleSettings` (`game/settings.ts`: everything the
 setup screen or the campaign's battle generator sets) and a seed.
 `new Game(seed, { settings })` (`game/game.ts`; the seed is hashed from
@@ -95,7 +102,10 @@ The campaign never runs a battle itself. It builds a `BattleRequest` (a
 province, its armies and nations), `generateBattle` turns that into
 ordinary `BattleSettings`, and the battle runs like any other. What comes
 back is a `BattleReport`, which `aftermath` applies to the campaign.
-Quick-resolve produces the same report without playing the battle. See
+Quick-resolve produces the same report without playing the battle. A turn
+asks for all its battles at once (`beginTurn`), they're settled in any
+order and anywhere (quick-resolve, background workers, the battle you
+watch), and `endTurn` applies the reports in map order. See
 [systems/campaign.md](systems/campaign.md).
 
 ## Where things are
@@ -149,6 +159,7 @@ src/
     maps/            the Strait, the Marches, the Long Coast, and the map generator
   sim/
     simWorker.ts, remoteSim.ts, mirror.ts   the battle in a worker, and the page's copy of it
+    battlePool.ts, fightWorker.ts           the campaign's background battles, headless, reports only
     simulate.ts      balance scenarios and stats (npm run sims) · duel.ts · trace.ts
     bench.ts · leaks.ts · mapTool.ts   tools behind npm run bench / leaks / map
   render/    three.js view

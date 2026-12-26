@@ -653,11 +653,12 @@ const TROOPER_H = 12;
 
 /** Pixel-art soldier, two walk frames side by side. Coloured per faction. */
 /** What an infantry sprite carries: a rifle, an AT launcher on the shoulder, a mortar tube, a flamethrower and its fuel tank, or an engineer's wrench (with a hard hat). */
-type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit' | 'shotgun' | 'spotter' | 'mantis' | 'shoulder' | 'clockwork' | 'sapper';
+type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit' | 'shotgun' | 'spotter' | 'mantis' | 'shoulder' | 'clockwork' | 'sapper' | 'legionary' | 'crossbowman';
 
 /** A sheet's frame size in pixels: Armsmaster's power suits are bigger than a soldier (3 px taller, 3 wider for the halberd). */
 function sheetSize(kit: Kit): [number, number] {
-  return kit === 'suit' ? [11, 15] : [TROOPER_W, TROOPER_H];
+  // The legionary is two columns wider, for the gladius thrust out past the shield.
+  return kit === 'suit' ? [11, 15] : kit === 'legionary' ? [TROOPER_W + 2, TROOPER_H] : [TROOPER_W, TROOPER_H];
 }
 
 /** Townsfolk's clothes (see game/towns.ts): shirt, hair or hat, and trousers. */
@@ -668,20 +669,35 @@ const TOWN_CLOTHES: Record<string, [string, string, string]> = {
   militia: ['#7d7458', '#3a2a1c', '#4a4636'],
 };
 
-/** Kits with an action pose (Pivot's blades out, its shoulder pod up): two more walk frames in that pose after the usual two. */
+/** Kits with an action pose (Pivot's blades out, its shoulder pod up, a legionary's thrust, a crossbow raised): two more walk frames in that pose after the usual two. */
 function sheetFrames(kit: Kit): number {
-  return kit === 'mantis' || kit === 'shoulder' ? 4 : 2;
+  return kit === 'mantis' || kit === 'shoulder' || kit === 'legionary' || kit === 'crossbowman' ? 4 : 2;
 }
 
+/** Kits whose action pose comes with a melee strike; the others' comes with a shot. */
+const STRIKE_POSE = new Set<Kit>(['mantis', 'legionary']);
+
 /** Two walk frames of an infantry sprite, and for some kits (sheetFrames) the same two in an action pose. */
-function trooperSheet(faction: number, kit: Kit): THREE.CanvasTexture {
-  const { primary, secondary } = factionColors(faction);
-  const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
+function trooperSheet(primary: number, secondary: number, kit: Kit): THREE.CanvasTexture {
   const [w, h] = sheetSize(kit);
   const frames = sheetFrames(kit);
   const canvas = document.createElement('canvas');
   canvas.width = w * frames;
   canvas.height = h;
+  drawSheet(canvas, primary, secondary, kit);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.repeat.set(1 / frames, 1);
+  return tex;
+}
+
+/** Draws a kit's frames onto its sheet's canvas. */
+function drawSheet(canvas: HTMLCanvasElement, primary: number, secondary: number, kit: Kit): void {
+  const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
+  const [w] = sheetSize(kit);
+  const frames = sheetFrames(kit);
   const g = canvas.getContext('2d')!;
   for (let frame = 0; frame < frames; frame++) {
     const ox = frame * w;
@@ -748,6 +764,64 @@ function trooperSheet(faction: number, kit: Kit): THREE.CanvasTexture {
         px(1, 11, 3, 1, '#1d1d1d');
         px(4, 11, 3, 1, '#1d1d1d');
       }
+      continue;
+    }
+    if (kit === 'legionary' || kit === 'crossbowman') {
+      // Antiquity: bare legs and sandals, a tunic in the side's colour.
+      const tunic = hex(primary);
+      const skin = '#e0b48a';
+      if (kit === 'legionary') {
+        // A Roman legionary: a bronze helmet with a crest, a tall scutum held in front, both in the
+        // side's colour (its boss in the second colour), and a gladius, thrust out past the shield's edge.
+        // The crest and scutum in the side's colour, helmet and rims bronze.
+        const red = hex(primary);
+        const bronze = '#c08a3a';
+        const boss = hex(secondary);
+        px(2, 0, 4, 1, red); // crest
+        px(2, 1, 4, 2, bronze); // helmet
+        px(3, 2, 2, 1, skin); // face, under the brim
+        px(2, 3, 4, 4, tunic); // tunic
+        px(2, 4, 3, 1, '#9aa0a8'); // a band of the lorica across the chest
+        px(1, 3, 1, 3, tunic); // arm
+        px(2, 7, 4, 1, '#6b4a2a'); // leather strips hanging from the belt
+        if (!action) px(0, 6, 2, 1, '#c8ccd2'); // gladius held low behind
+        px(5, 3, 3, 7, red); // the scutum
+        px(5, 3, 1, 7, bronze); // its bronze rim, round the back edge
+        px(5, 3, 3, 1, bronze); // the top
+        px(5, 9, 3, 1, bronze); // and the bottom
+        px(6, 6, 1, 1, boss); // its boss
+        if (action) px(7, 5, 3, 1, '#c8ccd2'); // the gladius, thrust out past the shield's edge
+      } else {
+        // A Han crossbowman: a dark cap with a topknot, lamellar armour laced over the tunic, a quiver on
+        // the back and a repeating crossbow, its magazine on top; raised to the eye to shoot.
+        const wood = '#8a6440';
+        px(3, 0, 2, 1, '#2a201a'); // topknot
+        px(2, 1, 4, 1, '#3a2f2a'); // cap
+        px(2, 2, 4, 1, '#2a201a'); // hair either side of the face
+        px(3, 2, 2, 1, skin); // face
+        px(2, 3, 4, 4, tunic); // tunic
+        px(2, 4, 4, 1, '#4a3a2e'); // lamellar lacing
+        px(2, 6, 4, 1, '#4a3a2e');
+        px(2, 7, 4, 1, tunic); // the tunic's skirt, down to the knees
+        px(0, 3, 1, 4, '#6b4a2a'); // quiver
+        px(0, 2, 1, 1, '#c8ccd2'); // bolt heads
+        px(1, 3, 1, 3, tunic); // arm
+        const y = action ? 2 : 4; // the crossbow's height: at the hip walking, at the eye to shoot
+        px(4, y, 4, 1, wood); // stock
+        px(7, y - 1, 1, 3, '#5a3c22'); // bow
+        px(5, y - 1, 2, 1, wood); // magazine
+        if (action) px(4, 1, 1, 1, '#5a3c22'); // the cocking lever, pulled back
+      }
+      // Bare legs alternate between frames, sandals under them.
+      if (step === 0) {
+        px(2, 8, 1, 3, skin);
+        px(4, 8, 1, 3, skin);
+      } else {
+        px(1, 8, 1, 3, skin);
+        px(5, 8, 1, 2, skin);
+      }
+      px(1, 11, 3, 1, '#5a3c22');
+      px(4, 11, 3, 1, '#5a3c22');
       continue;
     }
     const clothes = TOWN_CLOTHES[kit];
@@ -903,12 +977,6 @@ function trooperSheet(faction: number, kit: Kit): THREE.CanvasTexture {
     px(1, 11, 3, 1, '#1d1d1d');
     px(4, 11, 3, 1, '#1d1d1d');
   }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.magFilter = THREE.NearestFilter;
-  tex.minFilter = THREE.NearestFilter;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.repeat.set(1 / frames, 1);
-  return tex;
 }
 
 /** Sheets are keyed by colours, since faction colours can change between battles. */
@@ -921,7 +989,7 @@ function infantry(faction: number, kit: Kit): THREE.Object3D {
   const key = `${primary}|${secondary}|${kit}`;
   let sheet = trooperSheets.get(key);
   if (!sheet) {
-    sheet = markShared(trooperSheet(faction, kit));
+    sheet = markShared(trooperSheet(primary, secondary, kit));
     trooperSheets.set(key, sheet);
   }
   // Each sprite gets its own texture view (sharing the image) so frames animate independently.
@@ -953,7 +1021,7 @@ function infantry(faction: number, kit: Kit): THREE.Object3D {
       tex.offset.x = frame / frames;
     },
     ...(frames > 2
-      ? kit === 'mantis'
+      ? STRIKE_POSE.has(kit)
         ? { strike: (k: number) => { if (k < 1) acting = Math.max(acting, 0.45); } }
         : { fire: () => { acting = Math.max(acting, 0.95); } }
       : {}),
@@ -3935,54 +4003,9 @@ const WOOD = 0x8a6440;
 const BRONZE = 0xc08a3a;
 const SKIN = 0xd9b38c;
 
-/** A little marching soldier: legs, a tunic in the side's colour, a head and helmet. Returns the body to hang kit on. */
-function ancientSoldier(root: THREE.Group, tunic: number, helmet: number): { body: THREE.Group; legs: Leg[] } {
-  const body = new THREE.Group();
-  body.position.y = 0.42;
-  root.add(body);
-  body.add(box(0.2, 0.3, 0.26, tunic, 0, 0.15, 0));
-  body.add(box(0.13, 0.13, 0.13, SKIN, 0, 0.385, 0));
-  body.add(box(0.16, 0.07, 0.16, helmet, 0, 0.47, 0));
-  const legs = [-1, 1].map((side) => {
-    const leg = makeLeg(0.21, 0.21, 0.07, SKIN, WOOD);
-    leg.hip.position.set(0, 0, side * 0.07);
-    body.add(leg.hip);
-    return leg;
-  });
-  return { body, legs };
-}
-
-// A legionary: a tall curved shield in front (red, with the side's trim), a crested helmet and a short sword.
-registerModel('legionary', (faction) => {
-  const { primary, secondary } = factionColors(faction);
-  const root = new THREE.Group();
-  const { body, legs } = ancientSoldier(root, primary, BRONZE);
-  body.add(box(0.03, 0.08, 0.2, 0xb3262e, 0, 0.535, 0)); // crest
-  body.add(box(0.05, 0.46, 0.36, 0xb3262e, 0.16, 0.12, 0)); // the scutum
-  body.add(box(0.06, 0.08, 0.08, secondary, 0.18, 0.13, 0)); // its boss
-  const sword = new THREE.Group();
-  sword.position.set(0.05, 0.12, -0.17);
-  sword.add(box(0.3, 0.03, 0.04, METAL, 0.15, 0, 0));
-  body.add(sword);
-  return setRig(root, {
-    ...walker(legs, body, 0.3, 0.5),
-    ...mounted('legionary', root, null),
-    strike(k) {
-      sword.position.x = 0.05 + Math.sin(Math.PI * k) * 0.2;
-    },
-  });
-});
-
-// A crossbowman with a repeating crossbow, its magazine on top.
-registerModel('crossbowman', (faction) => {
-  const { primary } = factionColors(faction);
-  const root = new THREE.Group();
-  const { body, legs } = ancientSoldier(root, primary, 0x3a2f2a);
-  body.add(box(0.32, 0.05, 0.05, WOOD, 0.18, 0.22, -0.08)); // stock
-  body.add(box(0.04, 0.04, 0.3, WOOD, 0.3, 0.22, -0.08)); // bow
-  body.add(box(0.12, 0.08, 0.04, WOOD, 0.22, 0.28, -0.08)); // magazine
-  return setRig(root, { ...walker(legs, body, 0.3, 0.5), ...mounted('crossbowman', root, null) });
-});
+// Antiquity's foot soldiers are sprites, like every other side's infantry (see trooperSheet).
+registerModel('legionary', (faction) => infantry(faction, 'legionary'));
+registerModel('crossbowman', (faction) => infantry(faction, 'crossbowman'));
 
 /** A plain wooden cart: bed and four wheels. */
 function cart(root: THREE.Group, length: number, width: number) {

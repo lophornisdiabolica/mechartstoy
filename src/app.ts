@@ -19,6 +19,7 @@ import { el, hex, textHex } from './ui/dom';
 import { parseAt, settingsFromParams, settingsToParams } from './ui/settingsUrl';
 import { SetupScreen } from './ui/setupScreen';
 import { CampaignScreen } from './ui/campaignScreen';
+import { BattleReport, recordBattle } from './campaign/report';
 import { MainMenu } from './ui/mainMenu';
 import { SettingsMenu } from './ui/settingsMenu';
 import { actionFor, keyOf } from './ui/keybinds';
@@ -138,6 +139,10 @@ export class App implements MatchControls {
   readonly arenaScreen: ArenaScreen;
   /** Set while a campaign battle is being watched: when it ends, the campaign screen comes back. */
   private campaignBattle: string | null = null;
+  /** For a watched campaign battle that counts: where its report goes when it ends. */
+  private campaignReport: ((report: BattleReport | null) => void) | null = null;
+  /** The report of a campaign battle played on the page (no worker), taken when it ends. */
+  private localFinish: (() => BattleReport) | null = null;
   /** What the setup screen last had; follow-up battles reuse it with a new seed. */
   private settings: BattleSettings;
   private battle!: Battle;
@@ -263,7 +268,7 @@ export class App implements MatchControls {
     this.campaign = new CampaignScreen({
       menu: () => this.openMenu(),
       battles: () => this.openSetup(),
-      watch: (settings, title) => this.watchCampaignBattle(settings, title),
+      watch: (settings, title, onReport) => this.watchCampaignBattle(settings, title, onReport),
     });
     // `at` opens the battle straight away, fast-forwarded (e.g. a sims link plus &at=25m).
     const at = parseAt(params.get('at'));
@@ -323,11 +328,20 @@ export class App implements MatchControls {
   }
 
   /** Watch one of the campaign's battles; when it ends (or is left), back to the campaign. */
-  private watchCampaignBattle(settings: BattleSettings, title: string): void {
+  private watchCampaignBattle(settings: BattleSettings, title: string, onReport?: (report: BattleReport | null) => void): void {
     this.campaign.hide();
     this.campaignBattle = title;
     this.tournament = null;
-    this.startBattle(settings, settings.seed || randomSeed(), title);
+    this.campaignReport = onReport ?? null;
+    this.startBattle(settings, settings.seed || randomSeed(), title, 0, undefined, !!onReport);
+  }
+
+  /** A watched campaign battle's report, to the campaign screen that asked for it (null: left before it ended). */
+  private deliverReport(report: BattleReport | null): void {
+    const to = this.campaignReport;
+    this.campaignReport = null;
+    this.localFinish = null;
+    to?.(report);
   }
 
   get game(): Game {
@@ -348,6 +362,7 @@ export class App implements MatchControls {
     this.loop.timeScale = 1;
     if (this.campaignBattle) {
       this.campaignBattle = null;
+      if (this.campaignReport) this.deliverReport(null);
       this.openCampaign();
       return;
     }
@@ -505,13 +520,15 @@ export class App implements MatchControls {
   }
 
   /** Start a battle, fast-forwarded `skip` seconds (the `at` URL option); `made` is a game already set up (the arena). */
-  private startBattle(settings: BattleSettings, seed: string, label = '', skip = 0, made?: Game): void {
+  private startBattle(settings: BattleSettings, seed: string, label = '', skip = 0, made?: Game, report = false): void {
     this.dropControls();
     let game: Game;
+    this.localFinish = null;
     if (made) {
       game = made;
     } else if (this.sim) {
-      game = this.sim.start(hashSeed(seed), settings, skip);
+      game = this.sim.start(hashSeed(seed), settings, skip, report);
+      if (report) this.sim.onReport = (r) => this.deliverReport(r);
       this.skipNote.hidden = skip <= 0;
       this.skipNote.textContent = `Fast-forwarding to ${clock(skip)}…`;
       this.sim.onProgress = (time) => {
@@ -520,6 +537,7 @@ export class App implements MatchControls {
       };
     } else {
       game = new Game(hashSeed(seed), { settings });
+      if (report) this.localFinish = recordBattle(game);
       // On the page: play it out before anything listens for effects.
       for (let i = Math.round(skip * SIM_HZ); i > 0 && game.outcome === null; i--) game.step(1 / SIM_HZ);
     }
@@ -565,6 +583,7 @@ export class App implements MatchControls {
     // A battle that hasn't ended by the variety time limit gives way to the next.
     const after = this.battle.settings.variety.after;
     const ended = game.outcome !== null || (after > 0 && game.world.time >= after * 60);
+    if (this.localFinish && game.outcome !== null) this.deliverReport(this.localFinish());
     if (this.arena) this.arenaUpdate();
     else if (ended && !this.menuUp) {
       if (this.bannerShownFor !== game) this.showBanner();

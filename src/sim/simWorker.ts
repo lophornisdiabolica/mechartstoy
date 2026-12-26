@@ -1,5 +1,7 @@
 /// <reference lib="webworker" />
 import { SIM_HZ } from '../game/game';
+import { recordBattle } from '../campaign/report';
+import type { BattleReport } from '../campaign/report';
 import { FromSim, SimHost, ToSim } from './mirror';
 
 /**
@@ -16,6 +18,15 @@ let battle = -1;
 /** Ticks still to fast-forward, and a step the page asked for meanwhile. */
 let skipping = 0;
 let waiting: Extract<ToSim, { type: 'step' }> | null = null;
+/** For a watched campaign battle: the report to send once it ends. */
+let finish: (() => BattleReport) | null = null;
+
+/** Once a watched campaign battle has ended, send its report (once). */
+function reportIfOver(): void {
+  if (!finish || !host || host.game.outcome === null) return;
+  post({ type: 'report', battle, report: finish() });
+  finish = null;
+}
 
 /** Ticks fast-forwarded between progress reports. */
 const CHUNK = SIM_HZ * 10;
@@ -26,6 +37,7 @@ function answer(m: Extract<ToSim, { type: 'step' }>): void {
   host!.step(m.steps, m.profile);
   const { frame, transfer } = host!.frame();
   post({ type: 'frame', battle, frame }, transfer);
+  reportIfOver();
 }
 
 function skipSome(forBattle: number): void {
@@ -36,6 +48,7 @@ function skipSome(forBattle: number): void {
     skipping -= n;
     if (host.game.outcome !== null) skipping = 0;
     post({ type: 'progress', battle, time: host.game.world.time });
+    reportIfOver();
     if (skipping > 0) setTimeout(() => skipSome(forBattle), 0);
     else if (waiting) {
       const m = waiting;
@@ -53,6 +66,7 @@ self.onmessage = (ev: MessageEvent<ToSim>) => {
     if (m.type === 'start') {
       battle = m.battle;
       host = new SimHost(m.seed, m.settings);
+      finish = m.report ? recordBattle(host.game) : null;
       waiting = null;
       skipping = Math.round((m.skip ?? 0) * SIM_HZ);
       if (skipping > 0) setTimeout(() => skipSome(battle), 0);
