@@ -8,7 +8,7 @@ import type { GameEvents } from '../game/context';
  * each pellet struck or where it gave out, so the cone of a blast and which
  * pellets landed can be seen; the sim deals pellets in the instant it fires
  * and this listens for its 'pellet' events. Railgun and coilgun slugs
- * (WeaponDef.tracer) land the same way, each drawn as one thicker, bluer
+ * (WeaponDef.tracer) land the same way, each drawn as one thicker, grey-white
  * streak ('slug' events, thicker for heavier guns). Spotting lines (Overwatch; see
  * game/systems/targeting.ts) run from a spotter's eyes to what a sniper
  * drone fired at on its word, longer-lived and fainter ('spotted' events).
@@ -17,7 +17,7 @@ import type { GameEvents } from '../game/context';
 /** How each kind of streak looks: seconds it stays lit, radius when fresh, colour and opacity. */
 const LOOKS = {
   pellet: { life: 0.5, width: 0.03, color: 0xffe2a0, opacity: 0.7 },
-  slug: { life: 0.7, width: 0.075, color: 0xc8ecff, opacity: 0.85 },
+  slug: { life: 0.7, width: 0.075, color: 0xd4cec6, opacity: 0.85 },
   spotted: { life: 1.4, width: 0.025, color: 0x9fdcff, opacity: 0.55 },
 } as const;
 /** Streaks drawn at once, at most. */
