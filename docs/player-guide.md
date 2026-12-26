@@ -450,7 +450,8 @@ A map style re-roll gives most maps a trait or two (the link key is
     shot-down one flies on as it falls and explodes where it hits.
     Super unit: the Airship Carrier, a slow armoured airship that launches drones.
   - *Bastion:* howitzers (its signature unit), railgun batteries (long,
-    flat, armour-piercing shots), battle tanks and flak tanks, a **sensor
+    flat, armour-piercing shots that land the instant they're fired, as a
+    bright streak, like every railgun and coilgun), battle tanks and flak tanks, a **sensor
     mast** and two extra guard towers; 1.1× vehicles. Howitzers and
     railguns shoot further than their crews can see; inside the mast's
     30-unit radius, the Fortress Walker's 26, or 14 round any of its scout

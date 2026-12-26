@@ -427,6 +427,11 @@ armour is taken per pellet and `pierce` matters a lot), never hits its
 own side, and draws `pellet` tracers (`render/pelletTrails.ts`). `buildingsOnly`
 keeps a weapon (the breachers' demolition charge) off everything but
 buildings; with `steers: 'any'` it still decides where they stand.
+A weapon with **`tracer: true`** (railguns and coilguns) fires a slug
+that lands in the instant it's fired: `fire()` traces the shot as usual
+but gives the projectile no flight time, so the projectile system lands
+it the same tick, and emits a `slug` event that `render/pelletTrails.ts`
+draws as one thick streak (no shell is ever drawn in flight). Direct fire only.
 A `frontShield` with an `hp` is **breakable**: spawn gives the unit a
 `Plate`, `shieldShare` (used by shells and pellets alike) soaks hits from
 the front into it, and at 0 it breaks (`shieldBroke` event) until

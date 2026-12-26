@@ -185,6 +185,13 @@ export interface WeaponDef {
    * Each pellet hits the nearest enemy covering the angle it flies at.
    */
   pellets?: { count: number; cone: number };
+  /**
+   * A railgun or coilgun: its slug lands in the instant it's fired, where
+   * the shot's line ends (see systems/weapons.ts fire), and is drawn as one
+   * bright streak from the muzzle (a 'slug' event; see render/pelletTrails.ts)
+   * instead of a shell in flight. Direct fire only.
+   */
+  tracer?: true;
   /** Only ever aims at buildings (Breacher's demolition charges). */
   buildingsOnly?: boolean;
   /** Never aims at what's on foot (see onFoot in arsenal.ts): rockets kept for vehicles, aircraft and buildings (Armsmaster's rocket pods). */
@@ -1552,7 +1559,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 0.8,
     // Long, flat and hard: a slug that goes through a tank's armour from further than the tank can answer.
-    weapon: weapon({ name: 'Railgun', range: 28, damage: 100, cooldown: 7, projectile: 'shell', speed: 90, splash: 0.4, spread: 0.02, muzzleHeight: 1.1 }),
+    weapon: weapon({ name: 'Railgun', range: 28, damage: 100, cooldown: 7, projectile: 'shell', speed: 90, splash: 0.4, spread: 0.02, muzzleHeight: 1.1, tracer: true }),
     wreckTime: 25,
     siege: false,
   },
@@ -2900,7 +2907,7 @@ export const UNIT_DEFS = {
     sight: 20,
     turret: true,
     turretTurnRate: 1.8,
-    weapon: weapon({ name: 'Rail gun', range: 22, damage: 30, cooldown: 4.5, projectile: 'bullet', speed: 120, spread: 0.02, muzzleHeight: 0.8, pierce: 0.4 }),
+    weapon: weapon({ name: 'Rail gun', range: 22, damage: 30, cooldown: 4.5, projectile: 'bullet', speed: 120, spread: 0.02, muzzleHeight: 0.8, pierce: 0.4, tracer: true }),
     wreckTime: 15,
     siege: false,
   },
@@ -3291,7 +3298,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 2,
     // A weakened Lodestar coilgun on the turret: its only answer to armour besides AT troopers.
-    weapon: weapon({ name: 'Light coilgun', range: 15, damage: 32, cooldown: 3.4, projectile: 'shell', speed: 80, spread: 0.03, muzzleHeight: 1.4, pierce: 0.45 }),
+    weapon: weapon({ name: 'Light coilgun', range: 15, damage: 32, cooldown: 3.4, projectile: 'shell', speed: 80, spread: 0.03, muzzleHeight: 1.4, pierce: 0.45, tracer: true }),
     // And a water cannon that soaks the ground round what it's aiming at, so the arcs jump further.
     mounts: [{ weapon: weapon({ name: 'Water cannon', range: 12, damage: 1, cooldown: 1.2, projectile: 'frost', speed: 16, splash: 1.6, spread: 0.12, arc: true, muzzleHeight: 1.6, soaks: 2.2 }), mount: 'hoseTruck#hose', turnRate: 3 }],
     wreckTime: 15,
@@ -4748,7 +4755,7 @@ export const UNIT_DEFS = {
     sight: 18,
     turret: true,
     turretTurnRate: 1.8,
-    weapon: weapon({ name: 'Coilgun', range: 17, damage: 48, cooldown: 3, projectile: 'shell', speed: 80, spread: 0.03, muzzleHeight: 1.1, pierce: 0.6 }),
+    weapon: weapon({ name: 'Coilgun', range: 17, damage: 48, cooldown: 3, projectile: 'shell', speed: 80, spread: 0.03, muzzleHeight: 1.1, pierce: 0.6, tracer: true }),
     wreckTime: 20,
     siege: false,
   },
@@ -4770,7 +4777,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 1.2,
     weapon: weapon({ name: 'Wreck hurl', range: 24, minRange: 5, damage: 95, cooldown: 3.6, projectile: 'scrap', speed: 18, splash: 2.4, spread: 0.07, arc: true, muzzleHeight: 4.5, pierce: 0.4, flings: 0.3 }),
-    mounts: [{ weapon: weapon({ name: 'Coilguns', range: 16, damage: 30, cooldown: 2, burst: 2, burstGap: 0.2, projectile: 'shell', speed: 80, spread: 0.04, muzzleHeight: 2.8, pierce: 0.5 }), mount: 'lodestone#coils', turnRate: 2.5 }],
+    mounts: [{ weapon: weapon({ name: 'Coilguns', range: 16, damage: 30, cooldown: 2, burst: 2, burstGap: 0.2, projectile: 'shell', speed: 80, spread: 0.04, muzzleHeight: 2.8, pierce: 0.5, tracer: true }), mount: 'lodestone#coils', turnRate: 2.5 }],
     walls: 25,
     wreckTime: 45,
     siege: true,

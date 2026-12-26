@@ -71,6 +71,7 @@ const EVENT_TYPES: Record<keyof GameEvents, true> = {
   shieldBroke: true,
   auraPulse: true,
   pellet: true,
+  slug: true,
   volley: true,
   mineLaid: true,
   mineBlast: true,
