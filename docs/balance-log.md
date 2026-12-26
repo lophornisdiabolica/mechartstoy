@@ -25,6 +25,13 @@ Medium 1v1 latin, `--niche`, same seeds as the probes before:
 - Then fields broken up smaller (`FIELD_GAP` 3.5), cap area/140, mines 200, flail weight 2.2 (`52067d1`): **41% ±16**, 0 undecided. Per battle 142 laid, 64 set off, 8,300 damage, 31 kills: **11% of its damage, 22% of its damage to vehicles and supers**. Enemy routes knowing of a field went round it 12% of the time, 10 m longer each. Damage from: flail tanks 30%, Sower 29%, mines 11%, AT troopers 10%.
 - A PC five-ground pass is owed for both.
 
+### 2026-12-26 · Fresh-seed checks before merge (branch `-bcaoj4-minefield`, both doctrines) · PC · 370 battles
+
+At `2e087ea` (final models, melee units stand and strike once facing their target in reach, flail reach 1.7), `--latin --involving <doctrine> --only 1v1 --maps medium,wet,dry,hilly,rugged --niche --fresh`, seeds none of the earlier passes used, 185 each:
+
+- Horologe (`c4-horologe-fresh1`): **55% ±7** (medium 57, wet 39, dry 58, hilly 61, rugged 58), 8% undecided, median 17.4 min. The Orrery's damage: planet guns 68%, sun gun 32%. In band, at its top edge.
+- Minefield (`c4-minefield-fresh1`): **47% ±8** (medium 35, wet 37, dry 52, hilly 54, rugged 59), 20% undecided (rugged 20 and wet 10 of 37 each), median 28.3 min. Damage: flail tanks 33%, Sower 29%, AT guns 10%, mines 8%, AT troopers 7%. In band; it still has the longest battles and the most stalemates, mostly on rugged maps.
+
 ### 2026-12-25 · Lighter flail tank, Horologe re-check, Minefield stalls (branches `-bcaoj4-horologe`, `-bcaoj4-minefield`) · PC + cloud · 1,290 + 12 battles
 
 PC, `--latin --involving <doctrine> --only 1v1 --maps medium,wet,dry,hilly,rugged --niche`, same seeds as the first passes (180 Horologe, 185 Minefield each):
