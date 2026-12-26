@@ -37,8 +37,14 @@ back to it, and Esc leaves the settings menu or the encyclopedia.
   picker and *Main menu* leaves. The last line-up is remembered; the
   arena's link (`?arena=...`, see [tooling.md](tooling.md)) has it too.
 - **Garage** (its own page, `?garage`): design units from parts. Pick a
-  hull (Buggy and Skimmer are light, one hardpoint; Tank is medium, two;
-  Crawler is heavy, three), then click each hardpoint under *Weapons* to
+  hull: one of the four scrap hulls (Buggy and Skimmer are light, one
+  hardpoint; Tank is medium, two; Crawler is heavy, three), or a real
+  ground vehicle's hull from the *A unit's hull* list, grouped by
+  doctrine (about 50: its own model with its guns taken off, its moves,
+  size, health and armour, and a hardpoint wherever it had a turning gun,
+  sized so its own guns fit back on; supers, boats, trains and units that
+  change shape aren't in it yet, and systems don't show on these hulls
+  yet). Then click each hardpoint under *Weapons* to
   open the parts browser: every weapon in the game that fits that
   hardpoint, with a
   search box (part or unit name), filters for doctrine and targets, a sort
@@ -57,8 +63,8 @@ back to it, and Esc leaves the settings menu or the encyclopedia.
   (or the gun pieces round its muzzles) on a plain garage turret, with
   shoulder guns against the turret's sides. The one weapon fixed to its
   unit's body (the Track Layer's) is drawn as a scrap gun. Every design
-  on one hull has that hull's health and armour; the guns, speed and
-  system come from the parts. The stat sheet compares it with any ground
+  on one hull has that hull's health and armour; the guns and system
+  come from the parts, and the speed from the hull (and plating). The stat sheet compares it with any ground
   vehicle (green is better, red worse) and shows its cost: fighting
   strength, what a battle charges for every unit, times factors for range,
   speed and its system (first guesses, listed under *Cost*), and a build

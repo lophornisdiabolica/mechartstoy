@@ -153,7 +153,7 @@ src/
     bench.ts · leaks.ts · mapTool.ts   tools behind npm run bench / leaks / map
   render/    three.js view
     stage.ts         renderer, scene, lights, post-processing; load(game) swaps battles
-    entityView.ts, batcher.ts, models.ts, models/   ECS entities into posed, instanced models (models/kits.ts draws kits from their keys, models/designs.ts garage designs with weapons lifted off their own units)
+    entityView.ts, batcher.ts, models.ts, models/   ECS entities into posed, instanced models (models/kits.ts draws kits from their keys, models/designs.ts garage designs: weapons lifted off their own units, on a scrap hull or a real unit's stripped model)
     terrainMesh.ts, woodsMesh.ts, propsMesh.ts, plantLod.ts, roadTops.ts   the ground and scenery
     effects.ts, wrecks.ts, wreckageGround.ts, and one file per ground effect (fire, frost, smoke, ice...)
     beams.ts         Lumen's steady beams, drawn from what Armed says a beam weapon is held on

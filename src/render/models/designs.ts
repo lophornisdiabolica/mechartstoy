@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { hardpointAt, lookOf, parseDesignKey, seat } from '../../game/garage';
-import { GARAGE_TURRETS, liftMode, MountClass, partSlot, weaponPart, WeaponPart } from '../../game/parts';
+import { isScrapHull, lookOf, parseDesignKey, seat } from '../../game/garage';
+import type { UnitDef } from '../../game/units';
+import { GARAGE_TURRETS, liftMode, MountClass, partSlot, unitHull, weaponPart, WeaponPart } from '../../game/parts';
 import { mountOf } from '../../game/mounts';
 import { box, createModel, factionColors, getRig, mounted, registerModelFamily, setRig } from '../models';
 import { hull, mainGun, sideGun, system } from './kits';
@@ -37,8 +38,11 @@ const isInside = (o: THREE.Object3D, root: THREE.Object3D): boolean => {
  */
 export function liftTurret(part: WeaponPart, faction: number): { turret: THREE.Object3D; barrels: THREE.Object3D[] } | null {
   const slot = partSlot(part);
-  if (!slot) return null;
-  const { unit, mount } = slot;
+  return slot ? liftUnitTurret(slot.unit, slot.mount, faction) : null;
+}
+
+/** A unit's main turret (`mount` null) or its nth mount's, lifted off a fresh model of it (see liftTurret). */
+export function liftUnitTurret(unit: UnitDef, mount: number | null, faction: number): { turret: THREE.Object3D; barrels: THREE.Object3D[] } | null {
   const key = mount === null ? unit.model : unit.mounts?.[mount]?.mount;
   const m = key ? mountOf(key) : undefined;
   if (!m || m.hull) return null;
@@ -226,36 +230,58 @@ export function liftWeapon(part: WeaponPart, faction: number): LiftedWeapon | nu
   return { ...lifted, muzzles: muzzlesIn(lifted.turret) };
 }
 
+/**
+ * A real unit's model with its turret and guns taken off: a garage hull
+ * (parts.ts unitHull), its hardpoints where those guns were.
+ */
+export function strippedHull(hull: string, faction: number): THREE.Object3D {
+  const u = unitHull(hull)!;
+  const root = createModel(u.unit.model, faction);
+  const rig = getRig(root);
+  for (const t of [rig?.turret, ...(rig?.mounts ?? []).map((m) => m.turret)]) if (t && t !== root) t.removeFromParent();
+  // Its own wheels and tracks keep turning.
+  if (rig?.animate) setRig(root, { animate: rig.animate });
+  return root;
+}
+
 registerModelFamily('gd:', (faction, key) => {
   const d = parseDesignKey(key);
   if (!d) throw new Error(`Not a garage design: "${key}"`);
   const c = factionColors(faction);
   const look = lookOf(d);
-  const root = new THREE.Group();
-  hull(root, look, c);
+  const scrap = isScrapHull(d.hull);
+  const root = scrap ? new THREE.Group() : strippedHull(d.hull, faction);
+  if (scrap) hull(root, look, c);
   const parts = d.weapons.map((id) => weaponPart(id)!);
   // The main weapon on the turret ring.
   const main = parts[0].lifted ? liftWeapon(parts[0], faction) : null;
   let rig: { turret: THREE.Object3D; barrels?: THREE.Object3D[]; muzzles?: THREE.Object3D[] };
   if (main) {
-    const at = seat(parts[0], hardpointAt(d.hull, 0));
+    const at = seat(parts[0], d.hull, 0);
     main.turret.position.set(at[0], at[1], at[2]);
     root.add(main.turret);
     rig = { turret: main.turret, ...(main.barrels.length ? { barrels: main.barrels } : {}), muzzles: main.muzzles };
   } else {
     const kk = kitKey(look);
     const { turret, barrels } = mainGun(root, kk, look, c);
+    // On a real unit's hull, the scrap gun moves to its hardpoint.
+    if (!scrap) turret.position.set(...(seat(parts[0], d.hull, 0) as [number, number, number]));
     rig = { turret, ...mounted(kk, root, turret, barrels) };
   }
   // The side weapons, each on its own mount.
   const mounts = parts.slice(1).map((p, k) => {
     const lifted = p.lifted ? liftWeapon(p, faction) : null;
-    if (!lifted) return sideGun(root, look, k, look.sides[k], c);
-    const at = seat(p, hardpointAt(d.hull, k + 1));
+    if (!lifted) {
+      const gun = sideGun(root, look, scrap ? k : 0, scrap ? look.sides[k] : p.look.side, c);
+      if (!scrap) gun.turret.position.set(...(seat(p, d.hull, k + 1) as [number, number, number]));
+      return gun;
+    }
+    const at = seat(p, d.hull, k + 1);
     lifted.turret.position.set(at[0], at[1], at[2]);
     root.add(lifted.turret);
     return { turret: lifted.turret, ...(lifted.barrels.length ? { barrels: lifted.barrels } : {}) };
   });
-  for (const s of d.systems) system(root, look, s, c);
+  // Systems are drawn on the scrap hulls' deck spots; a real unit's hull has none marked yet, so they don't show there.
+  if (scrap) for (const s of d.systems) system(root, look, s, c);
   return setRig(root, { ...rig, ...(mounts.length ? { mounts } : {}) });
 });

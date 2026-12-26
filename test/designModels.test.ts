@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { createModel, getRig } from '../src/render/models';
 import '../src/render/models/units';
-import { Design, designUnit, hardpointAt, seat } from '../src/game/garage';
-import { weaponPart } from '../src/game/parts';
+import { deckAt, Design, designUnit, seat } from '../src/game/garage';
+import { hardpointsOf, unitHull, unitHullIds, weaponPart } from '../src/game/parts';
+import { UnitDef } from '../src/game/units';
 import { fits, HARDPOINTS, weaponParts } from '../src/game/parts';
 import { HullId } from '../src/game/kits';
 import { mountOf } from '../src/game/mounts';
@@ -37,10 +38,32 @@ function sampleDesigns(): Design[] {
   return out;
 }
 
+/** One design per real unit's hull: its own guns back on where they fit (the hull test), else any lifted part that fits, else a scrap gun. */
+function hullDesigns(): Design[] {
+  const all = weaponParts();
+  return unitHullIds().map((hull) => {
+    const u = unitHull(hull)!.unit as UnitDef;
+    const own = [u.weapon, ...(u.mounts ?? []).filter((m) => !mountOf(m.mount!)!.rides).map((m) => m.weapon)];
+    const weapons = hardpointsOf(hull)!.map((_, slot) => {
+      const mine = all.find((p) => p.name === own[slot]?.name && fits(p, hull, slot));
+      return (mine ?? all.find((p) => p.lifted && fits(p, hull, slot)) ?? all.find((p) => fits(p, hull, slot))!).id;
+    });
+    return { name: '', hull, weapons, systems: [] };
+  });
+}
+
 describe('garage design models', () => {
-  const designs = sampleDesigns();
-  it('cover every lifted part', () => {
-    expect(designs.length).toBe(weaponParts().filter((p) => p.lifted).length);
+  const designs = [...sampleDesigns(), ...hullDesigns()];
+  it("every real unit's hull takes its own main gun back", () => {
+    for (const hull of unitHullIds()) {
+      const u = unitHull(hull)!.unit;
+      // Its own part, where the catalogue kept its gun under its name (one weapon shared by several units is listed once).
+      const mine = weaponParts().filter((p) => p.source === hull && p.name === u.weapon.name);
+      if (mine.length) expect(mine.some((p) => fits(p, hull, 0)), hull).toBe(true);
+    }
+  });
+  it("cover every lifted part and every real unit's hull", () => {
+    expect(designs.length).toBe(weaponParts().filter((p) => p.lifted).length + unitHullIds().length);
   });
   for (const d of designs) {
     const def = designUnit(d);
@@ -75,7 +98,7 @@ describe('garage design models', () => {
           if ((o as THREE.Mesh).isMesh && !inBarrels) body.expandByObject(o);
         });
         const low = body.min.y;
-        expect(low, `${id} on hardpoint ${slot}`).toBeGreaterThan(hardpointAt(d.hull, slot)[1] - 0.02);
+        expect(low, `${id} on hardpoint ${slot}`).toBeGreaterThan(deckAt(d.hull, slot) - 0.02);
       });
     });
     it(`${def.model}: turrets and muzzles are where the mounts say`, () => {
@@ -86,7 +109,7 @@ describe('garage design models', () => {
       obj.updateMatrixWorld(true);
       const main = mountOf(def.model)!;
       const round = (v: THREE.Vector3 | readonly number[]) => Array.from(v instanceof THREE.Vector3 ? v.toArray() : v).map((x) => +x.toFixed(2));
-      expect(round(rig.turret!.getWorldPosition(new THREE.Vector3()))).toEqual(round(seat(weaponPart(d.weapons[0])!, hardpointAt(d.hull, 0))));
+      expect(round(rig.turret!.getWorldPosition(new THREE.Vector3()))).toEqual(round(seat(weaponPart(d.weapons[0])!, d.hull, 0)));
       expect(rig.muzzles?.length).toBe(main.muzzles.length);
       // Each muzzle where the game fires from: the turret, then the pivot (if the barrels pitch), then the muzzle.
       main.muzzles.forEach((m, i) => {

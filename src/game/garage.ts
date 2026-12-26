@@ -1,4 +1,4 @@
-import { assemble, HULLS, HullId, Kit, kitKey, kitMount, parseKitKey, SYSTEMS, SystemId } from './kits';
+import { assemble, HULLS, HullId, Kit, kitKey, kitMount, parseKitKey, sideMountKey, SYSTEMS, SystemId } from './kits';
 import { Mount, mountOf, registerMountFamily, V3 } from './mounts';
 import { unitCost } from './pools';
 import { UNIT_DEFS, UnitDef, UnitId, WeaponDef } from './units';
@@ -6,8 +6,8 @@ import { weaponDps } from './offensive';
 import { BUILDING_DEFS, ProductionEntry } from './buildings';
 import { DOCTRINES, DoctrineId } from './doctrines';
 import type { SideOverrides } from './overrides';
-import { PART_SHAPES } from './partShapes';
-import { fits, GARAGE_TURRETS, HARDPOINTS, partSlot, weaponPart, WeaponPart } from './parts';
+import { HULL_FLOORS, PART_SHAPES } from './partShapes';
+import { fits, GARAGE_TURRETS, hardpointsOf, partSlot, unitHull, weaponPart, WeaponPart } from './parts';
 
 /*
  * The garage (campaign-tech-tree.md, "The garage"; the "Full garage plan"
@@ -18,6 +18,10 @@ import { fits, GARAGE_TURRETS, HARDPOINTS, partSlot, weaponPart, WeaponPart } fr
  * units: the kit (kits.ts) gives the hull, the moves and where the guns
  * sit, and then each hardpoint gets its part's own weapon, drawn as on its
  * own unit (model key `gd:`, below; render/models/designs.ts).
+ *
+ * A hull is one of the four scrap hulls or a real ground vehicle's
+ * (parts.ts unitHull: its moves, size and toughness, drawn as its own
+ * model stripped of its guns).
  *
  * What a design doesn't take from its parts it takes from its hull's
  * frame: health, armour and sight are the same for every design on one
@@ -79,7 +83,8 @@ export const MAX_SYSTEMS = 1;
 
 export interface Design {
   name: string;
-  hull: HullId;
+  /** A scrap hull (kits.ts HULLS) or a real unit's hull by its unit id (parts.ts unitHull). */
+  hull: string;
   /** A weapon part id (parts.ts) for each of the hull's hardpoints, main turret first. */
   weapons: string[];
   systems: SystemId[];
@@ -87,6 +92,22 @@ export interface Design {
 
 /** The Scrap Tank's weld time, seconds: what a design of the same cost takes to build. */
 const BASE_BUILD = 18;
+
+/** Whether `hull` is a hull a design can use. */
+export function isHull(hull: string): boolean {
+  return hull in HULLS || !!unitHull(hull);
+}
+
+/** Whether `hull` is one of the scrap hulls (kits.ts), not a real unit's. */
+export const isScrapHull = (hull: string): hull is HullId => hull in HULLS;
+
+/** A hull's frame: a scrap hull's (FRAMES), or a real unit's own toughness, its weight by its health. */
+export function frameOf(hull: string): FrameDef {
+  if (isScrapHull(hull)) return FRAMES[hull];
+  const u = unitHull(hull)!.unit;
+  const words = u.name.split(/\s+/);
+  return { weight: u.hp < 170 ? 'light' : u.hp < 280 ? 'medium' : 'heavy', hp: u.hp, armor: u.armor, sight: u.sight, noun: words[words.length - 1] };
+}
 
 /** The base a design on `hull` is assembled on: the Scrap Tank with the frame's toughness. */
 const bases = new Map<HullId, UnitDef>();
@@ -105,17 +126,18 @@ export function partsOf(d: Design): WeaponPart[] {
   return d.weapons.map((id) => weaponPart(id)!);
 }
 
-/** The kit a design is drawn as: its hull, and the kit gun nearest each of its weapons. */
-export function lookOf(d: Design): Kit {
-  const [main, ...sides] = partsOf(d);
-  return { hull: d.hull, main: main.look.main, sides: sides.map((p) => p.look.side), ...(d.systems[0] ? { system: d.systems[0] } : {}) };
+/** The kit a design is drawn as: its hull (the scrap tank's for a real unit's hull), and the kit gun nearest each of its weapons. */
+export function lookOf(d: Pick<Design, 'hull' | 'weapons' | 'systems'>): Kit {
+  const [main, ...sides] = d.weapons.map((id) => weaponPart(id)!);
+  const hull: HullId = isScrapHull(d.hull) ? d.hull : 'tracks';
+  return { hull, main: main.look.main, sides: isScrapHull(d.hull) ? sides.map((p) => p.look.side) : ['mg'], ...(d.systems[0] ? { system: d.systems[0] } : {}) };
 }
 
 /** Whether a design is whole and legal: every hardpoint filled with a part that fits it, and known systems. */
 export function validDesign(d: Design): boolean {
   return (
-    d.hull in HULLS &&
-    d.weapons.length === HARDPOINTS[d.hull].length &&
+    isHull(d.hull) &&
+    d.weapons.length === hardpointsOf(d.hull)!.length &&
     d.weapons.every((id, slot) => {
       const p = weaponPart(id);
       return !!p && fits(p, d.hull, slot);
@@ -132,19 +154,49 @@ export function designUnit(d: Design): UnitDef {
   const key = encodeDesign(d);
   const have = units.get(key);
   if (have) return have;
-  const def: UnitDef = { ...assemble(baseFor(d.hull), lookOf(d)) };
   const parts = partsOf(d);
+  const def: UnitDef = isScrapHull(d.hull) ? { ...assemble(baseFor(d.hull), lookOf(d)) } : onUnitHull(d, parts);
   // Each hardpoint fires its own part's weapon, from where the kit gun it's drawn as sits.
   def.weapon = parts[0].weapon;
   def.role = parts[0].weapon.arc && parts[0].weapon.range >= 18 ? 'artillery' : 'frontline';
   def.siege = def.role === 'artillery';
-  if (def.mounts) def.mounts = def.mounts.map((m, i) => ({ ...m, weapon: parts[i + 1].weapon, ...(parts[i + 1].lifted ? { mount: sideKey(d.hull, i + 1, parts[i + 1].id) } : {}) }));
-  // Drawn with each weapon as it is on its own unit (render/models/designs.ts), unless all of them are scrap guns.
-  if (parts.some((p) => p.lifted)) def.model = designKey(d);
+  if (def.mounts) def.mounts = def.mounts.map((m, i) => ({ ...m, weapon: parts[i + 1].weapon, ...(parts[i + 1].lifted || !isScrapHull(d.hull) ? { mount: sideKey(d.hull, i + 1, parts[i + 1].id) } : {}) }));
+  // Drawn with each weapon as it is on its own unit (render/models/designs.ts), unless it's all scrap: a scrap hull with scrap guns.
+  if (parts.some((p) => p.lifted) || !isScrapHull(d.hull)) def.model = designKey(d);
   // It sees far enough to use its longest gun.
   def.sight = Math.max(def.sight, ...parts.map((p) => p.weapon.range + 2));
   if (d.name) def.name = d.name;
   units.set(key, def);
+  return def;
+}
+
+/**
+ * A design on a real unit's hull: that unit's moves, size and toughness,
+ * none of its own behaviours (those come as systems), and a mount on each
+ * of its hardpoints. Systems apply as on a scrap hull.
+ */
+function onUnitHull(d: Design, parts: WeaponPart[]): UnitDef {
+  const u = unitHull(d.hull)!.unit;
+  const base = UNIT_DEFS.scrapTank as UnitDef;
+  const def: UnitDef = {
+    ...base,
+    move: u.move,
+    speed: u.speed,
+    turnRate: u.turnRate,
+    radius: u.radius,
+    hp: u.hp,
+    armor: u.armor,
+    sight: u.sight,
+    turretTurnRate: u.turretTurnRate,
+    wreckTime: u.wreckTime,
+    name: defaultName(d),
+    model: designKey(d),
+  };
+  delete def.kit;
+  const mounts = parts.slice(1).map((p, i) => ({ weapon: p.weapon, mount: sideKey(d.hull, i + 1, p.id), turnRate: 3.5 }));
+  if (mounts.length > 0) def.mounts = mounts;
+  else delete def.mounts;
+  for (const sys of d.systems) SYSTEMS[sys].apply(def);
   return def;
 }
 
@@ -153,12 +205,12 @@ export function defaultName(d: Pick<Design, 'hull' | 'weapons'>): string {
   const main = weaponPart(d.weapons[0]);
   const words = (main?.name ?? 'Gun').split(/\s+/).filter((w) => !/^(twin|heavy|light|scrap|junk|quad|great|bolted-on)$/i.test(w));
   const word = words.pop() ?? 'Gun';
-  return `${word[0].toUpperCase()}${word.slice(1)} ${FRAMES[d.hull].noun}`;
+  return `${word[0].toUpperCase()}${word.slice(1)} ${frameOf(d.hull).noun}`;
 }
 
 /** A design moved to a new hull: weapons kept where they still fit, a scrap gun in the rest. */
-export function refit(d: Design, hull: HullId): Design {
-  const weapons = HARDPOINTS[hull].map((_, slot) => {
+export function refit(d: Design, hull: string): Design {
+  const weapons = hardpointsOf(hull)!.map((_, slot) => {
     const old = d.weapons[slot];
     const p = old ? weaponPart(old) : undefined;
     return p && fits(p, hull, slot) ? old : slot === 0 ? 'kit.cannon' : 'kit.mg';
@@ -194,15 +246,17 @@ const scrapCost = (): number => unitCost(UNIT_DEFS.scrapTank as UnitDef);
 export function designCost(def: UnitDef): DesignCost {
   const base = unitCost(def);
   const factors: DesignCost['factors'] = [];
-  if (def.kit) {
+  const design = def.model.startsWith('gd:') ? parseDesignKey(def.model) : null;
+  if (def.kit || design) {
     const weapons = [def.weapon, ...(def.mounts ?? []).map((m) => m.weapon)];
     const range = Math.max(...weapons.map((w) => w.range));
     const r = 1 + Math.max(-0.25, Math.min(0.5, (range - RANGE_REF) * RANGE_SLOPE));
     if (Math.abs(r - 1) > 0.005) factors.push({ label: `Range ${range}`, times: r });
     const s = 1 + Math.max(-0.2, Math.min(0.3, (def.speed - SPEED_REF) * SPEED_SLOPE));
     if (Math.abs(s - 1) > 0.005) factors.push({ label: `Speed ${def.speed.toFixed(2)}`, times: s });
-    const sys = def.kit.system;
-    if (sys && SYSTEM_WORTH[sys] > 0) factors.push({ label: SYSTEM_NAMES[sys], times: 1 + SYSTEM_WORTH[sys] });
+    for (const sys of design?.systems ?? (def.kit?.system ? [def.kit.system] : [])) {
+      if (SYSTEM_WORTH[sys] > 0) factors.push({ label: SYSTEM_NAMES[sys], times: 1 + SYSTEM_WORTH[sys] });
+    }
   }
   const strength = factors.reduce((a, f) => a * f.times, base);
   return { strength, build: Math.round((BASE_BUILD * strength) / scrapCost()), base, factors };
@@ -267,37 +321,57 @@ export function parseDesignKey(key: string): Design | null {
 }
 
 /** The mount key of a lifted side weapon. */
-export function sideKey(hull: HullId, slot: number, part: string): string {
+export function sideKey(hull: string, slot: number, part: string): string {
   return `gd:${hull}#${slot}:${part}`;
 }
 
 /** Where a hull's hardpoint `slot` (0 the main turret) is, in model space. */
-export function hardpointAt(hull: HullId, slot: number): V3 {
+export function hardpointAt(hull: string, slot: number): V3 {
+  if (!isScrapHull(hull)) return unitHull(hull)!.hardpoints[slot].at;
   const h = HULLS[hull];
   return slot === 0 ? h.main : h.sides[slot - 1];
 }
 
+/** A scrap gun's mount moved onto a real unit's hardpoint. */
+function scrapMount(p: WeaponPart, hull: string, slot: number): Mount | undefined {
+  const m = slot === 0 ? kitMount(kitKey({ hull: 'tracks', main: p.look.main, sides: ['mg'] })) : kitMount(sideMountKey('tracks', 0, p.look.side));
+  return m ? { ...m, turret: seat(p, hull, slot) } : undefined;
+}
+
 /**
- * Where a lifted weapon's turret goes on a hardpoint: with its lowest point
- * on the deck. A turret that stood on its unit's shoulders comes down onto
- * it; one that hung down beside a torso, or sat sunk into its own hull,
- * comes up out of the design's.
+ * How high the deck is under hardpoint `slot`: a scrap hull's turrets
+ * stand at their hardpoint's height; a real unit's own turret may have sat
+ * sunk into its hull or up on a ring, so its deck is where that turret's
+ * lowest point was (partShapes.ts HULL_FLOORS).
  */
-export function seat(p: WeaponPart, at: V3): V3 {
-  const floor = PART_SHAPES[p.id]?.box[3] ?? 0;
-  return [at[0], at[1] - floor, at[2]];
+export function deckAt(hull: string, slot: number): number {
+  const at = hardpointAt(hull, slot);
+  return isScrapHull(hull) ? at[1] : at[1] + (HULL_FLOORS[hull]?.[slot] ?? 0);
+}
+
+/**
+ * Where a weapon's turret goes on a hardpoint: with its lowest point (its
+ * barrels aside) on the deck. A turret that stood on its unit's shoulders
+ * comes down onto it; one that hung down beside a torso, or sat sunk into
+ * its own hull, comes up out of the design's. A scrap gun's turret stands
+ * on its own floor.
+ */
+export function seat(p: WeaponPart, hull: string, slot: number): V3 {
+  const at = hardpointAt(hull, slot);
+  const floor = p.lifted ? (PART_SHAPES[p.id]?.box[3] ?? 0) : 0;
+  return [at[0], deckAt(hull, slot) - floor, at[2]];
 }
 
 /** A lifted weapon's own mount, moved onto a hardpoint. */
-function liftedMount(p: WeaponPart, at: V3): Mount | undefined {
-  const slot = partSlot(p);
-  if (!slot) return undefined;
-  const key = slot.mount === null ? slot.unit.model : slot.unit.mounts?.[slot.mount]?.mount;
+function liftedMount(p: WeaponPart, hull: string, slot: number): Mount | undefined {
+  const from = partSlot(p);
+  if (!from) return undefined;
+  const key = from.mount === null ? from.unit.model : from.unit.mounts?.[from.mount]?.mount;
   const m = key ? mountOf(key) : undefined;
   if (!m) return undefined;
   // It stands on its own: not on the hull, not riding another turret, and free to turn all the way round.
   const { hull: _h, rides: _r, yaw: _y, ...own } = m;
-  const turret = seat(p, at);
+  const turret = seat(p, hull, slot);
   if (p.mode === 'turret') return { ...own, turret };
   // A mech's gun on a garage turret: its barrels pitch round that turret's pivot, the muzzles where they were from it.
   if (p.mode === 'barrels') return { ...own, turret, pivot: GARAGE_TURRETS[p.class].pivot };
@@ -310,13 +384,16 @@ registerMountFamily('gd:', (key) => {
   const side = /^gd:(\w+)#(\d+):([\w.]+)$/.exec(key);
   if (side) {
     const p = weaponPart(side[3]);
-    const hull = side[1] as HullId;
-    return p && hull in HULLS && HULLS[hull].sides[+side[2] - 1] ? liftedMount(p, hardpointAt(hull, +side[2])) : undefined;
+    const hull = side[1];
+    const slot = +side[2];
+    if (!p || !isHull(hull) || slot < 1 || slot >= hardpointsOf(hull)!.length) return undefined;
+    return p.lifted ? liftedMount(p, hull, slot) : isScrapHull(hull) ? undefined : scrapMount(p, hull, slot);
   }
   const d = parseDesignKey(key);
   if (!d) return undefined;
   const main = weaponPart(d.weapons[0])!;
-  return main.lifted ? liftedMount(main, hardpointAt(d.hull, 0)) : kitMount(kitKey(lookOf(d)));
+  if (main.lifted) return liftedMount(main, d.hull, 0);
+  return isScrapHull(d.hull) ? kitMount(kitKey(lookOf(d))) : scrapMount(main, d.hull, 0);
 });
 
 /** A name escaped so the line holds no space, comma, plus, star or tilde: it goes into line-ups ("a*4+b,c") and lists. */
@@ -343,7 +420,7 @@ export function decodeDesign(text: string): Design | null {
   const name = at < 0 ? '' : text.slice(at + 1);
   let d: Design | null = null;
   const g2 = /^g2:(\w+):([\w./]*):([\w.]*)$/.exec(head);
-  if (g2) d = { name: '', hull: g2[1] as HullId, weapons: g2[2] ? g2[2].split('/') : [], systems: g2[3] ? (g2[3].split('.') as SystemId[]) : [] };
+  if (g2) d = { name: '', hull: g2[1], weapons: g2[2] ? g2[2].split('/') : [], systems: g2[3] ? (g2[3].split('.') as SystemId[]) : [] };
   else {
     // A first-draft line: a kit key, its guns the scrap guns.
     const kit = parseKitKey(head);

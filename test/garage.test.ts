@@ -104,6 +104,19 @@ describe('the garage', () => {
     expect(r.sides[0].dealt).toBeGreaterThan(0);
   });
 
+  it('builds designs on real units’ hulls: their moves and toughness, any gun that fits', () => {
+    const d: Design = { name: '', hull: 'harpoonTruck', weapons: ['tank.main'], systems: ['smoke'] };
+    expect(validDesign(d)).toBe(true);
+    expect(decodeDesign(encodeDesign(d))).toEqual({ ...d, name: 'Cannon Truck' });
+    const def = designUnit(d);
+    const own = UNIT_DEFS.harpoonTruck as UnitDef;
+    expect([def.move, def.hp, def.armor, def.speed]).toEqual([own.move, own.hp, own.armor, own.speed * 1]);
+    expect(def.weapon.name).toBe('Cannon');
+    expect(designCost(def).factors.map((f) => f.label)).toContain('Smoke pots');
+    const r = runDuel(parseDuel(`${encodeDesign(d)}*2 vs tank*2`), 1, { seconds: 20 });
+    expect(r.sides[0].dealt).toBeGreaterThan(0);
+  });
+
   it('leaves out infantry weapons and creature parts, and checks size as well as power', () => {
     const ids = weaponParts().map((p) => p.id);
     expect(ids.some((id) => id.startsWith('trooper.') || id.startsWith('leviathan.'))).toBe(false);

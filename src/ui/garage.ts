@@ -13,7 +13,8 @@ import {
   DesignStats,
   designUnit,
   encodeDesign,
-  FRAMES,
+  frameOf,
+  isScrapHull,
   gunStats,
   MAX_SYSTEMS,
   refit,
@@ -23,7 +24,7 @@ import {
   SYSTEM_NAMES,
 } from '../game/garage';
 import { HULLS, HullId, SYSTEMS, SystemId } from '../game/kits';
-import { fits, HARDPOINTS, isGroundVehicle, weaponParts, WeaponPart } from '../game/parts';
+import { fits, hardpointsOf, isGroundVehicle, unitHull, unitHullIds, unitOwners, weaponParts, WeaponPart } from '../game/parts';
 import { UNIT_DEFS, UnitDef, UnitId } from '../game/units';
 import { CameraRig } from '../render/cameraRig';
 import { EntityView } from '../render/entityView';
@@ -340,18 +341,42 @@ export class Garage {
     section('Name', name, paintRow);
 
     // The parts: the hull, then a row per hardpoint (click to open the parts browser), then the systems.
-    const guns = (h: HullId) => HARDPOINTS[h].length;
+    const guns = (h: string) => hardpointsOf(h)!.length;
+    const hullTitle = (h: string) => `${frameOf(h).weight} hull, ${guns(h)} hardpoint${guns(h) > 1 ? 's' : ''} (${hardpointsOf(h)!.join(', ')}): ${frameOf(h).hp} health, armour ${frameOf(h).armor}, moves ${hullMove(h)}`;
+    // A real unit's hull, from a list grouped by doctrine.
+    const fromUnit = el('select', { 'aria-label': 'Hull from a unit', class: 'hull-pick' });
+    fromUnit.append(el('option', { value: '' }, isScrapHull(d.hull) ? 'A unit’s hull…' : 'Scrap hulls above'));
+    const groups = new Map<string, string[]>();
+    for (const id of unitHullIds()) {
+      const doc = unitOwners().get(id as UnitId);
+      const g = doc ? DOCTRINES[doc].name : 'Others';
+      groups.set(g, [...(groups.get(g) ?? []), id]);
+    }
+    for (const [g, ids] of groups) {
+      const og = el('optgroup', { label: g });
+      for (const id of ids) {
+        const o = el('option', { value: id, title: hullTitle(id) }, (UNIT_DEFS[id as UnitId] as UnitDef).name);
+        if (id === d.hull) o.selected = true;
+        og.append(o);
+      }
+      fromUnit.append(og);
+    }
+    fromUnit.addEventListener('change', () => {
+      if (fromUnit.value) this.edit(refit(d, fromUnit.value));
+    });
+    const f = frameOf(d.hull);
     section(
       'Hull',
-      this.choices(HULL_IDS, d.hull, (h) => HULL_NAMES[h], (h) => this.edit(refit(d, h)), (h) => `${FRAMES[h].weight} hull, ${guns(h)} hardpoint${guns(h) > 1 ? 's' : ''} (${HARDPOINTS[h].join(', ')}): ${FRAMES[h].hp} health, armour ${FRAMES[h].armor}, moves ${HULLS[h].move}`),
-      el('p', { class: 'hint' }, `${FRAMES[d.hull].weight[0].toUpperCase()}${FRAMES[d.hull].weight.slice(1)} · ${FRAMES[d.hull].hp} health · armour ${FRAMES[d.hull].armor} · ${HULLS[d.hull].move}`),
+      this.choices(HULL_IDS, isScrapHull(d.hull) ? d.hull : undefined, (h) => HULL_NAMES[h], (h) => this.edit(refit(d, h)), hullTitle),
+      fromUnit,
+      el('p', { class: 'hint' }, `${isScrapHull(d.hull) ? '' : `${(UNIT_DEFS[d.hull as UnitId] as UnitDef).name} hull · `}${f.weight[0].toUpperCase()}${f.weight.slice(1)} · ${f.hp} health · armour ${f.armor} · ${hullMove(d.hull)}`),
     );
     const slots = el('div', { class: 'slots' });
     d.weapons.forEach((id, slot) => {
       const part = weaponParts().find((p) => p.id === id)!;
       const b = el('button', { type: 'button', class: 'slot', title: 'Choose what goes here' });
       b.classList.toggle('on', this.browsing === slot);
-      b.append(el('span', { class: 'where' }, `${slot === 0 ? 'Turret' : `Side ${slot}`} · ${HARDPOINTS[d.hull][slot]}`), el('strong', {}, part.name), el('span', { class: 'from' }, partSource(part)));
+      b.append(el('span', { class: 'where' }, `${slot === 0 ? 'Turret' : `Side ${slot}`} · ${hardpointsOf(d.hull)![slot]}`), el('strong', {}, part.name), el('span', { class: 'from' }, partSource(part)));
       b.addEventListener('click', () => {
         this.browsing = this.browsing === slot ? null : slot;
         this.buildPanel();
@@ -429,7 +454,7 @@ export class Garage {
 
   /** The parts browser for one hardpoint: search, filters, sort, and a row per part that fits. */
   private buildBrowser(slot: number): void {
-    const hardpoint = HARDPOINTS[this.design.hull][slot];
+    const hardpoint = hardpointsOf(this.design.hull)![slot];
     const search = el('input', { type: 'search', placeholder: 'Search parts or units', value: this.filter.text, 'aria-label': 'Search parts', class: 'search' });
     search.addEventListener('input', () => {
       this.filter.text = search.value;
@@ -574,12 +599,17 @@ export class Garage {
     });
     const compareRow = el('label', { class: 'row' });
     compareRow.append(el('span', {}, 'Compare with'), vs);
-    const note = el('p', { class: 'hint' }, `Every design on a ${FRAMES[this.design.hull].weight} hull has the same health and armour. Cost factors are first guesses until they're fitted by duels.`);
+    const note = el('p', { class: 'hint' }, `Every design on ${isScrapHull(this.design.hull) ? `a ${frameOf(this.design.hull).weight} scrap hull` : `the ${(UNIT_DEFS[this.design.hull as UnitId] as UnitDef).name}’s hull`} has the same health and armour. Cost factors are first guesses until they're fitted by duels.`);
     this.sheet.replaceChildren(el('header', {}, 'Stat sheet'), compareRow, table, el('h3', {}, 'Guns'), guns, el('h3', {}, 'Cost'), breakdown, note, arena);
   }
 }
 
 /** Where a part comes from, for people: its unit, or the scrap heap. */
+/** How a hull moves (tracked, wheeled...). */
+function hullMove(h: string): string {
+  return isScrapHull(h) ? HULLS[h].move : unitHull(h)!.unit.move;
+}
+
 function partSource(p: WeaponPart): string {
   if (!p.source) return 'Scrap heap';
   const unit = (UNIT_DEFS[p.source] as UnitDef).name;

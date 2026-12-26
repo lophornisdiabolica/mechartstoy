@@ -1,5 +1,5 @@
 import { DOCTRINE_IDS, DOCTRINES, DoctrineId, doctrineUnits } from './doctrines';
-import { HullId, MAIN_GUNS, MainGun, SIDE_GUNS, SideGun } from './kits';
+import { HULLS, HullId, MAIN_GUNS, MainGun, SIDE_GUNS, SideGun } from './kits';
 import { MOVE_RULES } from '../world/moveClasses';
 import { UNIT_DEFS, UnitDef, UnitId, WeaponDef } from './units';
 import { PART_SHAPES } from './partShapes';
@@ -150,6 +150,17 @@ export function sizeOf(shape: readonly number[]): MountClass {
  */
 const NOT_PARTS: ReadonlySet<string> = new Set(['leviathan', 'gorilla', 'wormKing', 'carapace', 'carapaceSegment', 'carapaceMid', 'carapaceTail', 'myriad', 'myriadMortar']);
 
+let owners: Map<UnitId, DoctrineId> | null = null;
+
+/** The doctrine each unit belongs to (the first that fields it). */
+export function unitOwners(): Map<UnitId, DoctrineId> {
+  if (!owners) {
+    owners = new Map();
+    for (const d of DOCTRINE_IDS) for (const u of doctrineUnits(DOCTRINES[d])) if (!owners.has(u)) owners.set(u, d);
+  }
+  return owners;
+}
+
 /** Whether a weapon can go on a design at all. */
 function usable(w: WeaponDef): boolean {
   return w.range > 0 && w.damage > 0 && !w.launches && !w.melee && !w.orbital && !w.nova && !w.plants;
@@ -173,8 +184,7 @@ export function weaponParts(): WeaponPart[] {
     out.push({ id: `kit.${gun}`, name: d.weapon.name, weapon: d.weapon, source: null, doctrine: 'patchwork', class: KIT_SIDE_CLASS, size: KIT_SIDE_CLASS, mode: 'scrap', lifted: false, look: { main: lookOf(d.weapon).main, side: gun } });
   }
   const seen = new Set(out.map((p) => p.name));
-  const owner = new Map<UnitId, DoctrineId>();
-  for (const d of DOCTRINE_IDS) for (const u of doctrineUnits(DOCTRINES[d])) if (!owner.has(u)) owner.set(u, d);
+  const owner = unitOwners();
   for (const id of Object.keys(UNIT_DEFS) as UnitId[]) {
     const def = UNIT_DEFS[id] as UnitDef;
     // Scrap welds are the kit guns already; aircraft weapons (bombs, strafing guns) wait for air hulls; infantry weapons stay off vehicles.
@@ -221,6 +231,75 @@ export const HARDPOINTS: Record<HullId, MountClass[]> = {
 
 const rank = (c: MountClass): number => MOUNT_CLASSES.indexOf(c);
 
+/*
+ * Hulls from real units (the plan's step 3): a ground vehicle's own model
+ * with its turret and guns taken off (render/models/designs.ts), its
+ * moves, size and toughness its own, and a hardpoint wherever it had a
+ * gun: its main turret's mount, then each side mount that turned on its
+ * own. A hardpoint's class is the class its own gun needs, so the unit's
+ * own guns always fit back on: its power class, or one below its size
+ * class if that's bigger. Left out: supers, boats (for now), units that
+ * change shape, trains and their cars, and units whose guns are part of
+ * the body (a gun fixed to the hull, or a turret that turns only so far).
+ */
+
+/** A real unit's hull. */
+export interface UnitHull {
+  unit: UnitDef;
+  hardpoints: { at: V3; class: MountClass }[];
+}
+
+const HULL_MOVES: ReadonlySet<string> = new Set(['wheeled', 'tracked', 'hover', 'amphibious']);
+let unitHulls: Map<string, UnitHull> | null = null;
+
+/** The class a unit's own gun needs from a hardpoint (see above). */
+function ownClass(def: UnitDef, slot: string, w: WeaponDef): MountClass {
+  const power = classOf(w);
+  const shape = PART_SHAPES[`${def.id}.${slot}`];
+  const size = shape ? sizeOf(shape.box) : power;
+  return MOUNT_CLASSES[Math.max(rank(power), rank(size) - 1)];
+}
+
+function buildUnitHulls(): Map<string, UnitHull> {
+  const out = new Map<string, UnitHull>();
+  const cars = new Set<string>();
+  for (const def of Object.values(UNIT_DEFS) as UnitDef[]) for (const c of def.chain?.cars ?? []) cars.add(c);
+  for (const def of Object.values(UNIT_DEFS) as UnitDef[]) {
+    if (def.class !== 'vehicle' || def.category === 'super' || def.kit || !HULL_MOVES.has(def.move)) continue;
+    if (def.chain || def.modes || cars.has(def.id) || NOT_PARTS.has(def.id) || def.id in HULLS) continue;
+    const main = mountOf(def.model);
+    if (!main || main.hull || main.yaw !== undefined) continue;
+    const sides: UnitHull['hardpoints'] = [];
+    let body = false;
+    (def.mounts ?? []).forEach((m, i) => {
+      const mount = m.mount ? mountOf(m.mount) : undefined;
+      if (!mount || mount.hull) body = true;
+      // A gun riding the main turret comes off with it.
+      else if (!mount.rides) sides.push({ at: mount.turret, class: ownClass(def, `m${i}`, m.weapon) });
+    });
+    if (body) continue;
+    out.set(def.id, { unit: def, hardpoints: [{ at: main.turret, class: ownClass(def, 'main', def.weapon) }, ...sides] });
+  }
+  return out;
+}
+
+/** A real unit's hull by its unit id, or undefined if that unit isn't one. */
+export function unitHull(id: string): UnitHull | undefined {
+  unitHulls ??= buildUnitHulls();
+  return unitHulls.get(id);
+}
+
+/** Every real unit's hull, in roster order. */
+export function unitHullIds(): string[] {
+  unitHulls ??= buildUnitHulls();
+  return [...unitHulls.keys()];
+}
+
+/** A hull's hardpoint classes, main turret first: a scrap hull's (HARDPOINTS) or a real unit's. */
+export function hardpointsOf(hull: string): MountClass[] | undefined {
+  return hull in HARDPOINTS ? HARDPOINTS[hull as HullId] : unitHull(hull)?.hardpoints.map((h) => h.class);
+}
+
 /**
  * Whether a weapon part fits a hull's hardpoint `slot` (0 the main
  * turret): its power class the hardpoint's or one smaller, and its size
@@ -228,8 +307,8 @@ const rank = (c: MountClass): number => MOUNT_CLASSES.indexOf(c);
  * they always have: a main gun on any main turret, a side gun on any side
  * mount.
  */
-export function fits(part: WeaponPart, hull: HullId, slot: number): boolean {
-  const hardpoint = HARDPOINTS[hull][slot];
+export function fits(part: WeaponPart, hull: string, slot: number): boolean {
+  const hardpoint = hardpointsOf(hull)?.[slot];
   if (!hardpoint) return false;
   if (part.source === null) return part.class === KIT_SIDE_CLASS ? slot > 0 : slot === 0;
   const power = rank(hardpoint) - rank(part.class);

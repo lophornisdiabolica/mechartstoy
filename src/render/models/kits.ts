@@ -34,7 +34,7 @@ const SPOTS: Record<HullId, { rear: [number, number]; plate: { y: number; z: num
   heavy: { rear: [-1.12, 0], plate: { y: 0.42, z: 1.07, length: 2.1, height: 0.34 } },
 };
 
-export function hull(root: THREE.Group, kit: Kit, c: Colors): void {
+export function hull(root: THREE.Object3D, kit: Kit, c: Colors): void {
   const h = HULLS[kit.hull];
   const b = h.body;
   root.add(box(b.length, b.height, b.width, c.primary, 0, b.y, 0));
@@ -66,7 +66,7 @@ export function hull(root: THREE.Group, kit: Kit, c: Colors): void {
 }
 
 /** The main gun on its turret: returns the turret and its pitching barrels. */
-export function mainGun(root: THREE.Group, key: string, kit: Kit, c: Colors): { turret: THREE.Group; barrels: THREE.Group[] } {
+export function mainGun(root: THREE.Object3D, key: string, kit: Kit, c: Colors): { turret: THREE.Group; barrels: THREE.Group[] } {
   const turret = new THREE.Group();
   turret.position.set(...HULLS[kit.hull].main);
   root.add(turret);
@@ -105,7 +105,7 @@ export function mainGun(root: THREE.Group, key: string, kit: Kit, c: Colors): { 
 }
 
 /** A side gun on its own mount, with its muzzles as the mount says. */
-export function sideGun(root: THREE.Group, kit: Kit, slot: number, gun: SideGun, c: Colors): { turret: THREE.Group } {
+export function sideGun(root: THREE.Object3D, kit: Kit, slot: number, gun: SideGun, c: Colors): { turret: THREE.Group } {
   const mount = mountOf(sideMountKey(kit.hull, slot, gun))!;
   const t = new THREE.Group();
   t.position.set(...mount.turret);
@@ -133,7 +133,7 @@ export function sideGun(root: THREE.Group, kit: Kit, slot: number, gun: SideGun,
   return { turret: t };
 }
 
-export function system(root: THREE.Group, kit: Kit, sys: SystemId, c: Colors): void {
+export function system(root: THREE.Object3D, kit: Kit, sys: SystemId, c: Colors): void {
   const h = HULLS[kit.hull];
   const b = h.body;
   const deck = deckOf(h);

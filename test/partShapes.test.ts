@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import '../src/render/models/units';
-import { PART_SHAPES, PartShape } from '../src/game/partShapes';
-import { liftMode, sourceParts } from '../src/game/parts';
-import { liftWeapon } from '../src/render/models/designs';
+import { HULL_FLOORS, PART_SHAPES, PartShape } from '../src/game/partShapes';
+import { liftMode, sourceParts, unitHull, unitHullIds } from '../src/game/parts';
+import { liftUnitTurret, liftWeapon } from '../src/render/models/designs';
+import { mountOf } from '../src/game/mounts';
 
 /*
  * The garage's weapon sizes (game/partShapes.ts) come from the models: each
@@ -15,6 +16,36 @@ import { liftWeapon } from '../src/render/models/designs';
  */
 
 const r = (v: number, k = 100) => Math.round(v * k) / k + 0; // + 0 turns -0 into 0
+
+/** The lowest point of a lifted turret, barrels aside, from its pivot. */
+function floorOf(t: THREE.Object3D, barrels: THREE.Object3D[]): number {
+  t.position.set(0, 0, 0);
+  t.rotation.set(0, 0, 0);
+  t.updateMatrixWorld(true);
+  const body = new THREE.Box3();
+  const inBarrels = (o: THREE.Object3D): boolean => {
+    for (let q: THREE.Object3D | null = o; q && q !== t; q = q.parent) if (barrels.includes(q)) return true;
+    return false;
+  };
+  t.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh && !inBarrels(o)) body.expandByObject(o);
+  });
+  return body.isEmpty() ? new THREE.Box3().setFromObject(t).min.y : body.min.y;
+}
+
+/** For each real unit's hull, where its own turrets' lowest points were under each hardpoint: its deck. */
+function measureHulls(): Record<string, number[]> {
+  const out: Record<string, number[]> = {};
+  for (const hull of unitHullIds()) {
+    const u = unitHull(hull)!.unit;
+    const slots: (number | null)[] = [null, ...(u.mounts ?? []).flatMap((m, i) => (mountOf(m.mount!)!.rides ? [] : [i]))];
+    out[hull] = slots.map((slot) => {
+      const lifted = liftUnitTurret(u, slot, 0);
+      return lifted ? r(floorOf(lifted.turret, lifted.barrels)) : 0;
+    });
+  }
+  return out;
+}
 
 function measure(): Record<string, PartShape | null> {
   const out: Record<string, PartShape | null> = {};
@@ -36,15 +67,7 @@ function measure(): Record<string, PartShape | null> {
     const box = new THREE.Box3().setFromObject(t);
     const s = box.getSize(new THREE.Vector3());
     // Its floor: the lowest point of the turret itself, not of barrels that may dip past the hull's nose.
-    const body = new THREE.Box3();
-    const inBarrels = (o: THREE.Object3D): boolean => {
-      for (let q: THREE.Object3D | null = o; q && q !== t; q = q.parent) if (lifted!.barrels.includes(q)) return true;
-      return false;
-    };
-    t.traverse((o) => {
-      if ((o as THREE.Mesh).isMesh && !inBarrels(o)) body.expandByObject(o);
-    });
-    const floor = body.isEmpty() ? box.min.y : body.min.y;
+    const floor = floorOf(t, lifted.barrels);
     const shape: PartShape = { box: [r(s.x), r(s.y), r(s.z), r(floor)] };
     if (liftMode(p) === 'guns') shape.muzzles = lifted.muzzles.map((m) => m.getWorldPosition(new THREE.Vector3()).toArray().map((v) => r(v, 1000)) as [number, number, number]);
     out[p.id] = shape;
@@ -55,6 +78,7 @@ function measure(): Record<string, PartShape | null> {
 describe('garage part shapes', () => {
   it('match the models', async () => {
     const now = measure();
+    const hulls = measureHulls();
     // Node's own modules, without node's types in this project.
     const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
     if (env.UPDATE_PART_SHAPES) {
@@ -82,9 +106,16 @@ export const PART_SHAPES: Record<string, PartShape | null> = {
 ${lines.join('\n')}
 };
 `;
-      writeFileSync(new URL('../src/game/partShapes.ts', import.meta.url), file);
+      const hullLines = Object.entries(hulls).map(([id, f]) => `  ${id}: ${v3(f)},`);
+      writeFileSync(new URL('../src/game/partShapes.ts', import.meta.url), `${file}
+/** Each real unit's hull (parts.ts unitHull): how far below each hardpoint its own turret's lowest point was, its deck there. Generated with the table above. */
+export const HULL_FLOORS: Record<string, readonly number[]> = {
+${hullLines.join('\n')}
+};
+`);
       return;
     }
     expect(PART_SHAPES, 'a model changed size: run UPDATE_PART_SHAPES=1 npx vitest run test/partShapes.test.ts').toEqual(now);
+    expect(HULL_FLOORS, 'a model changed size: run UPDATE_PART_SHAPES=1 npx vitest run test/partShapes.test.ts').toEqual(hulls);
   });
 });
