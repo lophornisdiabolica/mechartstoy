@@ -53,6 +53,7 @@ export const HOME_BAND: Record<DoctrineId, TerrainBand> = {
   serum: 'forest',
   horologe: 'city',
   minefield: 'temperate',
+  bulwark: 'highland',
   overwatch: 'highland',
   bastionSpider: 'highland',
 };

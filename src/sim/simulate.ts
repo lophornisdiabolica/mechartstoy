@@ -145,6 +145,16 @@ export interface SideResult {
    * that added and the plain length of those routes. Missing for other sides.
    */
   mines?: { laid: number; blasts: number; damage: number; kills: number; dealt: number; dealtHeavy: number; plans: number; rerouted: number; extra: number; plain: number };
+  /**
+   * For a side that sets works down at the front (Bulwark's bunkers, which
+   * have a crew, and its Keep forts, which anchor the line; see
+   * game/bulwark.ts), by building type: how many went up, how far out
+   * each stood (added up: 0 at its base, 1 at the nearest enemy's, along
+   * the lanes), the seconds each stood (to the end of the battle for those
+   * still up) and how many fell. Their damage and kills are in `units`.
+   * Missing for other sides.
+   */
+  works?: Record<string, { set: number; out: number; life: number; fell: number }>;
   /** For a side with units that change shape (Pivot; see game/pivot.ts): switches made, by the type switched into. Missing for sides with none. */
   switches?: Record<string, number>;
   /**
@@ -407,6 +417,31 @@ export function runBattle(scenario: Scenario, battle: number, now: () => number 
       if (e.killer?.source === 'mine') at(e.killer.faction) && at(e.killer.faction)!.kills++;
     });
   }
+  // Works set down at the front: how many, how far out, how long they stood (see SideResult.works).
+  const workTally = settings.factions.map(() => ({}) as NonNullable<SideResult['works']>);
+  const workBorn = new Map<number, { f: number; id: string; t: number }>();
+  if (settings.factions.some((f) => f.doctrine === 'bulwark')) {
+    game.events.on('constructionStarted', (e) => {
+      if (!e.def.crew && !e.def.anchors) return;
+      const f = game.world.get(e.entity, Faction)?.id ?? -1;
+      if (f < 0 || f >= workTally.length) return;
+      const home = game.field.baseSites[f];
+      const foes = game.ctx.sides.enemiesOf(f);
+      if (!foes.length) return;
+      const foe = foes.reduce((a, b) => (D.hypot(game.field.baseSites[b].x - home.x, game.field.baseSites[b].z - home.z) < D.hypot(game.field.baseSites[a].x - home.x, game.field.baseSites[a].z - home.z) ? b : a));
+      const w = (workTally[f][e.def.id] ??= { set: 0, out: 0, life: 0, fell: 0 });
+      w.set++;
+      w.out += game.ctx.lanes.progress(f, foe, e.x, e.z);
+      workBorn.set(e.entity, { f, id: e.def.id, t: game.world.time });
+    });
+    game.events.on('buildingDestroyed', (e) => {
+      const b = workBorn.get(e.entity);
+      if (!b) return;
+      workBorn.delete(e.entity);
+      workTally[b.f][b.id].life += game.world.time - b.t;
+      workTally[b.f][b.id].fell++;
+    });
+  }
   const longShots = settings.factions.map(() => ({ shots: 0, spotted: 0 }));
   game.events.on('fired', (e) => {
     const def = game.world.get(e.entity, Unit)?.def;
@@ -464,6 +499,7 @@ export function runBattle(scenario: Scenario, battle: number, now: () => number 
     }
   }
   const outcome = game.outcome;
+  for (const b of workBorn.values()) workTally[b.f][b.id].life += game.world.time - b.t;
   const pools = game.ctx.pools?.report(game.world);
   if (options.timeline && ticks % (SIM_HZ * TIMELINE_EVERY) !== 0) timeline.push(timelinePoint(game));
   const endStrength = armyStrength(game);
@@ -508,6 +544,7 @@ export function runBattle(scenario: Scenario, battle: number, now: () => number 
       ...(longShots[i].shots ? { spotting: longShots[i] } : {}),
       ...(Object.keys(switches[i]).length ? { switches: switches[i] } : {}),
       ...(layers[i] ? { mines: { ...mineTally[i], ...enemyDetours(game, i) } } : {}),
+      ...(Object.keys(workTally[i]).length ? { works: workTally[i] } : {}),
     })),
     msPerTick: (now() - start) / Math.max(1, ticks),
     worstMs,
@@ -1029,6 +1066,47 @@ function minesReport(results: BattleResult[]): string[] {
     '',
     'Share of a minelaying side\'s damage (to units and buildings), its mines beside its units (2% and up):',
     formatGrid(['Doctrine', 'Damage from'], shares),
+  ];
+}
+
+/**
+ * Bulwark's works for the niche report: per doctrine and building type, how
+ * many went up a battle, how far out they stood, how long, the share that
+ * fell, and what each did while it stood (from the units tally): kills,
+ * damage dealt and damage soaked (taken) per one set down.
+ */
+function worksReport(results: BattleResult[]): string[] {
+  const rows: string[][] = [];
+  for (const d of ALL_DOCTRINE_IDS) {
+    const sides = results.flatMap((r) => r.sides.filter((x) => x.doctrine === d && x.works));
+    if (!sides.length) continue;
+    const ids = [...new Set(sides.flatMap((x) => Object.keys(x.works!)))].sort();
+    for (const id of ids) {
+      let set = 0, out = 0, life = 0, fell = 0, kills = 0, dealt = 0, taken = 0;
+      for (const x of sides) {
+        const w = x.works![id];
+        if (!w) continue;
+        set += w.set;
+        out += w.out;
+        life += w.life;
+        fell += w.fell;
+        const t = x.units[id];
+        if (t) {
+          kills += t.kills + t.razed;
+          dealt += t.dealt;
+          taken += t.taken;
+        }
+      }
+      if (!set) continue;
+      const each = (v: number, digits = 0) => (v / set).toFixed(digits);
+      rows.push([d, id, (set / sides.length).toFixed(1), pct(out / set), (life / set / 60).toFixed(1), pct(fell / set), each(kills, 2), each(dealt), each(taken)]);
+    }
+  }
+  if (!rows.length) return [];
+  return [
+    '',
+    'Works set down at the front (per battle; Out is how far toward the nearest enemy base, 0% at home; Stood is minutes each, to the end for those still up; Kills, Dealt and Soaked are per one set down):',
+    formatGrid(['Doctrine', 'Works', 'Set', 'Out', 'Stood', 'Fell', 'Kills', 'Dealt', 'Soaked'], rows),
   ];
 }
 
@@ -1686,6 +1764,7 @@ export function formatNiche(results: BattleResult[]): string {
   out.push(...takeoverReport(results));
   out.push(...supplyReport(results));
   out.push(...minesReport(results));
+  out.push(...worksReport(results));
   out.push(...switchReport(results));
   out.push(...spottingReport(results));
   out.push(...lengthSplit(results));

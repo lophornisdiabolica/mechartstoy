@@ -5500,6 +5500,73 @@ registerModel('shatterbird', (faction) => {
   return setRig(root, { turret, ...mounted('shatterbird', root, turret), bank: 0.9, flies: true });
 });
 
+// Bulwark: works that move forward and stay put.
+
+/** A side profile (points in x, y) given `width` across the hull, centred on z: sloped plates without boxes poking out of them. */
+function profile(points: [number, number][], width: number, color: number, z = 0): THREE.Mesh {
+  const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
+  const g = new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: false });
+  g.translate(0, 0, z - width / 2);
+  return new THREE.Mesh(markShared(g), flatMaterial(color));
+}
+
+/** Granite-grey precast concrete, for what Bulwark casts rather than welds. */
+const PRECAST = 0xb3ada1;
+
+// The assault gun: no turret, a sloped casemate on a tank's hull with the gun in a round mantlet in its face,
+// a commander's cupola on the roof and spare track links on the glacis.
+registerModel('assaultGun', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...tracks(2.5, 0.42, 0.45, 0.62));
+  root.add(profile([[-1.2, 0.4], [1.05, 0.4], [1.3, 0.62], [1.2, 0.72], [-1.2, 0.72]], 1.2, primary)); // the lower hull
+  root.add(profile([[-1.15, 0.72], [1.15, 0.72], [0.45, 1.22], [-1.05, 1.22]], 1.08, primary)); // the casemate
+  root.add(profile([[-1.07, 1.22], [0.47, 1.22], [0.42, 1.27], [-1.07, 1.27]], 1.1, secondary)); // its roof band
+  // The mantlet: a squat round shield on the sloped face, the gun out of it.
+  const mantlet = cylinder(0.22, 0.24, 0.34, 10, primary, 1.0, 0.92, 0);
+  mantlet.rotation.z = Math.PI / 2;
+  root.add(mantlet);
+  root.add(box(0.95, 0.13, 0.13, DARK, 1.6, 0.92, 0)); // the gun
+  root.add(box(0.16, 0.18, 0.18, DARK, 2.0, 0.92, 0)); // its muzzle brake
+  root.add(cylinder(0.17, 0.19, 0.16, 8, secondary, -0.45, 1.35, 0.25)); // the commander's cupola
+  for (const z of [-0.35, 0.35]) root.add(box(0.12, 0.06, 0.3, DARK, 1.12, 0.7, z)); // spare track links
+  return setRig(root, { ...mounted('assaultGun', root, null) });
+});
+
+/** The Keep's running gear and chassis: four track units under a slab, a band in the side's second colour round it. */
+function keepChassis(root: THREE.Group, secondary: number): void {
+  for (const x of [-1.3, 1.3]) for (const z of [-1.15, 1.15]) root.add(box(1.6, 0.55, 0.6, DARK, x, 0.275, z)); // track units
+  root.add(box(4.6, 0.45, 2.9, METAL, 0, 0.775, 0)); // chassis
+  root.add(box(4.7, 0.1, 3.0, secondary, 0, 0.86, 0)); // its band
+}
+
+// Bulwark's super, folded up for the road: four track units under a slab chassis; the fortress's side walls lie
+// folded up against its tower, the gate panels folded over its nose, and the heavy cannon rides on the tower.
+registerModel('keep', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  keepChassis(root, secondary);
+  root.add(box(2.4, 1.1, 2.0, primary, -0.3, 1.55, 0)); // the tower
+  for (const side of [-1, 1]) {
+    // A side wall folded up: a slab leaning in against the tower, its crenels along the top edge.
+    root.add(profile([[-2.1, 1.0], [1.6, 1.0], [1.6, 1.55], [-2.1, 1.55]], 0.2, PRECAST, side * 1.2));
+    for (const x of [-1.7, -0.9, -0.1, 0.7, 1.4]) root.add(box(0.36, 0.2, 0.2, PRECAST, x, 1.65, side * 1.2));
+  }
+  // The gate panels, folded down over the nose in a slope from the chassis to the tower.
+  root.add(profile([[0.9, 1.0], [2.3, 1.0], [0.9, 1.85]], 1.9, secondary));
+  // At the back, the folded stairs.
+  root.add(profile([[-2.3, 1.0], [-1.5, 1.0], [-1.5, 1.4]], 1.2, PRECAST));
+  const turret = new THREE.Group();
+  turret.position.set(...mountOf('keep')!.turret);
+  turret.add(box(1.4, 0.5, 1.2, primary, 0, 0.25, 0));
+  turret.add(box(1.0, 0.12, 0.9, secondary, -0.15, 0.56, 0));
+  const gun = barrelPivot('keep', turret);
+  gun.add(box(1.5, 0.2, 0.2, DARK, 0.75, 0, 0));
+  gun.add(box(0.22, 0.26, 0.26, DARK, 1.6, 0, 0)); // muzzle brake
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('keep', root, turret, [gun]) });
+});
+
 // ---------------------------------------------------------------------------
 // Minefield: drab, practical machines in the side's colour, dark steel and
 // mines (dark discs with a coloured cap, as on the ground: render/mines.ts).

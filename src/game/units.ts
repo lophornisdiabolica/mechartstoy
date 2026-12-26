@@ -536,6 +536,15 @@ export interface UnitDef {
   /** A Nomad crawler (see nomad.ts): it sets up as this building, taking `time` seconds to unfold or pack up. */
   deploys?: { into: string; time: number };
   /**
+   * Bulwark's Keep (see bulwark.ts): a unit of the army that, once an enemy
+   * comes within `near`, unfolds where it stands into this building over
+   * `time` seconds and stays there for good. Set down, it frees its super
+   * slot, so the mech bay builds the next one; a side has at most `most`
+   * standing, each at least `apart` from the others, and a Keep that can't
+   * set down fights on with the army.
+   */
+  settles?: { into: string; time: number; near: number; most: number; apart: number };
+  /**
    * A shield held up in front (Antiquity's shield walls): direct fire that
    * comes at it within `arc` radians of straight ahead loses `block` of its
    * damage. Lobbed shots, splash and blows land as usual. With `hp`, the
@@ -5279,6 +5288,52 @@ export const UNIT_DEFS = {
     lays: { every: 0.8, spacing: 1.8 },
     wreckTime: 35,
     siege: false,
+  },
+  // Bulwark: works that move forward and stay put (see bulwark.ts and the bunker job in commander/engineers.ts).
+  // From the precast yard: a turretless tank with its gun in a sloped casemate, a bunker that drives.
+  assaultGun: {
+    id: 'assaultGun',
+    name: 'Assault Gun',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'assaultGun',
+    hp: 260,
+    armor: 9,
+    speed: 2.1,
+    turnRate: 1.3,
+    radius: 1.15,
+    sight: 18,
+    // No turret: the whole hull turns to lay the gun, which traverses only a little in its mantlet.
+    turret: false,
+    turretTurnRate: 1.3,
+    weapon: weapon({ name: 'Casemate gun', range: 17, damage: 62, cooldown: 4, projectile: 'shell', speed: 38, splash: 1.2, spread: 0.04, muzzleHeight: 0.92, pierce: 0.35 }),
+    wreckTime: 20,
+    siege: false,
+  },
+  // Bulwark's super: the Keep, a fortress folded up on four tracks. It drives with the army and, once the enemy
+  // is near, sets down where it stands and unfolds into a fortress that never moves again (see bulwark.ts).
+  keep: {
+    id: 'keep',
+    name: 'Keep',
+    class: 'vehicle',
+    category: 'super',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'keep',
+    hp: 1500,
+    armor: 16,
+    speed: 1.6,
+    turnRate: 0.6,
+    radius: 2.4,
+    sight: 22,
+    turret: true,
+    turretTurnRate: 1.2,
+    weapon: weapon({ name: 'Keep cannon', range: 18, damage: 55, cooldown: 3.4, projectile: 'shell', speed: 40, splash: 1.5, spread: 0.04, muzzleHeight: 2.35, pierce: 0.4 }),
+    settles: { into: 'keepFort', time: 8, near: 20, most: 3, apart: 28 },
+    wreckTime: 45,
+    siege: true,
   },
 } satisfies Record<string, UnitDef>;
 

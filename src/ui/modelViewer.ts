@@ -97,12 +97,19 @@ export function viewerList(doctrine: ViewerOptions['doctrine']): ({ kind: 'unit'
   // Model variants up for a pick (a model registered as 'unitModel~a'), each group led by the model it would replace.
   if (doctrine === 'variants') {
     const keys = modelKeys().filter((k) => k.includes('~')).sort();
-    const bases = [...new Set(keys.map((k) => k.slice(0, k.indexOf('~'))))].filter((b) => b in UNIT_DEFS);
-    return bases.flatMap((b) => {
-      const def = UNIT_DEFS[b as UnitId] as UnitDef;
-      const now = { kind: 'unit' as const, def: { ...def, name: `${def.name} (now)` } };
-      const others = keys.filter((k) => k.startsWith(b + '~')).map((k) => ({ kind: 'unit' as const, def: { ...def, model: k, name: `${def.name} ${k.slice(k.indexOf('~') + 1).toUpperCase()}` } }));
-      return [now, ...others];
+    const bases = [...new Set(keys.map((k) => k.slice(0, k.indexOf('~'))))];
+    const buildings = Object.values(BUILDING_DEFS as Record<string, BuildingDef>);
+    return bases.flatMap((b): ({ kind: 'unit'; def: UnitDef } | { kind: 'building'; def: BuildingDef })[] => {
+      const name = (def: { name: string }, k: string) => `${def.name} ${k.slice(k.indexOf('~') + 1).toUpperCase()}`;
+      const others = keys.filter((k) => k.startsWith(b + '~'));
+      if (b in UNIT_DEFS) {
+        const def = UNIT_DEFS[b as UnitId] as UnitDef;
+        return [{ kind: 'unit' as const, def: { ...def, name: `${def.name} (now)` } }, ...others.map((k) => ({ kind: 'unit' as const, def: { ...def, model: k, name: name(def, k) } }))];
+      }
+      // A building's variants ('bld:<model>~a'), led by the building that has that model.
+      const def = buildings.find((d) => d.model === b);
+      if (!def) return [];
+      return [{ kind: 'building' as const, def: { ...def, name: `${def.name} (now)` } }, ...others.map((k) => ({ kind: 'building' as const, def: { ...def, model: k, name: name(def, k) } }))];
     });
   }
   if (doctrine === 'buildings') return Object.values(BUILDING_DEFS as Record<string, BuildingDef>).map((def) => ({ kind: 'building' as const, def }));
@@ -479,8 +486,16 @@ function width(slots: Slot[], axis: 'x' | 'z'): number {
   return Math.max(...v) - Math.min(...v);
 }
 
+/** Buildings only one doctrine's engineers put up, for their colours among the variants. */
+const WORKS: Record<string, DoctrineId> = { prefabBunker: 'bulwark', gunBunker: 'bulwark' };
+
 /** The faction slot of the first doctrine that fields a unit, so a variant shows in that doctrine's colours. */
 function ownerOf(id: string): number {
-  const at = DOCTRINE_IDS.findIndex((d) => doctrineUnits(DOCTRINES[d]).includes(id as UnitId));
+  if (id in WORKS) return DOCTRINE_IDS.indexOf(WORKS[id]);
+  const at = DOCTRINE_IDS.findIndex((d) => {
+    const units = doctrineUnits(DOCTRINES[d]);
+    // Its signature building, and what its units set down as (Bulwark's Keep).
+    return units.includes(id as UnitId) || DOCTRINES[d].signature === id || units.some((u) => (UNIT_DEFS[u] as UnitDef).settles?.into === id);
+  });
   return Math.max(0, at);
 }
