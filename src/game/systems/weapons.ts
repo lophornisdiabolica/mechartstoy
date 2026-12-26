@@ -21,6 +21,7 @@ import { domeOver } from '../shields';
 import { hazeSpread } from '../smoke';
 import { presenting } from '../alternate';
 import { discharge } from '../tempest';
+import { inspiredDamage, inspiredPace } from '../auras';
 import { beatCooldown, beatSide, keepTime, onBeat, struck } from '../horologe';
 
 /** How high above its mark an orbital strike starts. */
@@ -157,6 +158,9 @@ function fire(world: World, ctx: SimContext, e: Entity, armed: Armed, target: En
     duration: Math.max(0.05, flight / w.speed),
     ...(dome !== undefined ? { dome } : {}),
   });
+  // A shooter an aura leads hits harder (see auras.ts).
+  const boost = inspiredDamage(world, e);
+  if (boost !== 1) world.req(p, Projectile).boost = boost;
   // The flash and smoke go the way the barrel points.
   const dir = mount ? barrelDirection(mount, hullPose(world, e), armed.aim, armed.elev) : { heading: armed.aim, climb: 0 };
   ctx.events.emit('fired', { entity: e, x: sx, y: sy, z: sz, heading: dir.heading, climb: dir.climb, kind: w.projectile });
@@ -344,7 +348,7 @@ function operate(world: World, ctx: SimContext, e: Entity, armed: Armed, dt: num
   const t = world.req(e, Transform);
   // On a Horologe side every gun keeps the beat, whoever it came from (see horologe.ts).
   armed.weapon = keepTime(armed.weapon, beatSide(ctx, world.get(e, Faction)?.id ?? -1));
-  armed.cooldown -= dt * reloadPace(world, armed) * moodPace(world, e);
+  armed.cooldown -= dt * reloadPace(world, armed) * moodPace(world, e) * inspiredPace(world, e);
 
   const mount = mountFor(world, e, armed);
   // A smoke truck about to fire lobs its canister onto its own side's tanks closing on the enemy, if any are (WeaponDef.screens).

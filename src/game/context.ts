@@ -164,6 +164,8 @@ export type GameEvents = {
   blocked: { x: number; y: number; z: number };
   /** A breakable front shield giving way (see breacher.ts). */
   shieldBroke: { x: number; y: number; z: number };
+  /** A leader's aura ring going out along the ground (see auras.ts). */
+  auraPulse: { x: number; y: number; z: number; radius: number; color: number };
   /** A dart landing on an ally (see serum.ts). */
   dosed: { entity: Entity; x: number; y: number; z: number };
   /** A vehicle shoved by a sonic hit (see howl.ts), `distance` at most. */
