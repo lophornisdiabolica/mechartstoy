@@ -108,6 +108,23 @@ replays, the page's view of the worker's battle, and who fights whom.
   `moods.ts`): add the next one there, and have the systems it changes
   read it (reload pace in `systems/weapons.ts`, speed in
   `systems/movement.ts`, the look in `render/entityView.ts`).
+- **Auras** (`UnitDef.aura`, `game/auras.ts`): the one way for a unit to
+  make the allies round it fight better, so a boss's titan, a banner
+  bearer and a campaign unit all use it; don't build another. Every half
+  second each living leader marks its allies (`ctx.sides.allied`, itself
+  too) within `radius` as `Inspired` (copied to the page). A unit in
+  several auras takes the best of each multiplier, never the product.
+  `damage` goes on a shot when it's fired (`Projectile.boost`; melee blows
+  and shotgun pellets read it directly), `range` in `effectiveRange`,
+  `pace` in the weapons system's reload, `guard` in `applyDamage`. An
+  `element` limits it to units that fight in that element (`elementOf`,
+  read from their weapons, so borrowed units count), `'any'` to every unit
+  with one. The look is shared too: a ring of the aura's `color` goes out
+  from the leader every few seconds (`auraPulse`), and each unit it leads
+  has turning arcs of that colour under it (`render/auraMarks.ts`). Give
+  an aura one or two effects big enough to see in a fight; a new effect
+  goes in `AuraDef`, `Inspired`, the best-of merge, and the system that
+  reads it.
 - **Weapons on the beat** (`WeaponDef.beat`, `game/horologe.ts`): a gun
   that's loaded and in reach holds until its side's beat (a function of
   sim time and the faction, so the page reads it without copying), fires

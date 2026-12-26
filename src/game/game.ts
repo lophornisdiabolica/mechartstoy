@@ -84,6 +84,7 @@ import { lodestarSystem } from './lodestar';
 import { leviathanSystem } from './leviathan';
 import { retreatSystem } from './retreat';
 import { plateSystem } from './breacher';
+import { auraSystem } from './auras';
 import { dashSystem } from './systems/melee';
 
 export type { GameEvents, Outcome } from './context';
@@ -233,6 +234,7 @@ export class Game {
       targetingSystem(ctx),
       retreatSystem(ctx),
       plateSystem(),
+      auraSystem(ctx),
       aiSystem(ctx),
       // Pivot's units changing shape hold still while they do (see pivot.ts).
       pivotSystem(ctx),

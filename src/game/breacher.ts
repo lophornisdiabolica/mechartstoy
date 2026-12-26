@@ -1,4 +1,5 @@
 import { Entity, System, World } from '../core/ecs';
+import { inspiredDamage } from './auras';
 import { Armed, Collider, Faction, Health, Hit, Plate, Targetable, Transform, Unit } from './components';
 import { SimContext } from './context';
 import type { WeaponDef } from './units';
@@ -123,6 +124,8 @@ export function shotgun(world: World, ctx: SimContext, e: Entity, armed: Armed, 
   const muzzle = weaponMuzzle(world, e, armed, armed.aim, armed.elev, armed.shot, ctx);
   const by: Hit = { source: world.get(e, Unit)?.def.id ?? 'unknown', faction: world.req(e, Faction).id, weapon: w.name };
   const list = marks(world, ctx, e, armed, w, muzzle.x, muzzle.z);
+  // A shooter an aura leads hits harder (see auras.ts).
+  const damage = w.damage * inspiredDamage(world, e);
   const tracer = (x: number, y: number, z: number) => ctx.events.emit('pellet', { fx: muzzle.x, fy: muzzle.y, fz: muzzle.z, x, y, z });
   for (let k = 0; k < count; k++) {
     // Two draws averaged: the pellets bunch toward the middle of the cone and thin out at its edges.
@@ -131,7 +134,7 @@ export function shotgun(world: World, ctx: SimContext, e: Entity, armed: Armed, 
     // Pellets into an aircraft's path only clip it now and then.
     if (m?.air && ctx.rng.next() >= AIR_HIT) m = null;
     if (m) {
-      applyDamage(world, ctx, m.e, w.damage * shieldShare(world, ctx, m.e, muzzle.x - m.x, muzzle.z - m.z, w.damage, m.y), by, w.pierce ?? 0);
+      applyDamage(world, ctx, m.e, damage * shieldShare(world, ctx, m.e, muzzle.x - m.x, muzzle.z - m.z, damage, m.y), by, w.pierce ?? 0);
       // The streak ends where the pellet struck it, on the side it came in on (a bent one at its edge), not its middle.
       const at = armed.aim + Math.max(m.off - m.body, Math.min(m.off + m.body, angle));
       const reach = Math.max(0, m.d - m.r * 0.5);

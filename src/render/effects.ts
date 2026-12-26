@@ -216,6 +216,11 @@ export class Effects {
     events.on('camp', (e) => this.dust(e.x, e.y, e.z, 3, 12));
     // A shot glancing off a shield wall: a spark of struck bronze.
     events.on('blocked', (e) => this.flashes.spawn({ x: e.x, y: e.y, z: e.z, life: 0.18, size: 0.25, endSize: 0.6, color: 0xffd890, endColor: 0x000000 }));
+    // A leader's aura (game/auras.ts): a faint ring in its colour running out along the ground to the aura's edge.
+    events.on('auraPulse', (e) => {
+      const g = this.groundAt(e.x, e.z, e.y);
+      this.shocks.spawn({ x: e.x, y: g + 0.12, z: e.z, life: 1.1, size: 1, endSize: e.radius, color: e.color, endColor: 0x000000 });
+    });
     events.on('pellet', (e) => this.pellet(e.x, e.y, e.z));
     events.on('shieldBroke', (e) => this.shieldBroke(e.x, e.y, e.z));
     // A toy tipped over: a little puff of dust where it lands.

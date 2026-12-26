@@ -576,6 +576,30 @@ export interface UnitDef {
    * `turnRate` radians a second, to face its target with whichever is ready.
    */
   alternates?: { turnRate: number };
+  /** Leads the allies round it (see auras.ts): they fight better while they're within its radius. */
+  aura?: AuraDef;
+}
+
+/** The four elements a unit can fight in, from what it fires (see auras.ts elementOf). */
+export type Element = 'fire' | 'frost' | 'vine' | 'storm';
+
+/**
+ * An aura a unit carries (see auras.ts): every ally within `radius` that it
+ * leads gets these multipliers. Auras don't stack: a unit in several takes
+ * the best of each. `damage` and `range` multiply its weapons' damage and
+ * reach, `pace` how fast they reload, and `guard` the share of each hit it
+ * takes (0.85 takes 15% less). `element` leads only units that fight in that
+ * element ('any': every unit with one); left out, it leads every ally.
+ * `color` is its ring's and its mark's.
+ */
+export interface AuraDef {
+  radius: number;
+  damage?: number;
+  range?: number;
+  pace?: number;
+  guard?: number;
+  element?: Element | 'any';
+  color: number;
 }
 
 /** When a unit falls back to mend, and how fast it mends at home (see UnitDef.retreats). */
