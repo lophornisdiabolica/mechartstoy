@@ -180,7 +180,7 @@ reads the battle, so its decisions take effect next tick.
   bunkers to set. Its Keep (`UnitDef.settles`, `game/bulwark.ts`) is an
   ordinary super unit to the Commander until an enemy comes within 20 of
   it out past home; then it sets down there for good, unless its side
-  already has two forts or one within 28, and frees its super slot, so
+  already has three forts or one within 28, and frees its super slot, so
   the next Keep drives out past it and the forts leapfrog. Everyone else throws timber bridges across an
   enemy Tidewater's canals where one cuts the land way to the enemy to
   80% or less (two at most per side): a bridge comes down after ten

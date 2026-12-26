@@ -16,13 +16,14 @@ history, not a baseline.
 
 ---
 
-### 2026-12-25 · Bulwark first draft (branch `claude/project-thread-yddgyy` 1d7fbd2) · cloud · 36 battles
+### 2026-12-26 · Bulwark round 2: two bunkers, leapfrogging Keeps (branch `claude/project-thread-yddgyy`) · PC · 570 battles
 
-`npm run sims -- --latin --involving bulwark --only 1v1` (medium maps only, untuned draft, a smoke check):
+`npm run sims -- --latin --involving bulwark --only 1v1 --maps medium,wet,dry,hilly,rugged --niche --name bw-pc<N>`, 190 battles each, same seeds:
 
-- **Bulwark 14% ±12** (5 of 35), strength 0.84x, median 21.5 min, 1 undecided. Well under band; no tuning done yet.
-- The Keep, set down, does the most damage of anything it has (5,065 kills over the run, it lasts); assault guns trade 1.59, battle tanks 1.11. Bunkers do little (844 kills in all; base towers 1,661), and engineers die a lot (132 of 141, scout copters the top killer).
-- Owed before merge: a tuning round, then the PC 5-terrain pass on fresh seeds.
+- pc1 `1a9af69` (MG and gun bunkers, walls and towers back, forts free the super slot, two at most): **31% ±8** (medium 44, wet 14, dry 58, hilly 13, rugged 11), 25% undecided. Per one set down: MG bunker 1.8 kills, 78 damage; gun bunker 2.6, 210; Keep fort 30 kills, 2,800. Bunkers stood 29-32% of the way out, forts 39%; 85% of them fell.
+- pc2 `241f589` (Keeps set down only on a push; bunkers 420/460 hp, MG 9, AT gun 55): **24% ±7**. Fewer forts (5.2 a battle against 6.8), and forts carry the side.
+- pc3 `18b7f9d` (pc2's bunkers, Keeps set down whenever the enemy is near again, three forts, Keep speed 1.6, vehicle cap 1.15): **48% ±9** (medium 72, wet 21, dry 64, hilly 38, rugged 17), 31% undecided (wet 19, rugged 20 of 38), median 34.7 min. Damage: assault guns 29%, forts 19%, tanks 16%, Keeps 12%. 9.4 forts a battle at 43% out; bunkers 34% out.
+- Open: wet and rugged under 30% and mostly undecided (stalls at chokes); medium over 70. Fresh seeds owed once that's fixed.
 
 ### 2026-12-24 · Minefield mines that kill, Horologe all guns on the beat · cloud · 4 × 37 battles
 

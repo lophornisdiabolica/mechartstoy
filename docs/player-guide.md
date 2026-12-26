@@ -718,9 +718,9 @@ A map style re-roll gives most maps a trait or two (the link key is
     granite with a brick-red trim). As well as walls and field towers, its
     engineers set **prefab bunkers** down ahead of its army, two kinds by
     turns: **MG bunkers** (low six-sided pillboxes with a machine gun at a
-    slit that runs all the way round, for infantry; 320 health, two
+    slit that runs all the way round, for infantry; 420 health, two
     riflemen inside) on one side of the way and **gun bunkers** (precast
-    boxes with a short AT gun in a cupola on the roof, for armour; 360
+    boxes with a short AT gun in a cupola on the roof, for armour; 460
     health, an AT trooper inside) on the other. Each goes a step beyond the
     furthest one standing toward the enemy, up to just behind the front:
     the furthest of its rally point, its army's middle on a push, and its
@@ -739,7 +739,7 @@ A map style re-roll gives most maps a trait or two (the link key is
     again. Set down, it frees the super slot, so the mech bay builds the
     next Keep, which drives on past it and sets down further forward: the
     Keeps leapfrog, and the bunker line follows them up. A side has at
-    most two forts standing, none within 28 of another; a Keep that can't
+    most three forts standing, none within 28 of another; a Keep that can't
     set down fights on with the army.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
