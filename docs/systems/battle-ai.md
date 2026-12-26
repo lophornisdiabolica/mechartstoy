@@ -173,9 +173,10 @@ reads the battle, so its decisions take effect next tick.
   while that's still short of the front (the furthest toward the enemy of
   its rally point, its army's middle on a push, and its set-down Keeps,
   `BuildingDef.anchors`), up to three at once; the first always goes up
-  just past the base's edge. Bunkers and forts keep 5 of open ground
-  from water, cliffs and bridges (`roomForWorks` in `bulwark.ts`), so its
-  line never shuts its own way through a narrow neck or pass; a step that
+  just past the base's edge. Bunkers and forts keep 5 from bridges and
+  don't stand in a gap with water or cliffs within 5 on opposite sides
+  (`roomForWorks` in `bulwark.ts`), so its line never shuts its own way
+  through a narrow neck or pass (along one shore is fine); a step that
   lands in one is skipped. They stay where
   they're put (no crumbling), up to one for every 9 units of the way to
   the nearest enemy base (5 to 12), and a line pushed back starts again

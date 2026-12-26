@@ -41,19 +41,24 @@ const PAST_HOME = 10;
 /** A Keep sets down only at least this share of the way toward the nearest enemy base. */
 const OUT_TOWARD = 0.15;
 /**
- * Bunkers and forts keep this much ground clear between themselves and water, cliffs and other ground vehicles can't
- * cross, so a narrow neck of land or a pass is never blocked by Bulwark's own works (rugged maps' narrow water lanes
+ * Bunkers and forts don't stand within this of water or cliffs on opposite sides (see roomForWorks), so a narrow neck
+ * of land or a pass is never blocked by Bulwark's own works (rugged maps' narrow water lanes
  * stalled for an hour when its line shut its own way across).
  */
 export const WORKS_CLEAR = 5;
 const AROUND = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [D.cos((k * Math.PI) / 4), D.sin((k * Math.PI) / 4)]);
 
-/** Whether a work of this radius here leaves WORKS_CLEAR of open ground all round it. */
+/**
+ * Whether a work of this radius here leaves the way past it open: not near a bridge, and not in a gap, with water or
+ * cliffs within WORKS_CLEAR of it on roughly opposite sides (a neck or a pass). Along one shore with open land on the
+ * other side is fine: that's where a line on a wet map has to stand.
+ */
 export function roomForWorks(ctx: SimContext, x: number, z: number, radius: number): boolean {
   const land = ctx.navs.land;
   const r = radius + WORKS_CLEAR;
   if (ctx.field.nearBridge(x, z, r)) return false;
-  for (const [cx, cz] of AROUND) if (ctx.field.isWater(x + cx * r, z + cz * r) || land.terrainBlocksCell(x + cx * r, z + cz * r)) return false;
+  const blocked = AROUND.map(([cx, cz]) => ctx.field.isWater(x + cx * r, z + cz * r) || land.terrainBlocksCell(x + cx * r, z + cz * r));
+  for (let k = 0; k < 8; k++) if (blocked[k] && (blocked[(k + 3) % 8] || blocked[(k + 4) % 8] || blocked[(k + 5) % 8])) return false;
   return true;
 }
 
