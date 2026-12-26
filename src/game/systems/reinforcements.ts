@@ -69,7 +69,7 @@ export function spawnWaveAt(world: World, ctx: SimContext, faction: number, pick
     const gz = cz + D.sin(a) * r;
     const squad = newSquad(ctx);
     const banners = doctrineOf(ctx, faction).banners === true;
-    const lineUp = squadLineUp(entry, banners);
+    const lineUp = squadLineUp(entry, banners, squad);
     if (banners && lineUp.length > squadLineUp(entry).length) noteTeam(ctx, squad, entry.unit);
     recordSquad(ctx, squad, faction, lineUp);
     for (const id of lineUp) {

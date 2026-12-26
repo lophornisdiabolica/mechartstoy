@@ -162,7 +162,7 @@ replays, the page's view of the worker's battle, and who fights whom.
   change.
 - **Squads that grow into teams** (Maelstrom; `game/maelstrom.ts`):
   with a doctrine's `banners`, `squadLineUp` (`systems/production.ts`)
-  adds a banner bearer and a weathervane mortar to every vehicle batch
+  adds a banner bearer (and, every other team, a weathervane mortar) to every vehicle batch
   whose main unit has an element (`teamFor`), and production and waves
   note the squad as an element team (`noteTeam`). A team huddles at the
   rally point like a squad of foot (`rallyOffset` in `spawn.ts`), and

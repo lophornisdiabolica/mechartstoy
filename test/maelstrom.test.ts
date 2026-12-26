@@ -44,7 +44,8 @@ describe('Maelstrom: squads under element banners', () => {
   });
 
   it('a vehicle with an element comes out as a team with its bearer and a mortar, on a banner side only; foot squads never', () => {
-    expect(squadLineUp({ unit: 'strangler', count: 1 }, true)).toEqual(['strangler', 'vineBanner', 'vaneMortar']);
+    expect(squadLineUp({ unit: 'strangler', count: 1 }, true, 4)).toEqual(['strangler', 'vineBanner', 'vaneMortar']);
+    expect(squadLineUp({ unit: 'strangler', count: 1 }, true, 5)).toEqual(['strangler', 'vineBanner']);
     expect(squadLineUp({ unit: 'strangler', count: 1 })).toEqual(['strangler']);
     expect(squadLineUp({ unit: 'flameTrooper', count: 3 }, true)).toEqual(['flameTrooper', 'flameTrooper', 'flameTrooper']);
     expect(squadLineUp({ unit: 'scout', count: 1 }, true)).toEqual(['scout']);

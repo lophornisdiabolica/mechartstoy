@@ -721,7 +721,7 @@ A map style re-roll gives most maps a trait or two (the link key is
     teams**: a cinder walker (fire), shard tank (frost), strangler (vine)
     or arc tank (storm), with a **banner bearer** of that element (a light
     walker with a tall flag in the element's colour, half a vehicle slot)
-    and a **weathervane mortar** (an agrav mortar, range 20) that fires
+    and, with every other team, a **weathervane mortar** (an agrav mortar, range 20) that fires
     the team's element: fire that leaves the ground burning, frost,
     vines that tangle, or storm shells that soak the ground and arc to the
     next enemy. A team keeps together at the rally point, and in an attack

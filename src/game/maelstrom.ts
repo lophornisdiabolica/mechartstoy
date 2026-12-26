@@ -15,7 +15,7 @@ import * as D from '../core/dmath';
  *
  * - **Element teams.** A side whose doctrine has `banners` sends every
  *   vehicle batch that has an element out as a team: the vehicles, a banner
- *   bearer of that element and a weathervane mortar (squadLineUp in
+ *   bearer of that element and, every other team, a weathervane mortar (squadLineUp in
  *   systems/production.ts). A team huddles together at the rally point
  *   (rallyOffset in spawn.ts), and every team of one element takes the same
  *   lane in an attack (teamOf, read in systems/ai.ts), so a watcher sees a
@@ -54,13 +54,14 @@ export function isBearer(def: UnitDef): boolean {
 
 /**
  * What goes out with a batch led by `unit` on a banner side to make it an element team: its element's banner
- * bearer and a weathervane mortar. Nothing for infantry, units with no element, bearers, mortars or supers.
+ * bearer, and with `mortar` (every other team: see squadLineUp) a weathervane mortar. Nothing for infantry,
+ * units with no element, bearers, mortars or supers.
  */
-export function teamFor(unit: UnitId): UnitId[] {
+export function teamFor(unit: UnitId, mortar = true): UnitId[] {
   const def = UNIT_DEFS[unit] as UnitDef;
   if (def.class === 'infantry' || isBearer(def) || def.vane || def.category === 'super') return [];
   const el = elementOf(def);
-  return el ? [BANNER_OF[el], 'vaneMortar'] : [];
+  return el ? (mortar ? [BANNER_OF[el], 'vaneMortar'] : [BANNER_OF[el]]) : [];
 }
 
 /** Each battle's element teams: squad to element. */

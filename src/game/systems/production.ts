@@ -39,12 +39,12 @@ export function spawnSpot(ctx: SimContext, x: number, z: number, radius: number,
 /**
  * Every unit in a production or wave entry's squad, in order: its main unit, then any it comes `with`, then,
  * with `banners` (a Maelstrom side; see maelstrom.ts), what makes a vehicle batch with an element a team: its
- * element's banner bearer and a weathervane mortar.
+ * element's banner bearer and, for an even `squad` (so every other team), a weathervane mortar.
  */
-export function squadLineUp(entry: { unit: UnitId; count: number; with?: { unit: UnitId; count: number } }, banners = false): UnitId[] {
+export function squadLineUp(entry: { unit: UnitId; count: number; with?: { unit: UnitId; count: number } }, banners = false, squad = 0): UnitId[] {
   const out: UnitId[] = new Array(entry.count).fill(entry.unit);
   if (entry.with) for (let i = 0; i < entry.with.count; i++) out.push(entry.with.unit);
-  if (banners) out.push(...teamFor(entry.unit));
+  if (banners) out.push(...teamFor(entry.unit, squad % 2 === 0));
   return out;
 }
 
@@ -224,7 +224,7 @@ export function productionSystem(ctx: SimContext): System {
         // A batch is a squad: it takes the same lane.
         const squad = newSquad(ctx);
         const banners = faction >= 0 && doctrineOf(ctx, faction).banners === true;
-        const lineUp = squadLineUp(entry, banners);
+        const lineUp = squadLineUp(entry, banners, squad);
         if (banners && lineUp.length > squadLineUp(entry).length) noteTeam(ctx, squad, entry.unit);
         recordSquad(ctx, squad, faction, lineUp);
         for (const id of lineUp) {
