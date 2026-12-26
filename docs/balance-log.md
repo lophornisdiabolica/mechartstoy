@@ -29,7 +29,9 @@ history, not a baseline.
 - Jbt: on rugged's narrow water lanes Bulwark's works block its own way across. pc7 `9b4336a` (bunkers and forts keep 5 clear of water, cliffs and bridges): **49% ±8**, undecided 18% -> 12%, rugged stalls 18 -> 8 of 38, but wet wins 38% -> 16% (works kept off every shore). pc8 `419e5ae` (only out of gaps, water or cliffs on opposite sides): **54% ±8** (medium 78, wet 36, dry 76, hilly 37, rugged 27), 16% undecided (wet 13, rugged 12 of 38), median 26.6 min. Paired with pc5: wet wins kept, rugged 5 -> 7 wins and 18 -> 12 stalls.
 - Fresh seeds (`--fresh`, `bw-fresh1`, same code as pc8): **56% ±8** (medium 68, wet 36, dry 71, hilly 53, rugged 23 ±24), strength 1.00x, 24% undecided, median 27 min. Rugged: 25 of 38 ran the full hour; wet 13. Worst against Aegis 0-4, Tidewater, Zenith, Leviathan 1-4.
 - Traced the longest rugged stall (v Minefield): the Keeps (radius 2.4) couldn't fit the thin passes and sat wedged at 10-20% for 20 minutes. `bw-fresh2` `ec29397` (Keep radius 1.8, same fresh seeds, `--offset 48595000`): **62% ±8** (medium 73, wet 60, dry 68, hilly 62, rugged 33), 18% undecided (rugged 17, wet 13 of 38), median 24.6 min. Rugged 3 -> 7 wins, 25 -> 17 stalls.
-- Open: rugged still 45% undecided; overall now near the top of the band.
+- A rugged battle that stalled in both (v Armour), replayed: nothing wedged; both armies keep moving and trade evenly across a long map.
+- `bw-fresh3` `1c8661f` (assault gun 56 damage, fort 2,100 hp, same seeds): **54% ±8** (medium 82, wet 42, dry 56, hilly 50, rugged 21), 21% undecided (rugged 19), median 24.4 min.
+- Open: rugged under 30 and half undecided; medium over 70 (±15).
 
 ### 2026-12-24 · Minefield mines that kill, Horologe all guns on the beat · cloud · 4 × 37 battles
 
