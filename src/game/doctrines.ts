@@ -963,7 +963,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     id: 'maelstrom',
     name: 'Maelstrom',
     blurb: 'The elements, each under its banner. Its army is borrowed: cinder walkers for fire, shard tanks for frost, stranglers for vine, arc tanks for storm, each sent out as a team with a banner bearer of its element (a light walker with a tall flag) and a weathervane mortar that fires the team\'s element; the teams of each element keep together and take their own road. Units of an element near its banner reload faster, and a team that loses its bearer fights on alone. Flame, cryo and arc troopers and AT troopers from the barracks, scout copters. Super unit: the Storm Walker, a tall walker in a slow ring of cloud that carries all four banners and fires lightning.',
-    caps: { infantry: 1, vehicle: 1 },
+    caps: { infantry: 0.9, vehicle: 0.85 },
     production: {
       barracks: {
         table: [
@@ -984,7 +984,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
           { unit: 'arcTank', weight: 1, count: 1 },
           { unit: 'scout', weight: 0.5, count: 1 },
         ],
-        interval: 26,
+        interval: 34,
       },
       weatherMast: {
         table: [
@@ -993,7 +993,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
           { unit: 'strangler', weight: 1, count: 1 },
           { unit: 'arcTank', weight: 1, count: 1 },
         ],
-        interval: 45,
+        interval: 60,
       },
       mechbay: { table: [{ unit: 'stormWalker', weight: 1, count: 1 }] },
     },

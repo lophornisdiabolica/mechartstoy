@@ -16,6 +16,10 @@ history, not a baseline.
 
 ---
 
+### 2026-12-26 · Maelstrom element teams, cloud probes (branch `claude/project-thread-ymicb2`) · cloud · 5 × 38 battles
+
+`npm run sims -- --only 1v1 --latin --involving maelstrom --workers 4` (medium maps only). Teams (element vehicle + bearer + weathervane mortar a batch, factory every 26 s, mast every 45 s), no flak/freezer/hose, banners on the shared aura: **89% ±11**. Factory 34 s, mast 60 s, vane shells 13-15 damage: **84% ±12**. Mortar range 20 (24) and 110 hp (130), caps infantry 0.9 vehicle 0.85: **78% ±14** (strength 1.19x). The same without the per-element lanes: **71% ±15**, so the lanes add a little, inside the noise. Mortars, arc troopers and the Storm Walker do the most damage. Still well above band: the next trim, then a PC pass, are owed.
+
 ### 2026-12-25 · Maelstrom first draft, cloud probes (branch `claude/project-thread-ymicb2`) · cloud · 72 battles
 
 `npm run sims -- --only 1v1 --latin --involving maelstrom --workers 4` (medium maps only), 36 battles each. Probe 1: **83% ±13** with two-vehicle factory squads (shard tank + freezer truck, arc tank + hose truck, 2 stranglers), vehicle cap 1.1 and banners at 1.25x reload. Probe 2, one unit per factory slot, vehicle cap 0.9, banners 1.2x: **61% ±16**, strength 1.18x. Storm Walker does about a quarter of the super's usual share; arc troopers do the most damage (7,659 built over 36 battles), and storm bearers are built very often (2,620), since every arc squad brings one. A draft only: the five-ground PC pass is owed when the doctrine is worked on.

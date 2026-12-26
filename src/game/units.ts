@@ -652,10 +652,10 @@ function flamer(name: string, range: number, damage: number, burst: number, spla
  * patch, vine a patch of tangle, storm soaks the ground and arcs on from what it hits.
  */
 export const vaneShells: Record<Element, WeaponDef> = {
-  fire: weapon({ name: 'Fire shell', range: 24, minRange: 6, damage: 18, cooldown: 4.2, projectile: 'flame', speed: 16, splash: 2.2, spread: 0.09, arc: true, muzzleHeight: 1.2 }),
-  frost: weapon({ name: 'Frost shell', range: 24, minRange: 6, damage: 18, cooldown: 4.2, projectile: 'frost', speed: 16, splash: 2.6, spread: 0.09, arc: true, muzzleHeight: 1.2, frost: 5 }),
-  vine: weapon({ name: 'Vine shell', range: 24, minRange: 6, damage: 20, cooldown: 4.2, projectile: 'seed', speed: 16, splash: 2, spread: 0.09, arc: true, muzzleHeight: 1.2, tangle: 5 }),
-  storm: weapon({ name: 'Storm shell', range: 24, minRange: 6, damage: 20, cooldown: 4.2, projectile: 'shell', speed: 16, splash: 2, spread: 0.09, arc: true, muzzleHeight: 1.2, soaks: 2, arcs: { jumps: 2, reach: 4, wet: 8, falloff: 0.7 } }),
+  fire: weapon({ name: 'Fire shell', range: 20, minRange: 6, damage: 13, cooldown: 4.2, projectile: 'flame', speed: 16, splash: 2.2, spread: 0.09, arc: true, muzzleHeight: 1.2 }),
+  frost: weapon({ name: 'Frost shell', range: 20, minRange: 6, damage: 13, cooldown: 4.2, projectile: 'frost', speed: 16, splash: 2.6, spread: 0.09, arc: true, muzzleHeight: 1.2, frost: 5 }),
+  vine: weapon({ name: 'Vine shell', range: 20, minRange: 6, damage: 15, cooldown: 4.2, projectile: 'seed', speed: 16, splash: 2, spread: 0.09, arc: true, muzzleHeight: 1.2, tangle: 5 }),
+  storm: weapon({ name: 'Storm shell', range: 20, minRange: 6, damage: 15, cooldown: 4.2, projectile: 'shell', speed: 16, splash: 2, spread: 0.09, arc: true, muzzleHeight: 1.2, soaks: 2, arcs: { jumps: 2, reach: 4, wet: 8, falloff: 0.7 } }),
 };
 
 const rifle: WeaponDef = {
@@ -5344,7 +5344,7 @@ export const UNIT_DEFS = {
     move: 'hover',
     role: 'artillery',
     model: 'vaneMortar',
-    hp: 130,
+    hp: 110,
     armor: 3,
     speed: 2.8,
     turnRate: 2,
@@ -5353,7 +5353,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 1.6,
     // Plain shells with no element to take (see vaneShells for the four elements' shells).
-    weapon: weapon({ name: 'Vane mortar', range: 24, minRange: 6, damage: 26, cooldown: 4.2, projectile: 'artillery', speed: 16, splash: 2, spread: 0.09, arc: true, muzzleHeight: 1.2 }),
+    weapon: weapon({ name: 'Vane mortar', range: 20, minRange: 6, damage: 26, cooldown: 4.2, projectile: 'artillery', speed: 16, splash: 2, spread: 0.09, arc: true, muzzleHeight: 1.2 }),
     vane: true,
     wreckTime: 14,
     siege: true,
