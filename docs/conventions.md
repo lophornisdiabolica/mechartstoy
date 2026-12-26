@@ -268,7 +268,13 @@ replays, the page's view of the worker's battle, and who fights whom.
   hardpoints at its mounts); a new vehicle joins on its own if its guns
   turn on mounts of their own. `partShapes.ts` also holds each such
   hull's deck height under each hardpoint (`HULL_FLOORS`), from the same
-  test.
+  test, and the clearance profiles that size spacers: how low each lifted
+  weapon reaches at each distance from its pivot over its aims (`under`)
+  and how high each hull stands round each hardpoint (`HULL_TOPS`, less
+  what the unit's own gun used to overlap, so its own gun gets its old
+  pedestal height back). `spacerFor` in `garage.ts` raises a weapon by the
+  worst overlap; lifted turrets lose their flat pedestal pieces
+  (`stripPedestal`) so the spacer replaces them.
 - **Effects** listen to game events (`fired`, `impact`, `unitDestroyed`) and
   never touch the simulation.
 - **Transforms** keep previous-tick values (`px`, `py`, ...) so rendering can

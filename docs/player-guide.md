@@ -62,7 +62,14 @@ back to it, and Esc leaves the settings menu or the encyclopedia.
   off whole; a mech's main gun comes off without its torso, its barrels
   (or the gun pieces round its muzzles) on a plain garage turret, with
   shoulder guns against the turret's sides. The one weapon fixed to its
-  unit's body (the Track Layer's) is drawn as a scrap gun. Every design
+  unit's body (the Track Layer's) is drawn as a scrap gun. A lifted turret leaves its unit's
+  pedestal behind; where a weapon would clip into a hull (or couldn't
+  aim up, lobbed weapons especially) it stands on a grey spacer just tall
+  enough to clear it, and a unit's own gun put back on its own hull sits
+  as high as it always did. The arrows beside the hull list and beside
+  each hardpoint step to the previous or next hull, or the previous or
+  next weapon in the order the parts browser last showed (its search,
+  filters and sort), for flicking through looking for odd ones. Every design
   on one hull has that hull's health and armour; the guns and system
   come from the parts, and the speed from the hull (and plating). The stat sheet compares it with any ground
   vehicle (green is better, red worse) and shows its cost: fighting
