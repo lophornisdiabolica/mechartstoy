@@ -408,7 +408,7 @@ sample of Patchwork's welded kits (every hull with every part somewhere). `doctr
 (**Model variants** in the list) shows model variants up for a pick, each
 unit's in a row led by its current model: a variant is a model registered
 as `<model>~<letter>` in `render/models/units.ts`, deleted once one is picked. To see one in a real battle
-or the arena, add `variants=` to the page's link (`?seed=...&variants=orrery~a,flailTank~c`): each listed
+or the arena, add `variants=` to the page's link (`?seed=...&variants=gorilla~a,sower~b`): each listed
 variant is drawn in place of its base model (`swapModels` in `render/models.ts`; only the drawing changes,
 shots still leave from the base model's muzzles). Everything is in the link
 (`?models&doctrine=sabre&slope=20&wreck=1`), so `npm run shot -- --models

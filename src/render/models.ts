@@ -66,8 +66,8 @@ export interface ModelRig {
    * the end of a switch starts where the old one left off.
    */
   morph?(k: number): void;
-  /** Clockwork on its side's beat (Horologe; see game/horologe.ts): seconds since the beat struck, every frame (the Orrery's rings, clock hands). */
-  beat?(since: number): void;
+  /** Clockwork on its side's beat (Horologe; see game/horologe.ts): seconds since the beat struck and the beat's count, every frame (the Orrery's rings, clock hands). */
+  beat?(since: number, index: number): void;
   /**
    * Walkers: pose the legs and body broken, for a wreck (buckled, keeled
    * over, toppled), and return the part to drop until the wreck rests on the
@@ -121,7 +121,7 @@ export function modelKeys(): string[] {
 
 /**
  * Models drawn in place of others, for trying a variant up for a pick in a real battle: the page's `variants=` link
- * option (`?variants=orrery~a,flailTank~c`) swaps each base model for that variant. Only the drawing changes; the
+ * option (`?variants=gorilla~a,sower~b`) swaps each base model for that variant. Only the drawing changes; the
  * battle (and where shots leave from) is the same.
  */
 const swaps = new Map<string, string>();

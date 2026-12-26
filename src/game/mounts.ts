@@ -205,19 +205,10 @@ export const MOUNTS: Record<string, Mount> = {
   walkerJetFlying: { turret: [0.55, -0.05, 0], pivot: [0, 0, 0], muzzles: [[0.45, 0, 0]], elev: [-1.3, 0.4] },
   pivotApc: { turret: [0.25, 1.02, 0], pivot: [0.1, 0.18, 0], muzzles: pair(0.8, 0, 0.12), elev: AA },
   pivotApcLegs: { turret: [0.25, 1.62, 0], pivot: [0.1, 0.18, 0], muzzles: pair(0.8, 0, 0.12), elev: AA },
-  // Minefield: a minelayer's cupola gun, a towed AT gun, the flail (and plough) tank's blows, and the Sower's head.
+  // Minefield: a minelayer's cupola gun, a towed AT gun, the flail tank's blows, and the Sower's head.
   mineLayer: { turret: [0.45, 0.91, 0], muzzles: [[0.55, 0.12, 0]] },
   atGun: { turret: [0, 0, 0], muzzles: [[1.02, 0.55, 0]], hull: true },
-  flailTank: { turret: [0, 0, 0], muzzles: [[2.07, 0.6, 0]], hull: true },
-  // Model variants up for a pick (render/models/units.ts): the same mounts, with the muzzles where the new models' weapons are.
-  'mineLayer~a': { turret: [0.45, 0.91, 0], muzzles: [[0.55, 0.12, 0]] },
-  'flailTank~c': { turret: [0, 0, 0], muzzles: [[2.65, 0.64, 0]], hull: true },
-  'flailTank~d': { turret: [0, 0, 0], muzzles: [[2.62, 0.45, 0]], hull: true },
-  'mineLayer~b': { turret: [0.45, 0.91, 0], muzzles: [[0.55, 0.12, 0]] },
-  'sower~a': { turret: [1.0, 2.75, 0], muzzles: pair(1.45, -0.05, 0.28), salvo: 'together' },
-  'sower~b': { turret: [1.0, 2.75, 0], muzzles: pair(1.45, -0.05, 0.28), salvo: 'together' },
-  'sower~c': { turret: [1.0, 2.75, 0], muzzles: pair(1.45, -0.05, 0.28), salvo: 'together' },
-  'mineLayer~c': { turret: [0.45, 0.91, 0], muzzles: [[0.55, 0.12, 0]] },
+  flailTank: { turret: [0, 0, 0], muzzles: [[2.65, 0.64, 0]], hull: true },
   sower: { turret: [1.0, 2.75, 0], muzzles: pair(1.45, -0.05, 0.28), salvo: 'together' },
   // Horologe: a walker with a cannon either side of its clock-face chest, a mortar walker, and the Grand Orrery
   // (its planet guns fire from the barrels on its eight planets, one for each of the nova's directions in turn, its sun

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Rng } from '../../core/rng';
 import { MODEL_SIZE, mountOf } from '../../game/mounts';
-import { BEAT } from '../../game/horologe';
+import { BEAT, RIPPLE } from '../../game/horologe';
 import './kits';
 import { AnimState, ModelRig, barrelPivot, box, cylinder, glowBox, glowMaterial, factionColors, flatMaterial, markShared, mounted, registerModel, setRig } from '../models';
 
@@ -5490,27 +5490,6 @@ function carriedMine(parent: THREE.Object3D, x: number, y: number, z: number, ca
 
 registerModel('sapper', (faction) => infantry(faction, 'sapper'));
 
-// A tracked minelayer: a low hull, a hopper of mines behind the cab, a chute sloping down off the back,
-// and a machine gun in a cupola on the front.
-registerModel('mineLayer', (faction) => {
-  const { primary, secondary } = factionColors(faction);
-  const root = new THREE.Group();
-  root.add(...tracks(2.0, 0.38, 0.42, 0.55));
-  root.add(box(1.9, 0.5, 1.05, primary, 0, 0.66, 0)); // the hull
-  root.add(box(0.8, 0.5, 0.8, secondary, -0.4, 1.15, 0)); // the hopper
-  carriedMine(root, -0.52, 1.42, -0.18, primary);
-  carriedMine(root, -0.28, 1.44, 0.2, primary);
-  const chute = box(0.55, 0.1, 0.5, DARK, -1.08, 0.55, 0); // the chute
-  chute.rotation.z = 0.45;
-  root.add(chute);
-  const turret = new THREE.Group();
-  turret.position.set(0.45, 0.91, 0);
-  turret.add(cylinder(0.22, 0.25, 0.18, 8, METAL, 0, 0.07, 0));
-  turret.add(box(0.5, 0.06, 0.06, DARK, 0.3, 0.12, 0)); // the machine gun
-  root.add(turret);
-  return setRig(root, { turret, ...mounted('mineLayer', root, turret) });
-});
-
 // A light anti-tank gun on two wheels behind a shield with angled wings, its trail legs short, an ammunition box on
 // them, recoil cylinders over the barrel and a sighting telescope through the shield.
 registerModel('atGun', (faction) => {
@@ -5546,79 +5525,6 @@ registerModel('atGun', (faction) => {
   return setRig(root, mounted('atGun', root, null));
 });
 
-/** A flail drum on its arms, out in front: chains round it, spun by `animate`. */
-function flailDrum(root: THREE.Object3D, x: number, y: number): THREE.Group {
-  const drum = new THREE.Group();
-  drum.position.set(x, y, 0);
-  const core = cylinder(0.22, 0.22, 1.3, 8, DARK, 0, 0, 0);
-  core.rotation.x = Math.PI / 2;
-  drum.add(core);
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * Math.PI * 2;
-    for (const z of [-0.45, -0.15, 0.15, 0.45]) {
-      const chain = box(0.05, 0.3, 0.05, METAL, Math.cos(a) * 0.36, Math.sin(a) * 0.36, z + (k % 2) * 0.06);
-      chain.rotation.z = a - Math.PI / 2;
-      drum.add(chain);
-    }
-  }
-  root.add(drum);
-  return drum;
-}
-
-// A heavy tank with a flail: a long hull, a raised cab at the back, two arms reaching forward to a drum of chains.
-registerModel('flailTank', (faction) => {
-  const { primary, secondary } = factionColors(faction);
-  const root = new THREE.Group();
-  root.add(...tracks(2.2, 0.42, 0.45, 0.62));
-  root.add(box(2.1, 0.55, 1.25, primary, 0, 0.72, 0)); // the hull
-  root.add(box(0.8, 0.38, 0.9, secondary, -0.35, 1.15, 0)); // the cab
-  root.add(box(0.12, 0.1, 0.5, GLASS, 0.06, 1.22, 0)); // its vision slit
-  for (const side of [-1, 1]) root.add(box(1.0, 0.14, 0.14, METAL, 1.35, 0.72, side * 0.5)); // the arms
-  const drum = flailDrum(root, 1.85, 0.6);
-  let spin = 0;
-  return setRig(root, {
-    ...mounted('flailTank', root, null),
-    animate: (s) => {
-      spin += s.dt * (s.speed > 0.05 ? 9 : 3);
-      drum.rotation.z = -spin;
-    },
-  });
-});
-
-// Minefield's super: a great four-legged walker, a broad body with a round hopper of mines on its back, a chute
-// off its tail, and a head in front with twin cannons.
-registerModel('sower', (faction) => {
-  const { primary, secondary } = factionColors(faction);
-  const root = new THREE.Group();
-  const body = new THREE.Group();
-  body.position.y = 2.5;
-  root.add(body);
-  body.add(box(2.4, 0.9, 1.8, primary, 0, 0.2, 0)); // the body
-  body.add(box(2.44, 0.12, 1.84, secondary, 0, -0.2, 0)); // a band round it
-  body.add(cylinder(0.75, 0.55, 0.9, 10, secondary, -0.4, 1.05, 0)); // the hopper
-  for (const [x, z, y] of [[-0.6, -0.25, 1.52], [-0.2, 0.2, 1.54], [-0.5, 0.35, 1.56], [-0.15, -0.3, 1.58]]) carriedMine(body, x, y, z, primary);
-  const chute = box(0.7, 0.14, 0.6, DARK, -1.45, -0.2, 0); // the chute
-  chute.rotation.z = 0.5;
-  body.add(chute);
-  const turret = new THREE.Group();
-  turret.position.set(1.0, 0.25, 0);
-  turret.add(box(0.9, 0.6, 1.0, secondary, 0.1, 0, 0)); // the head
-  turret.add(box(0.1, 0.12, 0.6, GLASS, 0.56, 0.12, 0)); // its eye slit
-  for (const side of [-1, 1]) {
-    const barrel = cylinder(0.08, 0.08, 0.9, 8, DARK, 1.0, -0.05, side * 0.28);
-    barrel.rotation.z = -Math.PI / 2;
-    turret.add(barrel);
-  }
-  body.add(turret);
-  const legs = [[1, -1], [1, 1], [-1, 1], [-1, -1]].map(([end, side]) => {
-    const leg = makeLeg(1.15, 1.15, 0.3, METAL, DARK);
-    leg.hip.position.set(end * 0.85, -0.2, side * 0.72);
-    body.add(leg.hip);
-    return leg;
-  });
-  return setRig(root, { turret, ...walker(legs, body, 1.3, 0.35), ...mounted('sower', root, turret) });
-});
-
 // ---------------------------------------------------------------------------
 // Horologe: polished clockwork in the side's colour, with dark enamel and
 // white clock faces. Its clock hands sweep round once a beat and stand at
@@ -5627,22 +5533,29 @@ registerModel('sower', (faction) => {
 
 const DIAL = 0xece6d6;
 
-/** A clock face on the front of a part, facing +x at (x, y, z): a rim, the white face and a hand that sweeps round once a beat. */
-function clockFace(parent: THREE.Object3D, x: number, y: number, z: number, r: number, rim: number): (since: number) => void {
+/**
+ * A clock face on the front of a part, facing +x at (x, y, z): a rim, the white face, a long hand that sweeps round once a
+ * beat (at twelve when the guns go off) and a short hand that goes round once in twelve beats, like a clock's hour hand.
+ */
+function clockFace(parent: THREE.Object3D, x: number, y: number, z: number, r: number, rim: number): (since: number, index: number) => void {
   const ring = cylinder(r * 1.15, r * 1.15, 0.05, 16, rim, x, y, z);
   ring.rotation.z = -Math.PI / 2;
   parent.add(ring);
   const face = cylinder(r, r, 0.07, 16, DIAL, x + 0.015, y, z);
   face.rotation.z = -Math.PI / 2;
   parent.add(face);
-  const hands = new THREE.Group();
-  hands.position.set(x + 0.065, y, z);
-  hands.add(box(0.02, r * 0.85, r * 0.12, DARK, 0, r * 0.42, 0)); // the beat hand
-  hands.add(box(0.02, r * 0.5, r * 0.16, DARK, -0.004, 0, -r * 0.2)); // a short hand, still, to read as a clock
-  hands.add(box(0.03, r * 0.16, r * 0.16, DARK, 0, 0, 0)); // the hub
-  parent.add(hands);
-  return (since) => {
-    hands.rotation.x = -2 * Math.PI * (since / BEAT);
+  const long = new THREE.Group();
+  long.position.set(x + 0.065, y, z);
+  long.add(box(0.02, r * 0.85, r * 0.12, DARK, 0, r * 0.42, 0)); // the beat hand
+  parent.add(long);
+  const short = new THREE.Group();
+  short.position.set(x + 0.061, y, z);
+  short.add(box(0.02, r * 0.5, r * 0.13, DARK, 0, r * 0.25, 0)); // the short hand, just behind the long one
+  parent.add(short);
+  parent.add(box(0.03, r * 0.16, r * 0.16, DARK, x + 0.065, y, z)); // the hub
+  return (since, index) => {
+    long.rotation.x = -2 * Math.PI * (since / BEAT);
+    short.rotation.x = -2 * Math.PI * (((index % 12) + since / BEAT) / 12) - 2.2;
   };
 }
 
@@ -5809,10 +5722,12 @@ registerModel('orrery', (faction) => {
     ...walk,
     ...mounted('orrery', root, null),
     mounts: [gun],
-    beat: (since) => {
-      tick(since);
-      // Each ring steps round to its next planet just after the beat, the middle one the other way.
-      const step = Math.min(1, since / 0.35);
+    beat: (since, index) => {
+      tick(since, index);
+      // Each ring eases round to its next planet between beats, the middle one the other way, and is still again
+      // well before the next beat (it waits out the ripple first), so every barrel stands at its muzzle when the guns go off.
+      const t = Math.min(1, Math.max(0, (since - RIPPLE) / (BEAT * 0.6)));
+      const step = t * t * (3 - 2 * t);
       rings.forEach((ring, i) => {
         const u = ring.turn.userData;
         u.notch ??= 0;
@@ -5825,19 +5740,28 @@ registerModel('orrery', (faction) => {
 });
 
 // ---------------------------------------------------------------------------
-// Model variants up for a pick: each is registered as '<model>~<letter>' and
-// shown beside the model it would replace by the model viewer's "Model
-// variants" list (?models&doctrine=variants). The winner replaces its model
-// and the rest are deleted.
+// Minefield's vehicles: the mine-laying track, the flail tank and the Sower,
+// built from the pieces below (hoppers, wedges, the flail).
 // ---------------------------------------------------------------------------
-
-
 
 /** A closed ring of `sides` facets turned round the y axis from a profile, a low-poly lathe (square with 4 sides). */
 function lathe(points: [number, number][], sides: number, color: number): THREE.Mesh {
   const key = `lathe|${sides}|${points.map((p) => p.join(',')).join(';')}`;
   let g = shared.get(key);
   if (!g) shared.set(key, (g = markShared(new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), sides, Math.PI / sides))));
+  return new THREE.Mesh(g, flatMaterial(color));
+}
+
+/** A solid of the side profile `points` (x, y), `width` across in z and centred on z = 0: a wedge, or any prism. */
+function prism(points: [number, number][], width: number, color: number): THREE.Mesh {
+  const key = `prism|${width}|${points.map((p) => p.join(',')).join(';')}`;
+  let g = shared.get(key);
+  if (!g) {
+    const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
+    const e = new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: false });
+    e.translate(0, 0, -width / 2);
+    shared.set(key, (g = markShared(e)));
+  }
   return new THREE.Mesh(g, flatMaterial(color));
 }
 
@@ -5884,20 +5808,18 @@ function hopperMine(parent: THREE.Object3D, x: number, floor: number, z: number,
   parent.add(m);
 }
 
-// The mine-laying track with a square hopper widening to the top, mines sitting down inside it (B: on a dark metal
-// band where it meets the hull; C: the mines sat a little unevenly), a full-width plate sloping off its nose, and a
-// dark shield on its machine gun.
-function mineLayerVariant(faction: number, band: boolean, uneven: boolean, key: string): THREE.Object3D {
+// A tracked minelayer: a low hull with a wedge sloping off its nose, a square hopper of mines widening to the top on
+// a dark metal band, the mines sitting down inside it a little unevenly, a chute sloping off the back, and a machine
+// gun with a dark shield in a cupola on the front.
+registerModel('mineLayer', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   root.add(...tracks(2.0, 0.38, 0.42, 0.55));
   root.add(box(1.9, 0.5, 1.05, primary, 0, 0.66, 0)); // the hull
-  const glacis = box(0.46, 0.08, 1.0, secondary, 1.163, 0.813, 0); // the nose plate, sloping down and out from the hull's front edge
-  glacis.rotation.z = -0.6;
-  root.add(glacis);
-  if (band) root.add(box(0.84, 0.08, 0.84, DARK, -0.4, 0.93, 0)); // a dark metal band where the hopper meets the hull
+  root.add(prism([[0.95, 0.91], [0.95, 0.5], [1.31, 0.6], [1.31, 0.66]], 1.0, secondary)); // the wedge on its front
+  root.add(box(0.84, 0.08, 0.84, DARK, -0.4, 0.93, 0)); // a dark metal band where the hopper meets the hull
   const hop = taperedHopper(root, 4, 0.5, 0.68, 0.55, -0.4, 0.91, 0, secondary);
-  const rnd = uneven ? scatter(5) : undefined;
+  const rnd = scatter(5);
   for (const [dx, dz] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) hopperMine(root, -0.4 + dx * 0.17, hop.floor, dz * 0.17, primary, 0.8, rnd);
   const chute = box(0.55, 0.1, 0.5, DARK, -1.08, 0.55, 0); // the chute
   chute.rotation.z = 0.45;
@@ -5908,16 +5830,13 @@ function mineLayerVariant(faction: number, band: boolean, uneven: boolean, key: 
   turret.add(box(0.5, 0.06, 0.06, DARK, 0.3, 0.12, 0)); // the machine gun
   turret.add(box(0.06, 0.16, 0.3, DARK, 0.18, 0.16, 0)); // its little shield
   root.add(turret);
-  return setRig(root, { turret, ...mounted(key, root, turret) });
-}
-registerModel('mineLayer~a', (faction) => mineLayerVariant(faction, false, false, 'mineLayer~a'));
-registerModel('mineLayer~b', (faction) => mineLayerVariant(faction, true, false, 'mineLayer~b'));
-registerModel('mineLayer~c', (faction) => mineLayerVariant(faction, false, true, 'mineLayer~c'));
+  return setRig(root, { turret, ...mounted('mineLayer', root, turret) });
+});
 
-// The Sower with its round hopper tapering out to the top, mines sitting down inside it (B: on a dark metal band where
-// it meets the body; C: the mines sat a little unevenly), plates angled off its front either side of the head, and a
-// dark chin under the head.
-function sowerVariant(faction: number, band: boolean, uneven: boolean, key: string): THREE.Object3D {
+// Minefield's super: a great four-legged walker, a broad body with a round hopper of mines on its back, tapering out to
+// the top on a dark metal band, the mines sitting down inside it a little unevenly; plates on top hinged off its
+// top-front edge either side of the head, which has twin cannons and a dark chin; a chute off its tail.
+registerModel('sower', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   const body = new THREE.Group();
@@ -5926,13 +5845,14 @@ function sowerVariant(faction: number, band: boolean, uneven: boolean, key: stri
   body.add(box(2.4, 0.9, 1.8, primary, 0, 0.2, 0)); // the body
   body.add(box(2.44, 0.12, 1.84, secondary, 0, -0.2, 0)); // a band round it
   for (const side of [-1, 1]) {
-    const plate = box(0.1, 0.5, 0.44, secondary, 1.23, 0.42, side * 0.68); // a plate off the front, either side of the head
-    plate.rotation.set(0, side * 0.45, -0.2);
+    // A plate on top either side of the head, its front edge on the body's top-front edge, rising as it goes back.
+    const plate = box(0.5, 0.06, 0.4, secondary, 0.988, 0.786, side * 0.68);
+    plate.rotation.z = -0.45;
     body.add(plate);
   }
-  if (band) body.add(cylinder(0.74, 0.74, 0.1, 10, DARK, -0.4, 0.66, 0)); // a dark metal band where the hopper meets the body
+  body.add(cylinder(0.74, 0.74, 0.1, 10, DARK, -0.4, 0.66, 0)); // a dark metal band where the hopper meets the body
   const hop = taperedHopper(body, 10, 0.58, 0.8, 0.9, -0.4, 0.62, 0, secondary);
-  const rnd = uneven ? scatter(9) : undefined;
+  const rnd = scatter(9);
   hopperMine(body, -0.4, hop.floor, 0, primary, 1, rnd);
   for (let k = 0; k < 6; k++) {
     const a = (k / 6) * Math.PI * 2;
@@ -5958,11 +5878,8 @@ function sowerVariant(faction: number, band: boolean, uneven: boolean, key: stri
     body.add(leg.hip);
     return leg;
   });
-  return setRig(root, { turret, ...walker(legs, body, 1.3, 0.35), ...mounted(key, root, turret) });
-}
-registerModel('sower~a', (faction) => sowerVariant(faction, false, false, 'sower~a'));
-registerModel('sower~b', (faction) => sowerVariant(faction, true, false, 'sower~b'));
-registerModel('sower~c', (faction) => sowerVariant(faction, false, true, 'sower~c'));
+  return setRig(root, { turret, ...walker(legs, body, 1.3, 0.35), ...mounted('sower', root, turret) });
+});
 
 /** A heavier flail drum: a thick core, eight rows of chains with weights on their ends, hub caps on the arms. */
 function heavyFlail(root: THREE.Object3D, x: number, y: number, len: number): THREE.Group {
@@ -5993,19 +5910,17 @@ function heavyFlail(root: THREE.Object3D, x: number, y: number, len: number): TH
   return drum;
 }
 
-/** The heavy hull both new melee tanks share: longer and wider than a battle tank, a sloped glacis, a cab with a plate on top. */
+/** The flail tank's heavy hull: longer and wider than a battle tank, a wedge on its front, a cab with a hatch on top. */
 function heavyMeleeHull(root: THREE.Group, primary: number, secondary: number): void {
   root.add(...tracks(2.6, 0.5, 0.5, 0.68));
   root.add(box(2.4, 0.6, 1.4, primary, -0.1, 0.8, 0)); // the hull
-  const glacis = box(0.7, 0.12, 1.44, primary, 1.423, 0.952, 0); // the front plate, sloping down and out from the hull's front edge
-  glacis.rotation.z = -0.6;
-  root.add(glacis);
-  const nose = box(0.34, 0.03, 0.5, secondary, 1.466, 1.014, 0); // a small plate in the accent colour on it
-  nose.rotation.z = -0.6;
+  root.add(prism([[1.1, 1.1], [1.1, 0.5], [1.68, 0.62], [1.68, 0.7]], 1.44, primary)); // the wedge on its front
+  const nose = box(0.24, 0.03, 1.46, secondary, 1.216, 1.039, 0); // a strip in the accent colour along the wedge's top
+  nose.rotation.z = -0.604;
   root.add(nose);
-  root.add(box(0.2, 0.08, 1.46, DARK, 1.74, 0.7, 0)); // a dark lip under it
+  root.add(box(0.14, 0.12, 1.46, DARK, 1.69, 0.66, 0)); // a dark lip on the wedge's nose
   root.add(box(1.0, 0.45, 1.1, secondary, -0.5, 1.32, 0)); // the cab
-  root.add(box(0.06, 0.08, 0.6, GLASS, -0.02, 1.38, 0)); // its vision slit
+  root.add(box(0.1, 0.13, 0.66, GLASS, 0.03, 1.4, 0)); // its vision slit
   root.add(box(0.5, 0.1, 0.5, DARK, -0.7, 1.6, 0)); // a hatch on top
   root.add(box(0.3, 0.3, 0.9, DARK, -1.25, 1.05, 0)); // the engine deck's grille at the back
 }
@@ -6025,8 +5940,9 @@ function pushArm(root: THREE.Object3D, x1: number, y1: number, x2: number, y2: n
   root.add(ram);
 }
 
-// The flail tank, beefier: the heavy hull, two thick arms on rams, low and tucked in, out to a drum of weighted chains.
-registerModel('flailTank~c', (faction) => {
+// A heavy tank with a flail: the heavy hull, two thick arms on rams, low and tucked in, out to a drum of weighted
+// chains, spun by `animate`.
+registerModel('flailTank', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   heavyMeleeHull(root, primary, secondary);
@@ -6034,48 +5950,10 @@ registerModel('flailTank~c', (faction) => {
   const drum = heavyFlail(root, 2.35, 0.64, 1.36);
   let spin = 0;
   return setRig(root, {
-    ...mounted('flailTank~c', root, null),
+    ...mounted('flailTank', root, null),
     animate: (s) => {
       spin += s.dt * (s.speed > 0.05 ? 9 : 3);
       drum.rotation.z = -spin;
     },
   });
-});
-
-// The plough, beefier and all one piece: the heavy hull, two thick arms on rams to a crossbeam, and a great V blade
-// fixed to the crossbeam and braced to it, its point out front, teeth along its foot.
-registerModel('flailTank~d', (faction) => {
-  const { primary, secondary } = factionColors(faction);
-  const root = new THREE.Group();
-  heavyMeleeHull(root, primary, secondary);
-  const point = 2.6; // how far out the V's point is
-  const beam = point - 0.62; // and its crossbeam
-  for (const side of [-1, 1]) pushArm(root, 1.0, 0.86, beam, 0.62, side * 0.8, 0.22);
-  root.add(box(0.26, 0.26, 1.7, METAL, beam, 0.62, 0)); // the crossbeam
-  const len = 1.08;
-  const turn = 0.55;
-  for (const side of [-1, 1]) {
-    const cx = point - (Math.sin(turn) * len) / 2;
-    const cz = (side * (Math.cos(turn) * len)) / 2;
-    const lift = side > 0 ? 0.006 : 0; // so the halves' faces don't meet in one plane at the point
-    const blade = box(0.16, 0.8, len, DARK, cx, 0.46 + lift, cz); // one half of the V
-    blade.rotation.y = -side * turn;
-    root.add(blade);
-    const edge = box(0.18, 0.1, len - 0.02, STEEL, cx, 0.09 + lift, cz); // its cutting edge
-    edge.rotation.y = -side * turn;
-    root.add(edge);
-    const top = box(0.2, 0.08, len - 0.04, secondary, cx - 0.02, 0.88 + lift, cz); // a coloured lip along its top
-    top.rotation.y = -side * turn;
-    root.add(top);
-    const brace = box(Math.hypot(beam - cx, cz * 0.6) + 0.1, 0.14, 0.14, METAL, (beam + cx) / 2 - 0.05, 0.62, cz * 0.8); // brace from beam to blade
-    brace.rotation.y = Math.atan2(cz * 0.2, cx - beam);
-    root.add(brace);
-    for (const f of [0.3, 0.7]) {
-      const tx = point - Math.sin(turn) * len * f + 0.12;
-      const tz = side * Math.cos(turn) * len * f;
-      root.add(box(0.26, 0.1, 0.1, STEEL, tx, 0.08, tz)); // a tooth along its foot
-    }
-  }
-  root.add(box(0.24, 0.85, 0.24, METAL, point, 0.45, 0)); // the V's point
-  return setRig(root, mounted('flailTank~d', root, null));
 });

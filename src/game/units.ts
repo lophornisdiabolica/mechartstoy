@@ -5228,7 +5228,8 @@ export const UNIT_DEFS = {
     sight: 16,
     turret: false,
     turretTurnRate: 1.6,
-    weapon: weapon({ name: 'Flail', range: 1.0, damage: 34, cooldown: 1.1, projectile: 'shell', speed: 1, muzzleHeight: 0.6, pierce: 0.4, melee: { style: 'thrust', lunge: 0.8, knock: 0.6, sweep: 0.6, sweepMost: 2, charge: 1.3 } }),
+    // Its reach runs out to the drum on its long arms, so it strikes from there rather than pushing the drum into its target.
+    weapon: weapon({ name: 'Flail', range: 1.7, damage: 34, cooldown: 1.1, projectile: 'shell', speed: 1, muzzleHeight: 0.6, pierce: 0.4, melee: { style: 'thrust', lunge: 0.8, knock: 0.6, sweep: 0.6, sweepMost: 2, charge: 1.3 } }),
     wreckTime: 20,
     siege: true, // goes for buildings: it smashes its way into a base
   },

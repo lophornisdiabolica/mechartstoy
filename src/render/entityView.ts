@@ -401,8 +401,12 @@ export class EntityView {
         const moved = Math.hypot(x - entry.lastX, z - entry.lastZ);
         rig.animate({ dt, speed: dt > 0 ? moved / dt : 0 });
       }
-      // Clockwork that keeps its side's beat (Horologe; see game/horologe.ts): the beat is a function of the time.
-      if (rig?.beat) rig.beat(beatOf(w.time, w.get(e, Faction)?.id ?? 0).since);
+      // Clockwork that keeps its side's beat (Horologe; see game/horologe.ts): the beat is a function of the time,
+      // taken between ticks like the poses so the hands and rings turn smoothly.
+      if (rig?.beat) {
+        const b = beatOf(w.time - (1 - alpha) / SIM_HZ, w.get(e, Faction)?.id ?? 0);
+        rig.beat(b.since, b.index);
+      }
       entry.lastX = x;
       entry.lastZ = z;
       // A breakable shield shows its cracks, and is gone once broken (see game/breacher.ts).
