@@ -48,6 +48,11 @@ describe('Bulwark', () => {
     expect(game.world.isAlive(keep)).toBe(true);
     const tank = dummy(game, 'tank', 1, x + ((foe.x - home.x) / d) * 15, z + ((foe.z - home.z) / d) * 15);
     game.world.req(tank, Health).hp = game.world.req(tank, Health).max = 1e6;
+    // Not while defending: only on a push.
+    game.ctx.offensive.attacking = () => false;
+    run(game, 1);
+    expect(game.world.isAlive(keep)).toBe(true);
+    game.ctx.offensive.attacking = () => true;
     run(game, 1);
     expect(game.world.isAlive(keep)).toBe(false);
     const forts = buildingsOf(game, 0, 'keepFort');
@@ -79,6 +84,7 @@ describe('Bulwark', () => {
     const keep = spawnUnit(game.world, game.ctx, UNIT_DEFS.keep, 0, x, z);
     game.world.remove(keep, Ai);
     const tank = dummy(game, 'tank', 1, x + ux * 12, z + uz * 12);
+    game.ctx.offensive.attacking = () => true;
     game.world.req(tank, Health).hp = game.world.req(tank, Health).max = 1e6;
     run(game, 1);
     expect(game.world.isAlive(keep)).toBe(true);

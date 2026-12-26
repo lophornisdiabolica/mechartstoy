@@ -20,7 +20,7 @@ import * as D from '../core/dmath';
  *   its slits, and when the bunker is destroyed BuildingDef.crew bolts out
  *   of it as ordinary soldiers, who join the army.
  * - The Keep (UnitDef.settles). It drives with the army like any super
- *   unit; once an enemy comes within `near` of it, away from home, it sets
+ *   unit; on its side's push, once an enemy comes within `near` of it, away from home, it sets
  *   down where it stands and unfolds into its fortress (a building that
  *   goes up over `time` seconds, coming up to the share of health it drove
  *   in with) and never packs up again. Set down, it no longer takes the
@@ -79,6 +79,8 @@ function settle(world: World, ctx: SimContext, e: Entity, settles: NonNullable<U
   const t = world.req(e, Transform);
   const home = ctx.field.baseSites[faction];
   if (home && D.hypot(t.x - home.x, t.z - home.z) < home.radius + PAST_HOME) return;
+  // Only on a push: a fort marks ground taken, so a Keep defending at home fights on its tracks.
+  if (!ctx.offensive.attacking(faction, world.time)) return;
   if (!enemyWithin(world, ctx, e, faction, settles.near)) return;
   const into = ctx.buildings[settles.into as BuildingId];
   if (!into) return;
