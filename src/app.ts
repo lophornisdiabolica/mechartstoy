@@ -567,6 +567,8 @@ export class App implements MatchControls {
 
   private frame(alpha: number, frameSeconds: number): void {
     const { game, controls } = this.battle;
+    // The time drawn: the worker's drawing clock, or on the page the last tick plus the share of the next one.
+    this.stage.entities.drawTime = this.sim ? this.sim.drawTime : null;
     this.stage.render(alpha, frameSeconds, frameSeconds * this.loop.timeScale);
     controls?.update(frameSeconds);
     this.tickerFeed.update(frameSeconds);

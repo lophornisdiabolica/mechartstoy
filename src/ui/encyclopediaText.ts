@@ -82,6 +82,10 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'Sound that moves armies. Its sonic cannons throw vehicles back off their line, off bridges and into rivers, and its subwoofer trucks rattle whole formations so their shots go wide, soldiers worst of all. Its guns are short, so it has to get close: spread out, keep away from water and kill the trucks behind the line.',
   serum:
     'Beasts, and the trucks that dose them. Wolves and tigers rush in to fight in melee while dart trucks behind them mend the worst hurt and send them into a rage. Hold the beasts off with massed guns, or hunt down the dart trucks, and the pack burns out.',
+  minefield:
+    'Ground you can\'t trust. Its minelayers and sappers sow fields of little mines wherever the front is, and you only learn where a field is when one goes off under a tank or an aircraft flies over it; after that your vehicles go round. Lead with soldiers, who walk over mines, scout ahead with aircraft, or burn the fields off.',
+  horologe:
+    'One army, one beat. Its guns hold their fire and go off together, a heavy volley rippling down the line, then a pause while they reload. Each volley hits hard, but between them it fires nothing: rush it in the pause, or spread out so one volley can\'t catch everything.',
   overwatch:
     'Shots from far off, on a spotter\'s word. Its sniper drones hang high and well back and fire at what the spotter teams on the ground can see. Kill the spotters, or keep out of their sight, and the drones have to come in close, where flak can reach them.',
   bastionSpider:
@@ -261,6 +265,15 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   walkerJetFlying: 'A walker-jet in the air: fast, lightly armoured, with small wing guns, and flak can reach it.',
   pivotApc: 'An APC that rolls fast on wheels with its squad inside, and stands up on short legs near the fight. Its flak gun is Pivot\'s anti-air.',
   pivotApcLegs: 'The APC standing on its legs: slower, steps over low walls and rough ground, and drops its squad where trucks can\'t go.',
+  mineLayer: 'A tracked minelayer with a hopper and a rear chute. It tags along behind its army and drops a mine every couple of seconds near the front, never on roads or bridges.',
+  sapper: 'A sapper with a carbine and a spade. Near the front it buries a mine where it stands every so often. Sappers come in pairs with two riflemen.',
+  atGun: 'A light anti-tank gun behind a shield, pushed along by its crew. It hits vehicles hard from a long way off, and it covers the fields.',
+  flailTank: 'A heavy tank with a flail drum on two arms out in front. It drives into the enemy, and the chains thrash whatever it hits.',
+  sower: 'Minefield\'s super unit: a great four-legged walker with a hopper of mines on its back. Near the front it sows a field behind it as it walks, and its twin cannons fire from its head.',
+  clockTrooper: 'A clockwork soldier with a key in its back. It holds its rifle until the beat, then fires a quick three-round burst with the rest of the army.',
+  clockWalker: 'A walker with a clock face for a chest, its hands stepping round on the beat, and a cannon either side. Horologe\'s main fighting vehicle: on the beat both cannons fire together.',
+  clockMortar: 'A short four-legged walker with a squat mortar on its back. It lobs a heavy shell every other beat, from behind the line.',
+  orrery: 'Horologe\'s super unit: a great walking orrery, planets on rings round an enamel sun ringed with lights. On the beat every planet fires at once, a ring of shells all round it, and every other beat the sun fires its long gun.',
   loudspeakerTruck: 'A truck with a subwoofer cabinet turning on its bed and a light machine gun on the cab. It fights at the long reach of its note: everything the note catches is rattled, shivering, its shots going wide (soldiers worst of all), and squads go to ground and fire slower for a few seconds.',
   sonicCannon: 'A tank with a great horn for a gun. Each pulse hurts and throws vehicles back, small ones further than big ones; off a bridge or a shore, into the water to drown.',
   shatterbird: 'Howl\'s super unit: a delta-winged plane that runs low along the front and drops a line of sonic booms, shoving vehicles out of the way and flattening infantry. Only anti-air can answer it.',

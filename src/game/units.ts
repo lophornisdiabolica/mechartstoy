@@ -155,6 +155,14 @@ export interface WeaponDef {
    */
   nova?: number;
   /**
+   * Fires only on its side's beat (Horologe; see horologe.ts): loaded and in
+   * reach, it holds until the beat, so the army's guns go off together. Its
+   * cooldown is a whole number of beats.
+   */
+  beat?: boolean;
+  /** A weapon put on a Horologe side's beat: the weapon as it was, for when the unit leaves that side (see horologe.ts keepTime). */
+  offBeat?: WeaponDef;
+  /**
    * The bearing off the unit's nose this fixed weapon points along, radians
    * counterclockwise (0 ahead, PI behind): with UnitDef.alternates the unit
    * turns its body to bring it to bear (see alternate.ts).
@@ -353,6 +361,12 @@ export interface UnitDef {
    * that. With `splits`, it breaks into `count` of `unit` (missiles of their
    * own) when it's within `at` of the target, each going for an enemy round it.
    */
+  /**
+   * Lays mines (Minefield; see minefield.ts): near the front, one every
+   * `every` seconds, none within `spacing` of another mine: behind it, or
+   * with `ahead`, that far out toward the nearest enemy, on its way in.
+   */
+  lays?: { every: number; spacing: number; ahead?: number };
   warhead?: { weapon: WeaponDef; downed: number; life: number; splits?: { unit: string; count: number; at: number } };
   /** Rains on the ground under and round it (Tempest's Thunderhead; see tempest.ts): this much wet every second within the radius. */
   rains?: { radius: number; rate: number };
@@ -5038,6 +5052,207 @@ export const UNIT_DEFS = {
     turret: false,
     turretTurnRate: 1.4,
     weapon: weapon({ name: 'Fists', range: 1.4, damage: 68, cooldown: 2.2, projectile: 'shell', speed: 1, muzzleHeight: 2.5, pierce: 0.35, melee: { style: 'stomp', lunge: 2, knock: 1.8, sweep: 1.4, sweepMost: 4, charge: 1.5 } }),
+    wreckTime: 35,
+    siege: false,
+  },
+  // Horologe: clockwork that fires on its side's beat (see horologe.ts). Each gun's cooldown is whole beats (BEAT, 3.5 s),
+  // and its damage is set for that cadence, so every hit is heavy and they all land together.
+  clockTrooper: {
+    id: 'clockTrooper',
+    name: 'Clockwork Trooper',
+    class: 'infantry',
+    category: 'infantry',
+    move: 'foot',
+    role: 'frontline',
+    model: 'clockTrooper',
+    hp: 24,
+    armor: 0,
+    speed: 1.5,
+    turnRate: 6,
+    radius: 0.3,
+    sight: 14,
+    turret: false,
+    turretTurnRate: 6,
+    weapon: weapon({ name: 'Clockwork rifle', range: 10, damage: 10, cooldown: 3.5, burst: 3, burstGap: 0.07, projectile: 'bullet', speed: 60, spread: 0.06, muzzleHeight: 0.4, targets: 'both', beat: true }),
+    wreckTime: 0,
+    siege: false,
+  },
+  // A walker with a clock face for a chest, its hands stepping on the beat, and a cannon either side of it.
+  clockWalker: {
+    id: 'clockWalker',
+    name: 'Clockwork Walker',
+    class: 'mech',
+    category: 'vehicle',
+    move: 'walker',
+    role: 'frontline',
+    model: 'clockWalker',
+    hp: 250,
+    armor: 6,
+    speed: 2.4,
+    turnRate: 2,
+    radius: 1,
+    sight: 17,
+    turret: true,
+    turretTurnRate: 2.4,
+    weapon: weapon({ name: 'Twin cannon', range: 15, damage: 32, cooldown: 3.5, burst: 2, burstGap: 0.08, projectile: 'shell', speed: 36, splash: 1.2, spread: 0.05, muzzleHeight: 1.7, pierce: 0.2, beat: true }),
+    wreckTime: 18,
+    siege: false,
+  },
+  // A short four-legged walker carrying a squat mortar: it fires every other beat.
+  clockMortar: {
+    id: 'clockMortar',
+    name: 'Mortar Walker',
+    class: 'mech',
+    category: 'vehicle',
+    move: 'walker',
+    role: 'artillery',
+    model: 'clockMortar',
+    hp: 140,
+    armor: 3,
+    speed: 2.1,
+    turnRate: 2,
+    radius: 0.9,
+    sight: 16,
+    turret: true,
+    turretTurnRate: 2,
+    weapon: weapon({ name: 'Walker mortar', range: 24, minRange: 6, damage: 52, cooldown: 7, projectile: 'artillery', speed: 15, splash: 2.4, spread: 0.1, arc: true, muzzleHeight: 1.6, beat: true }),
+    wreckTime: 15,
+    siege: true,
+  },
+  // Horologe's super: a great walking orrery, planets on rings round a glowing sun, each ring stepping round on the
+  // beat. On the beat every planet fires at once, a ring of shells round it, and the sun's long gun every other beat.
+  orrery: {
+    id: 'orrery',
+    name: 'Grand Orrery',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'frontline',
+    model: 'orrery',
+    hp: 950,
+    armor: 16,
+    speed: 1.5,
+    turnRate: 1,
+    radius: 1.8,
+    sight: 21,
+    turret: true,
+    turretTurnRate: 1.2,
+    weapon: weapon({ name: 'Planet guns', range: 13, damage: 30, cooldown: 3.5, projectile: 'shell', speed: 30, splash: 1.5, spread: 0.06, arc: true, muzzleHeight: 3, pierce: 0.25, nova: 8, beat: true }),
+    mounts: [{ weapon: weapon({ name: 'Sun gun', range: 18, damage: 90, cooldown: 7, projectile: 'shell', speed: 40, splash: 1.8, spread: 0.03, muzzleHeight: 3.6, pierce: 0.5, beat: true }), mount: 'orrery#sun', turnRate: 1.2 }],
+    wreckTime: 35,
+    siege: false,
+  },
+  // Minefield: mines and the units that lay them (see minefield.ts).
+  // A tracked minelayer: it tags along behind the army and drops a mine out of its rear chute every couple of seconds near the front.
+  mineLayer: {
+    id: 'mineLayer',
+    name: 'Mine-laying Track',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'support',
+    escorts: { alone: true, trail: 3 },
+    model: 'mineLayer',
+    hp: 220,
+    armor: 5,
+    speed: 2.6,
+    turnRate: 1.8,
+    radius: 1,
+    sight: 16,
+    turret: true,
+    turretTurnRate: 3,
+    weapon: weapon({ name: 'Machine gun', range: 11, damage: 5, cooldown: 1.1, burst: 3, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.07, muzzleHeight: 1.3, targets: 'both' }),
+    lays: { every: 2.2, spacing: 2, ahead: 9 },
+    wreckTime: 15,
+    siege: false,
+  },
+  // A sapper with a carbine and a spade, who buries a mine where it stands every so often near the front.
+  sapper: {
+    id: 'sapper',
+    name: 'Sapper',
+    class: 'infantry',
+    category: 'infantry',
+    move: 'foot',
+    role: 'frontline',
+    model: 'sapper',
+    hp: 20,
+    armor: 0,
+    speed: 1.6,
+    turnRate: 6,
+    radius: 0.3,
+    sight: 14,
+    turret: false,
+    turretTurnRate: 6,
+    weapon: weapon({ name: 'Carbine', range: 9, damage: 4, cooldown: 1.5, burst: 2, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.06, muzzleHeight: 0.4, targets: 'both' }),
+    lays: { every: 9, spacing: 2, ahead: 3 },
+    wreckTime: 0,
+    siege: false,
+  },
+  // A light anti-tank gun behind a shield, moving at walking pace (it counts as infantry): long, hard-hitting shots at vehicles.
+  atGun: {
+    id: 'atGun',
+    name: 'AT Gun',
+    class: 'infantry',
+    category: 'infantry',
+    capCost: 2,
+    move: 'foot',
+    role: 'frontline',
+    model: 'atGun',
+    hp: 110,
+    armor: 2,
+    speed: 1.1,
+    turnRate: 2,
+    radius: 0.6,
+    sight: 17,
+    turret: false,
+    turretTurnRate: 2,
+    weapon: weapon({ name: 'AT gun', range: 17, damage: 52, cooldown: 3.4, projectile: 'shell', speed: 48, splash: 0.4, spread: 0.03, muzzleHeight: 0.6, pierce: 0.6, unitsOnly: true }),
+    wreckTime: 8,
+    siege: false,
+  },
+  // A heavy tank with a flail drum on two arms out in front: chains that thrash whatever it drives into. It goes for
+  // buildings first (siege), so its attacks smash into an enemy base rather than trade at the front.
+  flailTank: {
+    id: 'flailTank',
+    name: 'Flail Tank',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'flailTank',
+    hp: 440,
+    armor: 9,
+    speed: 2.5,
+    turnRate: 1.6,
+    radius: 1.2,
+    sight: 16,
+    turret: false,
+    turretTurnRate: 1.6,
+    // Its reach runs out to the drum on its long arms, so it strikes from there rather than pushing the drum into its target.
+    weapon: weapon({ name: 'Flail', range: 1.7, damage: 34, cooldown: 1.1, projectile: 'shell', speed: 1, muzzleHeight: 0.6, pierce: 0.4, melee: { style: 'thrust', lunge: 0.8, knock: 0.6, sweep: 0.6, sweepMost: 2, charge: 1.3 } }),
+    wreckTime: 20,
+    siege: true, // goes for buildings: it smashes its way into a base
+  },
+  // Minefield's super: a great four-legged walker with a hopper of mines on its back, sowing a field behind it as it
+  // walks (wherever the front is), with twin cannons in its head.
+  sower: {
+    id: 'sower',
+    name: 'The Sower',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'frontline',
+    model: 'sower',
+    hp: 1100,
+    armor: 14,
+    speed: 1.6,
+    turnRate: 1,
+    radius: 1.8,
+    sight: 20,
+    turret: true,
+    turretTurnRate: 1.2,
+    weapon: weapon({ name: 'Twin cannon', range: 17, damage: 48, cooldown: 3.2, burst: 2, burstGap: 0.2, projectile: 'shell', speed: 38, splash: 1.6, spread: 0.05, muzzleHeight: 2.6, pierce: 0.4 }),
+    lays: { every: 0.8, spacing: 1.8 },
     wreckTime: 35,
     siege: false,
   },

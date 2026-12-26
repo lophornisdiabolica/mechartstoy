@@ -23,6 +23,7 @@ export type SoundId =
   | 'shatter'
   | 'glitch'
   | 'shieldHit'
+  | 'tock'
   | 'blast'
   | 'wreck'
   | 'collapse'
@@ -470,6 +471,14 @@ const SOUNDS: Record<SoundId, Render> = {
     const ping = envelope(sweep(n, rate, 900 + v * 60, 620), rate, 0.002, 0.14);
     const fizz = envelope(bandpass(white(n, rnd), rate, 3200, 2), rate, 0.002, 0.08);
     return tail(normalize(mix(ping, normalize(fizz), 0.4)), rate);
+  },
+  // Horologe's volley: a clock's escapement ticking over, a dry click with a short, bright ring after it.
+  tock: (rate, rnd, v) => {
+    const n = Math.round(0.35 * rate);
+    const click = envelope(highpass(white(n, rnd), rate, 3000), rate, 0.0002, 0.004);
+    const ring = envelope(sweep(n, rate, 2100 + v * 70, 2050 + v * 70), rate, 0.001, 0.06);
+    const body = envelope(sweep(n, rate, 700 + v * 30, 650), rate, 0.001, 0.03);
+    return tail(normalize(mix(mix(click, ring, 0.35), body, 0.4)), rate);
   },
   // Engineers digging: a dry scrape and spill of earth.
   dig: (rate, rnd, v) => {

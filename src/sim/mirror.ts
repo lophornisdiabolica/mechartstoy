@@ -70,6 +70,9 @@ const EVENT_TYPES: Record<keyof GameEvents, true> = {
   starfallSplit: true,
   shieldBroke: true,
   pellet: true,
+  volley: true,
+  mineLaid: true,
+  mineBlast: true,
   switched: true,
   shoved: true,
   dosed: true,
@@ -312,6 +315,8 @@ export class SimHost {
   private wreckageSent = 0;
   /** The smoke last sent (its version). */
   private smokeSent = 0;
+  /** The mines last sent (their version). */
+  private minesSent = 0;
   /** Fast-forwarded since the last frame (see skip). */
   private skipped = false;
   /** The stats need sending (see Frame.stats). */
@@ -533,6 +538,7 @@ export class SimHost {
         wet: ctx.wet.version !== this.wetSent ? ctx.wet.snapshot() : null,
         wreckage: ctx.wreckage.version !== this.wreckageSent ? ctx.wreckage.snapshot() : null,
         smoke: ctx.smoke.version !== this.smokeSent ? ctx.smoke.snapshot() : null,
+        mines: ctx.mines.version !== this.minesSent ? ctx.mines.snapshot(ctx) : null,
       }),
       profile,
       ...(this.statsDue ? { stats: { sides: structuredClone(this.game.stats.sides), townRazed: this.game.stats.townRazed, townFolkLost: this.game.stats.townFolkLost, townAngered: [...this.game.stats.townAngered] } } : {}),
@@ -550,6 +556,7 @@ export class SimHost {
     this.wetSent = ctx.wet.version;
     this.wreckageSent = ctx.wreckage.version;
     this.smokeSent = ctx.smoke.version;
+    this.minesSent = ctx.mines.version;
     this.destroyed = [];
     this.events = [];
     this.areas = [];
@@ -577,6 +584,7 @@ interface CtxState {
   wet: number[] | null;
   wreckage: number[] | null;
   smoke: number[] | null;
+  mines: number[] | null;
 }
 
 /** The page's side: copies Frames into a view Game (see GameOptions.view). */
@@ -693,6 +701,7 @@ export class SimView {
     if (s.wet) ctx.wet.apply(s.wet);
     if (s.wreckage) ctx.wreckage.apply(s.wreckage);
     if (s.smoke) ctx.smoke.apply(s.smoke);
+    if (s.mines) ctx.mines.apply(s.mines);
     if (frame.routes) this.routes = frame.routes;
     if (frame.goal) this.goal = frame.goal;
     if (frame.stats) {

@@ -670,6 +670,49 @@ A map style re-roll gives most maps a trait or two (the link key is
     troopers come from the barracks (with scout copters, its only
     anti-air); no tanks. Super unit: the giant gorilla, a melee brute in a
     harness that wades in and smashes everything round it with its fists.
+  - *Horologe:* clockwork on one beat (`game/horologe.ts`), in Sterling
+    Chronarchy colours (silver with dark blue enamel). Every side keeps its
+    own beat, 3.5 seconds long. Its **clockwork troopers**, **clockwork
+    walkers** (from the factory and its **Clock Tower**) and **mortar
+    walkers** hold their fire once they're loaded and have a target, and
+    on the beat they all fire together, one heavy volley that ripples down
+    the line over half a second, nearest guns first; a gun that wasn't
+    ready can still join for a moment after the beat, then waits for the
+    next one. Mortar walkers fire every other beat. Clock faces on the
+    walkers and the tower sweep round once a beat and stand at twelve when
+    the guns go off, and each volley ticks once. Its AT troopers, flak tanks
+    and scout copters (and in a campaign anything it takes from other
+    doctrines) keep the beat too: a gun that would fire faster fires a
+    longer burst on the beat, one that would fire slower hits a little
+    harder, so each does about the same damage over time (a little more,
+    to make up for the time it spends holding). So does any unit it boards,
+    hacks or welds, and any you drop for it; melee blows land together on the
+    beat, and missile launchers launch on it; only held beams and air
+    strikes keep their own time. It has no battle tanks. Super unit:
+    the Grand Orrery, a four-legged walker carrying eight planets on rings round
+    an enamel sun ringed with small lights, each planet with a stubby barrel: on the beat every
+    planet fires, a ring of shells landing all round it, the rings step round to their next
+    planet, and every other beat the sun fires its long gun.
+  - *Minefield:* mines (`game/minefield.ts`), in Ochre Corps colours.
+    Its **mine-laying tracks** follow the army and, when the front is near,
+    throw mines out toward the enemy, onto its way in (you see each one arc
+    out and land); **sappers** (one to a team, with three riflemen) plant a
+    few a step or two ahead of them. Mines are small discs you can see,
+    in the side's colour; they never go on roads, paving or bridges, nor
+    within a few metres of water, a cliff or a bridge's end (so a narrow
+    crossing always keeps a clear lane), and a
+    map holds only so many (more on a bigger map). Only vehicles set them
+    off, and a blast hurts the vehicle on it and, less, vehicles beside it.
+    A side knows its own fields; the enemy doesn't, until a mine goes off
+    in view or one of its aircraft flies near, and then red flags go up
+    across the field (one for every few metres of it, not one a mine) and
+    its vehicles drive round it. Fields don't wear out. Fire
+    sets mines off where it burns, and so does lightning. The factory makes
+    **flail tanks** (a heavy melee tank with a spinning chain drum that goes for buildings first), the
+    mine-laying tracks, flak tanks and scout copters, and the barracks
+    adds **AT guns** (towed guns, two at a time); no battle tanks. Its **Mine Works** turns out
+    more mine-laying tracks and flail tanks. Super unit: the Sower, a big walker with twin
+    cannons that sows a dense field wherever it goes.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:

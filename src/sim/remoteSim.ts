@@ -33,6 +33,10 @@ export class RemoteSim {
   private due = 0;
   private inbox: Frame | null = null;
   private clock = new DrawClock();
+  /** The sim time being drawn now (behind the newest answer; see DrawClock). */
+  get drawTime(): number {
+    return this.clock.time;
+  }
   /** Entities not to draw yet (see SimView.unborn). */
   get hidden(): ReadonlySet<Entity> | null {
     return this.view?.unborn ?? null;
