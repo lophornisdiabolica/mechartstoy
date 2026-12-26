@@ -5302,7 +5302,8 @@ export const UNIT_DEFS = {
     armor: 16,
     speed: 1.6,
     turnRate: 0.6,
-    radius: 2.4,
+    // Narrower than its hull's corners so it fits the thin passes a battle tank does (at 2.4 it wedged on rugged maps).
+    radius: 1.8,
     sight: 22,
     turret: true,
     turretTurnRate: 1.2,
