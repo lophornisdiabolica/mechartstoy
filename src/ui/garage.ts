@@ -263,6 +263,18 @@ export class Garage {
     return seg;
   }
 
+  /** `node` between a previous and a next arrow, which call `step` with -1 or 1. */
+  private stepper(node: HTMLElement, step: (by: number) => void, what: string): HTMLElement {
+    const row = el('div', { class: 'stepper' });
+    const arrow = (label: string, by: number) => {
+      const b = el('button', { type: 'button', class: 'arrow', title: `${by < 0 ? 'Previous' : 'Next'} ${what}`, 'aria-label': `${by < 0 ? 'Previous' : 'Next'} ${what}` }, label);
+      b.addEventListener('click', () => step(by));
+      return b;
+    };
+    row.append(arrow('◀', -1), node, arrow('▶', 1));
+    return row;
+  }
+
   private buildPanel(): void {
     const d = this.design;
     const body = el('div', { class: 'body' });
@@ -347,6 +359,7 @@ export class Garage {
     const fromUnit = el('select', { 'aria-label': 'Hull from a unit', class: 'hull-pick' });
     fromUnit.append(el('option', { value: '' }, isScrapHull(d.hull) ? 'A unit’s hull…' : 'Scrap hulls above'));
     const groups = new Map<string, string[]>();
+    // Every hull in list order, for the arrows: the scrap hulls, then the units' as the list groups them.
     for (const id of unitHullIds()) {
       const doc = unitOwners().get(id as UnitId);
       const g = doc ? DOCTRINES[doc].name : 'Others';
@@ -364,11 +377,16 @@ export class Garage {
     fromUnit.addEventListener('change', () => {
       if (fromUnit.value) this.edit(refit(d, fromUnit.value));
     });
+    const hullOrder = [...HULL_IDS, ...[...groups.values()].flat()];
+    const stepHull = (by: number) => {
+      const i = hullOrder.indexOf(d.hull);
+      this.edit(refit(d, hullOrder[(i + by + hullOrder.length) % hullOrder.length]));
+    };
     const f = frameOf(d.hull);
     section(
       'Hull',
       this.choices(HULL_IDS, isScrapHull(d.hull) ? d.hull : undefined, (h) => HULL_NAMES[h], (h) => this.edit(refit(d, h)), hullTitle),
-      fromUnit,
+      this.stepper(fromUnit, stepHull, 'hull'),
       el('p', { class: 'hint' }, `${isScrapHull(d.hull) ? '' : `${(UNIT_DEFS[d.hull as UnitId] as UnitDef).name} hull · `}${f.weight[0].toUpperCase()}${f.weight.slice(1)} · ${f.hp} health · armour ${f.armor} · ${hullMove(d.hull)}`),
     );
     const slots = el('div', { class: 'slots' });
@@ -382,7 +400,15 @@ export class Garage {
         this.buildPanel();
         this.buildSheet();
       });
-      slots.append(b);
+      // Arrows step through the parts that fit here, in the browser's order (its search, filters and sort).
+      const step = (by: number) => {
+        const list = this.browsable(slot);
+        if (list.length === 0) return;
+        const i = list.findIndex((p) => p.id === id);
+        const next = i < 0 ? list[by > 0 ? 0 : list.length - 1] : list[(i + by + list.length) % list.length];
+        this.edit({ weapons: this.design.weapons.map((w, k) => (k === slot ? next.id : w)) });
+      };
+      slots.append(this.stepper(b, step, 'part'));
     });
     section('Weapons', slots);
     const systems: (SystemId | 'none')[] = ['none', ...SYSTEM_IDS];

@@ -2814,6 +2814,21 @@ body.photo #hillbar { display: none; }
   flex-direction: column;
   gap: 4px;
 }
+#panel.garage .stepper {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+}
+#panel.garage .stepper > :not(.arrow) {
+  flex: 1;
+  min-width: 0;
+}
+#panel.garage .stepper button.arrow {
+  flex: none;
+  width: 22px;
+  padding: 0;
+  font-size: 10px;
+}
 #panel.garage button.slot {
   display: grid;
   text-align: left;

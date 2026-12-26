@@ -6,7 +6,7 @@ import { weaponDps } from './offensive';
 import { BUILDING_DEFS, ProductionEntry } from './buildings';
 import { DOCTRINES, DoctrineId } from './doctrines';
 import type { SideOverrides } from './overrides';
-import { HULL_FLOORS, PART_SHAPES } from './partShapes';
+import { HULL_FLOORS, HULL_TOPS, PART_SHAPES } from './partShapes';
 import { fits, GARAGE_TURRETS, hardpointsOf, partSlot, unitHull, weaponPart, WeaponPart } from './parts';
 
 /*
@@ -359,7 +359,32 @@ export function deckAt(hull: string, slot: number): number {
 export function seat(p: WeaponPart, hull: string, slot: number): V3 {
   const at = hardpointAt(hull, slot);
   const floor = p.lifted ? (PART_SHAPES[p.id]?.box[3] ?? 0) : 0;
-  return [at[0], deckAt(hull, slot) - floor, at[2]];
+  const up = spacerFor(p, hull, slot);
+  // Raised, it's nudged a hair aft too, so its faces don't happen to sit flush with a hull piece's at the new height and flicker.
+  return [at[0] - (up > 0 ? 0.0043 : 0), deckAt(hull, slot) - floor + up, at[2]];
+}
+
+/** Clearance a weapon needs over its hull before it gets a spacer, and the gap a spacer leaves above the hull. */
+const SPACER_FROM = 0.1;
+const SPACER_GAP = 0.03;
+
+/**
+ * How tall a spacer a weapon needs under it on a hardpoint: enough that
+ * as it turns, and as its barrels pitch up to fire, nothing of it dips
+ * into the hull round it (a harpoon gun behind a truck's cab, a rocket
+ * rack whose back end swings down). From the weapon's underside and the
+ * hull's top at each distance from the hardpoint, both measured from the
+ * models (partShapes.ts). A little overlap is let be, so most weapons
+ * need none.
+ */
+export function spacerFor(p: WeaponPart, hull: string, slot: number): number {
+  const under = p.lifted ? PART_SHAPES[p.id]?.under : undefined;
+  const tops = HULL_TOPS[hull]?.[slot];
+  if (!under || !tops) return 0;
+  const floor = PART_SHAPES[p.id]!.box[3];
+  let need = 0;
+  for (let i = 0; i < under.length && i < tops.length; i++) need = Math.max(need, tops[i] - (under[i] - floor));
+  return need > SPACER_FROM ? Math.round((need + SPACER_GAP) * 100) / 100 : 0;
 }
 
 /** A lifted weapon's own mount, moved onto a hardpoint. */

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { isScrapHull, lookOf, parseDesignKey, seat } from '../../game/garage';
+import { deckAt, hardpointAt, isScrapHull, lookOf, parseDesignKey, seat, spacerFor } from '../../game/garage';
+import { PART_SHAPES } from '../../game/partShapes';
 import type { UnitDef } from '../../game/units';
 import { GARAGE_TURRETS, liftMode, MountClass, partSlot, unitHull, weaponPart, WeaponPart } from '../../game/parts';
 import { mountOf } from '../../game/mounts';
@@ -186,8 +187,10 @@ function gunsOnTurret(part: WeaponPart, faction: number, src: THREE.Object3D, mu
     }
     // Set it on the turret: its rear in the turret, at the turret's gun height, in the middle or against a side.
     const len = at.max.x - at.min.x;
-    const dx = Math.max(-size.length / 2, size.length / 2 - 0.35 * len) - at.min.x;
-    const dy = size.height * 0.55 - (at.min.y + at.max.y) / 2;
+    // A gun taller than the turret (the Sun Lens and its shroud) stands on top of it; the rest sit at its gun height, never below its floor.
+    const tall = s === 0 && at.max.y - at.min.y > size.height * 1.2;
+    const dx = tall ? -(at.min.x + at.max.x) / 2 + Math.min(0.15, len * 0.2) : Math.max(-size.length / 2, size.length / 2 - 0.35 * len) - at.min.x;
+    const dy = tall ? size.height - 0.02 - at.min.y : Math.max(size.height * 0.55 - (at.min.y + at.max.y) / 2, 0.02 - at.min.y);
     const dz = s === 0 ? -(at.min.z + at.max.z) / 2 : s > 0 ? size.width / 2 - 0.02 - at.min.z : -size.width / 2 + 0.02 - at.max.z;
     gun.position.set(dx, dy, dz);
     // A bracket inside its back and a rail through it, joining its pieces to each other and to the turret.
@@ -227,8 +230,108 @@ export function liftWeapon(part: WeaponPart, faction: number): LiftedWeapon | nu
   const mode = liftMode(part);
   if (mode === 'barrels' && lifted.barrels.length > 0 && m.pivot) return barrelsOnTurret(part, faction, lifted.turret, lifted.barrels, m.pivot);
   if (mode === 'guns' || mode === 'barrels') return gunsOnTurret(part, faction, lifted.turret, m.muzzles);
+  stripPedestal(lifted.turret, lifted.barrels);
   return { ...lifted, muzzles: muzzlesIn(lifted.turret) };
 }
+
+const inside = (o: THREE.Object3D, roots: readonly THREE.Object3D[], stop: THREE.Object3D): boolean => {
+  for (let q: THREE.Object3D | null = o; q && q !== stop; q = q.parent) if (roots.includes(q)) return true;
+  return false;
+};
+
+/**
+ * Take off the pieces of a lifted turret that hang wholly below its pivot:
+ * the pedestal or post that held it up over its own unit's cab or down to
+ * its chassis (the Harpoon gun's, the Rocket salvo's). The garage puts its
+ * own spacer under a weapon instead, as tall as the design's hull needs
+ * (`spacerFor` in game/garage.ts).
+ */
+export function stripPedestal(turret: THREE.Object3D, barrels: readonly THREE.Object3D[]): void {
+  turret.position.set(0, 0, 0);
+  turret.rotation.set(0, 0, 0);
+  turret.updateMatrixWorld(true);
+  const low: THREE.Object3D[] = [];
+  let kept = 0;
+  turret.traverse((o) => {
+    if (!(o as THREE.Mesh).isMesh || inside(o, barrels, turret)) return;
+    if (new THREE.Box3().setFromObject(o).max.y <= PEDESTAL_TOP) low.push(o);
+    else kept++;
+  });
+  if (kept > 0) for (const o of low) o.removeFromParent();
+}
+
+/** How far above its pivot a turret piece can reach and still be a pedestal under it. */
+const PEDESTAL_TOP = 0.05;
+
+/** Radius bins (model units wide) of the clearance profiles below, out to PROFILE_BINS of them. */
+export const PROFILE_BIN = 0.2;
+export const PROFILE_BINS = 24;
+
+/** For each radius bin round (x, z), the bins a box's footprint covers. */
+function binsOf(b: THREE.Box3, x: number, z: number): number[] {
+  const dx = Math.max(b.min.x - x, 0, x - b.max.x);
+  const dz = Math.max(b.min.z - z, 0, z - b.max.z);
+  const near = Math.sqrt(dx * dx + dz * dz);
+  const far = Math.sqrt(Math.max((b.min.x - x) ** 2, (b.max.x - x) ** 2) + Math.max((b.min.z - z) ** 2, (b.max.z - z) ** 2));
+  const out: number[] = [];
+  for (let i = Math.floor(near / PROFILE_BIN); i <= Math.min(PROFILE_BINS - 1, Math.floor(far / PROFILE_BIN)); i++) out.push(i);
+  return out;
+}
+
+/**
+ * A weapon's underside as it turns: for each radius bin from its pivot,
+ * the lowest point of the weapon anywhere that far out, at every aim its
+ * barrels take (level, at rest, and pitched right up, so a rack that tilts
+ * up to fire swings its back end down). Above its pivot, model units; 9
+ * where nothing reaches.
+ */
+export function undersideOf(turret: THREE.Object3D, barrels: readonly THREE.Object3D[], pitches: readonly number[]): number[] {
+  const out = new Array<number>(PROFILE_BINS).fill(9);
+  turret.position.set(0, 0, 0);
+  turret.rotation.set(0, 0, 0);
+  for (const pitch of barrels.length > 0 ? pitches : [0]) {
+    for (const b of barrels) b.rotation.z = pitch;
+    turret.updateMatrixWorld(true);
+    turret.traverse((o) => {
+      if (!(o as THREE.Mesh).isMesh) return;
+      const box = new THREE.Box3().setFromObject(o);
+      for (const i of binsOf(box, 0, 0)) out[i] = Math.min(out[i], box.min.y);
+    });
+  }
+  for (const b of barrels) b.rotation.z = 0;
+  return out;
+}
+
+/**
+ * A hull's top round a hardpoint: for each radius bin from it, the highest
+ * point of the hull anywhere that far out, above the deck there; -9 where
+ * there's nothing.
+ */
+export function hullTopsOf(hull: THREE.Object3D, at: readonly number[], deck: number): number[] {
+  const out = new Array<number>(PROFILE_BINS).fill(-9);
+  hull.updateMatrixWorld(true);
+  hull.traverse((o) => {
+    if (!(o as THREE.Mesh).isMesh) return;
+    const box = new THREE.Box3().setFromObject(o);
+    for (const i of binsOf(box, at[0], at[2])) out[i] = Math.max(out[i], box.max.y - deck);
+  });
+  return out;
+}
+
+/** The spacer under a weapon that has to stand higher on this hull (game/garage.ts spacerFor): a plain column from the deck up to it. */
+function addSpacer(root: THREE.Object3D, p: WeaponPart, hull: string, slot: number): void {
+  const up = spacerFor(p, hull, slot);
+  if (up <= 0) return;
+  const at = hardpointAt(hull, slot);
+  const deck = deckAt(hull, slot);
+  const shape = PART_SHAPES[p.id]!.box;
+  const w = Math.max(0.22, Math.min(0.6, Math.min(shape[0], shape[2]) * 0.5));
+  // Into the turret's floor a little, so the two are joined.
+  // (Odd sizes and a nudge, so its sides don't happen to sit flush with a hull piece's and flicker.)
+  root.add(box(w + 0.0137, up + 0.02, w * 0.93 + 0.0071, SPACER, at[0] + 0.0063, deck + (up + 0.02) / 2, at[2] + 0.0029));
+}
+
+const SPACER = 0x45484d;
 
 /**
  * A real unit's model with its turret and guns taken off: a garage hull
@@ -260,6 +363,7 @@ registerModelFamily('gd:', (faction, key) => {
     const at = seat(parts[0], d.hull, 0);
     main.turret.position.set(at[0], at[1], at[2]);
     root.add(main.turret);
+    addSpacer(root, parts[0], d.hull, 0);
     rig = { turret: main.turret, ...(main.barrels.length ? { barrels: main.barrels } : {}), muzzles: main.muzzles };
   } else {
     const kk = kitKey(look);
@@ -279,6 +383,7 @@ registerModelFamily('gd:', (faction, key) => {
     const at = seat(p, d.hull, k + 1);
     lifted.turret.position.set(at[0], at[1], at[2]);
     root.add(lifted.turret);
+    addSpacer(root, p, d.hull, k + 1);
     return { turret: lifted.turret, ...(lifted.barrels.length ? { barrels: lifted.barrels } : {}) };
   });
   // Systems are drawn on the scrap hulls' deck spots; a real unit's hull has none marked yet, so they don't show there.

@@ -1,9 +1,13 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import '../src/render/models/units';
-import { HULL_FLOORS, PART_SHAPES, PartShape } from '../src/game/partShapes';
-import { liftMode, sourceParts, unitHull, unitHullIds } from '../src/game/parts';
-import { liftUnitTurret, liftWeapon } from '../src/render/models/designs';
+import { HULL_FLOORS, HULL_TOPS, PART_SHAPES, PartShape } from '../src/game/partShapes';
+import { hardpointsOf, liftMode, partSlot, sourceParts, unitHull, unitHullIds } from '../src/game/parts';
+import { hardpointAt } from '../src/game/garage';
+import { HULLS, HullId } from '../src/game/kits';
+import { hull as drawScrapHull } from '../src/render/models/kits';
+import { factionColors } from '../src/render/models';
+import { hullTopsOf, liftUnitTurret, liftWeapon, strippedHull, stripPedestal, undersideOf } from '../src/render/models/designs';
 import { mountOf } from '../src/game/mounts';
 
 /*
@@ -69,6 +73,12 @@ function measure(): Record<string, PartShape | null> {
     // Its floor: the lowest point of the turret itself, not of barrels that may dip past the hull's nose.
     const floor = floorOf(t, lifted.barrels);
     const shape: PartShape = { box: [r(s.x), r(s.y), r(s.z), r(floor)] };
+    // Its underside as it turns and pitches, for the garage's spacers.
+    const from = partSlot(p)!;
+    const m = mountOf(from.mount === null ? from.unit.model : from.unit.mounts![from.mount].mount!)!;
+    const pitches = [0, m.rest ?? 0, Math.min(0.6, m.elev?.[1] ?? 0)];
+    shape.under = undersideOf(t, lifted.barrels, pitches).map((v) => r(v));
+    t.updateMatrixWorld(true);
     if (liftMode(p) === 'guns') shape.muzzles = lifted.muzzles.map((m) => m.getWorldPosition(new THREE.Vector3()).toArray().map((v) => r(v, 1000)) as [number, number, number]);
     out[p.id] = shape;
   }
@@ -79,12 +89,41 @@ describe('garage part shapes', () => {
   it('match the models', async () => {
     const now = measure();
     const hulls = measureHulls();
+    // Every hull's top round each hardpoint, above the deck there (decks from the floors just measured).
+    const tops: Record<string, number[][]> = {};
+    const c = factionColors(0);
+    for (const h of [...(Object.keys(HULLS) as HullId[]), ...unitHullIds()]) {
+      const scrap = h in HULLS;
+      let root: THREE.Object3D;
+      if (scrap) {
+        root = new THREE.Group();
+        drawScrapHull(root, { hull: h as HullId, main: 'cannon', sides: HULLS[h as HullId].sides.map(() => 'mg' as const) }, c);
+      } else root = strippedHull(h, 0);
+      const u = unitHull(h)?.unit;
+      const mounts: (number | null)[] = u ? [null, ...(u.mounts ?? []).flatMap((m, i) => (mountOf(m.mount!)!.rides ? [] : [i]))] : [];
+      tops[h] = hardpointsOf(h)!.map((_, slot) => {
+        const at = hardpointAt(h, slot);
+        const top = hullTopsOf(root, at, at[1] + (scrap ? 0 : hulls[h][slot]));
+        if (scrap || !u) return top.map((v) => r(v));
+        // Whatever the unit's own gun overlapped its hull by, with its own pedestal off and a spacer as tall in its place, is let be on this hull:
+        // a mortar sitting down in a truck's bed walls is how that truck was built.
+        const own = liftUnitTurret(u, mounts[slot], 0)!;
+        const rawFloor = floorOf(own.turret, own.barrels);
+        stripPedestal(own.turret, own.barrels);
+        const floor = floorOf(own.turret, own.barrels);
+        const m = mountOf(mounts[slot] === null ? u.model : u.mounts![mounts[slot]!].mount!)!;
+        const under = undersideOf(own.turret, own.barrels, [0, m.rest ?? 0, Math.min(0.6, m.elev?.[1] ?? 0)]);
+        const need = Math.max(...top.map((t, i) => t - (under[i] - floor)));
+        const allow = Math.max(0, need - (floor - rawFloor));
+        return top.map((v) => r(v > -9 ? v - allow : v));
+      });
+    }
     // Node's own modules, without node's types in this project.
     const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
     if (env.UPDATE_PART_SHAPES) {
       const { writeFileSync } = (await import('node:fs' as string)) as { writeFileSync(path: URL, text: string): void };
       const v3 = (v: readonly number[]) => `[${v.join(', ')}]`;
-      const lines = Object.entries(now).map(([id, s]) => `  '${id}': ${s ? `{ box: ${v3(s.box)}${s.muzzles ? `, muzzles: [${s.muzzles.map(v3).join(', ')}]` : ''} }` : 'null'},`);
+      const lines = Object.entries(now).map(([id, s]) => `  '${id}': ${s ? `{ box: ${v3(s.box)}${s.muzzles ? `, muzzles: [${s.muzzles.map(v3).join(', ')}]` : ''}${s.under ? `, under: ${v3(s.under)}` : ''} }` : 'null'},`);
       const file = `import type { V3 } from './mounts';
 
 /*
@@ -100,6 +139,8 @@ describe('garage part shapes', () => {
 export interface PartShape {
   box: readonly [number, number, number, number];
   muzzles?: V3[];
+  /** Its underside as it turns: the lowest point at each radius bin from its pivot (render/models/designs.ts undersideOf). */
+  under?: number[];
 }
 
 export const PART_SHAPES: Record<string, PartShape | null> = {
@@ -107,15 +148,22 @@ ${lines.join('\n')}
 };
 `;
       const hullLines = Object.entries(hulls).map(([id, f]) => `  ${id}: ${v3(f)},`);
+      const topLines = Object.entries(tops).map(([id, t]) => `  ${id}: [${t.map(v3).join(', ')}],`);
       writeFileSync(new URL('../src/game/partShapes.ts', import.meta.url), `${file}
 /** Each real unit's hull (parts.ts unitHull): how far below each hardpoint its own turret's lowest point was, its deck there. Generated with the table above. */
 export const HULL_FLOORS: Record<string, readonly number[]> = {
 ${hullLines.join('\n')}
+};
+
+/** Every hull's top round each hardpoint (render/models/designs.ts hullTopsOf): what a weapon there has to clear. Generated with the tables above. */
+export const HULL_TOPS: Record<string, readonly (readonly number[])[]> = {
+${topLines.join('\n')}
 };
 `);
       return;
     }
     expect(PART_SHAPES, 'a model changed size: run UPDATE_PART_SHAPES=1 npx vitest run test/partShapes.test.ts').toEqual(now);
     expect(HULL_FLOORS, 'a model changed size: run UPDATE_PART_SHAPES=1 npx vitest run test/partShapes.test.ts').toEqual(hulls);
+    expect(HULL_TOPS, 'a model changed size: run UPDATE_PART_SHAPES=1 npx vitest run test/partShapes.test.ts').toEqual(tops);
   });
 });
