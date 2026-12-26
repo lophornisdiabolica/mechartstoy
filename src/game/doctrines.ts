@@ -955,7 +955,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     id: 'bulwark',
     name: 'Bulwark',
     blurb: 'Works that move forward. Its engineers set prefab concrete bunkers down ahead of its army, each a step beyond the last, so a staggered line of bunkers walks toward the enemy behind every push and stays where it was put. Bunkers are quick to set down and not hard to break: the front surges in waves, pushed back and set down again. More engineers than anyone. A mobile arm of ordinary battle tanks, flak tanks and scout copters, and assault guns (turretless casemate tanks) from its precast yard. Super unit: the Keep, a fortress folded up on four tracks that drives with the army and, when the enemy is near, unfolds where it stands and never moves again.',
-    caps: { infantry: 1, vehicle: 1 },
+    caps: { infantry: 1, vehicle: 1.15 },
     production: {
       factory: {
         table: [

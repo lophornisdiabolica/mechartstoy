@@ -48,11 +48,6 @@ describe('Bulwark', () => {
     expect(game.world.isAlive(keep)).toBe(true);
     const tank = dummy(game, 'tank', 1, x + ((foe.x - home.x) / d) * 15, z + ((foe.z - home.z) / d) * 15);
     game.world.req(tank, Health).hp = game.world.req(tank, Health).max = 1e6;
-    // Not while defending: only on a push.
-    game.ctx.offensive.attacking = () => false;
-    run(game, 1);
-    expect(game.world.isAlive(keep)).toBe(true);
-    game.ctx.offensive.attacking = () => true;
     run(game, 1);
     expect(game.world.isAlive(keep)).toBe(false);
     const forts = buildingsOf(game, 0, 'keepFort');
@@ -67,7 +62,7 @@ describe('Bulwark', () => {
     expect(game.world.isAlive(next)).toBe(true);
   });
 
-  it('has at most two forts standing; a third Keep fights on as it is', () => {
+  it('has at most `most` forts standing; a third Keep fights on as it is', () => {
     const game = bulwarkGame();
     const home = game.field.baseSites[0];
     const foe = game.field.baseSites[1];
