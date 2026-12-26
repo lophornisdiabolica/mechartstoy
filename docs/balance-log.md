@@ -16,9 +16,13 @@ history, not a baseline.
 
 ---
 
+### 2026-12-26 · Maelstrom trim, same-seed PC pass (branch `claude/project-thread-ymicb2`, 9661bdc) · PC · 190 battles
+
+Same command and seeds as the pass below, `--name maelstrom-pc2`. Arc trooper squads of 3 (4), vane shells 11/13 damage (13/15), plain vane shell 22 (26), Storm cannon 50 (60); vehicle cap kept at 0.85 so the element teams stay many. **45% ±7** over 183 decided of 190 (65% before); medium 47, wet 47, dry 45, hilly 42, rugged 43, so even across grounds. Damage per slot-minute: Storm Walker 546, shard tank 324, vane mortar 113. In band at its low edge; a fresh-seed pass is owed before merging.
+
 ### 2026-12-26 · Maelstrom, a mortar with every other team, PC pass (branch `claude/project-thread-ymicb2`, 0162a13) · PC · 190 battles
 
-`npm run sims -- --only 1v1 --latin --involving maelstrom --maps medium,wet,dry,hilly,rugged --niche --workers 5 --name maelstrom-pc1`. Every other element team gets a weathervane mortar (the rest are vehicle + bearer). **65% ±7** over 182 decided of 190; medium 74, wet 68, dry 58, hilly 68, rugged 58. Above band on every ground: another trim is owed, then a same-seed pass.
+`npm run sims -- --only 1v1 --latin --involving maelstrom --maps medium,wet,dry,hilly,rugged --niche --workers 5 --name maelstrom-pc1`. Every other element team gets a weathervane mortar (the rest are vehicle + bearer). **65% ±7** over 182 decided of 190; medium 74, wet 68, dry 58, hilly 68, rugged 58. Above band on every ground; the trim above followed.
 
 ### 2026-12-26 · Maelstrom element teams, cloud probes (branch `claude/project-thread-ymicb2`) · cloud · 5 × 38 battles
 
