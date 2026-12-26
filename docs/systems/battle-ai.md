@@ -166,7 +166,29 @@ reads the battle, so its decisions take effect next tick.
   where its aircraft rearm. Quartermaster puts up forward dumps in the
   same way (two at most, sharing the count): the first a third of the way
   toward the nearest enemy, then behind outposts it holds, where its supply
-  trucks load up and its units resupply. Everyone else throws timber bridges across an
+  trucks load up and its units resupply. Bulwark sets prefab bunkers down
+  as well as its walls and towers (`bunkerJobs`): each a step (8) beyond the
+  furthest one it has toward the enemy it faces, set off the way left and
+  right by turns (machine-gun bunkers one side, gun bunkers the other),
+  while that's still short of the front (the furthest toward the enemy of
+  its rally point, its army's middle on a push, and its set-down Keeps,
+  `BuildingDef.anchors`), up to three at once; the first always goes up
+  just past the base's edge. Bunkers and forts keep 5 from bridges and
+  don't stand in a gap with water or cliffs within 5 on opposite sides
+  (`roomForWorks` in `bulwark.ts`), so its line never shuts its own way
+  through a narrow neck or pass (along one shore is fine); a step that
+  lands in one is skipped. They stay where
+  they're put (no crumbling), up to one for every 9 units of the way to
+  the nearest enemy base (5 to 12), and a line pushed back starts again
+  from the furthest bunker left; it trains one extra engineer while it has
+  bunkers to set. Its Keep (`UnitDef.settles`, `game/bulwark.ts`) is an
+  ordinary super unit to the Commander until an enemy comes within 20 of
+  it out past home; then it sets down there for good, unless its side
+  already has three forts or one within 28, and frees its super slot, so
+  the next Keep drives out past it and the forts leapfrog. A side with
+  forts masses 8 behind the furthest one instead of in front of its base
+  (`Lanes.advances`, set in `bulwark.ts`, mirrored with the Commander's
+  state), so every push sets out from its works and the bunker line follows. Everyone else throws timber bridges across an
   enemy Tidewater's canals where one cuts the land way to the enemy to
   80% or less (two at most per side): a bridge comes down after ten
   minutes, or when enemy shells landing on it have done 600 damage, and

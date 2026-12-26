@@ -283,6 +283,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['All guns on that {unit}, next beat.', 'Mark the {unit}. On the beat.'],
     lost: ['The {unit} has stopped.', 'Lost the {unit}. Keep time.'],
   },
+  bulwark: {
+    attack: ['Line forward. Set them down on the way to {enemy}.', 'Advance on {enemy}. Bunkers behind the tanks.'],
+    regroup: ['Fall back to the line.', 'Back behind the bunkers. Regroup.'],
+    defend: ['They are at the works! Man the slits!', 'Hold the line. Every bunker, open fire.'],
+    took: ['{where} is ours. Pour the next one.', 'We hold {where}.'],
+    hunt: ['Guns on that {unit}.', 'Bring the line up on the {unit}.'],
+    lost: ['We lost the {unit}.', 'The {unit} is down. Cast another.'],
+  },
   howl: {
     attack: ['Turn it up. Advance on {enemy}.', 'All horns forward. Drown out {enemy}.'],
     regroup: ['Quiet down and fall back.', 'Pull the horns back to the line.'],

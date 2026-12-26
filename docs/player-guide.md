@@ -713,6 +713,38 @@ A map style re-roll gives most maps a trait or two (the link key is
     adds **AT guns** (towed guns, two at a time); no battle tanks. Its **Mine Works** turns out
     more mine-laying tracks and flail tanks. Super unit: the Sower, a big walker with twin
     cannons that sows a dense field wherever it goes.
+  - *Bulwark:* works that move forward (`game/bulwark.ts`, the bunker job
+    in `game/commander/engineers.ts`), in Granite Charter colours (dark
+    granite with a brick-red trim). As well as walls and field towers, its
+    engineers set **prefab bunkers** down ahead of its army, two kinds by
+    turns: **MG bunkers** (low six-sided pillboxes with a machine gun at a
+    slit that runs all the way round, for infantry; 420 health, two
+    riflemen inside) on one side of the way and **gun bunkers** (precast
+    boxes with a short AT gun in a cupola on the roof, for armour; 460
+    health, an AT trooper inside) on the other. Each goes a step beyond the
+    furthest one standing toward the enemy, up to just behind the front:
+    the furthest of its rally point, its army's middle on a push, and its
+    set-down Keeps. They go up in 5 seconds and stay where they're put; a
+    side has at most one for every 9 units of the way to the nearest enemy
+    base (5 to 12), with up to three being set at once. When one is
+    destroyed its crew bolts out of it. Bulwark trains one more engineer
+    than the setting while it has bunkers to set. Its factory makes battle
+    tanks, flak tanks and scout copters, and its **Precast Yard** makes
+    **assault guns**: turretless tanks with a heavy gun (range 17,
+    armour-piercing) in a sloped casemate. Super unit: the **Keep**, a
+    fortress folded up on four tracks. It drives with the army; once an
+    enemy is within 20 of it, out past home, it sets down where it stands
+    and unfolds over 8 seconds into a fortress with a heavy cannon on its
+    tower and a machine-gun nest at each side of its gate, and never moves
+    again. Set down, it frees the super slot, so the mech bay builds the
+    next Keep, which drives on past it and sets down further forward: the
+    Keeps leapfrog, and the bunker line follows them up. A side has at
+    most three forts standing, none within 28 of another; a Keep that can't
+    set down fights on with the army. Once it has a fort, its army masses
+    just behind the furthest one, not in front of its base, so each push
+    sets out from the line the last one left. Bunkers and forts never go
+    up near a bridge or in a narrow neck or pass (water or cliffs close on
+    both sides), so a crossing always stays open for its own army.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:

@@ -114,7 +114,7 @@ says what's missing.
 
 | Feature | Status |
 | --- | --- |
-| C1 Continent and provinces | Built: Strait, Marches, Long Coast (stand-in doctrines for unbuilt nations; a nation switches to its own doctrine when that is built, so far the Argent Synod (Lumen), Khaki Commissariat (Quartermaster), Indigo Brethren (Corsair), Rust Commune (Patchwork), Umber Hegemony (Myriad), Copper Combine (Railhead), Electrum League (Tempest), Vermilion Command (Salvo) Platinum Imperium (Armsmaster), Slate Constabulary (Breacher), Coral Vigil (Overwatch), Cyan Republic (Pivot), Pewter Assembly (Howl), Carnelian Menagerie (Serum) and Sterling Chronarchy (Horologe, renamed from the Brass Chronarchy for its silver) and Ochre Corps (Minefield, the Sapper nation)) |
+| C1 Continent and provinces | Built: Strait, Marches, Long Coast (stand-in doctrines for unbuilt nations; a nation switches to its own doctrine when that is built, so far the Argent Synod (Lumen), Khaki Commissariat (Quartermaster), Indigo Brethren (Corsair), Rust Commune (Patchwork), Umber Hegemony (Myriad), Copper Combine (Railhead), Electrum League (Tempest), Vermilion Command (Salvo) Platinum Imperium (Armsmaster), Slate Constabulary (Breacher), Coral Vigil (Overwatch), Cyan Republic (Pivot), Pewter Assembly (Howl), Carnelian Menagerie (Serum) and Sterling Chronarchy (Horologe, renamed from the Brass Chronarchy for its silver) and Ochre Corps (Minefield, the Sapper nation) and Granite Charter (Bulwark)) |
 | C2 Simultaneous turns | Built |
 | C3 Armies on the map | Partly: strength pools; no tracked units (aces, attachments) |
 | C4 Winning and losing | Built: province share by a turn limit, capitulation |

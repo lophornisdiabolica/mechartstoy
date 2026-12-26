@@ -157,5 +157,6 @@ describe('aftermath', () => {
     const again = generateBattle({ ...req, province: out.province, turn: req.turn + 1 });
     expect(again.settings.map.scars?.heat).toBe(out.province.memory.heat);
     expect(again.settings.seed).toBe(battle.settings.seed);
-  }, 120_000);
+    // Two whole battles on a large map (Myriad against Bulwark since Bulwark joined the roster): slow on CI.
+  }, 300_000);
 });

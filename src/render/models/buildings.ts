@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { barrelPivot, box, cylinder, factionColors, gableRoof, getRig, glowBox, markShared, mounted, registerModel, setRig } from '../models';
+import { barrelPivot, box, cylinder, factionColors, flatMaterial, gableRoof, getRig, glowBox, markShared, mounted, registerModel, setRig } from '../models';
 import { mountOf } from '../../game/mounts';
 import { BEAT } from '../../game/horologe';
 import { TownStyle } from '../../world/biomes';
@@ -1970,5 +1970,151 @@ registerModel('bld:ruinWall', () => {
   g.add(box(0.8, 0.6, 2.6, 0xcfc6b0, 0, 0.3, 0));
   g.add(box(0.7, 0.55, stepped(1.4, 2.4, 3), MARBLE, 0, 0.85, -0.05));
   if (Math.random() < 0.6) g.add(box(0.7, 0.45, stepped(0.6, 1.2, 3), 0xd6cdb8, 0, 1.35, -0.5));
+  return g;
+});
+
+
+// Bulwark: works that move forward and stay put.
+
+/** Precast concrete, its footing, and the crews' helmets at the slits. */
+const PRECAST = 0xb3ada1;
+const FOOTING = 0x8f8a7e;
+const HELMET = 0x4a5040;
+
+/** A side profile (points in x, y) given `width` across, centred on z. */
+function profile(points: [number, number][], width: number, color: number, z = 0): THREE.Mesh {
+  const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
+  const g = new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: false });
+  g.translate(0, 0, z - width / 2);
+  return new THREE.Mesh(markShared(g), flatMaterial(color));
+}
+
+/** A gun on a mount of its own (see BuildingDef.mounts): its turret, built by `build`, and the barrels on its pivot. */
+function ownMount(root: THREE.Object3D, key: string, build: (turret: THREE.Group) => void, barrels: (pivot: THREE.Group) => void): { turret: THREE.Group; barrels: THREE.Object3D[] } {
+  const mount = mountOf(key)!;
+  const turret = new THREE.Group();
+  turret.position.set(...mount.turret);
+  build(turret);
+  const pivot = barrelPivot(key, turret);
+  barrels(pivot);
+  for (const [x, y, z] of mount.muzzles) {
+    const m = new THREE.Object3D();
+    m.name = 'muzzle';
+    m.position.set(x, y, z);
+    pivot.add(m);
+  }
+  root.add(turret);
+  return { turret, barrels: [pivot] };
+}
+
+// The machine-gun bunker: a low six-sided concrete pillbox on a footing, a dark slit running all the way round under a
+// thick roof slab with a band in the side's colour. Its machine gun pokes out through the slit, and two of its crew's
+// helmets show in it.
+registerModel('bld:prefabBunker', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(cylinder(1.12, 1.18, 0.12, 6, FOOTING, 0, 0.06, 0));
+  g.add(cylinder(0.98, 1.05, 0.5, 6, PRECAST, 0, 0.37, 0)); // the walls
+  g.add(cylinder(0.9, 0.9, 0.16, 6, DARK, 0, 0.7, 0)); // the slit, set back
+  g.add(cylinder(1.06, 0.99, 0.2, 6, PRECAST, 0, 0.88, 0)); // the roof slab
+  g.add(cylinder(1.08, 1.07, 0.06, 6, primary, 0, 0.84, 0)); // its band
+  g.add(box(0.36, 0.08, 0.36, secondary, -0.35, 1.02, 0)); // the roof hatch
+  for (const a of [2.2, -2.4]) g.add(box(0.12, 0.1, 0.12, HELMET, Math.cos(a) * 0.86, 0.72, Math.sin(a) * 0.86)); // crew at the slit
+  const turret = new THREE.Group();
+  turret.position.set(...mountOf('bld:prefabBunker')!.turret);
+  turret.add(box(0.4, 0.3, 0.3, DARK, 0.1, 0.15, 0)); // the gun's cradle, inside
+  const gun = barrelPivot('bld:prefabBunker', turret);
+  gun.add(box(0.9, 0.07, 0.07, DARK, 0.5, 0, 0));
+  g.add(turret);
+  return setRig(g, { turret, ...mounted('bld:prefabBunker', g, turret, [gun]) });
+});
+
+// The gun bunker: a precast box, set down off a truck: four slab walls with the front one sloped, a slit across the
+// front and the sides, and a little armoured cupola on the roof with the gunner's head and a short AT gun in it.
+registerModel('bld:gunBunker', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(2.0, 0.1, 1.8, FOOTING, 0, 0.05, 0));
+  g.add(profile([[-0.85, 0.1], [0.75, 0.1], [0.95, 0.1], [0.75, 0.8], [-0.85, 0.8]], 1.6, PRECAST)); // the box, its face sloped
+  g.add(box(0.06, 0.12, 1.0, DARK, 0.87, 0.48, 0)); // the slit across the face
+  for (const side of [-1, 1]) g.add(box(0.8, 0.12, 0.06, DARK, 0.0, 0.55, side * 0.8)); // and the sides
+  g.add(box(1.68, 0.06, 1.66, primary, -0.05, 0.83, 0)); // the roof band
+  g.add(box(0.06, 0.4, 0.4, DARK, -0.86, 0.3, 0.3)); // the back door
+  const turret = new THREE.Group();
+  turret.position.set(...mountOf('bld:gunBunker')!.turret);
+  turret.add(cylinder(0.3, 0.34, 0.2, 8, secondary, 0, 0.1, 0)); // the cupola
+  turret.add(box(0.14, 0.1, 0.14, HELMET, -0.08, 0.25, 0)); // the gunner's helmet
+  const gun = barrelPivot('bld:gunBunker', turret);
+  gun.add(box(0.66, 0.09, 0.09, DARK, 0.33, 0, 0)); // the AT gun
+  gun.add(box(0.08, 0.13, 0.13, DARK, 0.66, 0, 0)); // its muzzle brake
+  g.add(turret);
+  return setRig(g, { turret, ...mounted('bld:gunBunker', g, turret, [gun]) });
+});
+
+// The Keep, set down: the same four track units and slab chassis, its side walls stood up on the ground either side
+// with crenels along their tops, the gate panels stood up as the front wall either side of an open gate, a back wall,
+// the tower raised another storey with the heavy cannon on it, and a machine-gun nest on a corner post at each side
+// of the gate.
+registerModel('bld:keepFort', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  for (const x of [-1.3, 1.3]) for (const z of [-1.15, 1.15]) g.add(box(1.6, 0.55, 0.6, DARK, x, 0.275, z)); // track units
+  g.add(box(4.6, 0.45, 2.9, METAL, 0, 0.775, 0)); // chassis
+  g.add(box(4.7, 0.1, 3.0, secondary, 0, 0.86, 0)); // its band
+  g.add(box(2.4, 1.1, 2.0, primary, -0.3, 1.55, 0)); // the tower
+  g.add(box(1.9, 0.8, 1.6, primary, -0.3, 2.5, 0)); // its raised storey
+  g.add(box(1.96, 0.1, 1.66, secondary, -0.3, 2.12, 0)); // a band between them
+  for (const side of [-1, 1]) {
+    g.add(box(4.6, 1.4, 0.22, PRECAST, -0.05, 0.7, side * 2.0)); // the side walls
+    for (const x of [-2.0, -1.2, -0.4, 0.4, 1.2]) g.add(box(0.36, 0.22, 0.24, PRECAST, x, 1.51, side * 2.0)); // crenels
+    g.add(box(0.22, 1.4, 0.9, secondary, 2.3, 0.7, side * 1.4)); // the gate panels, stood up either side of the gate
+    g.add(box(0.6, 1.6, 0.6, PRECAST, 2.3, 0.8, side * 1.75)); // the corner posts the nests sit on
+  }
+  g.add(box(0.22, 1.3, 4.2, PRECAST, -2.4, 0.67, 0)); // the back wall
+  const turret = new THREE.Group();
+  turret.position.set(...mountOf('bld:keepFort')!.turret);
+  turret.add(box(1.4, 0.5, 1.2, primary, 0, 0.25, 0));
+  turret.add(box(1.0, 0.12, 0.9, secondary, -0.15, 0.56, 0));
+  const gun = barrelPivot('bld:keepFort', turret);
+  gun.add(box(1.5, 0.2, 0.2, DARK, 0.75, 0, 0));
+  gun.add(box(0.22, 0.26, 0.26, DARK, 1.6, 0, 0)); // muzzle brake
+  g.add(turret);
+  const nests = (['keepFort#mgL', 'keepFort#mgR'] as const).map((key) =>
+    ownMount(
+      g,
+      key,
+      (t) => {
+        t.add(cylinder(0.32, 0.34, 0.18, 8, FOOTING, 0, 0.09, 0)); // a ring of sandbags
+        t.add(box(0.14, 0.1, 0.14, HELMET, -0.12, 0.24, 0)); // the gunner's helmet
+      },
+      (p) => p.add(box(0.55, 0.07, 0.07, DARK, 0.27, 0, 0)),
+    ),
+  );
+  return setRig(g, { turret, ...mounted('bld:keepFort', g, turret, [gun]), mounts: nests });
+});
+
+// The precast yard: a casting shed, a casting bed under a gantry crane with a bunker half cast on it, a finished
+// bunker shell waiting, and a stack of slabs.
+registerModel('bld:precastYard', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(5.4, 0.2, 5.0, CONCRETE, 0, 0.1, 0));
+  g.add(box(2.4, 1.8, 2.6, WALLS[1], -1.3, 1.1, -0.9)); // the casting shed
+  const roof = gableRoof(2.6, 2.8, 0.7, primary, 2.0);
+  roof.position.set(-1.3, 2.0, -0.9);
+  g.add(roof);
+  g.add(box(0.06, 1.3, 1.4, DARK, -0.09, 0.85, -0.9)); // its doors
+  g.add(box(2.4, 0.3, 1.4, FOOTING, 1.2, 0.35, 1.5)); // the casting bed
+  g.add(cylinder(0.7, 0.75, 0.4, 6, PRECAST, 1.2, 0.7, 1.5)); // a bunker half cast on it
+  for (const x of [0.15, 2.25]) {
+    for (const z of [0.85, 2.15]) g.add(box(0.14, 2.3, 0.14, secondary, x, 1.35, z)); // the gantry's legs
+    g.add(box(0.16, 0.16, 1.44, secondary, x, 2.58, 1.5));
+  }
+  g.add(box(2.26, 0.2, 0.2, secondary, 1.2, 2.76, 1.5)); // its beam
+  g.add(box(0.3, 0.3, 0.3, DARK, 1.0, 2.51, 1.5)); // the hoist
+  g.add(box(0.04, 1.3, 0.04, DARK, 1.0, 1.71, 1.5)); // its cable, down to the cast
+  g.add(cylinder(0.75, 0.8, 0.55, 6, PRECAST, 1.6, 0.48, -1.2)); // a finished shell
+  g.add(cylinder(0.78, 0.78, 0.05, 6, primary, 1.6, 0.6, -1.2));
+  for (let k = 0; k < 3; k++) g.add(box(1.6, 0.14, 0.8, PRECAST, -1.4 + k * 0.03, 0.27 + k * 0.15, 1.6)); // a stack of slabs
   return g;
 });

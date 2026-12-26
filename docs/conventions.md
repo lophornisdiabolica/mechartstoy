@@ -169,6 +169,15 @@ replays, the page's view of the worker's battle, and who fights whom.
   hardly hurts but intimidates or rattles counts in a side's strength by
   `INTIMIDATION_WORTH` (`offensive.ts`), so the Commander doesn't take an
   army of subwoofer trucks for nothing.
+- **A unit that sets down as a building for good** (`UnitDef.settles`,
+  `game/bulwark.ts`; Bulwark's Keep): unlike a Nomad crawler
+  (`UnitDef.deploys`), it's part of the army until it sets down, and never
+  packs up. Set down, it no longer takes a super slot, so the mech bay
+  builds the next one; `settles.most` and `settles.apart` bound how many
+  stand and how close (a unit that can't set down fights on as it is).
+  Give such a building `field: true` so it isn't rebuilt where it fell. A building with `crew` lets that many
+  soldiers out when it's destroyed (bunker crews: no unit is ever inside
+  a building).
 - **Spotting for long guns** (`systems/targeting.ts`): a weapon whose
   range is more than its unit's sight shoots past its sight only at what
   an allied spotter sees. A spotter is a building with `spots`, a unit with
