@@ -38,6 +38,8 @@ import * as D from '../core/dmath';
 const TICK = 0.5;
 /** A Keep doesn't set down nearer home than the base's edge plus this: it goes out to the front first. */
 const PAST_HOME = 10;
+/** A Keep sets down only at least this share of the way toward the nearest enemy base. */
+const OUT_TOWARD = 0.15;
 /** A side with forts masses this far behind the furthest one. */
 const RALLY_BEHIND = 8;
 /** How far a bolting crew scatters from the bunker. */
@@ -122,6 +124,8 @@ function settle(world: World, ctx: SimContext, e: Entity, settles: NonNullable<U
   const t = world.req(e, Transform);
   const home = ctx.field.baseSites[faction];
   if (home && D.hypot(t.x - home.x, t.z - home.z) < home.radius + PAST_HOME) return;
+  // Only out toward an enemy: not behind its own base, where raiders came round.
+  if (!towardEnemy(ctx, faction, t.x, t.z)) return;
   if (!enemyWithin(world, ctx, e, faction, settles.near)) return;
   const into = ctx.buildings[settles.into as BuildingId];
   if (!into) return;
@@ -147,6 +151,16 @@ function settle(world: World, ctx: SimContext, e: Entity, settles: NonNullable<U
   // A building going up gains 70% of its health as it does: start it low enough to come up to about the share it drove in with.
   fh.hp = fh.max * Math.max(0.05, share - 0.7);
   ctx.events.emit('camp', { x: room.x, y: t.y, z: room.z, up: true });
+}
+
+/** Whether a point is at least OUT_TOWARD of the way from a side's base toward its nearest enemy's. */
+function towardEnemy(ctx: SimContext, faction: number, x: number, z: number): boolean {
+  const { field, sides, lanes } = ctx;
+  const home = field.baseSites[faction];
+  const enemies = sides.enemiesOf(faction).filter((g) => !sides.eliminated[g]);
+  if (!enemies.length) return false;
+  const enemy = enemies.reduce((a, b) => (D.hypot(field.baseSites[b].x - home.x, field.baseSites[b].z - home.z) < D.hypot(field.baseSites[a].x - home.x, field.baseSites[a].z - home.z) ? b : a));
+  return lanes.progress(faction, enemy, x, z) >= OUT_TOWARD;
 }
 
 /** Whether an enemy on the ground (a unit or a building) is within `reach`. */
