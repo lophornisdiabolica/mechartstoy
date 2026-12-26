@@ -277,10 +277,15 @@ export function hardpointAt(hull: HullId, slot: number): V3 {
   return slot === 0 ? h.main : h.sides[slot - 1];
 }
 
-/** Where a lifted weapon's turret goes on a hardpoint: lowered onto it if the turret's lowest point is above its pivot (it stood on something). */
+/**
+ * Where a lifted weapon's turret goes on a hardpoint: with its lowest point
+ * on the deck. A turret that stood on its unit's shoulders comes down onto
+ * it; one that hung down beside a torso, or sat sunk into its own hull,
+ * comes up out of the design's.
+ */
 export function seat(p: WeaponPart, at: V3): V3 {
   const floor = PART_SHAPES[p.id]?.box[3] ?? 0;
-  return floor > 0 ? [at[0], at[1] - floor, at[2]] : at;
+  return [at[0], at[1] - floor, at[2]];
 }
 
 /** A lifted weapon's own mount, moved onto a hardpoint. */

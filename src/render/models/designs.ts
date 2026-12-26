@@ -84,8 +84,9 @@ function garageTurret(part: WeaponPart, faction: number): { turret: THREE.Group;
 
 /** A cross bar through the box `b` at height `y`, depth `x`, holding guns spread sideways together. */
 function crossBar(b: THREE.Box3, x: number, y: number, thick: number): THREE.Mesh {
-  const w = b.max.z - b.min.z;
-  return box(thick, thick, w, GUNMETAL, x, y, (b.max.z + b.min.z) / 2);
+  // Reaching a little past the outermost guns (not flush with their sides, which would flicker).
+  const w = b.max.z - b.min.z + 0.062;
+  return box(thick, thick, w, GUNMETAL, x, y + 0.0041, (b.max.z + b.min.z) / 2);
 }
 
 /**
@@ -109,7 +110,7 @@ function barrelsOnTurret(part: WeaponPart, faction: number, src: THREE.Object3D,
   own.translate(new THREE.Vector3(-barrels[0].position.x, -barrels[0].position.y, -barrels[0].position.z));
   own.min.z = Math.min(own.min.z, -size.width * 0.3);
   own.max.z = Math.max(own.max.z, size.width * 0.3);
-  const t = Math.min(0.16, size.height * 0.4);
+  const t = Math.min(0.16, size.height * 0.4) * 0.83;
   // Guns that began out on an arm, ahead of the pivot, get a breech reaching back to it.
   if (own.min.x > 0.05) barrels[0].add(box(own.min.x + 0.1, t, t, GUNMETAL, (own.min.x + 0.1) / 2, (own.min.y + own.max.y) / 2, (own.min.z + own.max.z) / 2));
   barrels[0].add(crossBar(own, 0, 0, t));
@@ -154,6 +155,13 @@ function gunsOnTurret(part: WeaponPart, faction: number, src: THREE.Object3D, mu
     if (near >= 0) groups.get(side(muzzles[near][2]))!.pieces.push(mesh);
   });
   const out: THREE.Object3D[] = new Array(muzzles.length);
+  // A piece inside another picked piece comes along with it (a clone copies its children), so it isn't copied twice.
+  const picked = new Set([...groups.values()].flatMap((g) => g.pieces));
+  const under = (o: THREE.Object3D): boolean => {
+    for (let p = o.parent; p; p = p.parent) if (picked.has(p as THREE.Mesh)) return true;
+    return false;
+  };
+  for (const g of groups.values()) g.pieces = g.pieces.filter((m) => !under(m));
   for (const [s, g] of groups) {
     const gun = new THREE.Group();
     const at = new THREE.Box3();
@@ -178,10 +186,17 @@ function gunsOnTurret(part: WeaponPart, faction: number, src: THREE.Object3D, mu
     const dy = size.height * 0.55 - (at.min.y + at.max.y) / 2;
     const dz = s === 0 ? -(at.min.z + at.max.z) / 2 : s > 0 ? size.width / 2 - 0.02 - at.min.z : -size.width / 2 + 0.02 - at.max.z;
     gun.position.set(dx, dy, dz);
-    // A bracket along its back and a rail under it, joining its pieces to each other and to the turret.
-    const t = Math.min(0.12, size.height * 0.35);
-    gun.add(box(Math.min(0.3, len), at.max.y - at.min.y, at.max.z - at.min.z + (s === 0 ? 0 : 0.04), GUNMETAL, at.min.x + Math.min(0.15, len / 2), (at.min.y + at.max.y) / 2, (at.min.z + at.max.z) / 2 - s * 0.02));
-    gun.add(box(len, t, t, GUNMETAL, (at.min.x + at.max.x) / 2, (at.min.y + at.max.y) / 2, (at.min.z + at.max.z) / 2));
+    // A bracket inside its back and a rail through it, joining its pieces to each other and to the turret.
+    // Both sit a little inside the pieces' faces, never flush with them, so nothing flickers.
+    const inset = 0.017;
+    const deep = Math.min(0.3, len) - 2 * inset;
+    const cy = (at.min.y + at.max.y) / 2;
+    const cz = (at.min.z + at.max.z) / 2;
+    gun.add(box(deep, at.max.y - at.min.y - 2 * inset, at.max.z - at.min.z - 2 * inset, GUNMETAL, at.min.x + inset + deep / 2, cy, cz));
+    // Against a side, the bracket reaches into the turret too.
+    if (s !== 0) gun.add(box(deep * 0.71, Math.min(at.max.y - at.min.y, size.height) * 0.61, 0.13, GUNMETAL, at.min.x + inset + 0.011 + deep * 0.355, cy, s > 0 ? at.min.z + 0.01 : at.max.z - 0.01));
+    const t = Math.min(0.12, size.height * 0.35) * 0.79;
+    gun.add(box(len - 2 * inset - 0.026, t, t, GUNMETAL, (at.min.x + at.max.x) / 2 + 0.006, cy + 0.0043, cz + 0.0037));
     turret.add(gun);
     for (const i of g.muzzles) {
       const marker = new THREE.Object3D();

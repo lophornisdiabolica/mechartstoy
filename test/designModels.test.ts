@@ -8,6 +8,7 @@ import { fits, HARDPOINTS, weaponParts } from '../src/game/parts';
 import { HullId } from '../src/game/kits';
 import { mountOf } from '../src/game/mounts';
 import { pieces } from './modelPieces';
+import { coplanarFaces } from './modelFaces';
 
 /*
  * Garage designs drawn with their weapons lifted off their own units
@@ -56,6 +57,26 @@ describe('garage design models', () => {
         const parts = pieces(obj);
         expect(parts.length, parts.map((p) => p.join(', ')).join('\n')).toBe(1);
       }
+    });
+    it(`${def.model}: no flickering faces, and each lifted weapon stands on its hardpoint, not sunk into the hull`, () => {
+      const obj = createModel(def.model, 0);
+      expect(coplanarFaces(obj)).toEqual([]);
+      const rig = getRig(obj)!;
+      obj.updateMatrixWorld(true);
+      const turrets = [rig.turret, ...(rig.mounts ?? []).map((m) => m.turret)];
+      d.weapons.forEach((id, slot) => {
+        if (!weaponPart(id)!.lifted) return;
+        // The turret itself, not barrels that may dip past the hull's nose.
+        const barrels = slot === 0 ? (rig.barrels ?? []) : (rig.mounts![slot - 1].barrels ?? []);
+        const body = new THREE.Box3();
+        turrets[slot]!.traverse((o) => {
+          let inBarrels = false;
+          for (let q: THREE.Object3D | null = o; q; q = q.parent) if (barrels.includes(q)) inBarrels = true;
+          if ((o as THREE.Mesh).isMesh && !inBarrels) body.expandByObject(o);
+        });
+        const low = body.min.y;
+        expect(low, `${id} on hardpoint ${slot}`).toBeGreaterThan(hardpointAt(d.hull, slot)[1] - 0.02);
+      });
     });
     it(`${def.model}: turrets and muzzles are where the mounts say`, () => {
       const obj = createModel(def.model, 0);

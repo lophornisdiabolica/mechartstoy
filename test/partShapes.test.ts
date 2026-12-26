@@ -19,7 +19,7 @@ const r = (v: number, k = 100) => Math.round(v * k) / k + 0; // + 0 turns -0 int
 function measure(): Record<string, PartShape | null> {
   const out: Record<string, PartShape | null> = {};
   for (const p of sourceParts()) {
-    let lifted = null;
+    let lifted: ReturnType<typeof liftWeapon> = null;
     try {
       lifted = liftWeapon(p, 0);
     } catch {
@@ -35,7 +35,17 @@ function measure(): Record<string, PartShape | null> {
     t.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(t);
     const s = box.getSize(new THREE.Vector3());
-    const shape: PartShape = { box: [r(s.x), r(s.y), r(s.z), r(box.min.y)] };
+    // Its floor: the lowest point of the turret itself, not of barrels that may dip past the hull's nose.
+    const body = new THREE.Box3();
+    const inBarrels = (o: THREE.Object3D): boolean => {
+      for (let q: THREE.Object3D | null = o; q && q !== t; q = q.parent) if (lifted!.barrels.includes(q)) return true;
+      return false;
+    };
+    t.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh && !inBarrels(o)) body.expandByObject(o);
+    });
+    const floor = body.isEmpty() ? box.min.y : body.min.y;
+    const shape: PartShape = { box: [r(s.x), r(s.y), r(s.z), r(floor)] };
     if (liftMode(p) === 'guns') shape.muzzles = lifted.muzzles.map((m) => m.getWorldPosition(new THREE.Vector3()).toArray().map((v) => r(v, 1000)) as [number, number, number]);
     out[p.id] = shape;
   }
