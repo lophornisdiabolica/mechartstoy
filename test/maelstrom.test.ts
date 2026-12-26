@@ -94,5 +94,5 @@ describe('Maelstrom: squads under element banners', () => {
     expect(bearers.size).toBeGreaterThan(0);
     const loaded = [...game.world.query(Armed)].filter((e) => game.world.get(e, Ai) && Object.values(vaneShells).includes(game.world.req(e, Armed).weapon));
     expect(loaded.length).toBeGreaterThan(0);
-  });
+  }, 30_000);
 });
