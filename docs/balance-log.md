@@ -27,7 +27,8 @@ history, not a baseline.
 - pc4 `8034eb9` (pc3 plus the army masses 8 behind its furthest fort): **57% ±8** (medium 78, wet 35, dry 76, hilly 46, rugged 26), 19% undecided (wet 15, rugged 19 of 38), median 28.1 min. Forts 7.8 a battle at 44% out, 27 kills each; bunkers 33-35% out, 2-2.5 kills each.
 - pc5 `e791a7e` (vehicle cap 1.1, Keeps set down only 15% or more of the way out): **56% ±8** (medium 78, wet 38, dry 76, hilly 43, rugged 25), 18% undecided, median 27.7 min. The cap rarely binds.
 - Jbt: on rugged's narrow water lanes Bulwark's works block its own way across. pc7 `9b4336a` (bunkers and forts keep 5 clear of water, cliffs and bridges): **49% ±8**, undecided 18% -> 12%, rugged stalls 18 -> 8 of 38, but wet wins 38% -> 16% (works kept off every shore). pc8 `419e5ae` (only out of gaps, water or cliffs on opposite sides): **54% ±8** (medium 78, wet 36, dry 76, hilly 37, rugged 27), 16% undecided (wet 13, rugged 12 of 38), median 26.6 min. Paired with pc5: wet wins kept, rugged 5 -> 7 wins and 18 -> 12 stalls.
-- Open: medium and dry over 70, wet and rugged around 30. Fresh seeds owed.
+- Fresh seeds (`--fresh`, `bw-fresh1`, same code as pc8): **56% ±8** (medium 68, wet 36, dry 71, hilly 53, rugged 23 ±24), strength 1.00x, 24% undecided, median 27 min. Rugged: 25 of 38 ran the full hour; wet 13. Worst against Aegis 0-4, Tidewater, Zenith, Leviathan 1-4.
+- Open: rugged stalls (not fixed by keeping works out of gaps), dry at the ceiling.
 
 ### 2026-12-24 · Minefield mines that kill, Horologe all guns on the beat · cloud · 4 × 37 battles
 
