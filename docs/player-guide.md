@@ -742,7 +742,9 @@ A map style re-roll gives most maps a trait or two (the link key is
     most three forts standing, none within 28 of another; a Keep that can't
     set down fights on with the army. Once it has a fort, its army masses
     just behind the furthest one, not in front of its base, so each push
-    sets out from the line the last one left.
+    sets out from the line the last one left. Bunkers and forts never go
+    up within a few metres of water, a cliff or a bridge, so a narrow
+    crossing always stays open for its own army.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:

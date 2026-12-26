@@ -1,3 +1,4 @@
+import { roomForWorks } from '../bulwark';
 import { Entity, System, World } from '../../core/ecs';
 import { Armed, Building, Construction, Faction, Health, Hit, Mover, NEUTRAL, Rubble, Targetable, Transform, Unit } from '../components';
 import { SimContext } from '../context';
@@ -1125,6 +1126,12 @@ export class Engineers {
       const cell = ctx.navs.land.nearestOpen(cx - dz * across, cz + dx * across, 4, def.radius + 0.5);
       if (!cell) break;
       const p = ctx.navs.land.center(cell[0], cell[1]);
+      // Not in a narrow neck or pass, where the line would shut its own army's way through: the next step on instead.
+      if (!roomForWorks(ctx, p.x, p.z, def.radius)) {
+        bx = cx;
+        bz = cz;
+        continue;
+      }
       const job = this.buildAt(world, ctx, side, def, p.x, p.z, D.atan2(-dz, dx), dx, dz);
       if (!job) break;
       jobs.push(n === 0 ? { ...job, urgent: true } : job);

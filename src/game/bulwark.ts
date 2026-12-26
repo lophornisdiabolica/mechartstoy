@@ -40,6 +40,23 @@ const TICK = 0.5;
 const PAST_HOME = 10;
 /** A Keep sets down only at least this share of the way toward the nearest enemy base. */
 const OUT_TOWARD = 0.15;
+/**
+ * Bunkers and forts keep this much ground clear between themselves and water, cliffs and other ground vehicles can't
+ * cross, so a narrow neck of land or a pass is never blocked by Bulwark's own works (rugged maps' narrow water lanes
+ * stalled for an hour when its line shut its own way across).
+ */
+export const WORKS_CLEAR = 5;
+const AROUND = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [D.cos((k * Math.PI) / 4), D.sin((k * Math.PI) / 4)]);
+
+/** Whether a work of this radius here leaves WORKS_CLEAR of open ground all round it. */
+export function roomForWorks(ctx: SimContext, x: number, z: number, radius: number): boolean {
+  const land = ctx.navs.land;
+  const r = radius + WORKS_CLEAR;
+  if (ctx.field.nearBridge(x, z, r)) return false;
+  for (const [cx, cz] of AROUND) if (ctx.field.isWater(x + cx * r, z + cz * r) || land.terrainBlocksCell(x + cx * r, z + cz * r)) return false;
+  return true;
+}
+
 /** A side with forts masses this far behind the furthest one. */
 const RALLY_BEHIND = 8;
 /** How far a bolting crew scatters from the bunker. */
@@ -136,7 +153,7 @@ function settle(world: World, ctx: SimContext, e: Entity, settles: NonNullable<U
     const bt = world.req(b, Transform);
     if (++forts >= settles.most || D.hypot(bt.x - t.x, bt.z - t.z) < settles.apart) return;
   }
-  if (ctx.field.isWater(t.x, t.z) || ctx.field.nearBridge(t.x, t.z, into.radius + 3)) return;
+  if (ctx.field.isWater(t.x, t.z) || !roomForWorks(ctx, t.x, t.z, into.radius)) return;
   const room = spawnSpot(ctx, t.x, t.z, into.radius + 0.4);
   if (!room || D.hypot(room.x - t.x, room.z - t.z) > 3) return;
   const h = world.get(e, Health);
