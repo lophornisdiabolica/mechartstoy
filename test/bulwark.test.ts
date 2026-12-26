@@ -86,6 +86,21 @@ describe('Bulwark', () => {
     expect(buildingsOf(game, 0, 'keepFort').length).toBe(most);
   });
 
+  it('masses behind its furthest fort', () => {
+    const game = bulwarkGame();
+    const home = game.field.baseSites[0];
+    const foe = game.field.baseSites[1];
+    const plain = game.ctx.lanes.rally(0, 1, 0);
+    const d = D.hypot(foe.x - home.x, foe.z - home.z);
+    const x = home.x + ((foe.x - home.x) / d) * d * 0.5;
+    const z = home.z + ((foe.z - home.z) / d) * d * 0.5;
+    spawnBuilding(game.world, game.ctx, game.ctx.buildings.keepFort, 0, x, z, 0);
+    run(game, 1);
+    const rally = game.ctx.lanes.rally(0, 1, 0);
+    expect(game.ctx.lanes.progress(0, 1, rally.x, rally.z)).toBeGreaterThan(game.ctx.lanes.progress(0, 1, plain.x, plain.z) + 0.1);
+    expect(D.hypot(rally.x - x, rally.z - z)).toBeLessThan(12);
+  });
+
   it("a broken bunker's crew bolts out of it", () => {
     const game = bulwarkGame();
     const home = game.field.baseSites[0];

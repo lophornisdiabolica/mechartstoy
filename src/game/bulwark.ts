@@ -29,12 +29,17 @@ import * as D from '../core/dmath';
  *   bunkers. A side has at most `most` forts standing, each at least
  *   `apart` from the others; a Keep that can't set down (the side has its
  *   forts, or it's beside one) goes on with the army as a mobile super.
+ * - The rally point. A side with forts masses just behind the furthest one
+ *   (Lanes.advances), so each push sets out from the ground the last took,
+ *   covered by its works, and the next Keep sets down further on.
  */
 
 /** Seconds between looks at whether a Keep should set down. */
 const TICK = 0.5;
 /** A Keep doesn't set down nearer home than the base's edge plus this: it goes out to the front first. */
 const PAST_HOME = 10;
+/** A side with forts masses this far behind the furthest one. */
+const RALLY_BEHIND = 8;
 /** How far a bolting crew scatters from the bunker. */
 const SCATTER = 1.6;
 
@@ -57,8 +62,46 @@ export function bulwarkSystem(ctx: SimContext): System {
         const settles = world.req(e, Unit).def.settles;
         if (settles) settle(world, ctx, e, settles);
       }
+      advanceRallies(world, ctx);
     },
   };
+}
+
+/**
+ * Each side with set-down Keeps (BuildingDef.anchors) masses behind the one
+ * furthest toward its nearest enemy, RALLY_BEHIND short of it, rather than
+ * out in front of its base: its rally points move up by that much (see
+ * Lanes.advances). Without forts, or with none past the usual rally point,
+ * they stay put.
+ */
+function advanceRallies(world: World, ctx: SimContext): void {
+  const { lanes, sides, field } = ctx;
+  const best: { at: number; x: number; z: number; enemy: number }[] = [];
+  for (const e of world.query(Building, Faction, Transform)) {
+    if (!world.req(e, Building).def.anchors || world.has(e, Construction)) continue;
+    const f = world.req(e, Faction).id;
+    if (f < 0 || sides.eliminated[f]) continue;
+    const home = field.baseSites[f];
+    const enemies = sides.enemiesOf(f).filter((g) => !sides.eliminated[g]);
+    if (!enemies.length) continue;
+    const enemy = enemies.reduce((a, b) => (D.hypot(field.baseSites[b].x - home.x, field.baseSites[b].z - home.z) < D.hypot(field.baseSites[a].x - home.x, field.baseSites[a].z - home.z) ? b : a));
+    const t = world.req(e, Transform);
+    const at = lanes.progress(f, enemy, t.x, t.z);
+    if (!best[f] || at > best[f].at) best[f] = { at, x: t.x, z: t.z, enemy };
+  }
+  for (let f = 0; f < sides.count; f++) {
+    const b = best[f];
+    if (!b) {
+      if (lanes.advances[f]) lanes.advances[f] = null;
+      continue;
+    }
+    const home = field.baseSites[f];
+    const d = Math.max(1, D.hypot(b.x - home.x, b.z - home.z));
+    const x = b.x - ((b.x - home.x) / d) * RALLY_BEHIND;
+    const z = b.z - ((b.z - home.z) / d) * RALLY_BEHIND;
+    const plain = lanes.plainRally(f, b.enemy, 0);
+    lanes.advances[f] = lanes.progress(f, b.enemy, x, z) > lanes.progress(f, b.enemy, plain.x, plain.z) ? { x: x - plain.x, z: z - plain.z } : null;
+  }
 }
 
 /** A broken bunker's crew running out of it, each a little way off its middle. */

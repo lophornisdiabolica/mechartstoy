@@ -99,6 +99,8 @@ export interface CommanderState {
   updatedAt: number;
   /** Each side's rally points' shift (see bleed.ts), for the page's lanes overlay. */
   rallyShifts?: ({ x: number; z: number } | null)[];
+  /** And their advance (see Lanes.advances). */
+  rallyAdvances?: ({ x: number; z: number } | null)[];
 }
 
 /** Every side's picture, plus the map's key places. Lives in SimContext.commander. */
@@ -107,6 +109,7 @@ export class Commander {
   places: Place[] = [];
   /** Copied from the lanes each update, for the page (see CommanderState.rallyShifts). */
   rallyShifts: ({ x: number; z: number } | null)[] = [];
+  rallyAdvances: ({ x: number; z: number } | null)[] = [];
   /** Sim time of the last refresh. */
   updatedAt = -Infinity;
   /** The strength map (worker only: the page's copy isn't kept up to date). */
@@ -202,6 +205,7 @@ export class Commander {
     }
     this.bleeding.update(world, ctx);
     this.rallyShifts = [...ctx.lanes.shifts];
+    this.rallyAdvances = [...ctx.lanes.advances];
     this.taskForces.update(world, ctx);
     const force = (q: number) => this.taskForces.forSquad(q) !== undefined;
     this.hunts.update(world, ctx, (q) => force(q) || this.watch.forSquad(q) !== undefined || this.flanks.forSquad(q) !== undefined);
@@ -278,7 +282,7 @@ export class Commander {
 
   /** What the page shows (see sim/mirror.ts): everything but the strength map. */
   get state(): CommanderState {
-    return { sides: this.sides, places: this.places, forces: this.taskForces.state, hunts: this.hunts.state, updatedAt: this.updatedAt, rallyShifts: this.rallyShifts };
+    return { sides: this.sides, places: this.places, forces: this.taskForces.state, hunts: this.hunts.state, updatedAt: this.updatedAt, rallyShifts: this.rallyShifts, rallyAdvances: this.rallyAdvances };
   }
 
   set state(s: CommanderState) {
@@ -287,6 +291,7 @@ export class Commander {
     this.taskForces.state = s.forces;
     this.hunts.state = s.hunts ?? [];
     this.rallyShifts = s.rallyShifts ?? [];
+    this.rallyAdvances = s.rallyAdvances ?? [];
     this.updatedAt = s.updatedAt;
   }
 }
