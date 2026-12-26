@@ -70,6 +70,7 @@ const EVENT_TYPES: Record<keyof GameEvents, true> = {
   starfallSplit: true,
   shieldBroke: true,
   pellet: true,
+  slug: true,
   volley: true,
   mineLaid: true,
   mineBlast: true,

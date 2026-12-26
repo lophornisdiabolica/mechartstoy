@@ -174,6 +174,8 @@ export type GameEvents = {
   spotted: { fx: number; fy: number; fz: number; x: number; y: number; z: number; faction: number };
   /** One shotgun pellet's flight, from the muzzle to what it hit or where it gave out (see breacher.ts). */
   pellet: { fx: number; fy: number; fz: number; x: number; y: number; z: number };
+  /** A railgun's or coilgun's slug (WeaponDef.tracer), from the muzzle to where it landed; `size` thickens the streak. */
+  slug: { fx: number; fy: number; fz: number; x: number; y: number; z: number; size: number };
   /** A side's beat struck and its first gun fired on it (Horologe; see horologe.ts): one a volley, where that gun is. */
   volley: { x: number; y: number; z: number; faction: number };
   /** A mine laid, and one going off (see minefield.ts): `faction` is the side whose mine it is. */

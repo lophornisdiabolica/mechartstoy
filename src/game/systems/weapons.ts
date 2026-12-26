@@ -154,7 +154,8 @@ function fire(world: World, ctx: SimContext, e: Entity, armed: Armed, target: En
     ez,
     arcHeight: w.arc && !dropped ? Math.max(2, dist * 0.35) : w.projectile === 'flame' ? 0.4 : 0,
     elapsed: 0,
-    duration: Math.max(0.05, flight / w.speed),
+    // A railgun's slug lands this same tick (the projectile system runs after this one).
+    duration: w.tracer ? 1e-6 : Math.max(0.05, flight / w.speed),
     ...(dome !== undefined ? { dome } : {}),
   });
   // The flash and smoke go the way the barrel points.
@@ -167,6 +168,8 @@ function fire(world: World, ctx: SimContext, e: Entity, armed: Armed, target: En
     const aim = aimPoint(world, target);
     ctx.events.emit('spotted', { fx: st.x, fy: st.y + SPOTTER_EYE, fz: st.z, x: aim.x, y: aim.y, z: aim.z, faction });
   }
+  // A railgun's slug: one streak from the muzzle to where it landed, heavier guns' thicker.
+  if (w.tracer) ctx.events.emit('slug', { fx: sx, fy: sy, fz: sz, x: ex, y: ey, z: ez, size: Math.min(2, Math.sqrt(w.damage / 30)) });
   // An electric weapon's bolt, drawn whole from the muzzle to where it lands for a moment (see render/bolts.ts).
   if (w.arcs) ctx.events.emit('arc', { fx: sx, fy: sy, fz: sz, x: ex, y: ey, z: ez, main: true });
 }
