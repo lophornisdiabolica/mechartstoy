@@ -5284,7 +5284,7 @@ export const UNIT_DEFS = {
     // No turret: the whole hull turns to lay the gun, which traverses only a little in its mantlet.
     turret: false,
     turretTurnRate: 1.3,
-    weapon: weapon({ name: 'Casemate gun', range: 17, damage: 62, cooldown: 4, projectile: 'shell', speed: 38, splash: 1.2, spread: 0.04, muzzleHeight: 0.92, pierce: 0.35 }),
+    weapon: weapon({ name: 'Casemate gun', range: 17, damage: 56, cooldown: 4, projectile: 'shell', speed: 38, splash: 1.2, spread: 0.04, muzzleHeight: 0.92, pierce: 0.35 }),
     wreckTime: 20,
     siege: false,
   },

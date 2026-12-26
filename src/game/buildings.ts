@@ -1517,7 +1517,7 @@ export const BUILDING_DEFS = {
     id: 'keepFort',
     name: 'Keep',
     model: 'bld:keepFort',
-    hp: 2400,
+    hp: 2100,
     armor: 18,
     radius: 2.6,
     height: 2.6,
