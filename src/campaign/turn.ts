@@ -24,9 +24,13 @@ import { Army, armiesIn, battleRequest, Campaign, TurnRecord, MAX_ARMIES_PER_PRO
  *    border instead (a meeting engagement). An army on Evade falls back
  *    from a stronger attack; an army on Screen strikes a weaker enemy army
  *    that has just moved up next to it (a meeting engagement against that
- *    army alone, which throws it back but takes no ground). Each battle goes
- *    to the resolver (quick-resolve, or a real battle) and its aftermath is
- *    applied.
+ *    army alone, which throws it back but takes no ground). Every battle of
+ *    the turn is asked for at once, from the state after the moves
+ *    (beginTurn), so they can be fought side by side: no army is in two
+ *    battles, and one battle's result never changes another of the same
+ *    turn. Each goes to the resolver (quick-resolve, or a real battle, in a
+ *    background worker or watched), and once all are in, their aftermaths
+ *    are applied in map order (endTurn; campaign plan PR 8).
  * 5. The report, and the winner, if there is one.
  *
  * Deterministic: the same campaign, decision-makers and resolver give the
@@ -76,11 +80,57 @@ interface Battle {
   prey?: Army;
 }
 
+/** One battle of a turn, asked for and waiting for its report. */
+export interface PendingBattle {
+  /** The province fought over. */
+  province: string;
+  req: BattleRequest;
+  attackers: { army: Army; from: string }[];
+  defenders: Army[];
+  meeting: boolean;
+  /** A screen's strike: the province can't change hands. */
+  strike: boolean;
+}
+
+/**
+ * A turn played up to its battles (beginTurn), waiting for their reports
+ * (endTurn). The battles are all asked for at once, from the state after
+ * every move, so they can be fought side by side in any order: no army is
+ * in two of them, and a battle's result never changes another battle of the
+ * same turn.
+ */
+export interface TurnInProgress {
+  /** The campaign mid-turn (a copy: the state passed to beginTurn is untouched). */
+  readonly campaign: Campaign;
+  /** The turn's battles, in map order. */
+  readonly battles: readonly PendingBattle[];
+  readonly lines: string[];
+  readonly idle: Record<string, number>;
+  readonly armyCount: number;
+}
+
+/** The random stream a battle's resolver draws from. */
+export function battleStream(c: Campaign, provinceId: string): Rng {
+  return stream(c, 'battle', provinceId);
+}
+
 /** Play one turn: a new campaign state (the one passed in is untouched). */
 export function playTurn(before: Campaign, seats: Record<string, DecisionMaker>, resolve: Resolver = quickResolve): Campaign {
+  const t = beginTurn(before, seats);
+  return endTurn(t, t.battles.map((b) => resolve(b.req, battleStream(t.campaign, b.province))));
+}
+
+/** Play a turn whose battles are resolved together, perhaps elsewhere (background workers): the reports come back in the battles' order. */
+export async function playTurnAsync(before: Campaign, seats: Record<string, DecisionMaker>, resolve: (t: TurnInProgress) => Promise<BattleReport[]>): Promise<Campaign> {
+  const t = beginTurn(before, seats);
+  return endTurn(t, t.battles.length ? await resolve(t) : []);
+}
+
+/** A turn's upkeep, orders and moves, up to the battles it asks for. */
+export function beginTurn(before: Campaign, seats: Record<string, DecisionMaker>): TurnInProgress {
   const c: Campaign = structuredClone(before);
-  if (c.winner) return c;
   const lines: string[] = [];
+  if (c.winner) return { campaign: c, battles: [], lines, idle: {}, armyCount: c.armies.length };
   upkeep(c, lines);
 
   // Orders, everyone at once, each checked against the same state.
@@ -98,7 +148,6 @@ export function playTurn(before: Campaign, seats: Record<string, DecisionMaker>,
   const idle: Record<string, number> = {};
   for (const n of c.nations) if (!n.out) idle[n.id] = c.armies.filter((a) => a.nation === n.id && !busy.has(a.id)).length;
   const armyCount = c.armies.length;
-  const fought: NonNullable<TurnRecord['battles']> = [];
 
   for (const { order } of all) if (order.type === 'stance') army(order.army)!.stance = order.stance;
   for (const { nation, order } of all) {
@@ -169,7 +218,8 @@ export function playTurn(before: Campaign, seats: Record<string, DecisionMaker>,
     if (b.prey && b.attackers.filter((x) => x.army.nation === s.nation).length === 1) lines.push(`${nationOf(c, s.nation).name}'s screen at ${province(c, s.province).name} struck ${nationOf(c, prey.nation).name} moving up to ${province(c, prey.province).name}.`);
   }
 
-  // The battles, in map order.
+  // The battles, in map order, all asked for before any is fought.
+  const pending: PendingBattle[] = [];
   for (const p of c.provinces) {
     const b = battles.get(p.id);
     if (!b) continue;
@@ -192,14 +242,25 @@ export function playTurn(before: Campaign, seats: Record<string, DecisionMaker>,
     }
     if (b.prey && !defenders.length) continue;
     const meeting = b.meeting && defenders.length > 0;
-    const req = battleRequest(c, p.id, attackers, meeting, defenders);
-    const report = resolve(req, stream(c, 'battle', p.id));
-    const out = aftermath(req, report);
-    apply(c, req, out, attackers, defenders, lines, !!b.prey);
-    fought.push({ province: p.id, attackers: [...new Set(attackers.map((x) => x.army.nation))], defender: req.province.owner, chance: r2(winChance(req)), held: p.owner, meeting, ...(b.prey ? { strike: true } : {}) });
+    pending.push({ province: p.id, req: battleRequest(c, p.id, attackers, meeting, defenders), attackers, defenders, meeting, strike: !!b.prey });
+  }
+  return { campaign: c, battles: pending, lines, idle, armyCount };
+}
+
+/** Finish a turn begun with beginTurn: each battle's report (in the battles' order) applied, then the report and the winner. */
+export function endTurn(t: TurnInProgress, reports: readonly BattleReport[]): Campaign {
+  const { campaign: c, lines, idle, armyCount } = t;
+  if (c.winner) return c;
+  if (reports.length !== t.battles.length) throw new Error(`endTurn: ${t.battles.length} battles but ${reports.length} reports`);
+  const fought: NonNullable<TurnRecord['battles']> = [];
+  t.battles.forEach(({ province: id, req, attackers, defenders, meeting, strike }, k) => {
+    const p = province(c, id);
+    const out = aftermath(req, reports[k]);
+    apply(c, req, out, attackers, defenders, lines, strike);
+    fought.push({ province: id, attackers: [...new Set(attackers.map((x) => x.army.nation))], defender: req.province.owner, chance: r2(winChance(req)), held: p.owner, meeting, ...(strike ? { strike: true } : {}) });
     // An attacker that fell back home to find it taken since goes on to the nearest province still its nation's.
     for (const a of [...c.armies]) if (province(c, a.province).owner !== a.nation) fallBack(c, a, a.province);
-  }
+  });
   capitulations(c, lines);
   crowding(c);
   for (const n of c.nations) if (!n.out && !c.provinces.some((p) => p.owner === n.id) && !c.armies.some((a) => a.nation === n.id)) {

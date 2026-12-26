@@ -396,12 +396,17 @@ export class Lanes {
    * share of squads sent off the centre; each attack favours one of the
    * other lanes, so a side's push changes shape from one attack to the next.
    * Deterministic per (faction, attack, squad), so a squad stays together.
+   * A `group` (0 to 3) puts squads of one group on one lane, and the groups
+   * on different lanes where there are enough.
    */
-  laneFor(faction: number, target: number, attack: number, squad: number, flanking: number): LaneId {
+  laneFor(faction: number, target: number, attack: number, squad: number, flanking: number, group?: number): LaneId {
     const count = this.routes(faction, target).length;
     if (count < 2) return 0;
     const plan = new Rng(hashSeed(`${this.seed}:${faction}:${attack}`));
     const favoured = plan.int(1, count - 1);
+    // Groups (Maelstrom's element teams, 0 to 3 by element) are dealt out over the lanes, one lane each where
+    // there are enough, starting from a lane that changes with each attack; with no flanking, all take the centre.
+    if (group !== undefined) return flanking > 0 ? (group + favoured) % count : 0;
     const roll = new Rng(hashSeed(`${this.seed}:${faction}:${attack}:${squad}`));
     if (!roll.chance(flanking)) return 0;
     if (count === 2 || roll.chance(FAVOURED_FLANK)) return favoured;

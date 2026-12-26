@@ -24,9 +24,6 @@ export type UnitCategory = 'infantry' | 'vehicle' | 'air' | 'super';
  */
 export type Role = 'frontline' | 'artillery' | 'support';
 
-/** The four elements Maelstrom's squads fight in (see maelstrom.ts elementOf). */
-export type Element = 'fire' | 'frost' | 'vine' | 'storm';
-
 /** Which targets a weapon can hit: things on the ground (and water), aircraft, or both. */
 export type WeaponTargets = 'ground' | 'air' | 'both';
 
@@ -157,6 +154,14 @@ export interface WeaponDef {
    * volley). It still waits for a target in range before it lets go.
    */
   nova?: number;
+  /**
+   * Fires only on its side's beat (Horologe; see horologe.ts): loaded and in
+   * reach, it holds until the beat, so the army's guns go off together. Its
+   * cooldown is a whole number of beats.
+   */
+  beat?: boolean;
+  /** A weapon put on a Horologe side's beat: the weapon as it was, for when the unit leaves that side (see horologe.ts keepTime). */
+  offBeat?: WeaponDef;
   /**
    * The bearing off the unit's nose this fixed weapon points along, radians
    * counterclockwise (0 ahead, PI behind): with UnitDef.alternates the unit
@@ -311,18 +316,12 @@ export interface UnitDef {
    * SUPPORT_TRAIL). `follows`: unit kinds it would rather tag along behind,
    * whatever their role (a boarding buggy behind the harpoon trucks).
    * `squad`: it tags along behind a frontline unit of its own squad first
-   * (Maelstrom's banner bearers keep with the squad they came out with).
+   * (Maelstrom's banner bearers keep with the team they came out with).
    */
   escorts?: { alone?: boolean; trail?: number; follows?: string[]; squad?: boolean };
   /**
-   * A banner bearer (Maelstrom; see maelstrom.ts): its side's units of this
-   * element near it fight harder. 'all' carries every element's banner (the
-   * Storm Walker).
-   */
-  banner?: Element | 'all';
-  /**
-   * A weathervane mortar (Maelstrom): its shells take the element of the
-   * nearest of its side's banners (see maelstrom.ts VANE_SHELLS).
+   * A weathervane mortar (Maelstrom): its shells take the element of its
+   * element team, or else of the nearest banner (see maelstrom.ts).
    */
   vane?: boolean;
   /**
@@ -369,6 +368,12 @@ export interface UnitDef {
    * that. With `splits`, it breaks into `count` of `unit` (missiles of their
    * own) when it's within `at` of the target, each going for an enemy round it.
    */
+  /**
+   * Lays mines (Minefield; see minefield.ts): near the front, one every
+   * `every` seconds, none within `spacing` of another mine: behind it, or
+   * with `ahead`, that far out toward the nearest enemy, on its way in.
+   */
+  lays?: { every: number; spacing: number; ahead?: number };
   warhead?: { weapon: WeaponDef; downed: number; life: number; splits?: { unit: string; count: number; at: number } };
   /** Rains on the ground under and round it (Tempest's Thunderhead; see tempest.ts): this much wet every second within the radius. */
   rains?: { radius: number; rate: number };
@@ -578,6 +583,30 @@ export interface UnitDef {
    * `turnRate` radians a second, to face its target with whichever is ready.
    */
   alternates?: { turnRate: number };
+  /** Leads the allies round it (see auras.ts): they fight better while they're within its radius. */
+  aura?: AuraDef;
+}
+
+/** The four elements a unit can fight in, from what it fires (see auras.ts elementOf). */
+export type Element = 'fire' | 'frost' | 'vine' | 'storm';
+
+/**
+ * An aura a unit carries (see auras.ts): every ally within `radius` that it
+ * leads gets these multipliers. Auras don't stack: a unit in several takes
+ * the best of each. `damage` and `range` multiply its weapons' damage and
+ * reach, `pace` how fast they reload, and `guard` the share of each hit it
+ * takes (0.85 takes 15% less). `element` leads only units that fight in that
+ * element ('any': every unit with one); left out, it leads every ally.
+ * `color` is its ring's and its mark's.
+ */
+export interface AuraDef {
+  radius: number;
+  damage?: number;
+  range?: number;
+  pace?: number;
+  guard?: number;
+  element?: Element | 'any';
+  color: number;
 }
 
 /** When a unit falls back to mend, and how fast it mends at home (see UnitDef.retreats). */
@@ -666,7 +695,10 @@ const rocketLauncher: WeaponDef = {
   targets: 'both',
 };
 
-/** A Maelstrom banner bearer of one element (see UNIT_DEFS and maelstrom.ts). */
+/** Each element's colour, for its banner bearers' rings and marks. */
+const BANNER_COLOUR: Record<Element, number> = { fire: 0xff7a3a, frost: 0xbfe8ff, vine: 0x9ad860, storm: 0x6aa8ff };
+
+/** A Maelstrom banner bearer of one element (see UNIT_DEFS and maelstrom.ts): it leads its element's units round it (auras.ts). */
 function bannerBearer(id: string, name: string, element: Element): UnitDef {
   return {
     id,
@@ -687,7 +719,7 @@ function bannerBearer(id: string, name: string, element: Element): UnitDef {
     turret: true,
     turretTurnRate: 3,
     weapon: weapon({ name: 'Light machine gun', range: 11, damage: 5, cooldown: 1.2, burst: 3, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.07, muzzleHeight: 1 }),
-    banner: element,
+    aura: { radius: 10, pace: 1.2, element, color: BANNER_COLOUR[element] },
     wreckTime: 14,
     siege: false,
   };
@@ -5095,14 +5127,215 @@ export const UNIT_DEFS = {
     wreckTime: 35,
     siege: false,
   },
+  // Horologe: clockwork that fires on its side's beat (see horologe.ts). Each gun's cooldown is whole beats (BEAT, 3.5 s),
+  // and its damage is set for that cadence, so every hit is heavy and they all land together.
+  clockTrooper: {
+    id: 'clockTrooper',
+    name: 'Clockwork Trooper',
+    class: 'infantry',
+    category: 'infantry',
+    move: 'foot',
+    role: 'frontline',
+    model: 'clockTrooper',
+    hp: 24,
+    armor: 0,
+    speed: 1.5,
+    turnRate: 6,
+    radius: 0.3,
+    sight: 14,
+    turret: false,
+    turretTurnRate: 6,
+    weapon: weapon({ name: 'Clockwork rifle', range: 10, damage: 10, cooldown: 3.5, burst: 3, burstGap: 0.07, projectile: 'bullet', speed: 60, spread: 0.06, muzzleHeight: 0.4, targets: 'both', beat: true }),
+    wreckTime: 0,
+    siege: false,
+  },
+  // A walker with a clock face for a chest, its hands stepping on the beat, and a cannon either side of it.
+  clockWalker: {
+    id: 'clockWalker',
+    name: 'Clockwork Walker',
+    class: 'mech',
+    category: 'vehicle',
+    move: 'walker',
+    role: 'frontline',
+    model: 'clockWalker',
+    hp: 250,
+    armor: 6,
+    speed: 2.4,
+    turnRate: 2,
+    radius: 1,
+    sight: 17,
+    turret: true,
+    turretTurnRate: 2.4,
+    weapon: weapon({ name: 'Twin cannon', range: 15, damage: 32, cooldown: 3.5, burst: 2, burstGap: 0.08, projectile: 'shell', speed: 36, splash: 1.2, spread: 0.05, muzzleHeight: 1.7, pierce: 0.2, beat: true }),
+    wreckTime: 18,
+    siege: false,
+  },
+  // A short four-legged walker carrying a squat mortar: it fires every other beat.
+  clockMortar: {
+    id: 'clockMortar',
+    name: 'Mortar Walker',
+    class: 'mech',
+    category: 'vehicle',
+    move: 'walker',
+    role: 'artillery',
+    model: 'clockMortar',
+    hp: 140,
+    armor: 3,
+    speed: 2.1,
+    turnRate: 2,
+    radius: 0.9,
+    sight: 16,
+    turret: true,
+    turretTurnRate: 2,
+    weapon: weapon({ name: 'Walker mortar', range: 24, minRange: 6, damage: 52, cooldown: 7, projectile: 'artillery', speed: 15, splash: 2.4, spread: 0.1, arc: true, muzzleHeight: 1.6, beat: true }),
+    wreckTime: 15,
+    siege: true,
+  },
+  // Horologe's super: a great walking orrery, planets on rings round a glowing sun, each ring stepping round on the
+  // beat. On the beat every planet fires at once, a ring of shells round it, and the sun's long gun every other beat.
+  orrery: {
+    id: 'orrery',
+    name: 'Grand Orrery',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'frontline',
+    model: 'orrery',
+    hp: 950,
+    armor: 16,
+    speed: 1.5,
+    turnRate: 1,
+    radius: 1.8,
+    sight: 21,
+    turret: true,
+    turretTurnRate: 1.2,
+    weapon: weapon({ name: 'Planet guns', range: 13, damage: 30, cooldown: 3.5, projectile: 'shell', speed: 30, splash: 1.5, spread: 0.06, arc: true, muzzleHeight: 3, pierce: 0.25, nova: 8, beat: true }),
+    mounts: [{ weapon: weapon({ name: 'Sun gun', range: 18, damage: 90, cooldown: 7, projectile: 'shell', speed: 40, splash: 1.8, spread: 0.03, muzzleHeight: 3.6, pierce: 0.5, beat: true }), mount: 'orrery#sun', turnRate: 1.2 }],
+    wreckTime: 35,
+    siege: false,
+  },
+  // Minefield: mines and the units that lay them (see minefield.ts).
+  // A tracked minelayer: it tags along behind the army and drops a mine out of its rear chute every couple of seconds near the front.
+  mineLayer: {
+    id: 'mineLayer',
+    name: 'Mine-laying Track',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'support',
+    escorts: { alone: true, trail: 3 },
+    model: 'mineLayer',
+    hp: 220,
+    armor: 5,
+    speed: 2.6,
+    turnRate: 1.8,
+    radius: 1,
+    sight: 16,
+    turret: true,
+    turretTurnRate: 3,
+    weapon: weapon({ name: 'Machine gun', range: 11, damage: 5, cooldown: 1.1, burst: 3, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.07, muzzleHeight: 1.3, targets: 'both' }),
+    lays: { every: 2.2, spacing: 2, ahead: 9 },
+    wreckTime: 15,
+    siege: false,
+  },
+  // A sapper with a carbine and a spade, who buries a mine where it stands every so often near the front.
+  sapper: {
+    id: 'sapper',
+    name: 'Sapper',
+    class: 'infantry',
+    category: 'infantry',
+    move: 'foot',
+    role: 'frontline',
+    model: 'sapper',
+    hp: 20,
+    armor: 0,
+    speed: 1.6,
+    turnRate: 6,
+    radius: 0.3,
+    sight: 14,
+    turret: false,
+    turretTurnRate: 6,
+    weapon: weapon({ name: 'Carbine', range: 9, damage: 4, cooldown: 1.5, burst: 2, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.06, muzzleHeight: 0.4, targets: 'both' }),
+    lays: { every: 9, spacing: 2, ahead: 3 },
+    wreckTime: 0,
+    siege: false,
+  },
+  // A light anti-tank gun behind a shield, moving at walking pace (it counts as infantry): long, hard-hitting shots at vehicles.
+  atGun: {
+    id: 'atGun',
+    name: 'AT Gun',
+    class: 'infantry',
+    category: 'infantry',
+    capCost: 2,
+    move: 'foot',
+    role: 'frontline',
+    model: 'atGun',
+    hp: 110,
+    armor: 2,
+    speed: 1.1,
+    turnRate: 2,
+    radius: 0.6,
+    sight: 17,
+    turret: false,
+    turretTurnRate: 2,
+    weapon: weapon({ name: 'AT gun', range: 17, damage: 52, cooldown: 3.4, projectile: 'shell', speed: 48, splash: 0.4, spread: 0.03, muzzleHeight: 0.6, pierce: 0.6, unitsOnly: true }),
+    wreckTime: 8,
+    siege: false,
+  },
+  // A heavy tank with a flail drum on two arms out in front: chains that thrash whatever it drives into. It goes for
+  // buildings first (siege), so its attacks smash into an enemy base rather than trade at the front.
+  flailTank: {
+    id: 'flailTank',
+    name: 'Flail Tank',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'flailTank',
+    hp: 440,
+    armor: 9,
+    speed: 2.5,
+    turnRate: 1.6,
+    radius: 1.2,
+    sight: 16,
+    turret: false,
+    turretTurnRate: 1.6,
+    // Its reach runs out to the drum on its long arms, so it strikes from there rather than pushing the drum into its target.
+    weapon: weapon({ name: 'Flail', range: 1.7, damage: 34, cooldown: 1.1, projectile: 'shell', speed: 1, muzzleHeight: 0.6, pierce: 0.4, melee: { style: 'thrust', lunge: 0.8, knock: 0.6, sweep: 0.6, sweepMost: 2, charge: 1.3 } }),
+    wreckTime: 20,
+    siege: true, // goes for buildings: it smashes its way into a base
+  },
+  // Minefield's super: a great four-legged walker with a hopper of mines on its back, sowing a field behind it as it
+  // walks (wherever the front is), with twin cannons in its head.
+  sower: {
+    id: 'sower',
+    name: 'The Sower',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'frontline',
+    model: 'sower',
+    hp: 1100,
+    armor: 14,
+    speed: 1.6,
+    turnRate: 1,
+    radius: 1.8,
+    sight: 20,
+    turret: true,
+    turretTurnRate: 1.2,
+    weapon: weapon({ name: 'Twin cannon', range: 17, damage: 48, cooldown: 3.2, burst: 2, burstGap: 0.2, projectile: 'shell', speed: 38, splash: 1.6, spread: 0.05, muzzleHeight: 2.6, pierce: 0.4 }),
+    lays: { every: 0.8, spacing: 1.8 },
+    wreckTime: 35,
+    siege: false,
+  },
   // Maelstrom (see maelstrom.ts). A banner bearer of each element: a light walker with a tall pole, its flag in the
-  // element's colour, which comes out with every squad of that element and keeps with it. Near it, units of
-  // its element reload faster; kill it and the squad fights on alone.
+  // element's colour, which comes out with every element team and keeps with it. Near it, units of its element
+  // reload faster (its aura); kill it and the team fights on alone.
   fireBanner: bannerBearer('fireBanner', 'Fire Banner Bearer', 'fire'),
   frostBanner: bannerBearer('frostBanner', 'Frost Banner Bearer', 'frost'),
   vineBanner: bannerBearer('vineBanner', 'Vine Banner Bearer', 'vine'),
   stormBanner: bannerBearer('stormBanner', 'Storm Banner Bearer', 'storm'),
-  // An agrav mortar with a weathervane on its mast: its shells take the element of the nearest banner.
+  // An agrav mortar with a weathervane on its mast: its shells take its team's element (or the nearest banner's).
   vaneMortar: {
     id: 'vaneMortar',
     name: 'Weathervane Mortar',
@@ -5119,7 +5352,7 @@ export const UNIT_DEFS = {
     sight: 20,
     turret: true,
     turretTurnRate: 1.6,
-    // Plain shells until it's near a banner (see maelstrom.ts VANE_SHELLS for the four elements' shells).
+    // Plain shells with no element to take (see vaneShells for the four elements' shells).
     weapon: weapon({ name: 'Vane mortar', range: 24, minRange: 6, damage: 26, cooldown: 4.2, projectile: 'artillery', speed: 16, splash: 2, spread: 0.09, arc: true, muzzleHeight: 1.2 }),
     vane: true,
     wreckTime: 14,
@@ -5144,7 +5377,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 1.2,
     weapon: weapon({ name: 'Storm cannon', range: 15, damage: 60, cooldown: 3, projectile: 'beam', speed: 120, spread: 0.02, muzzleHeight: 3.2, arcs: { jumps: 4, reach: 5, wet: 11, falloff: 0.75 } }),
-    banner: 'all',
+    aura: { radius: 12, pace: 1.2, element: 'any', color: 0xd8e4ff },
     wreckTime: 35,
     siege: true,
     explodes: { damage: 200, radius: 5 },

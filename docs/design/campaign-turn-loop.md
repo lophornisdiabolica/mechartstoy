@@ -1,6 +1,6 @@
 # Campaign Map and Turn Loop Plan
 
-> **Status (2026-12-02):** Phase 1 of the campaign. **PRs 1 to 7 are built** (code comments cite them as "campaign plan, PR N"). PR 8, background real sims in the app, is not: campaign turns are quick-resolved and a watched battle doesn't feed back into the campaign. The economy numbers here were starting values and have since been tuned (diminishing industry, capitulation, a reserve cap that grows with the empire); the code in `src/campaign/` has the current ones.
+> **Status (2026-12-25):** Phase 1 of the campaign. **PRs 1 to 8 are built** (code comments cite them as "campaign plan, PR N"). PR 8 fights a turn's battles in background workers on the campaign screen, a watched battle counts, and quick-resolve is a choice (every battle, lopsided ones only, or the ones not picked); a turn's battles are all asked for at once, so no army fights twice in a turn. The economy numbers here were starting values and have since been tuned (diminishing industry, capitulation, a reserve cap that grows with the empire); the code in `src/campaign/` has the current ones.
 >
 > Imported from the owner's design docs on 2026-12-02. "You" in this doc is the project owner; the author is a Claude session. Decisions recorded here are the owner's.
 

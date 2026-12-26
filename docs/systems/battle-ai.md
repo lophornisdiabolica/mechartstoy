@@ -39,8 +39,10 @@ reads the battle, so its decisions take effect next tick.
   boarders are fighting aboard, `targeting.ts`), and a salvage truck with
   a hulk picked out drives to it, then tows it to its junkyard
   (`salvage.ts`). A Maelstrom banner bearer is support that keeps with a
-  frontline unit of its own squad (`UnitDef.escorts.squad`), and any
-  frontline ally once its squad is gone.
+  frontline unit of its own element team (`UnitDef.escorts.squad`), and
+  any frontline ally once its team is gone. Maelstrom's element teams of
+  one element all take one lane in an attack, the elements dealt out over
+  the lanes (`Lanes.laneFor`'s `group`).
   A flier that keeps with its army (`UnitDef.keepsUp`, Tempest's
   Thunderhead) goes after a target only while some of its team's ground
   frontline is that near it; otherwise it flies over the nearest of them,

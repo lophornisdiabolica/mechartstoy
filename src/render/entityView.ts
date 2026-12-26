@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Entity, World } from '../core/ecs';
+import { beatOf } from '../game/horologe';
 import { Armed, Arsenal, Building, Collider, Construction, Faction, Morph, Nomad, Plate, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment, Moods } from '../game/components';
 import { UNIT_DEFS, UnitDef } from '../game/units';
 import { hullMatrix, mountOf, turretYaw } from '../game/mounts';
@@ -243,6 +244,12 @@ export class EntityView {
   }
 
   /**
+   * The sim time the picture shows, when the battle runs in the worker (sim/remoteSim.ts's drawing clock): the
+   * battle's own time there is the newest answer's, ahead of what's drawn by an uneven few ticks.
+   */
+  drawTime: number | null = null;
+
+  /**
    * `alpha` is how far between the previous and current sim tick we are.
    * `dt` is frame time scaled by sim speed, used for animation.
    */
@@ -399,6 +406,12 @@ export class EntityView {
       if (rig?.animate) {
         const moved = Math.hypot(x - entry.lastX, z - entry.lastZ);
         rig.animate({ dt, speed: dt > 0 ? moved / dt : 0 });
+      }
+      // Clockwork that keeps its side's beat (Horologe; see game/horologe.ts): the beat is a function of the time
+      // drawn, so the hands and rings turn as smoothly as the units move.
+      if (rig?.beat) {
+        const b = beatOf(this.drawTime ?? w.time - (1 - alpha) / SIM_HZ, w.get(e, Faction)?.id ?? 0);
+        rig.beat(b.since, b.index);
       }
       entry.lastX = x;
       entry.lastZ = z;

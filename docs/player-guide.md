@@ -44,6 +44,36 @@ The campaign mode has its own screen (**Campaign** on the main menu or
 beside the battle setup); see [systems/campaign.md](systems/campaign.md)
 for what it does today.
 
+**Battles** (on the start screen, and beside the turn buttons, where a
+change applies from the next turn) says how the campaign settles each
+battle:
+
+- *Real battles*: every battle is fought for real, in background workers
+  (all the cores but two). The default where there are four cores or more.
+- *Real when close*: quick-resolve gives each battle its attackers'
+  chance, and a battle whose chance falls between the two bounds (25% to
+  75% unless changed) is fought for real; lopsided ones are quick-resolved.
+- *Pick each turn*: the turn waits while you tick the battles to fight for
+  real, then **Send the turn off** quick-resolves the rest.
+- *Quick-resolve*: every battle is quick-resolved, so a turn takes a
+  moment. The only choice where web workers aren't available.
+
+While a turn's battles are being fought, the screen shows **Turn N under
+way**: a progress bar, and for each battle whether it's waiting for a
+worker, how many minutes in it is, or who won. **Watch** opens a battle of
+the turn under way, and its result is the one the campaign uses (god powers
+and all); leaving before it ends sends it back to the background.
+**Quick-resolve** settles one battle now, **Quick-resolve the rest** all
+those still being fought. The turn finishes, and the map moves, once every
+battle is in. **5 turns** and **To the end** keep starting turns until
+stopped (**Stop after this turn**). Watching is never required.
+
+A turn's report says of each battle whether it was fought for real or
+quick-resolved. **Watch** on a past turn's battle plays it again as the
+campaign asked for it; that changes nothing. The campaign is saved in the
+browser after every battle: the map, seed, turns and the reports of the
+battles fought for real.
+
 ## Setting up a battle
 
 The page opens on a **setup screen** over a battle that's already running.
@@ -640,26 +670,73 @@ A map style re-roll gives most maps a trait or two (the link key is
     troopers come from the barracks (with scout copters, its only
     anti-air); no tanks. Super unit: the giant gorilla, a melee brute in a
     harness that wades in and smashes everything round it with its fists.
+  - *Horologe:* clockwork on one beat (`game/horologe.ts`), in Sterling
+    Chronarchy colours (silver with dark blue enamel). Every side keeps its
+    own beat, 3.5 seconds long. Its **clockwork troopers**, **clockwork
+    walkers** (from the factory and its **Clock Tower**) and **mortar
+    walkers** hold their fire once they're loaded and have a target, and
+    on the beat they all fire together, one heavy volley that ripples down
+    the line over half a second, nearest guns first; a gun that wasn't
+    ready can still join for a moment after the beat, then waits for the
+    next one. Mortar walkers fire every other beat. Clock faces on the
+    walkers and the tower sweep round once a beat and stand at twelve when
+    the guns go off, and each volley ticks once. Its AT troopers, flak tanks
+    and scout copters (and in a campaign anything it takes from other
+    doctrines) keep the beat too: a gun that would fire faster fires a
+    longer burst on the beat, one that would fire slower hits a little
+    harder, so each does about the same damage over time (a little more,
+    to make up for the time it spends holding). So does any unit it boards,
+    hacks or welds, and any you drop for it; melee blows land together on the
+    beat, and missile launchers launch on it; only held beams and air
+    strikes keep their own time. It has no battle tanks. Super unit:
+    the Grand Orrery, a four-legged walker carrying eight planets on rings round
+    an enamel sun ringed with small lights, each planet with a stubby barrel: on the beat every
+    planet fires, a ring of shells landing all round it, the rings step round to their next
+    planet, and every other beat the sun fires its long gun.
+  - *Minefield:* mines (`game/minefield.ts`), in Ochre Corps colours.
+    Its **mine-laying tracks** follow the army and, when the front is near,
+    throw mines out toward the enemy, onto its way in (you see each one arc
+    out and land); **sappers** (one to a team, with three riflemen) plant a
+    few a step or two ahead of them. Mines are small discs you can see,
+    in the side's colour; they never go on roads, paving or bridges, nor
+    within a few metres of water, a cliff or a bridge's end (so a narrow
+    crossing always keeps a clear lane), and a
+    map holds only so many (more on a bigger map). Only vehicles set them
+    off, and a blast hurts the vehicle on it and, less, vehicles beside it.
+    A side knows its own fields; the enemy doesn't, until a mine goes off
+    in view or one of its aircraft flies near, and then red flags go up
+    across the field (one for every few metres of it, not one a mine) and
+    its vehicles drive round it. Fields don't wear out. Fire
+    sets mines off where it burns, and so does lightning. The factory makes
+    **flail tanks** (a heavy melee tank with a spinning chain drum that goes for buildings first), the
+    mine-laying tracks, flak tanks and scout copters, and the barracks
+    adds **AT guns** (towed guns, two at a time); no battle tanks. Its **Mine Works** turns out
+    more mine-laying tracks and flail tanks. Super unit: the Sower, a big walker with twin
+    cannons that sows a dense field wherever it goes.
   - *Maelstrom:* the elements under their banners (`game/maelstrom.ts`),
     in the colours of The Unbound (storm slate with pale silver). A boss
     doctrine in the campaign; in a skirmish it is an ordinary doctrine.
-    Its squads are borrowed: flame troopers and cinder walkers (fire),
-    cryo troopers, shard tanks and freezer trucks (frost), stranglers
-    (vine), arc troopers, arc tanks and hose trucks (storm), with AT
-    troopers, flak tanks and scout copters. A unit's element is whatever
-    it fires. Every squad with an element marches out with a **banner
-    bearer** of that element, a light walker with a tall flag in the
-    element's colour (half a vehicle slot), which keeps with its squad.
-    Units of that element within 10 of a living banner of their side
-    reload 20% faster; kill the bearer and the squad fights on at its
-    normal pace. Its **weather mast** turns out a **weathervane mortar**
-    every 30 seconds: an agrav mortar (range 24) whose shells take the
-    element of the nearest banner within 16: fire that leaves the ground
-    burning, frost, vines that tangle, or storm shells that soak the
-    ground and arc to the next enemy. Near no banner, plain shells. Super
-    unit: the **Storm Walker**, a tall walker in a slow ring of cloud with
-    all four banners on its back (it rallies every element round it), and
-    a lightning cannon whose bolt jumps from enemy to enemy.
+    Its army is borrowed, and a unit's element is whatever it fires. Its
+    factory (and, more slowly, its **weather mast**) sends out **element
+    teams**: a cinder walker (fire), shard tank (frost), strangler (vine)
+    or arc tank (storm), with a **banner bearer** of that element (a light
+    walker with a tall flag in the element's colour, half a vehicle slot)
+    and a **weathervane mortar** (an agrav mortar, range 24) that fires
+    the team's element: fire that leaves the ground burning, frost,
+    vines that tangle, or storm shells that soak the ground and arc to the
+    next enemy. A team keeps together at the rally point, and in an attack
+    each element's teams take a lane of their own where the map has
+    enough (with flanking off, they all take the centre). The bearer
+    keeps with its team and carries an aura: its side's units of that
+    element within 10 reload 20% faster, with a ring of the element's
+    colour and marks under them. Kill the bearer and the team fights on
+    alone; a mortar whose team is all gone fires the element of the
+    nearest banner, or plain shells. Flame, cryo and arc troopers and AT
+    troopers come from the barracks (no bearers with foot squads), and
+    scout copters from the factory; no flak tanks. Super unit: the
+    **Storm Walker**, a tall walker in a slow ring of cloud with all four
+    banners on its back (its aura leads every element), and a lightning
+    cannon whose bolt jumps from enemy to enemy.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:
@@ -1042,6 +1119,13 @@ four), the next batch and any flagship on a building that makes units,
 and shields, squads aboard a carrier, ammo and rearming, clockwork,
 stealth, jamming pulses, holograms and a fabricator's salvage where a
 unit has them. Hover a circle for its percentage.
+
+Some units lead the allies round them with an **aura** (a boss's titans,
+banner bearers): a faint ring in the aura's colour runs out along the
+ground from the leader every few seconds to show how far it reaches, and
+every unit it's helping has short turning arcs of that colour on the
+ground under it. A unit in two auras gets the better of each bonus, not
+both added up. Kill the leader and the arcs fade.
 
 ### God powers
 

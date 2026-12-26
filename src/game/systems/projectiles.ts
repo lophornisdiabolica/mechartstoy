@@ -7,6 +7,7 @@ import { Entity, System, World } from '../../core/ecs';
 import { Building, Shield, Collider, Faction, Health, Hit, Projectile, Targetable, Transform, Unit } from '../components';
 import { SimContext } from '../context';
 import { entityHeight, inTrench, UNIT_HIT_SLACK } from '../lineOfFire';
+import { boosted, inspiredGuard } from '../auras';
 import * as D from '../../core/dmath';
 import { heatPerShot } from '../fire';
 import { hitDome } from '../shields';
@@ -43,6 +44,9 @@ export function applyDamage(world: World, ctx: SimContext, e: Entity, amount: nu
   const building = world.get(e, Building);
   // As a battle escalates, sieges bite harder so a won field turns into a won battle.
   if (building) amount *= 1 + ctx.escalation.siege;
+  // A unit an aura guards takes a share of each hit (see auras.ts).
+  const guard = inspiredGuard(world, e);
+  if (guard !== 1) amount *= guard;
   const through = damageThrough(amount, h.armor, pierce);
   h.hp -= through;
   h.hurtAt = world.time;
@@ -138,7 +142,10 @@ export function projectileSystem(ctx: SimContext): System {
             // A harpoon pins the vehicle it lands in, as well as hurting it (see corsair.ts).
             if (w.harpoon) pin(world, ctx, p.target, p.from, p.faction, w.harpoon);
             if (w.hack) hack(world, ctx, p.target, p.faction, w.hack);
-            else applyDamage(world, ctx, p.target, (shattered ? w.damage * w.shatter! : w.damage) * frontBlock(world, ctx, p.target, p, shattered ? w.damage * w.shatter! : w.damage), by, w.pierce ?? 0);
+            else {
+              const dealt = boosted(p, shattered ? w.damage * w.shatter! : w.damage);
+              applyDamage(world, ctx, p.target, dealt * frontBlock(world, ctx, p.target, p, dealt), by, w.pierce ?? 0);
+            }
             hit.add(p.target);
             // An arc leaps on to the next enemy, and the next (see tempest.ts).
             if (w.arcs) chainArcs(world, ctx, p.target, w, by, hit);
@@ -163,7 +170,7 @@ export function projectileSystem(ctx: SimContext): System {
             // Soldiers down in a trench take half a burst outside it (one that lands in the trench gets them all).
             // Likewise soldiers crouched in ancient ruins (see world/traits.ts), against a burst outside them.
             const cover = (inTrench(world, ctx, other) && ctx.field.groundAt(p.ex, p.ez).id !== 'trench') || inRuins(world, ctx, other, p.ex, p.ez) ? TRENCH_SPLASH : 1;
-            applyDamage(world, ctx, other, w.damage * (1 - 0.6 * (edge / w.splash)) * cover, by);
+            applyDamage(world, ctx, other, boosted(p, w.damage) * (1 - 0.6 * (edge / w.splash)) * cover, by);
           });
         }
         // Sound shoves vehicles and flattens infantry where it lands (see howl.ts).

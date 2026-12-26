@@ -6,6 +6,7 @@ import { ProductionEntry } from '../buildings';
 import { doctrineOf } from '../doctrines';
 import { countUnits, outnumbered, squadLineUp } from './production';
 import { recordSquad } from '../territory';
+import { noteTeam } from '../maelstrom';
 import { armyCap, canBuild, CategoryCounts, countByCategory, capCost } from '../caps';
 import * as D from '../../core/dmath';
 
@@ -67,7 +68,9 @@ export function spawnWaveAt(world: World, ctx: SimContext, faction: number, pick
     const gx = cx + D.cos(a) * r;
     const gz = cz + D.sin(a) * r;
     const squad = newSquad(ctx);
-    const lineUp = squadLineUp(entry, doctrineOf(ctx, faction).banners === true);
+    const banners = doctrineOf(ctx, faction).banners === true;
+    const lineUp = squadLineUp(entry, banners);
+    if (banners && lineUp.length > squadLineUp(entry).length) noteTeam(ctx, squad, entry.unit);
     recordSquad(ctx, squad, faction, lineUp);
     for (const id of lineUp) {
       const def = ctx.units[id];

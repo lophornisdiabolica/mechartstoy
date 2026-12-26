@@ -1,127 +1,144 @@
 import { Entity, System, World } from '../core/ecs';
-import { Armed, Faction, Health, Transform, Unit } from './components';
-import { rally } from './moods';
-import { weaponsOf } from './arsenal';
+import { Ai, Armed, Faction, Health, Transform, Unit } from './components';
+import { SimContext } from './context';
+import { elementOf } from './auras';
 import { Element, UNIT_DEFS, UnitDef, UnitId, WeaponDef, vaneShells } from './units';
 import * as D from '../core/dmath';
 
 /*
- * Maelstrom: squads of the elements, each under its banner.
+ * Maelstrom: teams of the elements, each under its banner.
  *
- * Its army is borrowed squads (Firestorm's flamers, Rime's frost, Verdant's
- * vines, Tempest's arcs). A unit's element comes from what it fires
- * (elementOf): flame is fire, frost or a shatter round is frost, vines or
- * seeds are vine, arcs, a shock or water are storm. That works on any unit,
- * so a campaign side that builds another doctrine's units gets them too.
+ * Its army is borrowed (Firestorm's flamers, Rime's frost, Verdant's vines,
+ * Tempest's arcs). A unit's element comes from what it fires (elementOf in
+ * auras.ts), so it works on any unit, and a campaign side that builds
+ * another doctrine's units gets them too.
  *
- * - **Banners.** A side whose doctrine has `banners` sends a banner bearer
- *   of the squad's element out with every squad that has one (squadLineUp
- *   in systems/production.ts). The bearer keeps with its squad (support,
- *   `escorts.squad`). Every unit of its side of that element within
- *   RALLY_REACH of a living bearer is rallied (moods.ts): it reloads
- *   RALLIED_PACE times as fast. Kill the bearer and its squad fights on
- *   alone, at its normal pace. The Storm Walker carries all four banners.
- * - **Weathervane mortars** (`UnitDef.vane`) fire the element of the
- *   nearest banner of their side within VANE_REACH: fire shells that leave
- *   burning ground, frost shells, vine shells that lay tangle, storm shells
- *   that soak the ground and arc. Near no banner, plain shells.
+ * - **Element teams.** A side whose doctrine has `banners` sends every
+ *   vehicle batch that has an element out as a team: the vehicles, a banner
+ *   bearer of that element and a weathervane mortar (squadLineUp in
+ *   systems/production.ts). A team huddles together at the rally point
+ *   (rallyOffset in spawn.ts), and every team of one element takes the same
+ *   lane in an attack (teamOf, read in systems/ai.ts), so a watcher sees a
+ *   fire team on one road and a frost team on another. Infantry squads come
+ *   out without a bearer.
+ * - **Banners.** A bearer carries an element aura (auras.ts): its side's
+ *   units of that element round it reload faster. It keeps with its team
+ *   (support, `escorts.squad`). Kill it and the team fights on alone. The
+ *   Storm Walker's aura leads every element.
+ * - **Weathervane mortars** (`UnitDef.vane`) fire their team's element
+ *   while anyone of the team lives, else the nearest banner's within
+ *   VANE_REACH: fire shells that leave burning ground, frost shells, vine
+ *   shells that lay tangle, storm shells that soak the ground and arc. With
+ *   neither, plain shells.
  *
- * The system only runs in a battle where some side's doctrine has banners.
+ * The vane system only runs in a battle where some side's doctrine has
+ * banners.
  */
 
-/** How near a banner a unit of its element has to be to fight harder. */
-export const RALLY_REACH = 10;
-/** How far a weathervane mortar looks for a banner to take its element from. */
+/** How far a weathervane mortar looks for its team-mates, or with none left, a banner. */
 export const VANE_REACH = 16;
-/** Seconds between checks; a rally lasts a little longer, so it doesn't flicker. */
+/** Seconds between checks. */
 const EVERY = 0.5;
-const RALLY_HOLD = 0.8;
+
+/** The elements in a fixed order, for dealing element teams out over the lanes (Lanes.laneFor). */
+export const ELEMENT_ORDER: readonly Element[] = ['fire', 'frost', 'vine', 'storm'];
 
 /** Each element's banner bearer. */
 export const BANNER_OF: Record<Element, UnitId> = { fire: 'fireBanner', frost: 'frostBanner', vine: 'vineBanner', storm: 'stormBanner' };
+const BEARERS = new Set<string>(Object.values(BANNER_OF));
 
-function weaponElement(w: WeaponDef): Element | null {
-  if (w.projectile === 'flame') return 'fire';
-  if (w.frost || w.shatter) return 'frost';
-  if (w.tangle || w.plants || w.projectile === 'vine') return 'vine';
-  if (w.arcs || w.discharge || w.soaks) return 'storm';
-  return null;
+/** Whether a unit is one of the banner bearers. */
+export function isBearer(def: UnitDef): boolean {
+  return BEARERS.has(def.id);
 }
 
-const ELEMENTS = new Map<string, Element | null>();
-
-/** What element a unit fights in, from its weapons (its main one first); null for most. A bearer is its banner's. */
-export function elementOf(def: UnitDef): Element | null {
-  let el = ELEMENTS.get(def.id);
-  if (el !== undefined) return el;
-  el = null;
-  if (def.banner && def.banner !== 'all') el = def.banner;
-  else if (!def.banner) {
-    for (const w of weaponsOf(def)) {
-      el = weaponElement(w);
-      if (el) break;
-    }
-  }
-  ELEMENTS.set(def.id, el);
-  return el;
-}
-
-/** The banner bearer to send out with a squad led by `unit`, if it has an element (and isn't a bearer or super itself). */
-export function bannerFor(unit: UnitId): UnitId | null {
+/**
+ * What goes out with a batch led by `unit` on a banner side to make it an element team: its element's banner
+ * bearer and a weathervane mortar. Nothing for infantry, units with no element, bearers, mortars or supers.
+ */
+export function teamFor(unit: UnitId): UnitId[] {
   const def = UNIT_DEFS[unit] as UnitDef;
-  if (def.banner || def.vane || def.category === 'super') return null;
+  if (def.class === 'infantry' || isBearer(def) || def.vane || def.category === 'super') return [];
   const el = elementOf(def);
-  return el ? BANNER_OF[el] : null;
+  return el ? [BANNER_OF[el], 'vaneMortar'] : [];
 }
 
-interface Bearer {
+/** Each battle's element teams: squad to element. */
+const TEAMS = new WeakMap<SimContext, Map<number, Element>>();
+
+/** Note that `squad`, led by `unit`, is an element team. */
+export function noteTeam(ctx: SimContext, squad: number, unit: UnitId): void {
+  const el = elementOf(UNIT_DEFS[unit] as UnitDef);
+  if (!el) return;
+  let teams = TEAMS.get(ctx);
+  if (!teams) TEAMS.set(ctx, (teams = new Map()));
+  teams.set(squad, el);
+}
+
+/** The element team a squad is, if it is one. */
+export function teamOf(ctx: SimContext, squad: number): Element | undefined {
+  return TEAMS.get(ctx)?.get(squad);
+}
+
+interface Banner {
   x: number;
   z: number;
-  element: Element | 'all';
+  element: Element;
 }
 
-export function maelstromSystem(): System {
+export function maelstromSystem(ctx: SimContext): System {
   let next = 0;
   return {
     name: 'maelstrom',
     update(world) {
       if (world.time < next) return;
       next = world.time + EVERY;
-      // Every living banner, by side.
-      const bearers = new Map<number, Bearer[]>();
+      let banners: Map<number, Banner[]> | null = null;
       for (const e of world.query(Unit, Faction, Transform)) {
         const def = world.req(e, Unit).def;
-        if (!def.banner || (world.get(e, Health)?.hp ?? 0) <= 0) continue;
-        const f = world.req(e, Faction).id;
-        const t = world.req(e, Transform);
-        let list = bearers.get(f);
-        if (!list) bearers.set(f, (list = []));
-        list.push({ x: t.x, z: t.z, element: def.banner });
-      }
-      for (const e of world.query(Unit, Faction, Transform)) {
-        const def = world.req(e, Unit).def;
-        const list = bearers.get(world.req(e, Faction).id);
-        if (def.vane) {
-          setVane(world, e, list ? nearestBanner(world, e, list) : null);
-          continue;
+        if (!def.vane) continue;
+        const squad = world.get(e, Ai)?.squad;
+        let el = squad !== undefined ? teamOf(ctx, squad) ?? null : null;
+        // A team's mortar keeps its element while a team-mate lives; after that it goes by the nearest banner.
+        if (el && !teamAlive(world, ctx, e, squad!)) el = null;
+        if (!el) {
+          banners ??= livingBanners(world);
+          el = nearestBanner(world, e, banners.get(world.req(e, Faction).id) ?? []);
         }
-        if (!list) continue;
-        const el = elementOf(def);
-        if (!el) continue;
-        const t = world.req(e, Transform);
-        for (const b of list) {
-          if (b.element !== el && b.element !== 'all') continue;
-          if (D.hypot(b.x - t.x, b.z - t.z) > RALLY_REACH) continue;
-          rally(world, e, RALLY_HOLD);
-          break;
-        }
+        setVane(world, e, el);
       }
     },
   };
 }
 
-/** The element of the banner nearest a weathervane mortar, within VANE_REACH; a Storm Walker's counts as storm. */
-function nearestBanner(world: World, e: Entity, list: Bearer[]): Element | null {
+/** Every living banner on the field, by side (the Storm Walker's counts as storm). */
+function livingBanners(world: World): Map<number, Banner[]> {
+  const out = new Map<number, Banner[]>();
+  for (const e of world.query(Unit, Faction, Transform)) {
+    const el = world.req(e, Unit).def.aura?.element;
+    if (!el || (world.get(e, Health)?.hp ?? 0) <= 0) continue;
+    const f = world.req(e, Faction).id;
+    const t = world.req(e, Transform);
+    let list = out.get(f);
+    if (!list) out.set(f, (list = []));
+    list.push({ x: t.x, z: t.z, element: el === 'any' ? 'storm' : el });
+  }
+  return out;
+}
+
+/** Whether anyone else of a mortar's team is still alive near it. */
+function teamAlive(world: World, ctx: SimContext, e: Entity, squad: number): boolean {
+  const t = world.req(e, Transform);
+  let found = false;
+  ctx.grid.forEachNear(t.x, t.z, VANE_REACH, (other) => {
+    if (found || other === e || world.get(other, Ai)?.squad !== squad) return;
+    if ((world.get(other, Health)?.hp ?? 0) > 0) found = true;
+  });
+  return found;
+}
+
+/** The element of the banner nearest a weathervane mortar, within VANE_REACH. */
+function nearestBanner(world: World, e: Entity, list: Banner[]): Element | null {
   const t = world.req(e, Transform);
   let best: Element | null = null;
   let bestD = VANE_REACH;
@@ -129,7 +146,7 @@ function nearestBanner(world: World, e: Entity, list: Bearer[]): Element | null 
     const d = D.hypot(b.x - t.x, b.z - t.z);
     if (d > bestD) continue;
     bestD = d;
-    best = b.element === 'all' ? 'storm' : b.element;
+    best = b.element;
   }
   return best;
 }

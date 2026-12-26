@@ -21,12 +21,14 @@ import { FrostGround, TANGLE_LOOK, WET_LOOK } from './frostGround';
 import { IceStrain } from './iceStrain';
 import { WreckageGround } from './wreckageGround';
 import { SmokeClouds } from './smokeClouds';
+import { MineLayer } from './mines';
 import { StrikeMarks } from './strikeMarks';
 import { Domes } from './domes';
 import { Beams } from './beams';
 import { Bolts } from './bolts';
 import { PelletTrails } from './pelletTrails';
 import { JamMarks } from './jamMarks';
+import { AuraMarks } from './auraMarks';
 import { DEBUG_LAYERS, DebugLayer, DebugOverlay } from './debugOverlay';
 import { setFactionPalette } from './models';
 import './models/buildings';
@@ -111,6 +113,7 @@ export class Stage {
   /** Heaps of junk where wrecks fell apart (see WreckageGround). */
   wreckage!: WreckageGround;
   private smokeClouds!: SmokeClouds;
+  private mines!: MineLayer;
   private strikeMarks!: StrikeMarks;
   private domes!: Domes;
   private beams!: Beams;
@@ -118,6 +121,7 @@ export class Stage {
   private pelletTrails!: PelletTrails;
   private spotLines!: PelletTrails;
   private jamMarks!: JamMarks;
+  private auraMarks!: AuraMarks;
   /** Where a god power will land (see GodPanel). */
   readonly godCursor = new GodCursor();
   private godEffects!: GodEffects;
@@ -290,6 +294,7 @@ export class Stage {
       this.iceStrain.dispose();
       this.wreckage.dispose();
       this.smokeClouds.dispose();
+      this.mines.dispose();
       this.strikeMarks.dispose();
       this.domes.dispose();
       this.beams.dispose();
@@ -297,6 +302,7 @@ export class Stage {
       this.pelletTrails.dispose();
       this.spotLines.dispose();
       this.jamMarks.dispose();
+      this.auraMarks.dispose();
       this.debugOverlay.dispose();
       disposeTree(this.battle);
     }
@@ -351,6 +357,8 @@ export class Stage {
     battle.add(this.wreckage.root);
     this.smokeClouds = new SmokeClouds(game);
     battle.add(this.smokeClouds.root);
+    this.mines = new MineLayer(game);
+    battle.add(this.mines.root);
     this.strikeMarks = new StrikeMarks(game);
     battle.add(this.strikeMarks.root);
     this.domes = new Domes(game);
@@ -365,6 +373,8 @@ export class Stage {
     battle.add(this.spotLines.root);
     this.jamMarks = new JamMarks(game);
     battle.add(this.jamMarks.root);
+    this.auraMarks = new AuraMarks(game);
+    battle.add(this.auraMarks.root);
     const debugShown = this.debugOverlay ? DEBUG_IDS.filter((l) => this.debugOverlay.isShown(l)) : [];
     const costClass = this.debugOverlay?.costClass;
     this.debugOverlay = new DebugOverlay(game);
@@ -576,6 +586,7 @@ export class Stage {
     this.wetGround.update(simSeconds);
     this.iceStrain.update(simSeconds);
     this.smokeClouds.update(simSeconds);
+    this.mines.update(simSeconds);
     this.strikeMarks.update(simSeconds);
     this.domes.update(simSeconds);
     this.beams.update();
@@ -583,6 +594,7 @@ export class Stage {
     this.pelletTrails.update(simSeconds);
     this.spotLines.update(simSeconds);
     this.jamMarks.update(simSeconds);
+    this.auraMarks.update(simSeconds);
     p?.lap('fire, frost, smoke, domes');
     this.wreckage.update(simSeconds);
     p?.lap('wreckage');

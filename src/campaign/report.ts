@@ -211,7 +211,7 @@ function ruinedTowns(game: Game): BattleReport['towns'] {
 }
 
 /** How long a battle may run before it's cut short (the generator's safety limit ends it well before). */
-const HARD_STOP_MINUTES = 75;
+export const HARD_STOP_MINUTES = 75;
 
 /**
  * Generate a battle for a request, simulate it to the end and report on it:
