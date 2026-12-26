@@ -5728,12 +5728,10 @@ registerModel('orrery', (faction) => {
       // well before the next beat (it waits out the ripple first), so every barrel stands at its muzzle when the guns go off.
       const t = Math.min(1, Math.max(0, (since - RIPPLE) / (BEAT * 0.6)));
       const step = t * t * (3 - 2 * t);
+      // The ring's place comes from the beat's count, not from counting beats as they pass: a frame whose time slips
+      // back a hair (the page's copy of the battle arriving a tick out of step) mustn't read as a new beat and jump.
       rings.forEach((ring, i) => {
-        const u = ring.turn.userData;
-        u.notch ??= 0;
-        if (since < u.last) u.notch++;
-        u.last = since;
-        ring.turn.rotation.y = (i % 2 ? -1 : 1) * (u.notch + step) * ring.step;
+        ring.turn.rotation.y = (i % 2 ? -1 : 1) * (index + step) * ring.step;
       });
     },
   });
