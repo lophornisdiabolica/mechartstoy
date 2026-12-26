@@ -1,8 +1,11 @@
 import { App } from './app';
 import * as components from './game/components';
 import { ModelViewer, viewerOptions } from './ui/modelViewer';
+import { swapModels } from './render/models';
 
 const params = new URLSearchParams(location.search);
+// Model variants up for a pick, drawn in place of the models they'd replace (see swapModels).
+if (params.has('variants')) swapModels(params.get('variants')!);
 if (params.has('models')) {
   // The model viewer (see ui/modelViewer.ts) instead of a battle.
   const viewer = new ModelViewer(document.getElementById('app')!, viewerOptions(params));

@@ -4,8 +4,9 @@ The campaign is one long war on a province map. Nations take simultaneous
 turns, every attack becomes a real battle built from the campaign's state,
 and each battle's result changes the map. **It is the project's current
 goal** (see [../vision.md](../vision.md)). Today it runs as an all-AI
-campaign you watch. A human seat, the tech tree and most of the deeper
-features are designed but not built.
+campaign you watch, its battles fought for real in background workers or
+quick-resolved, as you choose. A human seat, the tech tree and most of the
+deeper features are designed but not built.
 
 The design is in [../design/](../design/README.md):
 [campaign-mode.md](../design/campaign-mode.md) is the master design
@@ -37,8 +38,12 @@ becomes a battle ("battle generator, step N").
    returns orders; `checkOrders` drops illegal ones.
 3. **Stances, research, merges, new armies, then movement** one border at
    a time, with zones of control (C38).
-4. **Battles**: each contested province is one `BattleRequest`, resolved
-   by quick-resolve or a real battle, then its aftermath is applied.
+4. **Battles**: each contested province is one `BattleRequest`. All of a
+   turn's requests are made at once, from the state after the moves
+   (`beginTurn`), so no army is in two battles and no battle's result
+   changes another of the same turn. They're settled in any order (quick-
+   resolve, a background worker, or the battle you watch), then `endTurn`
+   applies each aftermath in map order.
 5. **Report**, and the winner if there is one.
 
 Battle side: `generateBattle` turns a request into ordinary
@@ -88,10 +93,11 @@ meaningful for the campaign.
 | `campaign/aftermath.ts` | What a finished battle changes: owner, armies, development, memory, research |
 | `campaign/calibrate.ts` | Fitting quick-resolve to real battles (`npm run calibrate`) |
 | `campaign/sims.ts` | All-AI campaigns as a test harness (`npm run campaign`) |
-| `campaign/session.ts` | A watched campaign: every turn's state and battle requests, save and load |
+| `campaign/session.ts` | A watched campaign: every turn's state and battle requests, the turn under way and its reports, resolve modes (real, close, pick, quick), save and load |
 | `campaign/roll.ts` | "Roll a province": a made-up province for single battles and tests |
 | `campaign/maps/` | Map types; the Strait (12-province test map), the Marches (procedural, committed; it draws only from the 22 doctrines built when it was made, so new doctrines don't redraw it), the Long Coast (generated from `longCoastSpec.ts`, committed); `generate.ts` and `procedural.ts` make maps from descriptions or seeds |
-| `ui/campaignScreen.ts` | The campaign screen: start, play turns, step back, read reports, open any battle to watch |
+| `ui/campaignScreen.ts` | The campaign screen: start, play turns, step back, read reports; the turn under way with its background battles; watch a battle so it counts, or open a past one |
+| `sim/battlePool.ts`, `sim/fightWorker.ts` | Background battle workers: one campaign battle each, headless, report back |
 | `game/baseTiers.ts` | Uneven bases: defender tiers (frontier to capital) and attacker camps |
 | `game/pools.ts` | Strength pools: units charged when built, refunded at the end; withdrawal when spent |
 | `game/overrides.ts`, `game/techs.ts` | Per-side overrides, and techs as named sets of them |
@@ -108,12 +114,12 @@ says what's missing.
 
 | Feature | Status |
 | --- | --- |
-| C1 Continent and provinces | Built: Strait, Marches, Long Coast (stand-in doctrines for unbuilt nations; a nation switches to its own doctrine when that is built, so far the Argent Synod (Lumen), Khaki Commissariat (Quartermaster), Indigo Brethren (Corsair), Rust Commune (Patchwork), Umber Hegemony (Myriad), Copper Combine (Railhead), Electrum League (Tempest), Vermilion Command (Salvo) Platinum Imperium (Armsmaster), Slate Constabulary (Breacher), Coral Vigil (Overwatch), Cyan Republic (Pivot), Pewter Assembly (Howl), Carnelian Menagerie (Serum) and Granite Charter (Bulwark)) |
+| C1 Continent and provinces | Built: Strait, Marches, Long Coast (stand-in doctrines for unbuilt nations; a nation switches to its own doctrine when that is built, so far the Argent Synod (Lumen), Khaki Commissariat (Quartermaster), Indigo Brethren (Corsair), Rust Commune (Patchwork), Umber Hegemony (Myriad), Copper Combine (Railhead), Electrum League (Tempest), Vermilion Command (Salvo) Platinum Imperium (Armsmaster), Slate Constabulary (Breacher), Coral Vigil (Overwatch), Cyan Republic (Pivot), Pewter Assembly (Howl), Carnelian Menagerie (Serum) and Sterling Chronarchy (Horologe, renamed from the Brass Chronarchy for its silver) and Ochre Corps (Minefield, the Sapper nation) and Granite Charter (Bulwark)) |
 | C2 Simultaneous turns | Built |
 | C3 Armies on the map | Partly: strength pools; no tracked units (aces, attachments) |
 | C4 Winning and losing | Built: province share by a turn limit, capitulation |
 | C5 Kinds of battle | Built: assault, siege, meeting, pass |
-| C6 Resolving battles | Partly: quick-resolve for every turn; real battles only in `npm run campaign -- --resolve real` and when you open one to watch, which doesn't feed back (plan PR 8) |
+| C6 Resolving battles | Built: real battles in background workers on the campaign screen, a watched battle counts, quick-resolve by choice (all, lopsided only, or unpicked) and as the fallback; `npm run campaign` stays quick-resolve |
 | C7 Battle generator | Built |
 | C8 Seeds and reproducibility | Built |
 | C9 Army strength, withdrawal | Built |
@@ -142,6 +148,10 @@ terrain styles, outlines, map traits, more biomes, outpost kinds.
 - Campaign balance runs on quick-resolve (`npm run campaign`), checked
   against a few real campaigns. See [../tooling.md](../tooling.md) and
   [balance-testing.md](../design/balance-testing.md).
+- **Claude sessions doing campaign design or balance work use
+  quick-resolve by default** (the owner's call, 2026-12-25). Real-battle
+  campaigns (`--resolve real`) only when the question needs them, such as
+  checking quick-resolve against the real thing.
 - **Any battle balance change makes quick-resolve stale.** Refit it
   (`npm run calibrate`, data in `calibration/`) after a change that moves
   how province battles go, and say so in the PR.

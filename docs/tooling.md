@@ -190,7 +190,7 @@ battles; `--every-map` plays every battle on every map type instead, for
 tighter numbers per map at that many times the cost. The niche report
 (`--niche`) also splits each doctrine's win rate between the shorter and
 the longer half of the battles, which shows a doctrine that wins early
-and fades, or one that only comes good in long battles. For doctrines that take enemy units over, it lists how many they took per battle (boarded by Corsair, hacked by Cipher) and how many boarders were lost per vehicle boarded. For doctrines with ground ammunition it shows how full their units' magazines were while fighting, and how much of their time they spent dropping back to resupply.
+and fades, or one that only comes good in long battles. For doctrines that take enemy units over, it lists how many they took per battle (boarded by Corsair, hacked by Cipher) and how many boarders were lost per vehicle boarded. For doctrines with ground ammunition it shows how full their units' magazines were while fighting, and how much of their time they spent dropping back to resupply. For doctrines that lay mines (Minefield) it shows, per battle, mines laid and set off, the damage and kills they did and their share of the side's damage; how often the enemy's vehicle routes went round its known fields, by how far; and where the side's damage comes from, its mines beside each of its units. Measuring detours plans each enemy route twice, so these battles run a little slower, but play the same.
 
 `--mix` (and `--niche`) prints the **army mix over time**: for each
 doctrine, the units it had alive by type in each stretch of the battle
@@ -408,7 +408,10 @@ sample of Patchwork's welded kits (every hull with every part somewhere). `doctr
 (**Model variants** in the list) shows model variants up for a pick, each
 unit's or building's in a row led by its current model: a variant is a model registered
 as `<model>~<letter>` in `render/models/units.ts` (or `bld:<model>~<letter>` in
-`render/models/buildings.ts`), deleted once one is picked. Everything is in the link
+`render/models/buildings.ts`), deleted once one is picked. To see one in a real battle
+or the arena, add `variants=` to the page's link (`?seed=...&variants=gorilla~a,sower~b`): each listed
+variant is drawn in place of its base model (`swapModels` in `render/models.ts`; only the drawing changes,
+shots still leave from the base model's muzzles). Everything is in the link
 (`?models&doctrine=sabre&slope=20&wreck=1`), so `npm run shot -- --models
 "doctrine=sabre&slope=20&wreck=1"` takes the same picture again, which makes
 checking a changed model a minute's work.

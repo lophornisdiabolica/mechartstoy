@@ -13,7 +13,7 @@ import type { BuildingDef } from './buildings';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'bulwark';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -73,6 +73,12 @@ const suitSquad = (weight = 1): ProductionEntry => ({ unit: 'powerSuit', weight,
 
 /** Overwatch's spotter teams: two spotters, who spot for the sniper drones, with two riflemen to keep them alive. */
 const spotterTeam = (weight = 1): ProductionEntry => ({ unit: 'spotter', weight, count: 2, with: { unit: 'trooper', count: 2 } });
+
+/** Horologe's squads: clockwork troopers, who fire on the beat, and an ordinary AT trooper, who doesn't. */
+const clockSquad = (troopers: number, weight = 1): ProductionEntry => ({ unit: 'clockTrooper', weight, count: troopers, with: { unit: 'atTrooper', count: 1 } });
+
+/** Minefield's sapper teams: two sappers, who bury mines near the front, with two riflemen. */
+const sapperTeam = (weight = 1): ProductionEntry => ({ unit: 'sapper', weight, count: 1, with: { unit: 'trooper', count: 3 } });
 
 /** Pivot's squads: mantis troopers and a shoulder rocketeer. */
 const mantisSquad = (troopers: number, weight = 1): ProductionEntry => ({ unit: 'mantisTrooper', weight, count: troopers, with: { unit: 'shoulderTrooper', count: 1 } });
@@ -898,6 +904,53 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     signature: 'kennels',
     waves: [{ unit: 'wolf', weight: 3, count: 4 }, rifleSquad(4, 2), { unit: 'penTruck', weight: 1.5, count: 1 }, { unit: 'dartTruck', weight: 1, count: 1 }],
   },
+  horologe: {
+    id: 'horologe',
+    name: 'Horologe',
+    blurb: 'Clockwork that keeps one beat. Its troopers, walkers and mortar walkers hold their fire once they are loaded, and on the beat every gun in the army goes off together, rippling down the line nearest first: one heavy volley, then a pause while they reload and walk on. Its clock tower turns out more walkers. Flak tanks, scout copters and AT troopers fire as they please. No battle tanks. Super unit: the Grand Orrery, a walking orrery whose planets all fire at once on the beat, a ring of shells round it, while the sun fires its long gun every other beat.',
+    caps: { infantry: 1, vehicle: 1.3 },
+    production: {
+      barracks: { table: [clockSquad(4, 2), { unit: 'atTrooper', weight: 0.8, count: 2 }] },
+      hq: { table: [clockSquad(4, 1)] },
+      barracksBlock: { table: [clockSquad(4, 1)] },
+      factory: {
+        table: [
+          { unit: 'clockWalker', weight: 2.4, count: 1 },
+          { unit: 'clockMortar', weight: 1.4, count: 1 },
+          { unit: 'flakTank', weight: 1, count: 1 },
+          { unit: 'scout', weight: 0.7, count: 1 },
+        ],
+      },
+      clockTower: { table: [{ unit: 'clockWalker', weight: 1, count: 1 }], interval: 26 },
+      mechbay: { table: [{ unit: 'orrery', weight: 1, count: 1 }] },
+    },
+    signature: 'clockTower',
+    waves: [clockSquad(4, 3), { unit: 'clockWalker', weight: 2, count: 1 }, { unit: 'clockMortar', weight: 1, count: 1 }],
+  },
+  minefield: {
+    id: 'minefield',
+    name: 'Minefield',
+    blurb: 'Mines. Mine-laying tracks tag along behind its army and drop mines out of a chute as they go, and sappers bury them where they stand, wherever the front is: little mines on the ground, in fields, never on roads or bridges. A mine goes off under an enemy vehicle (soldiers walk over them) and hurts it. The enemy doesn\'t know a field is there until one goes off under it or one of its aircraft flies over it: then red flags go up, and its vehicles route round that field from then on. Fire cooks mines off, and so does lightning. Flail tanks thrash whatever they drive into, going for buildings first, AT guns cover the fields, and its mine works turns out more mine-laying tracks. Super unit: the Sower, a great walker that sows a field behind it as it walks.',
+    caps: { infantry: 1.1, vehicle: 1.1 },
+    production: {
+      barracks: { table: [rifleSquad(4, 2), sapperTeam(1), { unit: 'atGun', weight: 1, count: 2 }] },
+      hq: { table: [rifleSquad(4, 1)] },
+      barracksBlock: { table: [rifleSquad(4, 1), sapperTeam(1)] },
+      factory: {
+        table: [
+          { unit: 'flailTank', weight: 2.2, count: 1 },
+          { unit: 'mineLayer', weight: 1, count: 1 },
+          { unit: 'flakTank', weight: 0.8, count: 1 },
+          { unit: 'scout', weight: 0.6, count: 1 },
+        ],
+      },
+      mineWorks: { table: [{ unit: 'mineLayer', weight: 1, count: 1 }, { unit: 'flailTank', weight: 0.5, count: 1 }], interval: 32 },
+      mechbay: { table: [{ unit: 'sower', weight: 1, count: 1 }] },
+    },
+    signature: 'mineWorks',
+    waves: [rifleSquad(4, 3), sapperTeam(1.5), { unit: 'flailTank', weight: 2.2, count: 1 }, { unit: 'mineLayer', weight: 1, count: 1 }],
+  },
+
   bulwark: {
     id: 'bulwark',
     name: 'Bulwark',
@@ -934,7 +987,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'bulwark'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

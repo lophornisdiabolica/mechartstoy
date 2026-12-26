@@ -21,6 +21,7 @@ import { domeOver } from '../shields';
 import { hazeSpread } from '../smoke';
 import { presenting } from '../alternate';
 import { discharge } from '../tempest';
+import { beatCooldown, beatSide, keepTime, onBeat, struck } from '../horologe';
 
 /** How high above its mark an orbital strike starts. */
 const ORBIT_HEIGHT = 70;
@@ -341,6 +342,8 @@ function turnAbout(world: World, e: Entity, dt: number): void {
  */
 function operate(world: World, ctx: SimContext, e: Entity, armed: Armed, dt: number, main: boolean): void {
   const t = world.req(e, Transform);
+  // On a Horologe side every gun keeps the beat, whoever it came from (see horologe.ts).
+  armed.weapon = keepTime(armed.weapon, beatSide(ctx, world.get(e, Faction)?.id ?? -1));
   armed.cooldown -= dt * reloadPace(world, armed) * moodPace(world, e);
 
   const mount = mountFor(world, e, armed);
@@ -402,12 +405,19 @@ function operate(world: World, ctx: SimContext, e: Entity, armed: Armed, dt: num
   if (armed.cooldown <= 0 && inRange && aligned && !world.get(e, Ammo)?.rearming) {
     // A blow: no barrels to bear and nothing in the way of what it's touching (see melee.ts).
     if (melee) {
+      // On a Horologe side blows land together on the beat too (see horologe.ts).
+      const beat = armed.weapon.beat ? world.req(e, Faction).id : null;
+      if (beat !== null && !onBeat(world.time, beat, 0, armed.beatOn)) return;
       armed.burstLeft = armed.weapon.burst - 1;
       strike(world, ctx, e, armed, target);
       armed.firedAt = world.time;
       armed.firedOn = world.get(target, Faction)?.id ?? null;
       armed.burstTimer = armed.weapon.burstGap;
       armed.cooldown = armed.weapon.cooldown;
+      if (beat !== null) {
+        armed.beatOn = struck(ctx, world, e, beat);
+        armed.cooldown = beatCooldown(armed.weapon, world.time, beat);
+      }
       return;
     }
     // Barrels that can't dip (or lift) far enough to bear hold fire too, and the AI moves the unit to where they can.
@@ -421,6 +431,9 @@ function operate(world: World, ctx: SimContext, e: Entity, armed: Armed, dt: num
       armed.blocked = !clearShot(world, ctx, muzzle, target, e, world.req(e, Faction).id, FIRE_ROOM);
       if (armed.blocked) return;
     }
+    // Horologe's guns hold for their side's beat, then fire together (see horologe.ts).
+    const beat = armed.weapon.beat ? world.req(e, Faction).id : null;
+    if (beat !== null && !onBeat(world.time, beat, d / Math.max(1, armed.weapon.range), armed.beatOn)) return;
     // A magnet crane throws wrecks, and with none in reach it can't (see lodestar.ts).
     // The bigger the heap round it, the heavier what it throws.
     let heft = 1;
@@ -456,5 +469,9 @@ function operate(world: World, ctx: SimContext, e: Entity, armed: Armed, dt: num
     armed.burstTimer = w.burstGap;
     // Well supplied it fires faster, running low slower (see magazines.ts).
     armed.cooldown = magazine ? w.cooldown * magazineCooldown(magazine, world.req(e, Unit).def) : w.cooldown;
+    if (beat !== null) {
+      armed.beatOn = struck(ctx, world, e, beat);
+      armed.cooldown = beatCooldown(w, world.time, beat);
+    }
   }
 }

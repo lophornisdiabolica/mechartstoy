@@ -54,7 +54,9 @@ export const FACTIONS: readonly FactionDef[] = [
   { id: 33, name: 'Cyan Republic', primary: 0x22b8c8, secondary: 0x2a3440 },
   { id: 34, name: 'Pewter Assembly', primary: 0x7c8288, secondary: 0xc8407e },
   { id: 35, name: 'Carnelian Menagerie', primary: 0xd8641e, secondary: 0x8a1c22 },
-  { id: 36, name: 'Granite Charter', primary: 0x76736f, secondary: 0x9a3024 },
+  { id: 36, name: 'Sterling Chronarchy', primary: 0xaab0b8, secondary: 0x24346e },
+  { id: 37, name: 'Ochre Corps', primary: 0xc49a3a, secondary: 0x3e4230 },
+  { id: 38, name: 'Granite Charter', primary: 0x76736f, secondary: 0x9a3024 },
 ];
 
 /** Most sides a battle can have. */
