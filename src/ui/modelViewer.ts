@@ -487,7 +487,7 @@ function width(slots: Slot[], axis: 'x' | 'z'): number {
 }
 
 /** Buildings only one doctrine's engineers put up, for their colours among the variants. */
-const WORKS: Record<string, DoctrineId> = { prefabBunker: 'bulwark' };
+const WORKS: Record<string, DoctrineId> = { prefabBunker: 'bulwark', gunBunker: 'bulwark' };
 
 /** The faction slot of the first doctrine that fields a unit, so a variant shows in that doctrine's colours. */
 function ownerOf(id: string): number {

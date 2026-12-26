@@ -2007,7 +2007,7 @@ function ownMount(root: THREE.Object3D, key: string, build: (turret: THREE.Group
   return { turret, barrels: [pivot] };
 }
 
-// The prefab bunker: a low six-sided concrete pillbox on a footing, a dark slit running all the way round under a
+// The machine-gun bunker: a low six-sided concrete pillbox on a footing, a dark slit running all the way round under a
 // thick roof slab with a band in the side's colour. Its machine gun pokes out through the slit, and two of its crew's
 // helmets show in it.
 registerModel('bld:prefabBunker', (faction) => {
@@ -2029,9 +2029,9 @@ registerModel('bld:prefabBunker', (faction) => {
   return setRig(g, { turret, ...mounted('bld:prefabBunker', g, turret, [gun]) });
 });
 
-// B: a precast box, set down off a truck: four slab walls with the front one sloped, a slit across the front and
-// the sides, and a little armoured cupola on the roof with the gunner's head and the machine gun in it.
-registerModel('bld:prefabBunker~b', (faction) => {
+// The gun bunker: a precast box, set down off a truck: four slab walls with the front one sloped, a slit across the
+// front and the sides, and a little armoured cupola on the roof with the gunner's head and a short AT gun in it.
+registerModel('bld:gunBunker', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const g = new THREE.Group();
   g.add(box(2.0, 0.1, 1.8, FOOTING, 0, 0.05, 0));
@@ -2041,35 +2041,14 @@ registerModel('bld:prefabBunker~b', (faction) => {
   g.add(box(1.68, 0.06, 1.66, primary, -0.05, 0.83, 0)); // the roof band
   g.add(box(0.06, 0.4, 0.4, DARK, -0.86, 0.3, 0.3)); // the back door
   const turret = new THREE.Group();
-  turret.position.set(...mountOf('bld:prefabBunker~b')!.turret);
+  turret.position.set(...mountOf('bld:gunBunker')!.turret);
   turret.add(cylinder(0.3, 0.34, 0.2, 8, secondary, 0, 0.1, 0)); // the cupola
   turret.add(box(0.14, 0.1, 0.14, HELMET, -0.08, 0.25, 0)); // the gunner's helmet
-  const gun = barrelPivot('bld:prefabBunker~b', turret);
-  gun.add(box(0.6, 0.07, 0.07, DARK, 0.32, 0, 0));
+  const gun = barrelPivot('bld:gunBunker', turret);
+  gun.add(box(0.66, 0.09, 0.09, DARK, 0.33, 0, 0)); // the AT gun
+  gun.add(box(0.08, 0.13, 0.13, DARK, 0.66, 0, 0)); // its muzzle brake
   g.add(turret);
-  return setRig(g, { turret, ...mounted('bld:prefabBunker~b', g, turret, [gun]) });
-});
-
-// C: a round drum of precast rings, half sunk, with an open ring on top where the gunner stands behind a shielded
-// machine gun that turns with them.
-registerModel('bld:prefabBunker~c', (faction) => {
-  const { primary, secondary } = factionColors(faction);
-  const g = new THREE.Group();
-  g.add(cylinder(1.15, 1.2, 0.14, 12, FOOTING, 0, 0.07, 0));
-  g.add(cylinder(0.95, 1.05, 0.45, 12, PRECAST, 0, 0.36, 0)); // the lower ring
-  g.add(cylinder(0.9, 0.95, 0.3, 12, PRECAST, 0, 0.73, 0)); // the upper ring
-  g.add(cylinder(0.97, 0.97, 0.06, 12, primary, 0, 0.6, 0)); // a band where they join
-  g.add(cylinder(0.48, 0.5, 0.06, 12, DARK, 0, 0.9, 0)); // the open ring on top
-  g.add(box(0.06, 0.22, 0.6, DARK, 1.0, 0.33, 0)); // a slit in the lower ring
-  const turret = new THREE.Group();
-  turret.position.set(...mountOf('bld:prefabBunker~c')!.turret);
-  turret.add(box(0.2, 0.28, 0.26, HELMET, -0.02, 0.14, 0)); // the gunner, standing in the ring
-  turret.add(box(0.13, 0.11, 0.13, HELMET, -0.02, 0.33, 0)); // their helmet
-  const gun = barrelPivot('bld:prefabBunker~c', turret);
-  gun.add(box(0.7, 0.07, 0.07, DARK, 0.25, 0, 0));
-  gun.add(box(0.04, 0.24, 0.36, secondary, 0.1, 0.02, 0)); // the gun shield
-  g.add(turret);
-  return setRig(g, { turret, ...mounted('bld:prefabBunker~c', g, turret, [gun]) });
+  return setRig(g, { turret, ...mounted('bld:gunBunker', g, turret, [gun]) });
 });
 
 // The Keep, set down: the same four track units and slab chassis, its side walls stood up on the ground either side

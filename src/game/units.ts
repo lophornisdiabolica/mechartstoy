@@ -538,10 +538,12 @@ export interface UnitDef {
   /**
    * Bulwark's Keep (see bulwark.ts): a unit of the army that, once an enemy
    * comes within `near`, unfolds where it stands into this building over
-   * `time` seconds and stays there for good. The building keeps its super
-   * slot (BuildingDef.superSlot) until it falls.
+   * `time` seconds and stays there for good. Set down, it frees its super
+   * slot, so the mech bay builds the next one; a side has at most `most`
+   * standing, each at least `apart` from the others, and a Keep that can't
+   * set down fights on with the army.
    */
-  settles?: { into: string; time: number; near: number };
+  settles?: { into: string; time: number; near: number; most: number; apart: number };
   /**
    * A shield held up in front (Antiquity's shield walls): direct fire that
    * comes at it within `arc` radians of straight ahead loses `block` of its
@@ -5305,7 +5307,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 1.2,
     weapon: weapon({ name: 'Keep cannon', range: 18, damage: 55, cooldown: 3.4, projectile: 'shell', speed: 40, splash: 1.5, spread: 0.04, muzzleHeight: 2.35, pierce: 0.4 }),
-    settles: { into: 'keepFort', time: 8, near: 20 },
+    settles: { into: 'keepFort', time: 8, near: 20, most: 2, apart: 28 },
     wreckTime: 45,
     siege: true,
   },

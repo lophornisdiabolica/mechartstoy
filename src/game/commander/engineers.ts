@@ -56,9 +56,10 @@ import { Shortcuts } from './shortcuts';
  *   from another by land, and its diggers stand beside it on ground still
  *   joined to home; one that's cut off anyway (shoved across, say) throws a
  *   footbridge back over the canal.
- * - Bulwark sets prefab bunkers down instead of walls and towers (see
+ * - Bulwark sets prefab bunkers down as well as walls and towers (see
  *   bunkerJobs and bulwark.ts): each a step beyond the furthest one
- *   standing toward the nearest enemy, staggered left and right of the way,
+ *   standing toward the nearest enemy, staggered either side of the way
+ *   (machine-gun bunkers one side, gun bunkers the other),
  *   up to just behind the front (its army's middle on a push, else its
  *   rally point). Bunkers stay where they're put, up to bunkersMost (more on
  *   a bigger map); a line pushed back starts again from the furthest one
@@ -143,6 +144,8 @@ const BUNKERS_FEWEST = 5;
 const BUNKERS_MOST = 12;
 /** The first bunker goes this far past the base's edge, toward the front. */
 const BUNKER_FIRST = 6;
+/** Most bunker jobs a side has planned at once. */
+const BUNKERS_AT_ONCE = 3;
 /** Extra engineers Bulwark trains while it has bunkers to set. */
 const BUNKER_CREW = 1;
 
@@ -159,10 +162,15 @@ export function bunkersMost(ctx: SimContext, side: number): number {
   return Math.max(BUNKERS_FEWEST, Math.min(BUNKERS_MOST, Math.round(d / BUNKER_SHARE)));
 }
 
+/** Bulwark's two bunkers, set down by turns: the machine-gun bunker on one side of the way, the gun bunker on the other. */
+function isBunker(id: string): boolean {
+  return id === 'prefabBunker' || id === 'gunBunker';
+}
+
 /** Whether a side has a prefab bunker standing or going up within `r` of a point. */
 function bunkerNear(world: World, side: number, x: number, z: number, r: number): boolean {
   for (const e of world.query(Building, Faction, Transform)) {
-    if (world.req(e, Faction).id !== side || world.req(e, Building).def.id !== 'prefabBunker') continue;
+    if (world.req(e, Faction).id !== side || !isBunker(world.req(e, Building).def.id)) continue;
     const t = world.req(e, Transform);
     if (D.hypot(t.x - x, t.z - z) < r) return true;
   }
@@ -710,7 +718,7 @@ export class Engineers {
       const def = world.req(e, Building).def;
       if (f >= 0 && f < n && def.id === 'hq') hq[f] = true;
       if (f >= 0 && f < n && (def.id === 'helipad' || def.id === 'ammoDump')) this.pads[f]++;
-      if (f >= 0 && f < n && def.id === 'prefabBunker') this.bunkers[f]++;
+      if (f >= 0 && f < n && isBunker(def.id)) this.bunkers[f]++;
       if (f < 0 || f >= n || !def.lasts) continue;
       if (isFieldTower(def.id)) this.towers[f]++;
       else if (def.id === 'commsArray') this.arrays[f]++;
@@ -812,7 +820,7 @@ export class Engineers {
       if (dump) out.push({ ...dump, urgent: true });
       else out.push(...this.helipadJobs(world, ctx, side, ctx.buildings.ammoDump));
     }
-    // Bulwark: its bunker line, in place of walls and towers (below).
+    // Bulwark: its bunker line, on top of walls and towers (below).
     if (doctrine === 'bulwark') {
       const bunkers = this.bunkerJobs(world, ctx, side);
       this.casting[side] = bunkers.length > 0;
@@ -827,7 +835,7 @@ export class Engineers {
       const battery = this.batteryJob(world, ctx, side);
       if (battery) out.push(battery);
     }
-    for (const site of doctrine === 'bulwark' ? [] : sites) {
+    for (const site of sites) {
       const heading = D.atan2(-site.dz, site.dx);
       // Legion plans its trench line first, so the tower can't take the trench's ground.
       if (doctrine === 'legion') out.push(...this.earthworkJobs(world, ctx, side, site));
@@ -1042,7 +1050,7 @@ export class Engineers {
   }
 
   /**
-   * Bulwark's next prefab bunkers (at most three at once): a step beyond the
+   * Bulwark's next prefab bunkers (at most BUNKERS_AT_ONCE at once): a step beyond the
    * furthest one it has toward the enemy it's facing, set off the way to
    * the left and right by turns, while that's still short of the front.
    */
@@ -1060,21 +1068,32 @@ export class Engineers {
       if (enemies.length === 0) return [];
       enemy = enemies.reduce((a, b) => (D.hypot(field.baseSites[b].x - home.x, field.baseSites[b].z - home.z) < D.hypot(field.baseSites[a].x - home.x, field.baseSites[a].z - home.z) ? b : a));
     }
-    // The front: the army's middle on a push against this enemy once it's out past the rally point, else the rally point.
+    // The front, whichever of these is furthest toward this enemy: the rally point, the army's middle (on a push
+    // against this enemy), and the side's set-down Keeps, which anchor the line further on as they leapfrog.
     const rally = lanes.rally(side, enemy, 0);
     let fx = rally.x;
     let fz = rally.z;
+    let ahead = lanes.progress(side, enemy, fx, fz);
+    const further = (x: number, z: number) => {
+      const at = lanes.progress(side, enemy, x, z);
+      if (at <= ahead) return;
+      ahead = at;
+      fx = x;
+      fz = z;
+    };
     const picture = ctx.commander.sides[side];
-    if (pushing && attacked === enemy && picture?.armyX != null && picture.armyZ != null && lanes.progress(side, enemy, picture.armyX, picture.armyZ) > lanes.progress(side, enemy, rally.x, rally.z)) {
-      fx = picture.armyX;
-      fz = picture.armyZ;
+    if (pushing && attacked === enemy && picture?.armyX != null && picture.armyZ != null) further(picture.armyX, picture.armyZ);
+    for (const e of world.query(Building, Faction, Transform)) {
+      if (world.req(e, Faction).id !== side || !world.req(e, Building).def.anchors) continue;
+      const t = world.req(e, Transform);
+      further(t.x, t.z);
     }
     // From the furthest bunker out toward this enemy (or the base's edge, with none).
     let bx = NaN;
     let bz = NaN;
     let best = -Infinity;
     for (const e of world.query(Building, Faction, Transform)) {
-      if (world.req(e, Faction).id !== side || world.req(e, Building).def.id !== 'prefabBunker') continue;
+      if (world.req(e, Faction).id !== side || !isBunker(world.req(e, Building).def.id)) continue;
       const t = world.req(e, Transform);
       const at = lanes.progress(side, enemy, t.x, t.z);
       if (at > best) {
@@ -1085,16 +1104,19 @@ export class Engineers {
     }
     if (!Number.isFinite(bx)) {
       const d = Math.max(1, D.hypot(fx - home.x, fz - home.z));
-      const out = Math.min(home.radius + BUNKER_FIRST - BUNKER_STEP, d - BUNKER_STEP - BUNKER_BEHIND);
+      // The first goes up just short of the front, but always out past the base's edge.
+      const out = Math.max(home.radius + 2, Math.min(home.radius + BUNKER_FIRST, d - BUNKER_BEHIND)) - BUNKER_STEP;
       bx = home.x + ((fx - home.x) / d) * out;
       bz = home.z + ((fz - home.z) / d) * out;
     }
-    const def = ctx.buildings.prefabBunker;
     const jobs: BuildJob[] = [];
     let k = this.bunkers[side];
-    for (let n = 0; n < Math.min(3, room); n++) {
+    for (let n = 0; n < Math.min(BUNKERS_AT_ONCE, room); n++) {
+      // Machine-gun bunkers on one side of the way, gun bunkers on the other.
+      const def = k % 2 === 0 ? ctx.buildings.prefabBunker : ctx.buildings.gunBunker;
       const d = D.hypot(fx - bx, fz - bz);
-      if (d < BUNKER_STEP + BUNKER_BEHIND) break;
+      // (Not for the first one: it goes up past the base's edge however near the front is.)
+      if (d < 1 || ((n > 0 || Number.isFinite(best)) && d < BUNKER_STEP + BUNKER_BEHIND)) break;
       const dx = (fx - bx) / d;
       const dz = (fz - bz) / d;
       const across = k % 2 === 0 ? BUNKER_ACROSS : -BUNKER_ACROSS;
@@ -2224,7 +2246,7 @@ export class Engineers {
               ? this.pads[side] >= HELIPADS_MOST
               : id === 'shoreBattery'
                 ? this.batteries[side] >= BATTERIES_MOST
-                : id === 'prefabBunker'
+                : isBunker(id)
                   ? this.bunkers[side] >= bunkersMost(ctx, side) || bunkerNear(world, side, job.x, job.z, BUNKER_APART)
                   : job.def.lasts
                   ? this.walls[side] >= WALLS_MOST
@@ -2237,7 +2259,7 @@ export class Engineers {
       else if (id === 'commsArray') this.arrays[side]++;
       else if (id === 'helipad' || id === 'ammoDump') this.pads[side]++;
       else if (id === 'shoreBattery') this.batteries[side]++;
-      else if (id === 'prefabBunker') this.bunkers[side]++;
+      else if (isBunker(id)) this.bunkers[side]++;
       else if (job.def.lasts) this.walls[side]++;
       this.open[side] = Math.max(0, this.open[side] - 1);
     }

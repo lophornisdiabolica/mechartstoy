@@ -1,10 +1,10 @@
 import { Entity, System, World } from '../core/ecs';
-import { Construction, Faction, Health, Mover, Targetable, Transform, Unit } from './components';
+import { Building, Construction, Faction, Health, Mover, Targetable, Transform, Unit } from './components';
 import { SimContext } from './context';
 import { spawnBuilding, spawnUnit } from './spawn';
 import { spawnSpot } from './systems/production';
 import { BuildingId } from './buildings';
-import { UnitId } from './units';
+import { UnitDef, UnitId } from './units';
 import { MOVE_RULES } from '../world/moveClasses';
 import * as D from '../core/dmath';
 
@@ -23,9 +23,12 @@ import * as D from '../core/dmath';
  *   unit; once an enemy comes within `near` of it, away from home, it sets
  *   down where it stands and unfolds into its fortress (a building that
  *   goes up over `time` seconds, coming up to the share of health it drove
- *   in with) and never packs up again. Set down, it keeps its side's super
- *   slot (BuildingDef.superSlot, see caps.ts) until it falls; then the mech
- *   bay builds another, as it does for any super unit.
+ *   in with) and never packs up again. Set down, it no longer takes the
+ *   super slot, so the mech bay builds the next Keep, which drives out
+ *   past the forts and sets down further on: the Keeps leapfrog like the
+ *   bunkers. A side has at most `most` forts standing, each at least
+ *   `apart` from the others; a Keep that can't set down (the side has its
+ *   forts, or it's beside one) goes on with the army as a mobile super.
  */
 
 /** Seconds between looks at whether a Keep should set down. */
@@ -70,7 +73,7 @@ function boltOut(world: World, ctx: SimContext, x: number, z: number, faction: n
 }
 
 /** A Keep sets down where it stands if an enemy is near and it's out past home. */
-function settle(world: World, ctx: SimContext, e: Entity, settles: { into: string; time: number; near: number }): void {
+function settle(world: World, ctx: SimContext, e: Entity, settles: NonNullable<UnitDef['settles']>): void {
   const faction = world.req(e, Faction).id;
   if (faction < 0) return;
   const t = world.req(e, Transform);
@@ -79,6 +82,13 @@ function settle(world: World, ctx: SimContext, e: Entity, settles: { into: strin
   if (!enemyWithin(world, ctx, e, faction, settles.near)) return;
   const into = ctx.buildings[settles.into as BuildingId];
   if (!into) return;
+  // At most `most` forts, none within `apart` of another: a Keep beside one goes on to the next spot.
+  let forts = 0;
+  for (const b of world.query(Building, Faction, Transform)) {
+    if (world.req(b, Faction).id !== faction || world.req(b, Building).def.id !== into.id) continue;
+    const bt = world.req(b, Transform);
+    if (++forts >= settles.most || D.hypot(bt.x - t.x, bt.z - t.z) < settles.apart) return;
+  }
   if (ctx.field.isWater(t.x, t.z) || ctx.field.nearBridge(t.x, t.z, into.radius + 3)) return;
   const room = spawnSpot(ctx, t.x, t.z, into.radius + 0.4);
   if (!room || D.hypot(room.x - t.x, room.z - t.z) > 3) return;

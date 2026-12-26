@@ -5533,24 +5533,6 @@ registerModel('assaultGun', (faction) => {
   return setRig(root, { ...mounted('assaultGun', root, null) });
 });
 
-// B: lower and longer, a casemate of flat precast-grey slabs with skirts over the tracks and the gun off to one side.
-registerModel('assaultGun~a', (faction) => {
-  const { primary, secondary } = factionColors(faction);
-  const root = new THREE.Group();
-  root.add(...tracks(2.7, 0.42, 0.42, 0.62));
-  for (const side of [-1, 1]) root.add(box(2.5, 0.22, 0.06, secondary, -0.05, 0.53, side * 0.86)); // skirts over the tracks
-  root.add(profile([[-1.3, 0.38], [1.15, 0.38], [1.4, 0.6], [-1.3, 0.6]], 1.24, primary)); // the lower hull
-  root.add(profile([[-1.25, 0.6], [1.25, 0.6], [0.7, 1.02], [-1.15, 1.02]], 1.18, PRECAST)); // the slab casemate
-  root.add(profile([[-1.17, 1.02], [0.72, 1.02], [0.69, 1.06], [-1.17, 1.06]], 1.2, primary)); // its roof band
-  const mantlet = cylinder(0.18, 0.2, 0.3, 10, primary, 1.08, 0.8, 0);
-  mantlet.rotation.z = Math.PI / 2;
-  root.add(mantlet);
-  root.add(box(0.95, 0.12, 0.12, DARK, 1.7, 0.8, 0)); // the gun
-  root.add(box(0.14, 0.16, 0.16, DARK, 2.08, 0.8, 0));
-  root.add(box(0.4, 0.12, 0.4, secondary, -0.6, 1.12, -0.25)); // a hatch
-  return setRig(root, { ...mounted('assaultGun~a', root, null) });
-});
-
 /** The Keep's running gear and chassis: four track units under a slab, a band in the side's second colour round it. */
 function keepChassis(root: THREE.Group, secondary: number): void {
   for (const x of [-1.3, 1.3]) for (const z of [-1.15, 1.15]) root.add(box(1.6, 0.55, 0.6, DARK, x, 0.275, z)); // track units
@@ -5583,27 +5565,6 @@ registerModel('keep', (faction) => {
   gun.add(box(0.22, 0.26, 0.26, DARK, 1.6, 0, 0)); // muzzle brake
   root.add(turret);
   return setRig(root, { turret, ...mounted('keep', root, turret, [gun]) });
-});
-
-// B: a stepped keep: the tower in two tiers set back toward the tail, the walls folded flat on the deck either side
-// of it as a wide skirt, and the cannon's turret on the upper tier.
-registerModel('keep~a', (faction) => {
-  const { primary, secondary } = factionColors(faction);
-  const root = new THREE.Group();
-  keepChassis(root, secondary);
-  root.add(box(3.0, 0.6, 2.4, PRECAST, -0.5, 1.3, 0)); // the walls, folded flat in a stack on the deck
-  root.add(box(3.05, 0.08, 2.45, primary, -0.5, 1.42, 0)); // a band between the slabs
-  root.add(box(1.8, 0.65, 1.7, primary, -0.6, 1.92, 0)); // the tower's upper tier
-  root.add(profile([[1.0, 1.0], [2.3, 1.0], [1.0, 1.6]], 2.4, secondary)); // the gate panels over the nose
-  const turret = new THREE.Group();
-  turret.position.set(...mountOf('keep~a')!.turret);
-  turret.add(box(1.3, 0.45, 1.1, primary, 0, 0.22, 0));
-  turret.add(box(0.5, 0.18, 0.5, secondary, -0.3, 0.53, 0.2)); // a cupola
-  const gun = barrelPivot('keep~a', turret);
-  gun.add(box(1.5, 0.2, 0.2, DARK, 0.75, 0, 0));
-  gun.add(box(0.22, 0.26, 0.26, DARK, 1.6, 0, 0));
-  root.add(turret);
-  return setRig(root, { turret, ...mounted('keep~a', root, turret, [gun]) });
 });
 
 // ---------------------------------------------------------------------------

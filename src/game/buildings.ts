@@ -94,8 +94,8 @@ export interface BuildingDef {
   projects?: ProjectsDef;
   /** Its crew, drawn at its slits, who bolt out when it's destroyed (Bulwark's bunkers; see bulwark.ts). */
   crew?: { unit: UnitId; count: number };
-  /** Takes a slot of its side's super cap while it stands (the Keep, set down; see bulwark.ts). */
-  superSlot?: boolean;
+  /** Bulwark's engineers carry their bunker line up to it (the Keep, set down; see bunkerJobs in commander/engineers.ts). */
+  anchors?: boolean;
 }
 
 /**
@@ -196,7 +196,7 @@ const shoreShell: WeaponDef = {
   targets: 'ground',
 };
 
-/** A Bulwark bunker's slit gun: a machine gun, with an AP round for anything armoured (like a guard tower's). */
+/** A Bulwark machine-gun bunker's slit gun: for the infantry coming at the line. */
 const bunkerGun: WeaponDef = {
   name: 'Slit machine gun',
   range: 14,
@@ -212,8 +212,25 @@ const bunkerGun: WeaponDef = {
   arc: false,
   muzzleHeight: 0.7,
   targets: 'both',
-  heavy: { ...towerShell, name: 'Slit AP round', range: 14, damage: 26, cooldown: 3.4, muzzleHeight: 0.7 },
-  heavyAt: 6,
+};
+
+/** A Bulwark gun bunker's cupola gun: a short anti-tank gun for the armour coming at the line. */
+const cupolaGun: WeaponDef = {
+  name: 'Cupola AT gun',
+  range: 16,
+  minRange: 0,
+  damage: 40,
+  cooldown: 3,
+  burst: 1,
+  burstGap: 0,
+  projectile: 'shell',
+  speed: 44,
+  splash: 0.6,
+  spread: 0.03,
+  arc: false,
+  muzzleHeight: 1.05,
+  targets: 'ground',
+  pierce: 0.4,
 };
 
 /** The machine-gun nests on the Keep's corners. */
@@ -1460,10 +1477,12 @@ export const BUILDING_DEFS = {
     buildTime: 10,
   },
   // Bulwark's engineers set these down ahead of the army, each a step beyond the last (see commander/engineers.ts):
-  // a low concrete box, quick to set down and not hard to break, a machine gun at its slit and an AP round for armour.
+  // low precast works, quick to set down and not hard to break, in two kinds set down by turns: the machine-gun
+  // bunker (a hex pillbox with a slit all round, for infantry) and the gun bunker (a precast box with an AT gun in
+  // a cupola on its roof, for armour). Each one's crew bolts out when it breaks.
   prefabBunker: {
     id: 'prefabBunker',
-    name: 'Prefab Bunker',
+    name: 'MG Bunker',
     model: 'bld:prefabBunker',
     hp: 320,
     armor: 8,
@@ -1473,6 +1492,22 @@ export const BUILDING_DEFS = {
     sight: 16,
     turretTurnRate: 3,
     crew: { unit: 'trooper', count: 2 },
+    field: true,
+    rebuildDelay: 0,
+    buildTime: 5,
+  },
+  gunBunker: {
+    id: 'gunBunker',
+    name: 'Gun Bunker',
+    model: 'bld:gunBunker',
+    hp: 360,
+    armor: 10,
+    radius: 1.1,
+    height: 1.0,
+    weapon: cupolaGun,
+    sight: 17,
+    turretTurnRate: 1.6,
+    crew: { unit: 'atTrooper', count: 1 },
     field: true,
     rebuildDelay: 0,
     buildTime: 5,
@@ -1493,7 +1528,7 @@ export const BUILDING_DEFS = {
     ],
     sight: 24,
     turretTurnRate: 1.2,
-    superSlot: true,
+    anchors: true,
     field: true,
     rebuildDelay: 0,
     buildTime: 8,
