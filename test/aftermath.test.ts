@@ -140,6 +140,8 @@ describe('aftermath', () => {
   });
 
   it('plays a real battle through: report, aftermath, and the province fights again with what it remembers', () => {
+    // Which doctrines this province rolls moves whenever DOCTRINE_IDS grows, and some pairs (a swarm
+    // doctrine, say) play a long, heavy battle; it is fought twice here, so the timeout is generous.
     const req = rollProvince('1');
     const { battle, report: r } = fightBattle(req);
     expect(r.sides).toHaveLength(battle.settings.factions.length);
@@ -157,5 +159,5 @@ describe('aftermath', () => {
     const again = generateBattle({ ...req, province: out.province, turn: req.turn + 1 });
     expect(again.settings.map.scars?.heat).toBe(out.province.memory.heat);
     expect(again.settings.seed).toBe(battle.settings.seed);
-  }, 120_000);
+  }, 300_000);
 });
