@@ -28,6 +28,7 @@ import { Beams } from './beams';
 import { Bolts } from './bolts';
 import { PelletTrails } from './pelletTrails';
 import { JamMarks } from './jamMarks';
+import { AuraMarks } from './auraMarks';
 import { DEBUG_LAYERS, DebugLayer, DebugOverlay } from './debugOverlay';
 import { setFactionPalette } from './models';
 import './models/buildings';
@@ -120,6 +121,7 @@ export class Stage {
   private pelletTrails!: PelletTrails;
   private spotLines!: PelletTrails;
   private jamMarks!: JamMarks;
+  private auraMarks!: AuraMarks;
   /** Where a god power will land (see GodPanel). */
   readonly godCursor = new GodCursor();
   private godEffects!: GodEffects;
@@ -300,6 +302,7 @@ export class Stage {
       this.pelletTrails.dispose();
       this.spotLines.dispose();
       this.jamMarks.dispose();
+      this.auraMarks.dispose();
       this.debugOverlay.dispose();
       disposeTree(this.battle);
     }
@@ -370,6 +373,8 @@ export class Stage {
     battle.add(this.spotLines.root);
     this.jamMarks = new JamMarks(game);
     battle.add(this.jamMarks.root);
+    this.auraMarks = new AuraMarks(game);
+    battle.add(this.auraMarks.root);
     const debugShown = this.debugOverlay ? DEBUG_IDS.filter((l) => this.debugOverlay.isShown(l)) : [];
     const costClass = this.debugOverlay?.costClass;
     this.debugOverlay = new DebugOverlay(game);
@@ -589,6 +594,7 @@ export class Stage {
     this.pelletTrails.update(simSeconds);
     this.spotLines.update(simSeconds);
     this.jamMarks.update(simSeconds);
+    this.auraMarks.update(simSeconds);
     p?.lap('fire, frost, smoke, domes');
     this.wreckage.update(simSeconds);
     p?.lap('wreckage');

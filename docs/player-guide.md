@@ -1096,6 +1096,13 @@ and shields, squads aboard a carrier, ammo and rearming, clockwork,
 stealth, jamming pulses, holograms and a fabricator's salvage where a
 unit has them. Hover a circle for its percentage.
 
+Some units lead the allies round them with an **aura** (a boss's titans,
+banner bearers): a faint ring in the aura's colour runs out along the
+ground from the leader every few seconds to show how far it reaches, and
+every unit it's helping has short turning arcs of that colour on the
+ground under it. A unit in two auras gets the better of each bonus, not
+both added up. Kill the leader and the arcs fade.
+
 ### God powers
 
 The **God powers** tab (the button beside the panel, or G; × hides it again)

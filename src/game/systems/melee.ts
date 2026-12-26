@@ -1,4 +1,5 @@
 import { Entity, System, World } from '../../core/ecs';
+import { inspiredDamage } from '../auras';
 import { MOVE_RULES } from '../../world/moveClasses';
 import { Armed, Building, Collider, Faction, Health, Hit, Mover, Targetable, Transform, Unit } from '../components';
 import { SimContext } from '../context';
@@ -180,6 +181,8 @@ export function strike(world: World, ctx: SimContext, e: Entity, armed: Armed, t
   }
 
   const at = contactPoint(world, t, target);
+  // A striker an aura leads hits harder (see auras.ts).
+  const damage = w.damage * inspiredDamage(world, e);
   for (const victim of struck) {
     // The knock, from where the striker stands, before the damage: a blow that kills still throws the wreck.
     if (melee.knock && world.has(victim, Mover) && !world.has(victim, Building)) {
@@ -189,7 +192,7 @@ export function strike(world: World, ctx: SimContext, e: Entity, armed: Armed, t
       const k = melee.knock * Math.max(KNOCK_LEAST, Math.min(KNOCK_MOST, r / vr));
       dash(world, victim, ((vt.x - sx) / d) * k, ((vt.z - sz) / d) * k);
     }
-    applyDamage(world, ctx, victim, w.damage, by, w.pierce ?? 0);
+    applyDamage(world, ctx, victim, damage, by, w.pierce ?? 0);
   }
   ctx.events.emit('struck', { entity: e, x: at.x, y: at.y, z: at.z, heading, style: melee.style, kind: w.projectile, lunge: lunged, hits: struck.length });
 }
