@@ -146,6 +146,24 @@ export class FrostField {
     this.version++;
   }
 
+  /** Take up to `amount` off one cell (a reaction using it up, see reactions.ts); it leaves the list at the next thaw. */
+  take(k: number, amount: number): void {
+    if (this.frost[k] <= 0) return;
+    this.frost[k] = Math.max(0, this.frost[k] - amount);
+    this.version++;
+  }
+
+  /** Add `amount` to one cell, up to the most it holds, as `faction`'s if it was empty (see reactions.ts). */
+  grow(k: number, amount: number, faction: number): void {
+    if (this.frost[k] <= 0) this.owner[k] = faction;
+    this.frost[k] = Math.min(this.rules.most, this.frost[k] + amount);
+    if (!this.listed[k]) {
+      this.listed[k] = 1;
+      this.active.push(k);
+    }
+    this.version++;
+  }
+
   /** Thaw every patch a little, and melt at once what's burning (see fire.ts). */
   thaw(dt: number, burning: (x: number, z: number) => boolean): void {
     if (this.active.length === 0) return;
@@ -207,8 +225,9 @@ export function frostSystem(ctx: SimContext): System {
       const frost = ctx.frost;
       const burning = (x: number, z: number) => ctx.fire.count > 0 && ctx.fire.heatAt(x, z) > 0.25;
       if (frost.count > 0) frost.thaw(dt, burning);
-      // Verdant's tangle withers the same way, and burns away too (see verdant.ts).
-      if (ctx.tangle.count > 0) ctx.tangle.thaw(dt, burning);
+      // Verdant's tangle withers the same way, and burns away too (see verdant.ts); with
+      // ground reactions on it burns as fuel instead, a little at a time (see reactions.ts).
+      if (ctx.tangle.count > 0) ctx.tangle.thaw(dt, ctx.settings.map.reactions ? () => false : burning);
       // The cold comes off them steadily, every tick, so the edge of an aura doesn't pulse.
       for (const e of world.query(Unit, Transform, Faction)) {
         const chill = world.req(e, Unit).def.chill;

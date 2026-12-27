@@ -146,6 +146,8 @@ export type GameEvents = {
   shieldHit: { entity: Entity; faction: number; x: number; y: number; z: number; share: number };
   /** A shard gun's shot shattered something frozen (see frost.ts). */
   shatter: { x: number; y: number; z: number };
+  /** Fire boiled wet ground or frost into steam (see reactions.ts): where, and how much (about 1 for one patch). */
+  steam: { x: number; y: number; z: number; size: number };
   /** A vehicle was hacked over to another side, or came back to its own (`back`; see hacking.ts). */
   hacked: { entity: Entity; x: number; y: number; z: number; faction: number; home: number; back: boolean };
   /** An energy dome collapsed (see shields.ts). */

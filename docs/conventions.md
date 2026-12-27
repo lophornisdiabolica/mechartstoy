@@ -191,6 +191,12 @@ replays, the page's view of the worker's battle, and who fights whom.
   field with different numbers. A new one goes in `SimContext`, in what
   `sim/mirror.ts` sends (`snapshot`/`apply`, like `tangle` and `wet`), and
   gets a `PatchLook` in `render/frostGround.ts` added in `render/stage.ts`.
+  How they meet each other (with the Ground reactions setting) is in
+  `game/reactions.ts`: rules by what an effect is (hot, wet, cold, vines),
+  never by which doctrine laid it, and a product (steam, fire running
+  along vines, hard ice) belongs to the side whose effect did the acting
+  (the fire's, the frost's, the vines'). Fire, frost, tangle and wet share
+  one grid, so a cell index means the same ground in each.
 - **Adding a building.** Add an entry to `BUILDING_DEFS` in
   `game/buildings.ts` (give it `production` to make units, or `weapon` to
   defend), register a model, and place it in `world/settlements.ts`.
