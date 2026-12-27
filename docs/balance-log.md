@@ -24,6 +24,8 @@ Cloud, `--latin --only 1v1 --involving ironclad` (medium maps, same seeds each t
 - Trimmed (stamped tanks 110 hp / 26 dmg, one a batch; cruisers 800 hp; decks every 30 s; vehicle cap 1.2): **89% ±11**, strength 1.25x.
 - Trimmed again (cruisers 650 hp, armour 10, 22 dmg; Sovereign 2000 hp, bow guns 45): **56% ±17**, strength 1.07x, 2 undecided, median battle 21.8 min. Sovereign 954 dmg per slot-minute (trade 3.0); land cruisers trade 2.8.
 
+- Jbt 12-26: cruisers should cost 2 slots, not 3, so the survivors can build up. Cruisers 2 slots, 560 hp, 18 dmg: **46% ±17**, strength 1.05x, median 17.8 min; cruisers trade 2.2.
+
 Owed before merging: a PC pass over the five ground types, then fresh seeds.
 
 ### 2026-12-22 · Howl and Serum final PC passes, then a Serum trim and fresh-seed checks (branches `-4nmxd2-howl`, `-4nmxd2-serum`) · PC + cloud · 875 + 70 battles

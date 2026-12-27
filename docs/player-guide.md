@@ -671,7 +671,7 @@ A map style re-roll gives most maps a trait or two (the link key is
     and the same hull with twin flak (**stamped flak**) or a rocket rack
     (**stamped rocket racks**, from the camps). Its factory also makes
     **land cruisers** (Behemoth's, shared): land battleships with three
-    turrets that each pick their own target, three vehicle slots each, that
+    turrets that each pick their own target, two vehicle slots each, that
     pull up side on to the fight so all three bear; the aft turret faces
     astern and can't swing round through the funnels. Its barracks makes
     rifle squads and pairs of **deckhands**, who follow the tanks and weld

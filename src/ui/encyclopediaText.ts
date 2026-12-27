@@ -271,7 +271,7 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   penTruck: 'A truck with a cage on the back. It drives up to the fight and lets a tiger out, then grows another.',
   dartTruck: 'A truck that fires stimulant darts into its own side\'s worst hurt beasts and soldiers (never machines): the dart mends them and sends them into a rage. A long cannon for the enemy. It hangs back, and is the thing to hunt.',
   gorilla: 'Serum\'s super unit: a giant mutant gorilla in a harness, which wades in and smashes everything round it with its fists.',
-  landCruiser: 'A land battleship with a funnel, a bridge and three turrets, each picking its own target. In a fight it pulls up side on so all three bear. Slow and costly: it takes three slots.',
+  landCruiser: 'A land battleship with a funnel, a bridge and three turrets, each picking its own target. In a fight it pulls up side on so all three bear. Slow and costly: it takes two slots, but outlasts the two tanks it stands for.',
   stampedTank: 'A cheap pressed-steel tank with a short cannon, made in numbers. Weaker than a battle tank.',
   stampedFlak: 'The stamped hull with twin flak guns, for aircraft (and infantry in a pinch).',
   stampedRocket: 'The stamped hull with a rocket rack, which lobs rockets into infantry from a little way back.',
