@@ -26,7 +26,9 @@ import { applyDamage } from './systems/projectiles';
  *   enemies held in burning vines burn.
  * - Water feeds vines. Tangle on wet ground doesn't wither while it's wet,
  *   grows thick (dragging as hard as it ever does), and creeps out over
- *   the wet ground next to it. Wet vines don't burn (wet ground puts fire
+ *   the wet ground next to it, but no more than VINE_REACH cells from
+ *   where it was laid (FrostField.reach), so it can't follow rain across
+ *   the map. Wet vines don't burn (wet ground puts fire
  *   out, into steam).
  * - Cold freezes water. Frost on wet ground draws the water into it and
  *   freezes into hard ice (FrostField.hard): deep ice that slows enemies
@@ -64,6 +66,8 @@ const CATCH = 0.6;
 /** Tangle per second watered vines gain, and pass to wet ground beside them once thick. */
 const GROW = 1.2;
 const CREEP = 0.4;
+/** How many cells out from where they were laid watered vines creep at most (the setting's `vineReach` overrides it, for sims). */
+export const VINE_REACH = 4;
 /** Water per second frost draws in from wet ground, and frost it makes of each unit of water. */
 const FREEZE = 2;
 const ICE_PER_WATER = 2;
@@ -146,6 +150,7 @@ export function reactionSystem(ctx: SimContext): System & { steam: Steam } {
   const watered = ruleOn(ctx, 'w');
   const boils = ruleOn(ctx, 's');
   const fuel = ruleOn(ctx, 'f');
+  const vineReach = ctx.settings.map.vineReach ?? VINE_REACH;
   const cols = frost.cols;
   const rows = frost.rows;
   let scaldAt = 0;
@@ -170,13 +175,13 @@ export function reactionSystem(ctx: SimContext): System & { steam: Steam } {
             // Make up what it withers this tick, and then some.
             tangle.grow(k, (TANGLE_RULES.fades + GROW) * dt, tangle.owners(k));
             stats.grown += GROW * dt;
-            if (t >= TANGLE_RULES.deep) {
+            if (t >= TANGLE_RULES.deep && tangle.reach[k] < vineReach) {
               const i = k % cols;
               const j = (k - i) / cols;
               for (const n of [i > 0 ? k - 1 : -1, i < cols - 1 ? k + 1 : -1, j > 0 ? k - cols : -1, j < rows - 1 ? k + cols : -1]) {
                 if (n < 0 || wet.frost[n] < WET_RULES.holds || tangle.frost[n] >= TANGLE_RULES.deep) continue;
                 if (tangle.frost[n] <= 0) stats.crept++;
-                tangle.grow(n, CREEP * dt, tangle.owners(k));
+                tangle.creep(n, CREEP * dt, tangle.owners(k), tangle.reach[k] + 1);
               }
             }
           }

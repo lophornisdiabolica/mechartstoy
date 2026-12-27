@@ -35,6 +35,9 @@ Plays battles headlessly at full speed and prints stats per scenario.
                      prime-power count: 2, 3, 4, 5, 7, 8 or 9), leaving out
                      battles where every side has the same one, e.g. the
                      four ground-effect doctrines with --sweep "react=..."
+  --with a,b         play only the battles (of the plan, with their usual
+                     numbers) that have every one of these doctrines on
+                     some side, e.g. --doctrine-pool ... --with tempest,verdant
   --units            also print a unit report per doctrine: how many of each
                      unit type were built and lost, their kills, damage done
                      and taken, damage per minute of cap slot, how much of
@@ -182,6 +185,7 @@ function parseArgs(argv) {
     else if (a === '--workers') opts.workers = Math.max(1, Number(argv[++i]));
     else if (a === '--set') opts.set = argv[++i];
     else if (a === '--doctrines') opts.doctrines = true;
+    else if (a === '--with') opts.with = argv[++i].split(',').map((s) => s.trim());
     else if (a === '--doctrine-pool') opts.doctrinePool = argv[++i].split(',').map((s) => s.trim());
     else if (a === '--units') opts.units = true;
     else if (a === '--maps') opts.maps = argv[++i].split(',').map((s) => s.trim()).filter(Boolean);
@@ -264,7 +268,10 @@ async function main() {
   if (opts.latin && opts.doctrines) throw new Error('--latin picks the doctrines itself: leave out --doctrines');
   if (opts.involving && !opts.latin) throw new Error('--involving picks battles of a --latin run: add --latin');
   for (const d of opts.involving ?? []) if (!sim.DOCTRINE_IDS.includes(d)) throw new Error(`Unknown doctrine in --involving: ${d} (one of ${sim.DOCTRINE_IDS.join(', ')})`);
-  const involves = (p) => !opts.involving || opts.involving.some((d) => new RegExp(`(^|&)doc[12]=${d}(&|$)`).test(p.set));
+  const involves = (p) =>
+    (!opts.involving || opts.involving.some((d) => new RegExp(`(^|&)doc[12]=${d}(&|$)`).test(p.set))) &&
+    (!opts.with || opts.with.every((d) => new RegExp(`(^|&)doc\\d+=${d}(&|$)`).test(p.set)));
+  for (const d of opts.with ?? []) if (!sim.DOCTRINE_IDS.includes(d)) throw new Error(`Unknown doctrine in --with: ${d}`);
   const planned = scenarios.flatMap((s) => {
     // Enough battles in the plan to reach the highest number picked.
     const normal = opts.battles ?? (opts.quick ? s.quick : s.battles);

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { uploadInstances } from './upload';
 import { FROST_CELL, FROZEN, FrostField } from '../game/frost';
 import { WET_RULES } from '../game/tempest';
+import { VINE_REACH } from '../game/reactions';
 import { Game } from '../game/game';
 
 /** Most frosted cells drawn at once. */
@@ -52,72 +53,20 @@ export interface PatchLook {
   link?: () => THREE.BufferGeometry;
   /** Ice spikes standing up out of hard ice (FrostField.hard, see game/reactions.ts). */
   spikes?: boolean;
-  /** Tangle on wet ground (watered vines, see game/reactions.ts) gets a look of its own: see WATERED_LOOKS. */
+  /** Watered vines get a look of their own: see WATERED_SIZE. */
   watered?: boolean;
 }
 
 /**
- * MOCK-UP (for picking a look): what watered vines add on top of a bramble,
- * chosen with `?wetvines=blossom|lush|dew|shoots` in the page's link, and
- * how much bigger a watered clump is with `&wetscale=1.25`.
+ * Watered vines (tangle on wet ground, or crept out over it, see
+ * game/reactions.ts) are lush: a bramble with broad bright leaves added,
+ * arched to every lush neighbour, biggest where the vines were laid
+ * (WATERED_SIZE) and smaller each cell they crept out, down to
+ * EDGE_SIZE at the furthest they can reach (VINE_REACH).
  */
-type WateredLook = 'blossom' | 'lush' | 'dew' | 'shoots';
-const PARAMS = typeof location === 'undefined' ? new URLSearchParams() : new URLSearchParams(location.search);
-const WATERED_LOOK = (PARAMS.get('wetvines') ?? '') as WateredLook | '';
-const WATERED_SCALE = Number(PARAMS.get('wetscale') ?? 1) || 1;
+const WATERED_SIZE = 1.25;
+const EDGE_SIZE = 0.85;
 
-const PETAL = new THREE.Color(0xf4c2d8);
-const PISTIL = new THREE.Color(0xf6d64a);
-const DEW = new THREE.Color(0xa8e2ff);
-const SHOOT = new THREE.Color(0x9ccc3a);
-
-/** A small flower: five flat petals round a yellow middle, facing up, at a point. */
-function flower(x: number, y: number, z: number, size: number, yaw: number): [THREE.BufferGeometry, THREE.Color][] {
-  const parts: [THREE.BufferGeometry, THREE.Color][] = [];
-  for (let i = 0; i < 5; i++) {
-    const a = yaw + (i / 5) * Math.PI * 2;
-    parts.push([new THREE.OctahedronGeometry(size, 0).scale(1, 0.25, 0.55).translate(size * 0.9, 0, 0).rotateZ(0.25).rotateY(a).translate(x, y, z), PETAL]);
-  }
-  parts.push([new THREE.OctahedronGeometry(size * 0.45, 0).translate(x, y + size * 0.12, z), PISTIL]);
-  return parts;
-}
-
-/** What each watered look adds to a bramble (see bramble's thorn spots). */
-function wateredPiece(look: WateredLook): THREE.BufferGeometry {
-  const parts: [THREE.BufferGeometry, THREE.Color][] = [];
-  if (look === 'blossom') {
-    parts.push(...flower(0.02, 0.98, 0.02, 0.13, 0.3), ...flower(0.5, 0.62, 0.36, 0.11, 1.4), ...flower(-0.5, 0.58, -0.3, 0.11, 2.6));
-  } else if (look === 'lush') {
-    for (const [x, y, z, yaw] of [
-      [0.3, 0.45, 0.1, 0.2],
-      [-0.25, 0.4, 0.3, 2.1],
-      [0.05, 0.55, -0.4, 4.0],
-      [-0.45, 0.35, -0.05, 3.1],
-      [0.45, 0.35, -0.3, 5.2],
-    ]) parts.push([leaf(x, y, z, yaw, 0.32, 0.35), LEAF]);
-  } else if (look === 'dew') {
-    for (const [x, y, z, r] of [
-      [0.05, 0.75, 0.05, 0.08],
-      [0.5, 0.5, 0.35, 0.07],
-      [-0.48, 0.45, -0.3, 0.07],
-      [0.2, 0.35, -0.25, 0.06],
-      [-0.25, 0.3, 0.3, 0.065],
-      [0.6, 0.2, -0.1, 0.06],
-      [-0.1, 0.55, -0.1, 0.055],
-    ]) parts.push([new THREE.IcosahedronGeometry(r, 0).translate(x, y, z), DEW]);
-  } else {
-    for (const [x, z, h, lean, yaw] of [
-      [0.15, -0.1, 1.6, 0.12, 0.4],
-      [-0.3, 0.25, 1.3, 0.2, 2.5],
-      [0.35, 0.3, 1.1, 0.25, 4.4],
-    ]) {
-      const tx = Math.sin(lean) * h;
-      parts.push([beam([[x, 0.1, z], [x + tx * 0.4, h * 0.5, z], [x + tx, h, z]], 0.06, 0.025).rotateY(yaw), SHOOT]);
-      parts.push([leaf(x + tx * 0.6, h * 0.65, z, yaw + 0.5, 0.16, 0.6).rotateY(yaw), LEAF]);
-    }
-  }
-  return merged(parts);
-}
 
 /** Ice spikes' colour, and the most drawn at once (two or three a hard ice cell, see FrostGround.spike). */
 const SPIKE_COLOUR = new THREE.Color(0xf2fbff);
@@ -284,6 +233,19 @@ function brambleLink(): THREE.BufferGeometry {
   ]);
 }
 
+/** What watered vines add to a bramble: broad bright leaves round it. */
+function lushLeaves(): THREE.BufferGeometry {
+  const parts: [THREE.BufferGeometry, THREE.Color][] = [];
+  for (const [x, y, z, yaw] of [
+    [0.3, 0.45, 0.1, 0.2],
+    [-0.25, 0.4, 0.3, 2.1],
+    [0.05, 0.55, -0.4, 4.0],
+    [-0.45, 0.35, -0.05, 3.1],
+    [0.45, 0.35, -0.3, 5.2],
+  ]) parts.push([leaf(x, y, z, yaw, 0.32, 0.35), LEAF]);
+  return merged(parts);
+}
+
 export const FROST_LOOK: PatchLook = { name: 'frost-ground', field: (g) => g.ctx.frost, shades: FROST_SHADES, opacity: OPACITY, spikes: true };
 /** Tempest's wet ground (see game/tempest.ts): dark, glassy puddles, deeper blue as they fill. */
 export const WET_LOOK: PatchLook = {
@@ -317,7 +279,7 @@ const _p = new THREE.Vector3();
  *
  * What's drawn eases toward the sim's frost rather than jumping with it,
  * so an aura's edge, freezing and thawing a little every tick, doesn't
- * flicker. Hard ice (frost that froze wet ground) is a thicker plate
+ * flicker. Watered vines are lush: see WATERED_SIZE. Hard ice (frost that froze wet ground) is a thicker plate
  * with two or three snub six-sided ice spikes standing up out of it, leaning
  * different ways. Verdant's tangle is drawn the same way, as brambles of root
  * with arches between them (TANGLE_LOOK), and without the plates.
@@ -329,7 +291,7 @@ export class FrostGround {
   private readonly links: THREE.InstancedMesh | null = null;
   /** Ice spikes on hard ice, for a look that has them. */
   private readonly spikes: THREE.InstancedMesh | null = null;
-  /** What watered vines add (mock-up, see WATERED_LOOK), and which cells are watered this frame. */
+  /** The leaves watered vines add (see WATERED_SIZE), and which cells are lush this frame. */
   private readonly extras: THREE.InstancedMesh | null = null;
   private wet: Uint8Array | null = null;
   /** Where each fully grown cell's piece stands this frame (x, y, z), for the links; NaN where none does. */
@@ -373,8 +335,8 @@ export class FrostGround {
       this.links.userData.noShadow = true;
       this.root.add(this.links);
     }
-    if (look.watered && WATERED_LOOK) {
-      this.extras = new THREE.InstancedMesh(wateredPiece(WATERED_LOOK), material, MOST);
+    if (look.watered) {
+      this.extras = new THREE.InstancedMesh(lushLeaves(), material, MOST);
       this.extras.count = 0;
       this.extras.frustumCulled = false;
       this.extras.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -458,9 +420,12 @@ export class FrostGround {
       // Stretched along the rows by 2/√3 so the rows, a cell apart, meet point to point.
       // A tangle's pieces rise as well as spread as it thickens, and keep their shape however they're turned.
       const hard = this.spikes !== null && frost.hard[k] === 1 && amount >= FROZEN;
-      const watered = this.wet !== null && this.game.ctx.wet.at(c.x, c.z) >= WET_RULES.holds;
+      // Lush: on wet ground, or crept out over it.
+      const reach = frost.reach[k];
+      const watered = this.wet !== null && (reach > 0 || this.game.ctx.wet.at(c.x, c.z) >= WET_RULES.holds);
       if (this.wet) this.wet[k] = watered ? 1 : 0;
-      if (this.look.turns) _s.set(size, size, size).multiplyScalar(watered ? WATERED_SCALE : 1);
+      const grown = watered ? WATERED_SIZE + (EDGE_SIZE - WATERED_SIZE) * Math.min(1, reach / VINE_REACH) : 1;
+      if (this.look.turns) _s.set(size, size, size).multiplyScalar(grown);
       else _s.set(size, hard ? HARD_THICK : 1, size * (2 / Math.sqrt(3)));
       this.put(q, x, z, yaw, _s, shade);
       q++;
@@ -568,7 +533,7 @@ export class FrostGround {
         if (q >= MOST_LINKS) break;
         if (i + di < 0 || i + di >= cols || nb * 3 >= at.length || Number.isNaN(at[nb * 3])) continue;
         // Lush watered vines link every watered pair; otherwise about a third.
-        const lush = WATERED_LOOK === 'lush' && this.wet !== null && this.wet[k] === 1 && this.wet[nb] === 1;
+        const lush = this.wet !== null && this.wet[k] === 1 && this.wet[nb] === 1;
         if (!lush && ((k * 7 + nb) * 2654435761) >>> 0 > 0x60000000) continue;
         const ax = at[k * 3], ay = at[k * 3 + 1], az = at[k * 3 + 2];
         const bx = at[nb * 3], by = at[nb * 3 + 1], bz = at[nb * 3 + 2];

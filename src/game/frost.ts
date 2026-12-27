@@ -71,6 +71,11 @@ export class FrostField {
   readonly frost: Float32Array;
   /** Cells of hard ice (see PatchRules.hard): 1 from when water froze into them until they thaw. */
   readonly hard: Uint8Array;
+  /**
+   * How many cells out a patch crept to get here (watered vines, see
+   * reactions.ts): 0 where it was laid, 1 beside that, and so on.
+   */
+  readonly reach: Uint8Array;
   /** The side whose frost it is. */
   private readonly owner: Int16Array;
   private active: number[] = [];
@@ -91,6 +96,7 @@ export class FrostField {
     this.owner = new Int16Array(n);
     this.listed = new Uint8Array(n);
     this.hard = new Uint8Array(n);
+    this.reach = new Uint8Array(n);
   }
 
   get count(): number {
@@ -150,6 +156,7 @@ export class FrostField {
         const k = j * this.cols + i;
         this.frost[k] = Math.min(this.rules.most, this.frost[k] + amount * (1 - 0.5 * Math.min(1, d / r)));
         this.owner[k] = faction;
+        this.reach[k] = 0;
         if (!this.listed[k]) {
           this.listed[k] = 1;
           this.active.push(k);
@@ -164,6 +171,12 @@ export class FrostField {
     if (this.hard[k]) return;
     this.hard[k] = 1;
     this.version++;
+  }
+
+  /** Creep into a cell from one `reach` - 1 cells out (see `reach`): grow it, and keep the shorter way it was reached. */
+  creep(k: number, amount: number, faction: number, reach: number): void {
+    this.reach[k] = this.frost[k] <= 0 ? reach : Math.min(this.reach[k], reach);
+    this.grow(k, amount, faction);
   }
 
   /** Take up to `amount` off one cell (a reaction using it up, see reactions.ts); it leaves the list at the next thaw. */
@@ -197,6 +210,7 @@ export class FrostField {
         this.frost[k] = 0;
         this.listed[k] = 0;
         this.hard[k] = 0;
+        this.reach[k] = 0;
       }
     }
     this.active = next;
@@ -207,12 +221,12 @@ export class FrostField {
     return this.owner[k];
   }
 
-  /** The frosted cells, for the page: cell, frost (negative for hard ice), owner, in threes. */
+  /** The frosted cells, for the page: cell, frost (negative for hard ice), owner, reach, in fours. */
   snapshot(): number[] {
     const out: number[] = [];
     for (const k of this.active) {
       const f = Math.round(this.frost[k] * 10) / 10;
-      out.push(k, this.hard[k] ? -Math.max(0.1, f) : f, this.owner[k]);
+      out.push(k, this.hard[k] ? -Math.max(0.1, f) : f, this.owner[k], this.reach[k]);
     }
     return out;
   }
@@ -222,12 +236,14 @@ export class FrostField {
       this.frost[k] = 0;
       this.listed[k] = 0;
       this.hard[k] = 0;
+      this.reach[k] = 0;
     }
     this.active = [];
-    for (let n = 0; n + 2 < snapshot.length; n += 3) {
+    for (let n = 0; n + 3 < snapshot.length; n += 4) {
       const k = snapshot[n];
       this.frost[k] = Math.abs(snapshot[n + 1]);
       this.hard[k] = snapshot[n + 1] < 0 ? 1 : 0;
+      this.reach[k] = snapshot[n + 3];
       this.owner[k] = snapshot[n + 2];
       this.listed[k] = 1;
       this.active.push(k);

@@ -32,7 +32,7 @@ or --maps; for those, use the link the sims results give).
                    or unit (the unit camera, U). Default: the opening view
   --zoom Z         camera zoom (1 is the default view; up to 4)
   --extra QUERY    add these to the page's link as they are, for page-only
-                   options that aren't settings (e.g. a look's mock-up)
+                   options that aren't settings (render options)
   --size WxH       picture size in pixels (default 1280x800)
   --every TIME     take a series, this far apart in battle time
   --count N        how many pictures in the series (default 1, or 6 with

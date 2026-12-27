@@ -280,6 +280,10 @@ water frozen). Measuring each rule leaves one out at a time:
 `--only 1v1,2v2,1v3,ffa3,ffa4 --battles 16 --doctrine-pool
 firestorm,tempest,verdant,rime --sweep "react=0,1,fwi,swi,sfi,sfw"`
 (about 420 battles).
+`--with tempest,verdant` keeps only the planned battles that have every
+one of those doctrines on some side (same battle numbers as the full
+plan); `vreach=N` in a link sets how far watered vines may creep, for
+sizing it with a sweep.
 
 `--latin` (two-sided scenarios, with `--maps`) separates matchups from
 maps: every pairing of two different doctrines meets every map type once,
@@ -409,7 +413,7 @@ playwright install chromium`), to `shots-out/`. `--at 12m` fast-forwards
 first, `--look x,z,zoom` (or `base2`, `fight` to follow the fighting, `director` or `unit`)
 points the camera, `--every 30s --count 6` takes a series, `--clean` hides
 the HUD and panel, `--plans` shows the Commanders' plans, and `--size`
-sets the picture size. `--extra QUERY` adds page-only options to the link (such as a look's mock-up switch). `npm run shot -- --help` lists the rest.
+sets the picture size. `--extra QUERY` adds page-only options to the link (render options that aren't settings). `npm run shot -- --help` lists the rest.
 
 **Model viewer:** **Model viewer** on the main menu, or the page with `?models`, shows every unit of a
 doctrine (or every building) standing on a slope, drawn by the battle's own

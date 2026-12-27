@@ -6,6 +6,7 @@ import { FROZEN } from '../src/game/frost';
 import { defaultSettings } from '../src/game/settings';
 import { spawnUnit } from '../src/game/spawn';
 import { UNIT_DEFS } from '../src/game/units';
+import { VINE_REACH } from '../src/game/reactions';
 
 /* Ground reactions: steam, vines as fuel, watered vines, hard ice (see reactions.ts). */
 
@@ -111,5 +112,22 @@ describe('Ground reactions', () => {
     expect(page.hard[page.cellAt(x, 0)]).toBe(1);
     expect(page.hard[page.cellAt(x + 6, 0)]).toBe(0);
     expect(page.at(x, 0)).toBeGreaterThan(FROZEN);
+  });
+
+  it('watered vines creep no further than their reach from where they were laid', () => {
+    const { game, x } = setup();
+    game.ctx.wet.add(x + 6, 0, 9, 12, 1);
+    game.ctx.tangle.add(x, 0, 0.5, 4, 1);
+    run(game, 20);
+    const t = game.ctx.tangle;
+    let furthest = 0;
+    t.forEach((k, v) => {
+      if (v <= 0) return;
+      const c = t.center(k);
+      furthest = Math.max(furthest, Math.hypot(c.x - x, c.z));
+      expect(t.reach[k]).toBeLessThanOrEqual(VINE_REACH);
+    });
+    expect(furthest).toBeGreaterThan(1.5);
+    expect(furthest).toBeLessThan((VINE_REACH + 2) * 1.5);
   });
 });

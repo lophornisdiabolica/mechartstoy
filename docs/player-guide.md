@@ -380,8 +380,9 @@ A map style re-roll gives most maps a trait or two (the link key is
   the fire goes out, on frost it keeps burning.
   Fire on vines burns them down over a couple of seconds as fuel, and
   runs on along the vines beside them. Vines on wet ground don't wither
-  while it stays wet: they grow thick, creep out over the wet ground next
-  to them, and won't burn. Frost on wet ground draws the water in and
+  while it stays wet: they grow thick and lush (broad bright leaves,
+  biggest where the vines were laid), creep out over the wet ground next
+  to them, a few cells at most, smaller as they go, and won't burn. Frost on wet ground draws the water in and
   freezes into hard ice, a thicker plate with two or three ice spikes standing up out of it: it slows
   the frost side's enemies as much as vines do and thaws at half the rate.
   **Scrap** (on by default): where enough vehicles are wrecked, the ground
