@@ -16,6 +16,13 @@ history, not a baseline.
 
 ---
 
+### 2026-12-27 · Ground reactions, stronger steam and hard ice (branch `claude/project-thread-ooq8g6`, `8e2c519`) · PC · 216 battles
+
+Same command and seeds as the entry below, `--sweep "react=1,fwi,sfw" --name react-impact2` (react=0 is unchanged from it). Steam 12 dps for about 5 s and billowing into the cells beside it; hard ice at 0.3 speed, thawing at half rate:
+
+- Off -> all on: Firestorm 41 -> **55%** (±14), Rime 41 -> 42%, Verdant 39 -> 38%, Tempest 32 -> 30%. Without steam Firestorm is back to 39%: steam is most of the change. Without hard ice Rime 36%.
+- Steam now does **2,290 damage** a battle (449 before). Everything else per battle much as before.
+
 ### 2026-12-27 · Ground reactions: what each rule does (branch `claude/project-thread-ooq8g6`, `9d8064f`) · PC · 432 battles
 
 `npm run sims -- --only 1v1,2v2,1v3,ffa3,ffa4 --battles 16 --doctrine-pool firestorm,tempest,verdant,rime --sweep "react=0,1,fwi,swi,sfi,sfw" --workers 5 --name react-impact`, 72 battles per variant, same seeds, every battle with 2+ of the four doctrines:
