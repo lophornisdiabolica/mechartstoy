@@ -6,7 +6,7 @@ import { weaponDps } from './offensive';
 import { BUILDING_DEFS, ProductionEntry } from './buildings';
 import { DOCTRINES, DoctrineId } from './doctrines';
 import type { SideOverrides } from './overrides';
-import { HULL_FLOORS, HULL_TOPS, PART_SHAPES } from './partShapes';
+import { HULL_FLOORS, HULL_TOPS, HULL_TURRETS, PART_SHAPES } from './partShapes';
 import { fits, GARAGE_TURRETS, hardpointsOf, partSlot, unitHull, weaponPart, WeaponPart } from './parts';
 
 /*
@@ -358,6 +358,8 @@ export function deckAt(hull: string, slot: number): number {
  */
 export function seat(p: WeaponPart, hull: string, slot: number): V3 {
   const at = hardpointAt(hull, slot);
+  // On the hull's own turret, it's where that turret always was.
+  if (fitting(p, hull, slot) !== 'whole') return at;
   const floor = p.lifted ? (PART_SHAPES[p.id]?.box[3] ?? 0) : 0;
   const up = spacerFor(p, hull, slot);
   // Raised, it's nudged a hair aft too, so its faces don't happen to sit flush with a hull piece's at the new height and flicker.
@@ -378,6 +380,7 @@ const SPACER_GAP = 0.03;
  * need none.
  */
 export function spacerFor(p: WeaponPart, hull: string, slot: number): number {
+  if (fitting(p, hull, slot) !== 'whole') return 0;
   const under = p.lifted ? PART_SHAPES[p.id]?.under : undefined;
   const tops = HULL_TOPS[hull]?.[slot];
   if (!under || !tops) return 0;
@@ -387,15 +390,49 @@ export function spacerFor(p: WeaponPart, hull: string, slot: number): number {
   return need > SPACER_FROM ? Math.round((need + SPACER_GAP) * 100) / 100 : 0;
 }
 
-/** A lifted weapon's own mount, moved onto a hardpoint. */
-function liftedMount(p: WeaponPart, hull: string, slot: number): Mount | undefined {
+/** The mount a real unit's hull had at hardpoint `slot`: its own gun's. */
+function hullMount(hull: string, slot: number): Mount | undefined {
+  const u = unitHull(hull);
+  const hp = u?.hardpoints[slot];
+  if (!u || !hp) return undefined;
+  return mountOf(hp.mount === null ? u.unit.model : u.unit.mounts![hp.mount].mount!);
+}
+
+/** A lifted part's mount on its own unit. */
+function partMount(p: WeaponPart): Mount | undefined {
   const from = partSlot(p);
   if (!from) return undefined;
   const key = from.mount === null ? from.unit.model : from.unit.mounts?.[from.mount]?.mount;
-  const m = key ? mountOf(key) : undefined;
+  return key ? mountOf(key) : undefined;
+}
+
+/**
+ * How a weapon goes on a hardpoint. On a real unit's hull whose gun sat in
+ * a real turret (a tank's, partShapes.ts HULL_TURRETS), that turret stays,
+ * so the vehicle still looks like itself: its own gun goes back as it was
+ * (`own`), and another weapon with barrels that pitch swaps just its
+ * barrels in (`barrels`). Everywhere else (scrap hulls, a truck's ring or
+ * post, a weapon with no barrels of its own) the weapon brings its whole
+ * turret (`whole`).
+ */
+export function fitting(p: WeaponPart, hull: string, slot: number): 'own' | 'barrels' | 'whole' {
+  const hp = unitHull(hull)?.hardpoints[slot];
+  if (!hp || !p.lifted) return 'whole';
+  if (p.id === `${hull}.${hp.mount === null ? 'main' : `m${hp.mount}`}`) return 'own';
+  if (!HULL_TURRETS[hull]?.[slot] || (p.mode !== 'turret' && p.mode !== 'barrels') || !partMount(p)?.pivot) return 'whole';
+  return 'barrels';
+}
+
+/** A lifted weapon's own mount, moved onto a hardpoint. */
+function liftedMount(p: WeaponPart, hull: string, slot: number): Mount | undefined {
+  const m = partMount(p);
   if (!m) return undefined;
   // It stands on its own: not on the hull, not riding another turret, and free to turn all the way round.
   const { hull: _h, rides: _r, yaw: _y, ...own } = m;
+  const how = fitting(p, hull, slot);
+  if (how === 'own') return hullMount(hull, slot);
+  // Its barrels in the hull's own turret: they pitch round that turret's pivot, the muzzles where they were from their own.
+  if (how === 'barrels') return { ...own, turret: hardpointAt(hull, slot), pivot: hullMount(hull, slot)!.pivot ?? [0, 0, 0] };
   const turret = seat(p, hull, slot);
   if (p.mode === 'turret') return { ...own, turret };
   // A mech's gun on a garage turret: its barrels pitch round that turret's pivot, the muzzles where they were from it.

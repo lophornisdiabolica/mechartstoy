@@ -62,11 +62,17 @@ back to it, and Esc leaves the settings menu or the encyclopedia.
   off whole; a mech's main gun comes off without its torso, its barrels
   (or the gun pieces round its muzzles) on a plain garage turret, with
   shoulder guns against the turret's sides. The one weapon fixed to its
-  unit's body (the Track Layer's) is drawn as a scrap gun. A lifted turret leaves its unit's
-  pedestal behind; where a weapon would clip into a hull (or couldn't
-  aim up, lobbed weapons especially) it stands on a grey spacer just tall
-  enough to clear it, and a unit's own gun put back on its own hull sits
-  as high as it always did. The arrows beside the hull list and beside
+  unit's body (the Track Layer's) is drawn as a scrap gun. On a real unit's hull whose gun sat in a
+  real turret (a tank's, about 25 of them), that turret stays: its own
+  gun goes back as it was, and another weapon with barrels swaps only
+  its barrels in, so the vehicle still looks like itself (a mech gun
+  gets a cross bar, and a post where the turret's pivot stood above
+  it). Elsewhere (scrap hulls, a truck's turntable or post) the weapon
+  brings its whole turret, leaving its unit's pedestal behind; where it
+  would clip the hull, a cab in front of a truck bed say, or couldn't
+  aim up (lobbed weapons especially), it stands on a grey spacer just
+  tall enough to clear it. A unit's own gun on its own hull always looks
+  as it did. The arrows beside the hull list and beside
   each hardpoint step to the previous or next hull, or the previous or
   next weapon in the order the parts browser last showed (its search,
   filters and sort), for flicking through looking for odd ones. Every design

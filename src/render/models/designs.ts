@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { deckAt, hardpointAt, isScrapHull, lookOf, parseDesignKey, seat, spacerFor } from '../../game/garage';
+import { deckAt, fitting, hardpointAt, isScrapHull, lookOf, parseDesignKey, seat, spacerFor } from '../../game/garage';
 import { PART_SHAPES } from '../../game/partShapes';
 import type { UnitDef } from '../../game/units';
 import { GARAGE_TURRETS, liftMode, MountClass, partSlot, unitHull, weaponPart, WeaponPart } from '../../game/parts';
@@ -338,13 +338,88 @@ const SPACER = 0x45484d;
  * (parts.ts unitHull), its hardpoints where those guns were.
  */
 export function strippedHull(hull: string, faction: number): THREE.Object3D {
+  return unitHullModel(hull, faction, []).root;
+}
+
+/** A hull's own turret kept on it (see `fitting` in game/garage.ts), with its barrels and muzzle markers. */
+interface KeptTurret {
+  turret: THREE.Object3D;
+  barrels: THREE.Object3D[];
+  muzzles: THREE.Object3D[];
+}
+
+/** A real unit's hull with its turrets taken off, except those on the hardpoints `keep` marks, which stay where they are. */
+export function unitHullModel(hull: string, faction: number, keep: readonly boolean[]): { root: THREE.Object3D; kept: (KeptTurret | null)[] } {
   const u = unitHull(hull)!;
   const root = createModel(u.unit.model, faction);
   const rig = getRig(root);
-  for (const t of [rig?.turret, ...(rig?.mounts ?? []).map((m) => m.turret)]) if (t && t !== root) t.removeFromParent();
+  const own = (m: number | null) => (m === null ? rig : rig?.mounts?.[m]);
+  const kept = u.hardpoints.map((hp, slot) => {
+    const r = own(hp.mount);
+    return keep[slot] && r?.turret && r.turret !== root ? { turret: r.turret, barrels: r.barrels ?? [], muzzles: (r as { muzzles?: THREE.Object3D[] }).muzzles ?? muzzlesIn(r.turret) } : null;
+  });
+  const stays = new Set(kept.map((k) => k?.turret));
+  for (const t of [rig?.turret, ...(rig?.mounts ?? []).map((m) => m.turret)]) if (t && t !== root && !stays.has(t)) t.removeFromParent();
   // Its own wheels and tracks keep turning.
   if (rig?.animate) setRig(root, { animate: rig.animate });
-  return root;
+  return { root, kept };
+}
+
+/**
+ * Another weapon's barrels swapped into a hull's own turret: the turret's
+ * own barrels come out, and the weapon's go in round the turret's pivot,
+ * as far from it as they were from their own. A mech's gun gets a
+ * trunnion through it, as on a garage turret.
+ */
+function barrelsInto(kept: KeptTurret, part: WeaponPart, pivot: readonly number[], faction: number): LiftedWeapon | null {
+  const lifted = liftTurret(part, faction);
+  const srcPivot = partSlot(part) && mountOfPart(part)?.pivot;
+  if (!lifted || !srcPivot || lifted.barrels.length === 0) return null;
+  for (const b of kept.barrels) b.removeFromParent();
+  // The turret's own top under the pivot, before the new barrels go in: a pivot held up above it (a prism's, a dish's) gets a post.
+  kept.turret.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(kept.turret.matrixWorld).invert();
+  const body = new THREE.Box3();
+  kept.turret.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh) body.union(new THREE.Box3().setFromObject(o).applyMatrix4(inv));
+  });
+  lifted.turret.updateMatrixWorld(true);
+  const barrels = lifted.barrels.map((b) => {
+    const at = b.getWorldPosition(new THREE.Vector3());
+    b.removeFromParent();
+    // (A hair high, so their faces don't happen to sit flush on the turret's top and flicker; the game's muzzles are within a hundredth.)
+    b.position.set(pivot[0] + at.x - srcPivot[0], pivot[1] + at.y - srcPivot[1] + 0.0049, pivot[2] + at.z - srcPivot[2]);
+    b.rotation.set(0, 0, 0);
+    kept.turret.add(b);
+    return b;
+  });
+  if (liftMode(part) === 'barrels') {
+    const own = new THREE.Box3().setFromObject(barrels[0]);
+    own.translate(new THREE.Vector3(-barrels[0].position.x, -barrels[0].position.y, -barrels[0].position.z));
+    own.min.z = Math.min(own.min.z, -0.15);
+    own.max.z = Math.max(own.max.z, 0.15);
+    barrels[0].add(crossBar(own, 0.0031, 0.0057, 0.1137));
+  }
+  if (!body.isEmpty() && pivot[1] - body.max.y > 0.02) {
+    const h = pivot[1] - body.max.y + 0.04;
+    kept.turret.add(box(0.1233, h, 0.1233, GUNMETAL, pivot[0] + 0.0017, body.max.y - 0.03 + h / 2, pivot[2] + 0.0023));
+  }
+  return { turret: kept.turret, barrels, muzzles: barrels.flatMap((b) => muzzlesIn(b)) };
+}
+
+/** A part's mount on its own unit. */
+function mountOfPart(part: WeaponPart) {
+  const slot = partSlot(part)!;
+  return mountOf(slot.mount === null ? slot.unit.model : slot.unit.mounts![slot.mount].mount!);
+}
+
+/** A weapon put on hardpoint `slot` of a real unit's hull whose own turret was kept: its own gun as it was, or another's barrels swapped in. */
+function onKept(kept: KeptTurret, part: WeaponPart, hull: string, slot: number, faction: number): LiftedWeapon | null {
+  if (fitting(part, hull, slot) === 'own') return kept;
+  const u = unitHull(hull)!;
+  const hp = u.hardpoints[slot];
+  const pivot = mountOf(hp.mount === null ? u.unit.model : u.unit.mounts![hp.mount].mount!)?.pivot ?? [0, 0, 0];
+  return barrelsInto(kept, part, pivot, faction);
 }
 
 registerModelFamily('gd:', (faction, key) => {
@@ -353,13 +428,18 @@ registerModelFamily('gd:', (faction, key) => {
   const c = factionColors(faction);
   const look = lookOf(d);
   const scrap = isScrapHull(d.hull);
-  const root = scrap ? new THREE.Group() : strippedHull(d.hull, faction);
-  if (scrap) hull(root, look, c);
   const parts = d.weapons.map((id) => weaponPart(id)!);
+  const keep = parts.map((p, slot) => fitting(p, d.hull, slot) !== 'whole');
+  const made = scrap ? { root: new THREE.Group(), kept: [] as (KeptTurret | null)[] } : unitHullModel(d.hull, faction, keep);
+  const root = made.root;
+  if (scrap) hull(root, look, c);
+  const kept = (slot: number) => (made.kept[slot] ? onKept(made.kept[slot]!, parts[slot], d.hull, slot, faction) : null);
   // The main weapon on the turret ring.
-  const main = parts[0].lifted ? liftWeapon(parts[0], faction) : null;
+  const inOwn = kept(0);
+  const main = inOwn ?? (parts[0].lifted ? liftWeapon(parts[0], faction) : null);
   let rig: { turret: THREE.Object3D; barrels?: THREE.Object3D[]; muzzles?: THREE.Object3D[] };
-  if (main) {
+  if (inOwn) rig = { turret: inOwn.turret, ...(inOwn.barrels.length ? { barrels: inOwn.barrels } : {}), muzzles: inOwn.muzzles };
+  else if (main) {
     const at = seat(parts[0], d.hull, 0);
     main.turret.position.set(at[0], at[1], at[2]);
     root.add(main.turret);
@@ -374,6 +454,8 @@ registerModelFamily('gd:', (faction, key) => {
   }
   // The side weapons, each on its own mount.
   const mounts = parts.slice(1).map((p, k) => {
+    const own = kept(k + 1);
+    if (own) return { turret: own.turret, ...(own.barrels.length ? { barrels: own.barrels } : {}) };
     const lifted = p.lifted ? liftWeapon(p, faction) : null;
     if (!lifted) {
       const gun = sideGun(root, look, scrap ? k : 0, scrap ? look.sides[k] : p.look.side, c);

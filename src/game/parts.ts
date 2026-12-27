@@ -246,7 +246,8 @@ const rank = (c: MountClass): number => MOUNT_CLASSES.indexOf(c);
 /** A real unit's hull. */
 export interface UnitHull {
   unit: UnitDef;
-  hardpoints: { at: V3; class: MountClass }[];
+  /** Each at its own gun's mount (`mount`: null for the main turret, else the index in the unit's `mounts`). */
+  hardpoints: { at: V3; class: MountClass; mount: number | null }[];
 }
 
 const HULL_MOVES: ReadonlySet<string> = new Set(['wheeled', 'tracked', 'hover', 'amphibious']);
@@ -275,10 +276,10 @@ function buildUnitHulls(): Map<string, UnitHull> {
       const mount = m.mount ? mountOf(m.mount) : undefined;
       if (!mount || mount.hull) body = true;
       // A gun riding the main turret comes off with it.
-      else if (!mount.rides) sides.push({ at: mount.turret, class: ownClass(def, `m${i}`, m.weapon) });
+      else if (!mount.rides) sides.push({ at: mount.turret, class: ownClass(def, `m${i}`, m.weapon), mount: i });
     });
     if (body) continue;
-    out.set(def.id, { unit: def, hardpoints: [{ at: main.turret, class: ownClass(def, 'main', def.weapon) }, ...sides] });
+    out.set(def.id, { unit: def, hardpoints: [{ at: main.turret, class: ownClass(def, 'main', def.weapon), mount: null }, ...sides] });
   }
   return out;
 }

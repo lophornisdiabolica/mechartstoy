@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { createModel, getRig } from '../src/render/models';
 import '../src/render/models/units';
-import { deckAt, Design, designUnit, seat } from '../src/game/garage';
+import { deckAt, Design, designUnit, fitting, seat } from '../src/game/garage';
 import { hardpointsOf, unitHull, unitHullIds, weaponPart } from '../src/game/parts';
 import { UnitDef } from '../src/game/units';
 import { fits, HARDPOINTS, weaponParts } from '../src/game/parts';
@@ -52,8 +52,21 @@ function hullDesigns(): Design[] {
   });
 }
 
+/** On each real unit's hull that keeps its own turret, another vehicle's barrels and a mech's swapped into it. */
+function swapDesigns(): Design[] {
+  const out: Design[] = [];
+  for (const d of hullDesigns()) {
+    for (const mode of ['turret', 'barrels'] as const) {
+      const p = weaponParts().find((q) => q.mode === mode && fits(q, d.hull, 0) && fitting(q, d.hull, 0) === 'barrels');
+      if (p) out.push({ ...d, weapons: [p.id, ...d.weapons.slice(1)] });
+    }
+  }
+  return out;
+}
+
 describe('garage design models', () => {
-  const designs = [...sampleDesigns(), ...hullDesigns()];
+  const swaps = swapDesigns();
+  const designs = [...sampleDesigns(), ...hullDesigns(), ...swaps];
   it("every real unit's hull takes its own main gun back", () => {
     for (const hull of unitHullIds()) {
       const u = unitHull(hull)!.unit;
@@ -63,7 +76,8 @@ describe('garage design models', () => {
     }
   });
   it("cover every lifted part and every real unit's hull", () => {
-    expect(designs.length).toBe(weaponParts().filter((p) => p.lifted).length + unitHullIds().length);
+    expect(designs.length).toBe(weaponParts().filter((p) => p.lifted).length + unitHullIds().length + swaps.length);
+    expect(swaps.length).toBeGreaterThan(20);
   });
   for (const d of designs) {
     const def = designUnit(d);

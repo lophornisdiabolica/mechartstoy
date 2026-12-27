@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import '../src/render/models/units';
-import { HULL_FLOORS, HULL_TOPS, PART_SHAPES, PartShape } from '../src/game/partShapes';
+import { HULL_FLOORS, HULL_TOPS, HULL_TURRETS, PART_SHAPES, PartShape } from '../src/game/partShapes';
 import { hardpointsOf, liftMode, partSlot, sourceParts, unitHull, unitHullIds } from '../src/game/parts';
 import { hardpointAt } from '../src/game/garage';
 import { HULLS, HullId } from '../src/game/kits';
 import { hull as drawScrapHull } from '../src/render/models/kits';
 import { factionColors } from '../src/render/models';
-import { hullTopsOf, liftUnitTurret, liftWeapon, strippedHull, stripPedestal, undersideOf } from '../src/render/models/designs';
+import { hullTopsOf, liftUnitTurret, liftWeapon, strippedHull, undersideOf } from '../src/render/models/designs';
 import { mountOf } from '../src/game/mounts';
 
 /*
@@ -18,6 +18,12 @@ import { mountOf } from '../src/game/mounts';
  * itself, and this test keeps it true. After changing a unit's model, run
  * `UPDATE_PART_SHAPES=1 npx vitest run test/partShapes.test.ts` to rewrite it.
  */
+
+/** A hull's own turret body at least this wide and tall is a real turret (see HULL_TURRETS). */
+const TURRET_WIDE = 0.58;
+const TURRET_TALL = 0.24;
+/** ...and no taller than this: a mast or dish frame isn't a turret. */
+const TURRET_SQUAT = 0.8;
 
 const r = (v: number, k = 100) => Math.round(v * k) / k + 0; // + 0 turns -0 into 0
 
@@ -91,6 +97,7 @@ describe('garage part shapes', () => {
     const hulls = measureHulls();
     // Every hull's top round each hardpoint, above the deck there (decks from the floors just measured).
     const tops: Record<string, number[][]> = {};
+    const turrets: Record<string, boolean[]> = {};
     const c = factionColors(0);
     for (const h of [...(Object.keys(HULLS) as HullId[]), ...unitHullIds()]) {
       const scrap = h in HULLS;
@@ -103,19 +110,24 @@ describe('garage part shapes', () => {
       const mounts: (number | null)[] = u ? [null, ...(u.mounts ?? []).flatMap((m, i) => (mountOf(m.mount!)!.rides ? [] : [i]))] : [];
       tops[h] = hardpointsOf(h)!.map((_, slot) => {
         const at = hardpointAt(h, slot);
-        const top = hullTopsOf(root, at, at[1] + (scrap ? 0 : hulls[h][slot]));
-        if (scrap || !u) return top.map((v) => r(v));
-        // Whatever the unit's own gun overlapped its hull by, with its own pedestal off and a spacer as tall in its place, is let be on this hull:
-        // a mortar sitting down in a truck's bed walls is how that truck was built.
-        const own = liftUnitTurret(u, mounts[slot], 0)!;
-        const rawFloor = floorOf(own.turret, own.barrels);
-        stripPedestal(own.turret, own.barrels);
-        const floor = floorOf(own.turret, own.barrels);
-        const m = mountOf(mounts[slot] === null ? u.model : u.mounts![mounts[slot]!].mount!)!;
-        const under = undersideOf(own.turret, own.barrels, [0, m.rest ?? 0, Math.min(0.6, m.elev?.[1] ?? 0)]);
-        const need = Math.max(...top.map((t, i) => t - (under[i] - floor)));
-        const allow = Math.max(0, need - (floor - rawFloor));
-        return top.map((v) => r(v > -9 ? v - allow : v));
+        return hullTopsOf(root, at, at[1] + (scrap ? 0 : hulls[h][slot])).map((v) => r(v));
+      });
+      if (!u) continue;
+      // Whether each hardpoint's own gun sat in a real turret, a body round its barrels' pivot, which the garage keeps (garage.ts fitting):
+      // a tank's turret is; a truck's turntable ring, post or pedestal isn't.
+      turrets[h] = mounts.map((mi) => {
+        const m = mountOf(mi === null ? u.model : u.mounts![mi].mount!)!;
+        const own = liftUnitTurret(u, mi, 0);
+        if (!own || !m.pivot || own.barrels.length === 0) return false;
+        own.turret.updateMatrixWorld(true);
+        const body = new THREE.Box3();
+        own.turret.traverse((o) => {
+          let inBarrels = false;
+          for (let q: THREE.Object3D | null = o; q; q = q.parent) if (own.barrels.includes(q)) inBarrels = true;
+          if ((o as THREE.Mesh).isMesh && !inBarrels) body.expandByObject(o);
+        });
+        const s = body.getSize(new THREE.Vector3());
+        return Math.min(s.x, s.z) >= TURRET_WIDE && s.y >= TURRET_TALL && s.y <= TURRET_SQUAT && body.min.y > -0.1;
       });
     }
     // Node's own modules, without node's types in this project.
@@ -159,11 +171,17 @@ ${hullLines.join('\n')}
 export const HULL_TOPS: Record<string, readonly (readonly number[])[]> = {
 ${topLines.join('\n')}
 };
+
+/** Each real unit's hull: whether each hardpoint's own gun sat in a real turret (not just a ring or post), which the garage keeps. Generated with the tables above. */
+export const HULL_TURRETS: Record<string, readonly boolean[]> = {
+${Object.entries(turrets).map(([id, t]) => `  ${id}: [${t.join(', ')}],`).join('\n')}
+};
 `);
       return;
     }
     expect(PART_SHAPES, 'a model changed size: run UPDATE_PART_SHAPES=1 npx vitest run test/partShapes.test.ts').toEqual(now);
     expect(HULL_FLOORS, 'a model changed size: run UPDATE_PART_SHAPES=1 npx vitest run test/partShapes.test.ts').toEqual(hulls);
     expect(HULL_TOPS, 'a model changed size: run UPDATE_PART_SHAPES=1 npx vitest run test/partShapes.test.ts').toEqual(tops);
+    expect(HULL_TURRETS, 'a model changed size: run UPDATE_PART_SHAPES=1 npx vitest run test/partShapes.test.ts').toEqual(turrets);
   });
 });

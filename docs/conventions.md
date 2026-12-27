@@ -270,11 +270,16 @@ replays, the page's view of the worker's battle, and who fights whom.
   hull's deck height under each hardpoint (`HULL_FLOORS`), from the same
   test, and the clearance profiles that size spacers: how low each lifted
   weapon reaches at each distance from its pivot over its aims (`under`)
-  and how high each hull stands round each hardpoint (`HULL_TOPS`, less
-  what the unit's own gun used to overlap, so its own gun gets its old
-  pedestal height back). `spacerFor` in `garage.ts` raises a weapon by the
-  worst overlap; lifted turrets lose their flat pedestal pieces
-  (`stripPedestal`) so the spacer replaces them.
+  and how high each hull stands round each hardpoint (`HULL_TOPS`), and
+  whether each hardpoint's own gun sat in a real turret (`HULL_TURRETS`:
+  a turret body at least 0.58 wide and 0.24 to 0.8 tall round its
+  pivot). `fitting` in `garage.ts` decides how a weapon goes on: `own`
+  (the unit's own gun, its turret untouched), `barrels` (another weapon's
+  barrels swapped into a kept turret, pitching round its pivot) or
+  `whole` (the weapon's own turret, or a garage turret). Only `whole`
+  weapons get spacers: `spacerFor` raises one by the worst overlap, and
+  lifted turrets lose their flat pedestal pieces (`stripPedestal`) so
+  the spacer replaces them.
 - **Effects** listen to game events (`fired`, `impact`, `unitDestroyed`) and
   never touch the simulation.
 - **Transforms** keep previous-tick values (`px`, `py`, ...) so rendering can
