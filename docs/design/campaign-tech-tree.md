@@ -2,7 +2,7 @@ Companion to the [Continent Atlas](continent-atlas.md) and the [Campaign Mode De
 
 # Campaign Tech Tree
 
-> **Status (2026-12-02):** **Design in progress, not built.** The tree was still being iterated in rounds when this was exported (round 12 of an interactive page with star ratings, so several tables came through empty). In code there are only four common techs and a stand-in ladder of stat techs (`src/game/techs.ts`), built on per-side overrides (`src/game/overrides.ts`).
+> **Status (2026-12-02):** **Design in progress, not built.** The tree was still being iterated in rounds when this was exported (round 12 of an interactive page with star ratings, so several tables came through empty). The Undefeated boss's sandbox doctrine has a first draft (2026-12-25: the challenge, banner squires, lance sleds, shield walkers hauling bombard carts, the champion; `game/undefeated.ts`), not its campaign battles, its hall phase or rewards. In code there are only four common techs and a stand-in ladder of stat techs (`src/game/techs.ts`), built on per-side overrides (`src/game/overrides.ts`).
 >
 > Imported from the owner's design docs on 2026-12-02. "You" in this doc is the project owner; the author is a Claude session. Decisions recorded here are the owner's.
 

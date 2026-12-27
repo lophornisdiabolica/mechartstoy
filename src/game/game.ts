@@ -87,6 +87,7 @@ import { retreatSystem } from './retreat';
 import { plateSystem } from './breacher';
 import { auraSystem } from './auras';
 import { dashSystem } from './systems/melee';
+import { challengeSystem } from './undefeated';
 
 export type { GameEvents, Outcome } from './context';
 
@@ -232,6 +233,7 @@ export class Game {
       offensiveSystem(ctx),
       navObstacles,
       ...(autoSpawn ? [productionSystem(ctx), dropPodSystem(ctx), engineerSystem(ctx), reinforcementSystem(ctx), garrisonSystem(ctx), outpostWorksSystem(ctx), territorySystem(ctx), carrierSystem(ctx), hiveSystem(ctx), nomadSystem(ctx), bulwarkSystem(ctx), mirageSystem(ctx), lodestarSystem(ctx), leviathanSystem(ctx)] : []),
+      challengeSystem(ctx),
       targetingSystem(ctx),
       retreatSystem(ctx),
       plateSystem(),

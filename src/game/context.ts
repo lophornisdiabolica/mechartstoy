@@ -162,6 +162,10 @@ export type GameEvents = {
   camp: { x: number; y: number; z: number; up: boolean };
   /** A shot glancing off a front shield (see UnitDef.frontShield). */
   blocked: { x: number; y: number; z: number };
+  /** A champion (or its order's hall) challenging an enemy kind (see undefeated.ts), from where it stands. */
+  challenge: { x: number; y: number; z: number; faction: number; kind: string };
+  /** A gold flare over a unit a challenge picked out. */
+  challenged: { x: number; y: number; z: number; faction: number };
   /** A breakable front shield giving way (see breacher.ts). */
   shieldBroke: { x: number; y: number; z: number };
   /** A leader's aura ring going out along the ground (see auras.ts). */

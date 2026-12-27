@@ -91,6 +91,13 @@ PC, at `b492d13` (same tuning plus the volleys-together setting, off), `--latin 
 - **Horologe 52% ±8** (medium 43, wet 43, dry 64, hilly 59, rugged 50), strength 1.03x, 8% undecided. In band.
 - Grand Orrery trade 4.5 (644 dmg/slot-min); clockwork walkers trade 1.09, mortar walkers 1.83; clockwork troopers trade 0.37, firing only 6% of the time.
 - Fresh-seed confirmation is owed before merge, after the review revisions (Jbt).
+### 2026-12-25 · Undefeated first draft probe (branch `claude/project-thread-ywh7hy`) · cloud · 108 battles
+
+Question: is the first draft of the Undefeated broken? `--latin --only 1v1 --involving undefeated --maps medium --niche`, 36 battles a run, same seeds.
+- First build (champion 1500 hp, greatblade 110 sweeping 4, siege): **75% ±14**. The champion did 1812 damage a minute alive, 71% of it to buildings, and won short battles 89%.
+- Champion 1300 hp, 80 sweeping 3, not siege: **28% ±15**; battles ran long and it won 6% of the long half.
+- Shipped: 1450 hp, 100 sweeping 4, not siege: **53% ±16**, strength 1.12x; champion 1294 damage a minute alive, trade 1.52; wins short battles 72%, long ones 33%.
+Owed before merge: the 5-ground PC pass (`--maps medium,wet,dry,hilly,rugged`, about 175 battles), then fresh seeds.
 
 ### 2026-12-22 · Howl and Serum final PC passes, then a Serum trim and fresh-seed checks (branches `-4nmxd2-howl`, `-4nmxd2-serum`) · PC + cloud · 875 + 70 battles
 

@@ -407,7 +407,7 @@ stealthy ones out. Click a model to look closer. `doctrine=kits` shows a
 sample of Patchwork's welded kits (every hull with every part somewhere). `doctrine=variants`
 (**Model variants** in the list) shows model variants up for a pick, each
 unit's or building's in a row led by its current model: a variant is a model registered
-as `<model>~<letter>` in `render/models/units.ts` (or `bld:<model>~<letter>` in
+as `<model>~<letter>` in `render/models/` (most in `units.ts`; or `bld:<model>~<letter>` in
 `render/models/buildings.ts`), deleted once one is picked. To see one in a real battle
 or the arena, add `variants=` to the page's link (`?seed=...&variants=gorilla~a,sower~b`): each listed
 variant is drawn in place of its base model (`swapModels` in `render/models.ts`; only the drawing changes,

@@ -160,6 +160,13 @@ replays, the page's view of the worker's battle, and who fights whom.
   them off and so does a lightning arc landing on them. `mineSystem` is
   registered only when a side plays Minefield, so other battles don't
   change.
+- **Challenges and banners** (`UnitDef.challenges`, `BuildingDef.challenges`,
+  `UnitDef.banner`, `game/undefeated.ts`): a champion or hall challenges
+  for its own side, whatever its doctrine, from the damage the 'damaged'
+  event says each enemy kind did; the side's units in reach of any of its
+  banners take it up (a `Challenge` component that targeting reads, and
+  that the mirror copies for the champion's raised blade). Give a unit or
+  building the field to use it; don't check for the Undefeated.
 - **Shots for your own side** (`WeaponDef.heals`, `game/serum.ts`):
   targeting picks the ally in range with the most health missing
   (`patient`), and the projectile system mends it where the shot lands

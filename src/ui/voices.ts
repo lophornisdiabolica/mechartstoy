@@ -259,6 +259,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Mark that {unit}.', 'Spotters on the {unit}. Drones, take it.'],
     lost: ['The {unit} is down.', 'Lost the {unit}. Find another angle.'],
   },
+  undefeated: {
+    attack: ['The order rides on {enemy}.', 'Banners forward. March on {enemy}.'],
+    regroup: ['Fall back to the banners.', 'Close ranks and fall back.'],
+    defend: ['They are at the hall! To the banners!', 'Hold the hall. None pass.'],
+    took: ['{where} is sworn to the order.', 'Plant the banner at {where}.'],
+    hunt: ['We challenge the {unit}.', 'Raise the blade at that {unit}.'],
+    lost: ['The {unit} fell with honour.', 'We lost the {unit}. The oath holds.'],
+  },
   serum: {
     attack: ['Open the pens. Loose them on {enemy}.', 'Let the pack run. Take {enemy}.'],
     regroup: ['Call them back. Back to the trucks.', 'Whistle them in. Regroup.'],
