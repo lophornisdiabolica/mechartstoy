@@ -30,6 +30,11 @@ Plays battles headlessly at full speed and prints stats per scenario.
                      pairing of doctrines between any two sides comes up
                      equally often, and print win rates per doctrine (the
                      battle count is rounded to whole passes over the array)
+  --doctrine-pool a,b,c,d
+                     like --doctrines, but over just these doctrines (a
+                     prime-power count: 2, 3, 4, 5, 7, 8 or 9), leaving out
+                     battles where every side has the same one, e.g. the
+                     four ground-effect doctrines with --sweep "react=..."
   --units            also print a unit report per doctrine: how many of each
                      unit type were built and lost, their kills, damage done
                      and taken, damage per minute of cap slot, how much of
@@ -177,6 +182,7 @@ function parseArgs(argv) {
     else if (a === '--workers') opts.workers = Math.max(1, Number(argv[++i]));
     else if (a === '--set') opts.set = argv[++i];
     else if (a === '--doctrines') opts.doctrines = true;
+    else if (a === '--doctrine-pool') opts.doctrinePool = argv[++i].split(',').map((s) => s.trim());
     else if (a === '--units') opts.units = true;
     else if (a === '--maps') opts.maps = argv[++i].split(',').map((s) => s.trim()).filter(Boolean);
     else if (a === '--every-map') opts.everyMap = true;
@@ -252,6 +258,9 @@ async function main() {
   }
   const picked = opts.seeds ? sim.parseBattleNumbers(opts.seeds) : null;
   const variants = opts.sweep ? sim.sweepVariants(opts.sweep) : null;
+  for (const d of opts.doctrinePool ?? []) if (!sim.DOCTRINE_IDS.includes(d)) throw new Error(`Unknown doctrine in --doctrine-pool: ${d} (one of ${sim.DOCTRINE_IDS.join(', ')})`);
+  if (opts.doctrinePool && !sim.finiteField(opts.doctrinePool.length)) throw new Error(`--doctrine-pool needs 2, 3, 4, 5, 7, 8 or 9 doctrines (a prime power), not ${opts.doctrinePool.length}`);
+  if (opts.doctrinePool) opts.doctrines = true;
   if (opts.latin && opts.doctrines) throw new Error('--latin picks the doctrines itself: leave out --doctrines');
   if (opts.involving && !opts.latin) throw new Error('--involving picks battles of a --latin run: add --latin');
   for (const d of opts.involving ?? []) if (!sim.DOCTRINE_IDS.includes(d)) throw new Error(`Unknown doctrine in --involving: ${d} (one of ${sim.DOCTRINE_IDS.join(', ')})`);
@@ -265,7 +274,7 @@ async function main() {
     if (opts.latin && sides !== 2) throw new Error(`--latin is for two-sided scenarios; ${s.id} has ${sides} sides (try --only 1v1)`);
     const plans = opts.latin
       ? sim.latinPlans(opts.battles ?? 0, opts.maps, opts.set)
-      : sim.battlePlans(sides, n, { set: opts.set, doctrines: opts.doctrines, maps: opts.maps, cross: opts.everyMap });
+      : sim.battlePlans(sides, n, { set: opts.set, doctrines: opts.doctrines, pool: opts.doctrinePool, maps: opts.maps, cross: opts.everyMap });
     const only = picked && new Set(picked);
     return plans
       .filter((p) => (!only || only.has(p.battle)) && involves(p))

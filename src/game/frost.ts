@@ -222,12 +222,15 @@ export function frostSystem(ctx: SimContext): System {
   return {
     name: 'frost',
     update(world, dt) {
+      // The reactions' fuel rule (see ruleOn in reactions.ts, not imported here: it imports this file).
+      const only = ctx.settings.map.reactionRules;
+      const vinesAreFuel = !!ctx.settings.map.reactions && (only === undefined || only.includes('f'));
       const frost = ctx.frost;
       const burning = (x: number, z: number) => ctx.fire.count > 0 && ctx.fire.heatAt(x, z) > 0.25;
       if (frost.count > 0) frost.thaw(dt, burning);
       // Verdant's tangle withers the same way, and burns away too (see verdant.ts); with
       // ground reactions on it burns as fuel instead, a little at a time (see reactions.ts).
-      if (ctx.tangle.count > 0) ctx.tangle.thaw(dt, ctx.settings.map.reactions ? () => false : burning);
+      if (ctx.tangle.count > 0) ctx.tangle.thaw(dt, vinesAreFuel ? () => false : burning);
       // The cold comes off them steadily, every tick, so the edge of an aura doesn't pulse.
       for (const e of world.query(Unit, Transform, Faction)) {
         const chill = world.req(e, Unit).def.chill;

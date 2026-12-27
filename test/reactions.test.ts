@@ -11,9 +11,10 @@ import { UNIT_DEFS } from '../src/game/units';
 
 const DT = 1 / 30;
 
-function setup(reactions = true) {
+function setup(reactions = true, rules?: string) {
   const settings = defaultSettings();
   settings.map.reactions = reactions;
+  settings.map.reactionRules = rules;
   const game = new Game(4, { settings, populate: false, autoSpawn: false });
   let x = -20;
   while (!game.ctx.nav.fitsAt(x, 0, 8) || game.field.isWater(x, 0) || game.field.isWater(x + 12, 0)) x += 2;
@@ -77,5 +78,22 @@ describe('Ground reactions', () => {
     run(game, 8);
     expect(game.ctx.frost.at(x + 6, 0)).toBe(0);
     expect(game.ctx.frost.at(x, 0)).toBeGreaterThan(FROZEN);
+  });
+
+  it('plays just the rules named, and counts what each did', () => {
+    // Everything but steam: fire on wet ground just goes out, and nothing boils.
+    const { game, x } = setup(true, 'fwi');
+    game.ctx.wet.add(x, 0, 2, 6, 1);
+    game.ctx.fire.add(x, 0, 1, 1, 0, 'flameTrooper');
+    game.ctx.tangle.add(x + 8, 0, 0.5, 2, 1);
+    game.ctx.wet.add(x + 8, 0, 1, 6, 1);
+    run(game, 1);
+    expect(game.ctx.reactionStats.boiled).toBe(0);
+    expect(game.ctx.reactionStats.grown).toBeGreaterThan(0);
+    const all = setup();
+    all.game.ctx.wet.add(all.x, 0, 2, 6, 1);
+    all.game.ctx.fire.add(all.x, 0, 1, 1, 0, 'flameTrooper');
+    run(all.game, 1);
+    expect(all.game.ctx.reactionStats.boiled).toBeGreaterThan(0);
   });
 });

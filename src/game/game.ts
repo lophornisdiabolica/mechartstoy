@@ -68,7 +68,7 @@ import { Divine, godSystem, Power, powerSpot } from './god';
 import { FireField, fireSystem } from './fire';
 import { Domes, shieldSystem } from './shields';
 import { FrostField, frostSystem } from './frost';
-import { reactionSystem, reactionsOn } from './reactions';
+import { ReactionStats, reactionSystem, reactionsOn } from './reactions';
 import { WreckageField } from './wreckage';
 import { SmokeField, smokeSystem } from './smoke';
 import { Mines, mineSystem } from './minefield';
@@ -198,6 +198,7 @@ export class Game {
       strikes: new Strikes(),
       camps: [],
       groves: new Groves(),
+      reactionStats: new ReactionStats(),
       towns: new Towns(this.field.townSites, seed, !!this.field.config.citySprawl),
       bridges: new BridgeWear(!!settings.map.bridgesFall),
       tracks: new Tracks(),

@@ -187,6 +187,8 @@ export interface BattleSettings {
      * freezes wet ground into hard ice. Missing in settings saved before it existed.
      */
     reactions?: boolean;
+    /** Which of the reactions' rules are on, by letter (see REACTION_RULES in reactions.ts); missing for all of them. For sims, to measure each rule. */
+    reactionRules?: string;
     /** Capturable outposts in no-man's land: a number, or 'auto' for one per side. */
     outposts: number | 'auto';
     /** The kinds of outpost to deal out (see OUTPOST_KINDS in outposts.ts); empty means supply depots only. */

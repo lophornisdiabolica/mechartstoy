@@ -71,6 +71,36 @@ export function reactionsOn(ctx: SimContext): boolean {
   return !!ctx.settings.map.reactions;
 }
 
+/**
+ * The four rules, by letter, for turning them on one at a time (the
+ * setting's `reactionRules`, for measuring each one's part in sims):
+ * s steam, f vines as fuel, w watered vines, i hard ice.
+ */
+export type ReactionRule = 's' | 'f' | 'w' | 'i';
+export const REACTION_RULES: ReactionRule[] = ['s', 'f', 'w', 'i'];
+
+/** Whether one rule is on (all four are, unless `reactionRules` names some). */
+export function ruleOn(ctx: SimContext, rule: ReactionRule): boolean {
+  const only = ctx.settings.map.reactionRules;
+  return reactionsOn(ctx) && (only === undefined || only.includes(rule));
+}
+
+/** How much each rule did over a battle, for the sims' report (see sim/simulate.ts). Steam damage is what it took off, after armour. */
+export class ReactionStats {
+  /** Wet patches boiled, frost patches melted into steam, and the damage the steam did. */
+  boiled = 0;
+  melted = 0;
+  steamDamage = 0;
+  /** Seconds of vines burning as fuel (summed over cells), and tangle cells the fire ran on to. */
+  fuelSeconds = 0;
+  caught = 0;
+  /** Tangle grown on wet ground, and cells it crept on to. */
+  grown = 0;
+  crept = 0;
+  /** Water frozen into ice, and the frost it made. */
+  frozen = 0;
+}
+
 /** Steam's field and the fire each patch came from (for kill credit). */
 export class Steam {
   readonly field: FrostField;
@@ -99,6 +129,11 @@ export class Steam {
 export function reactionSystem(ctx: SimContext): System & { steam: Steam } {
   const steam = new Steam(ctx);
   const { fire, frost, tangle, wet } = ctx;
+  const stats = ctx.reactionStats;
+  const hardIce = ruleOn(ctx, 'i');
+  const watered = ruleOn(ctx, 'w');
+  const boils = ruleOn(ctx, 's');
+  const fuel = ruleOn(ctx, 'f');
   const cols = frost.cols;
   const rows = frost.rows;
   let scaldAt = 0;
@@ -108,54 +143,64 @@ export function reactionSystem(ctx: SimContext): System & { steam: Steam } {
     steam,
     update(world, dt) {
       // Cold freezes water, and water feeds vines.
-      if (wet.count > 0) {
+      if (wet.count > 0 && (hardIce || watered)) {
         wet.forEach((k, w) => {
           if (w < WET_RULES.holds) return;
-          if (frost.frost[k] >= FROZEN) {
+          if (hardIce && frost.frost[k] >= FROZEN) {
             const drawn = Math.min(w, FREEZE * dt);
             wet.take(k, drawn);
             frost.grow(k, drawn * ICE_PER_WATER, frost.owners(k));
+            stats.frozen += drawn;
           }
           const t = tangle.frost[k];
-          if (t > 0) {
+          if (watered && t > 0) {
             // Make up what it withers this tick, and then some.
             tangle.grow(k, (TANGLE_RULES.fades + GROW) * dt, tangle.owners(k));
+            stats.grown += GROW * dt;
             if (t >= TANGLE_RULES.deep) {
               const i = k % cols;
               const j = (k - i) / cols;
               for (const n of [i > 0 ? k - 1 : -1, i < cols - 1 ? k + 1 : -1, j > 0 ? k - cols : -1, j < rows - 1 ? k + cols : -1]) {
-                if (n >= 0 && wet.frost[n] >= WET_RULES.holds && tangle.frost[n] < TANGLE_RULES.deep) tangle.grow(n, CREEP * dt, tangle.owners(k));
+                if (n < 0 || wet.frost[n] < WET_RULES.holds || tangle.frost[n] >= TANGLE_RULES.deep) continue;
+                if (tangle.frost[n] <= 0) stats.crept++;
+                tangle.grow(n, CREEP * dt, tangle.owners(k));
               }
             }
           }
         });
       }
       // Heat meets water, frost and vines.
-      if (fire.count > 0) {
+      if (fire.count > 0 && (boils || fuel)) {
         hot.length = 0;
         fire.forEach((k, heat) => {
           if (heat >= LIT) hot.push(k);
         });
         for (const k of hot) {
           const by = fire.hit(k);
+          // Wet ground puts fire out (tempest.ts does it anyway, a moment later); with steam, it boils.
           if (wet.frost[k] >= WET_RULES.holds) {
+            if (!boils) continue;
             wet.take(k, BOIL_WATER);
             fire.heat[k] = 0;
             fire.version++;
             steam.add(ctx, k, BOIL_STEAM, by);
+            stats.boiled++;
             continue;
           }
-          if (frost.frost[k] > 0) {
+          if (boils && frost.frost[k] > 0) {
             steam.add(ctx, k, Math.min(BOIL_STEAM, frost.frost[k] * MELT_STEAM), by);
             frost.take(k, frost.frost[k]);
+            stats.melted++;
           }
-          if (tangle.frost[k] > 0) {
+          if (fuel && tangle.frost[k] > 0) {
             tangle.take(k, FUEL_BURN * dt);
+            stats.fuelSeconds += dt;
             fire.heatCell(k, FLARE * dt, by.faction, by.source);
             const i = k % cols;
             const j = (k - i) / cols;
             for (const n of [i > 0 ? k - 1 : -1, i < cols - 1 ? k + 1 : -1, j > 0 ? k - cols : -1, j < rows - 1 ? k + cols : -1]) {
               if (n < 0 || tangle.frost[n] < TANGLE_RULES.holds || fire.heat[n] >= LIT) continue;
+              if (fire.heat[n] + CATCH * dt >= LIT) stats.caught++;
               fire.heatCell(n, CATCH * dt, by.faction, by.source);
             }
           }
@@ -171,7 +216,10 @@ export function reactionSystem(ctx: SimContext): System & { steam: Steam } {
         const k = steam.field.cellAt(t.x, t.z);
         if (k < 0 || steam.field.frost[k] < STEAM_RULES.holds) continue;
         if (!ctx.sides.hostile(steam.field.owners(k), world.req(e, Faction).id)) continue;
+        const h = world.req(e, Health);
+        const before = h.hp;
         applyDamage(world, ctx, e, SCALD * SCALD_EVERY, steam.hit(k), 1);
+        stats.steamDamage += Math.max(0, before - h.hp);
       }
     },
   };

@@ -22,6 +22,7 @@ import type { Divine, Power } from './god';
 import type { FireField } from './fire';
 import type { Domes } from './shields';
 import type { FrostField } from './frost';
+import type { ReactionStats } from './reactions';
 import type { WreckageField } from './wreckage';
 import type { SmokeField } from './smoke';
 import type { Mines } from './minefield';
@@ -300,6 +301,8 @@ export interface SimContext {
   camps: Camp[];
   /** Verdant's thickets so far (see verdant.ts). */
   groves: Groves;
+  /** What the ground reactions did, for the sims (see reactions.ts). */
+  reactionStats: ReactionStats;
   /** Energy domes up this tick (see shields.ts). */
   domes: Domes;
   /** The towns' people (see towns.ts). */
