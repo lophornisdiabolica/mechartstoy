@@ -29,6 +29,8 @@ import { REARM_TIME } from '../readiness';
 const GUARD_LEASH = CAPTURE_RADIUS + 12;
 /** A melee unit in reach but turned further than this off its target stops pressing in to square up (the weapons system's melee tolerance). */
 const MELEE_SQUARE = 0.6;
+/** A melee unit in reach and turned less than this off its target stands and strikes rather than pressing in. */
+const MELEE_HOLD = 0.2;
 /** Radians per second squads walk round an outpost they're holding. */
 const PATROL_SPEED = 0.09;
 /** Distance from the post that squads holding an outpost patrol at. */
@@ -378,9 +380,11 @@ export function aiSystem(ctx: SimContext): System {
             mover.faceX = tt.x;
             mover.faceZ = tt.z;
             // In reach but not facing it (its path bent round something, or the press-in is blocked): it stops
-            // and squares up (the weapons system turns it), or it could stand there pressing at nothing.
+            // and squares up (the weapons system turns it), or it could stand there pressing at nothing. In reach and
+            // facing it, it stops too and lets the weapons system hold it square: pressing on into the target only
+            // shoved its nose to and fro as the steering slid it along the target's side.
             const off = Math.abs(wrapAngle(D.atan2(-(tt.z - t.z), tt.x - t.x) - t.heading));
-            if (!closing && off > MELEE_SQUARE && !def?.turret) {
+            if (!closing && (off > MELEE_SQUARE || off < MELEE_HOLD) && !def?.turret) {
               mover.targetX = mover.targetZ = null;
               continue;
             }

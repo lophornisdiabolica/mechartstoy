@@ -47,12 +47,12 @@ what matters is seeing different guns bolted onto different hulls.
 ## Current goal
 
 **A full implementation of a replayable campaign mode.** Today the
-campaign runs all-AI with quick-resolved turns (see
+campaign runs all-AI, its battles fought for real in background workers
+while you watch one (which counts), or quick-resolved by choice (see
 [systems/campaign.md](systems/campaign.md) for what exists). The design
 docs order the remaining work roughly as:
 
-1. Real battles behind every campaign turn, run in the background while
-   you watch one (plan PR 8).
+1. ~~Real battles behind every campaign turn~~ (built, plan PR 8).
 2. Research picks and the tech trees ([design/campaign-tech-tree.md](design/campaign-tech-tree.md)).
 3. Veterans and named aces; diplomacy and vassals; bosses; Favour.
 4. A human seat.
