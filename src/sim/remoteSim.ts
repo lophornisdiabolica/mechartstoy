@@ -1,3 +1,4 @@
+import type { BattleReport } from '../campaign/report';
 import { Entity } from '../core/ecs';
 import { Game } from '../game/game';
 import type { Readiness } from '../game/readiness';
@@ -32,6 +33,10 @@ export class RemoteSim {
   private due = 0;
   private inbox: Frame | null = null;
   private clock = new DrawClock();
+  /** The sim time being drawn now (behind the newest answer; see DrawClock). */
+  get drawTime(): number {
+    return this.clock.time;
+  }
   /** Entities not to draw yet (see SimView.unborn). */
   get hidden(): ReadonlySet<Entity> | null {
     return this.view?.unborn ?? null;
@@ -39,6 +44,9 @@ export class RemoteSim {
 
   /** While fast-forwarding (see start): how far it's got, in sim seconds; null once it's there. */
   onProgress: ((time: number | null) => void) | null = null;
+
+  /** A watched campaign battle's report, once it ends (see start's `report`). */
+  onReport: ((report: BattleReport) => void) | null = null;
 
   /** After a frame is shown: the ticks it covered, how long they took in all, the slowest, and the per-system profile if asked for. */
   onFrame: ((frame: Frame) => void) | null = null;
@@ -53,6 +61,10 @@ export class RemoteSim {
       }
       // An answer for a battle that's since been replaced.
       if (m.battle !== this.battle) return;
+      if (m.type === 'report') {
+        this.onReport?.(m.report);
+        return;
+      }
       if (m.type === 'progress') {
         this.onProgress?.(m.time);
         return;
@@ -63,14 +75,15 @@ export class RemoteSim {
     this.worker.onerror = (e) => console.error('Sim worker failed:', e.message);
   }
 
-  /** Start a battle in the worker, fast-forwarded `skip` seconds. Returns the view to render and read. */
-  start(seed: number, settings: BattleSettings, skip = 0): Game {
+  /** Start a battle in the worker, fast-forwarded `skip` seconds; `report`: send onReport when it ends. Returns the view to render and read. */
+  start(seed: number, settings: BattleSettings, skip = 0, report = false): Game {
     this.battle++;
     const game = new Game(seed, { settings, view: true });
     const battle = this.battle;
     game.forward = (command) => this.post({ type: 'command', battle, command });
     this.view = new SimView(game);
-    this.post({ type: 'start', battle, seed, settings, skip });
+    this.onReport = null;
+    this.post({ type: 'start', battle, seed, settings, skip, report });
     this.routesOn = false;
     this.watching = null;
     this.inspecting = null;

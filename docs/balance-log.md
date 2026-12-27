@@ -16,6 +16,81 @@ history, not a baseline.
 
 ---
 
+### 2026-12-26 · Bulwark round 2: two bunkers, leapfrogging Keeps (branch `claude/project-thread-yddgyy`) · PC · 570 battles
+
+`npm run sims -- --latin --involving bulwark --only 1v1 --maps medium,wet,dry,hilly,rugged --niche --name bw-pc<N>`, 190 battles each, same seeds:
+
+- pc1 `1a9af69` (MG and gun bunkers, walls and towers back, forts free the super slot, two at most): **31% ±8** (medium 44, wet 14, dry 58, hilly 13, rugged 11), 25% undecided. Per one set down: MG bunker 1.8 kills, 78 damage; gun bunker 2.6, 210; Keep fort 30 kills, 2,800. Bunkers stood 29-32% of the way out, forts 39%; 85% of them fell.
+- pc2 `241f589` (Keeps set down only on a push; bunkers 420/460 hp, MG 9, AT gun 55): **24% ±7**. Fewer forts (5.2 a battle against 6.8), and forts carry the side.
+- pc3 `18b7f9d` (pc2's bunkers, Keeps set down whenever the enemy is near again, three forts, Keep speed 1.6, vehicle cap 1.15): **48% ±9** (medium 72, wet 21, dry 64, hilly 38, rugged 17), 31% undecided (wet 19, rugged 20 of 38), median 34.7 min. Damage: assault guns 29%, forts 19%, tanks 16%, Keeps 12%. 9.4 forts a battle at 43% out; bunkers 34% out.
+- Traced two undecided pc3 battles (wet v Legion, rugged v Aegis): Bulwark's army massed at 10-20% of the way out, behind its works, and walked to fights at 50-60%, out of their cover.
+- pc4 `8034eb9` (pc3 plus the army masses 8 behind its furthest fort): **57% ±8** (medium 78, wet 35, dry 76, hilly 46, rugged 26), 19% undecided (wet 15, rugged 19 of 38), median 28.1 min. Forts 7.8 a battle at 44% out, 27 kills each; bunkers 33-35% out, 2-2.5 kills each.
+- pc5 `e791a7e` (vehicle cap 1.1, Keeps set down only 15% or more of the way out): **56% ±8** (medium 78, wet 38, dry 76, hilly 43, rugged 25), 18% undecided, median 27.7 min. The cap rarely binds.
+- Jbt: on rugged's narrow water lanes Bulwark's works block its own way across. pc7 `9b4336a` (bunkers and forts keep 5 clear of water, cliffs and bridges): **49% ±8**, undecided 18% -> 12%, rugged stalls 18 -> 8 of 38, but wet wins 38% -> 16% (works kept off every shore). pc8 `419e5ae` (only out of gaps, water or cliffs on opposite sides): **54% ±8** (medium 78, wet 36, dry 76, hilly 37, rugged 27), 16% undecided (wet 13, rugged 12 of 38), median 26.6 min. Paired with pc5: wet wins kept, rugged 5 -> 7 wins and 18 -> 12 stalls.
+- Fresh seeds (`--fresh`, `bw-fresh1`, same code as pc8): **56% ±8** (medium 68, wet 36, dry 71, hilly 53, rugged 23 ±24), strength 1.00x, 24% undecided, median 27 min. Rugged: 25 of 38 ran the full hour; wet 13. Worst against Aegis 0-4, Tidewater, Zenith, Leviathan 1-4.
+- Traced the longest rugged stall (v Minefield): the Keeps (radius 2.4) couldn't fit the thin passes and sat wedged at 10-20% for 20 minutes. `bw-fresh2` `ec29397` (Keep radius 1.8, same fresh seeds, `--offset 48595000`): **62% ±8** (medium 73, wet 60, dry 68, hilly 62, rugged 33), 18% undecided (rugged 17, wet 13 of 38), median 24.6 min. Rugged 3 -> 7 wins, 25 -> 17 stalls.
+- A rugged battle that stalled in both (v Armour), replayed: nothing wedged; both armies keep moving and trade evenly across a long map.
+- `bw-fresh3` `1c8661f` (assault gun 56 damage, fort 2,100 hp, same seeds): **54% ±8** (medium 82, wet 42, dry 56, hilly 50, rugged 21), 21% undecided (rugged 19), median 24.4 min.
+- Open: rugged under 30 and half undecided; medium over 70 (±15).
+
+### 2026-12-24 · Minefield mines that kill, Horologe all guns on the beat · cloud · 4 × 37 battles
+
+Medium 1v1 latin, `--niche`, same seeds as the probes before:
+
+- Horologe, every gun on the beat with damage per second kept (`f4a6b5d`): **28% ±15** (was 43% on these seeds). Holding for the beat costs real damage. With guns put on the beat doing a fifth more (`BEAT_BONUS` 1.2, `49809ef`): **44% ±16**, strength 0.99x.
+- Minefield, tracks throw mines 9 m out toward the enemy, sappers 3 m, mines 160, flail weight 1.8 (`8f91cda`): **19% ±13**; mines 7% of its damage, 15.6 kills a battle.
+- Then fields broken up smaller (`FIELD_GAP` 3.5), cap area/140, mines 200, flail weight 2.2 (`52067d1`): **41% ±16**, 0 undecided. Per battle 142 laid, 64 set off, 8,300 damage, 31 kills: **11% of its damage, 22% of its damage to vehicles and supers**. Enemy routes knowing of a field went round it 12% of the time, 10 m longer each. Damage from: flail tanks 30%, Sower 29%, mines 11%, AT troopers 10%.
+- A PC five-ground pass is owed for both.
+
+### 2026-12-26 · Fresh-seed checks before merge (branch `-bcaoj4-minefield`, both doctrines) · PC · 370 battles
+
+At `2e087ea` (final models, melee units stand and strike once facing their target in reach, flail reach 1.7), `--latin --involving <doctrine> --only 1v1 --maps medium,wet,dry,hilly,rugged --niche --fresh`, seeds none of the earlier passes used, 185 each:
+
+- Horologe (`c4-horologe-fresh1`): **55% ±7** (medium 57, wet 39, dry 58, hilly 61, rugged 58), 8% undecided, median 17.4 min. The Orrery's damage: planet guns 68%, sun gun 32%. In band, at its top edge.
+- Minefield (`c4-minefield-fresh1`): **47% ±8** (medium 35, wet 37, dry 52, hilly 54, rugged 59), 20% undecided (rugged 20 and wet 10 of 37 each), median 28.3 min. Damage: flail tanks 33%, Sower 29%, AT guns 10%, mines 8%, AT troopers 7%. In band; it still has the longest battles and the most stalemates, mostly on rugged maps.
+
+### 2026-12-25 · Lighter flail tank, Horologe re-check, Minefield stalls (branches `-bcaoj4-horologe`, `-bcaoj4-minefield`) · PC + cloud · 1,290 + 12 battles
+
+PC, `--latin --involving <doctrine> --only 1v1 --maps medium,wet,dry,hilly,rugged --niche`, same seeds as the first passes (180 Horologe, 185 Minefield each):
+
+- Horologe `53f809f` (every gun, melee blow and launch on the beat): **47% ±8** (medium 39, wet 48, dry 49, hilly 67, rugged 30), 8% undecided, median 18.5 min. In band.
+- Minefield, after Jbt asked for a less beefy flail tank and no more mine damage:
+  - pc4 `a30d730` flail 380 hp, armour 8: **19% ±6**, 19% undecided, median 27 min. Damage: Sower 36%, flail 23%, mines 11%.
+  - pc5 `7ee9fdd` same, flail speed 3.2: **16% ±6**. Speed doesn't help.
+  - pc6 `1081c68` flail 440 hp, armour 9: **32% ±7**. Win rate follows flail health almost linearly.
+  - pc7 `c922e23` pc6 plus AT guns 110 hp, 52 damage, in pairs from the barracks: **48% ±8** (56, wet 16, 50, 62, 40), 23% undecided, median 29 min.
+  - pc8 pc7 plus Mine Works every 32 s: **56% ±8** (60, 29, 69, 61, 45), 19% undecided.
+  - pc9 `050e814` pc7 plus mines kept 5 m from water, cliffs and bridge ends: **48% ±8** (53, wet 32, 58, 53, rugged 24), 23% undecided (wet 15, rugged 20 of 37 each), median 26 min. Mines 8% of damage, 31 kills a battle.
+  - pc10 pc9 plus Mine Works every 32 s: **58% ±8** (58, 33, 77, 64, 35), 23% undecided.
+- Stalls: nearly all undecided battles are on wet and rugged maps (Horologe 5 and 9 of its 15 there too), against many opponents. Traced, they are even attrition at a choke (two bridges, shielded base), both armies at home and attacks bouncing. Four stalled wet battles with mines switched off (cloud) all finished, but Minefield lost three of them quickly, so that test showed mines hold the front, not that they jam it: the clear lanes (pc9) lifted wet from 16% to 32% but left the stall rate where it was.
+- Open: rugged 24% is under the 30% floor; a quarter of battles hit the hour. Fresh seeds still owed.
+- Then flail tanks go for buildings first (`siege`), so their attacks smash into the base instead of trading at the choke: pc11 `686cd46` **35% ±8** (39, 26, 35, 31, 43), 17% undecided; flail tanks' damage 80% to buildings, now 31% of the doctrine's.
+- pc12 pc11 plus Mine Works every 32 s (shipped): **44% ±8** (medium 51, wet 35, dry 43, hilly 41, rugged 44), every ground inside 30-70, 17% undecided (wet 14, rugged 12), median 25.6 min. Damage: flail tanks 32%, Sower 29%, AT guns 10%, mines 8%. Just under the 45% edge; the fresh-seed check decides.
+
+### 2026-12-24 · What Minefield's mines do (branch `-bcaoj4-minefield`) · cloud · 37 battles
+
+At `b5228a4` plus the new mine report, `--latin --involving minefield --only 1v1 --maps medium --niche --name c4-mines-try`, 37 battles: Minefield 47% ±16. Per battle it laid 66 mines and 28 went off, doing 2,040 damage and 7 kills: **3% of its damage to enemy units, 7% of its damage to vehicles and supers**. Only 9% of the enemy's vehicle routes planned knowing of a field went round it, 8 m longer each. Where its damage came from: flail tanks 39%, the Sower 29%, AT troopers 10%, troopers 6%, AT guns 4%, flak 4%, **mines 4%**, mine-laying tracks 3%. Jbt's read from playtesting (mines don't do much; the flail tank carries it) holds.
+
+### 2026-12-22 · Minefield first PC passes (branch `-bcaoj4-minefield`) · PC + cloud · 555 + 74 battles
+
+Cloud probes (`--latin --involving minefield --only 1v1 --maps medium --niche`, 37 each): 6% at `0e02306` (more mine-laying tracks built than flail tanks, sappers useless), then 43% ±16 at `75bbfbf` (tracks weight 0.5, Mine Works builds tracks + flails every 40 s, sapper teams 1 sapper + 3 riflemen, mines 100 damage).
+
+PC, `--latin --involving minefield --only 1v1 --maps medium,wet,dry,hilly,rugged --niche --name c4-minefield-pc<N>`, 185 battles each, same seeds:
+
+- pc1 `75bbfbf` (cap area/140, flail 480 hp): **43% ±8** (medium 43, wet 36, dry 49, hilly 47, rugged 35), 19% undecided: fields everywhere stalled the front.
+- pc2 `16fbbae` (cap area/280, flail 540 hp): **58% ±8** (57, 59, 59, 71, 38), 12% undecided.
+- pc3 `b5228a4` (flail 500 hp, shipped): **46% ±8** (47, 41, 51, 54, rugged 26 ±18), strength 1.04x, 14% undecided. Overall in band; rugged low; the Sower trades 2.5, flail tanks 0.62, sappers and mine-laying tracks do little damage themselves.
+- Fresh-seed confirmation, and another look at rugged and the stall rate, after review revisions (Jbt).
+
+### 2026-12-22 · Horologe first PC pass (branch `-bcaoj4-horologe`) · PC + cloud · 180 + 72 battles
+
+Cloud probes (`--latin --involving horologe --only 1v1 --maps medium --niche`, 36 each): 22% at `b19e254`, then 43% ±16 at `196ea86` after vehicle cap 1.3, Clock Tower every 26 s, walker 250 hp.
+
+PC, at `b492d13` (same tuning plus the volleys-together setting, off), `--latin --involving horologe --only 1v1 --maps medium,wet,dry,hilly,rugged --niche --name c4-horologe-pc1`, 180 battles, same seeds as other first passes:
+
+- **Horologe 52% ±8** (medium 43, wet 43, dry 64, hilly 59, rugged 50), strength 1.03x, 8% undecided. In band.
+- Grand Orrery trade 4.5 (644 dmg/slot-min); clockwork walkers trade 1.09, mortar walkers 1.83; clockwork troopers trade 0.37, firing only 6% of the time.
+- Fresh-seed confirmation is owed before merge, after the review revisions (Jbt).
 ### 2026-12-25 · The Halo first draft, cloud probes (branch `claude/project-thread-kc9qxx`) · cloud · 108 battles
 
 `npm run sims -- --latin --involving halo --only 1v1 --workers 4` (medium maps only), 36 battles each. Probe 1 (ring 1400 hp, beams 24 damage, three interceptors every 40 s off the ring): **58% ±16**, strength 1.17x, but the ring did about 18k damage a battle, roughly twice what other supers do, and interceptors (3,061 built) did almost nothing against armies with few aircraft. Probe 2 (ring 1150 hp, beams 18, two interceptors every 60 s, fewer from the anchor fort): **29% ±15** (6% in the shorter half of battles). Probe 3 (ring 1300 hp, beams 21): **39% ±16**, strength 0.78x; the ring still leads its damage table (about 15k a battle). The swings are mostly noise at 36 battles. A draft only: the five-ground PC pass is owed when the doctrine is worked on.
