@@ -82,6 +82,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'Sound that moves armies. Its sonic cannons throw vehicles back off their line, off bridges and into rivers, and its subwoofer trucks rattle whole formations so their shots go wide, soldiers worst of all. Its guns are short, so it has to get close: spread out, keep away from water and kill the trucks behind the line.',
   serum:
     'Beasts, and the trucks that dose them. Wolves and tigers rush in to fight in melee while dart trucks behind them mend the worst hurt and send them into a rage. Hold the beasts off with massed guns, or hunt down the dart trucks, and the pack burns out.',
+  wildhunt:
+    'A hunt that picks its prey. Every so often a horn calls, from its lodge or from the Huntmaster, and marks the kind of unit you have left most alone with red flares; its wolves, tigers and boar tanks turn on that kind and run it down. Keep every kind of unit in company with guns, kill the Huntmaster to quiet its horn, and shoot the packs while they are busy with their prey.',
   minefield:
     'Ground you can\'t trust. Its minelayers and sappers sow fields of little mines wherever the front is, and you only learn where a field is when one goes off under a tank or an aircraft flies over it; after that your vehicles go round. Lead with soldiers, who walk over mines, scout ahead with aircraft, or burn the fields off.',
   horologe:
@@ -286,6 +288,8 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   assaultGun: 'Bulwark\'s assault gun from the precast yard: a turretless tank with a heavy gun in a sloped casemate. Tougher and harder hitting than a battle tank, but it has to turn its whole hull to aim.',
   keep: 'Bulwark\'s super unit: a fortress folded up on four tracks. It drives with the army and, once the enemy is near, sets down where it stands and unfolds into a fortress with a heavy cannon and machine-gun nests, never to move again.',
   gorilla: 'Serum\'s super unit: a giant mutant gorilla in a harness, which wades in and smashes everything round it with its fists.',
+  boarTank: 'A heavy tank with great tusks for a gun. It charges in at a run, gores what it hits and tosses light vehicles aside; a machine gun in the hull for what it can\'t reach.',
+  huntmaster: 'The Wild Hunt\'s super unit: a rider on a tall four-legged steed-walker, with a hunting lance, a saddle gun that reaches aircraft, and a horn. Its horn calls twice as often as the lodge\'s, setting everything near it on the kind of prey it picks.',
   janus: 'Pivot\'s super unit: a great walker with twin cannons, and flak pods held up on an arm at its shoulder. It stands like this while aircraft or infantry are the nearest threat.',
   janusTank: 'The Janus folded down onto the tracks on its feet, the flak arm swung down against its side: no anti-air, but its cannons, steadied on the hull, fire armour-piercing rounds. It takes this shape when enemy vehicles or super units are nearest.',
   starfallMissile: 'The Starfall\'s great missile: tough for a missile, and it splits into six warheads near its target.',

@@ -218,6 +218,12 @@ export const MOUNTS: Record<string, Mount> = {
   orrery: { turret: [0, 0, 0], muzzles: [[1.07, 4.45, 0.03], [1.41, 4.68, -1.38], [-0.0, 4.04, -1.53], [-1.41, 4.68, -1.38], [-1.07, 4.45, 0.03], [-1.41, 4.39, 1.43], [0.0, 4.95, 1.41], [1.41, 4.39, 1.43]], hull: true },
   'orrery#sun': { turret: [0, 4.82, 0], pivot: [0, 0.1, 0], muzzles: [[1.05, 0, 0]], elev: GUN },
   // Howl: a truck with a cluster of loudspeaker horns, a tank with one great horn, and the Shatterbird.
+  // The Wild Hunt: the boar tank gores with its tusks (a hull gun beside them), and the Huntmaster's lance is in its
+  // rider's hand (the rider is the turret); its twin saddle gun rides on the steed's rump.
+  boarTank: { turret: [0, 0, 0], muzzles: [[2.47, 1.1, 0.42]], hull: true },
+  'boarTank#mg': { turret: [0.55, 1.0, 0.4], muzzles: [[0.5, 0.1, 0]] },
+  huntmaster: { turret: [0.1, 2.75, 0], muzzles: [[3.0, 0.69, -0.5]] },
+  'huntmaster#gun': { turret: [-0.7, 2.8, 0], pivot: [0, 0.15, 0], muzzles: [[0.55, 0, 0]], elev: AA },
   loudspeakerTruck: { turret: [-0.45, 1.0, 0], pivot: [0, 0.42, 0], muzzles: [[0.385, 0, 0]], elev: GUN },
   'loudspeakerTruck#gun': { turret: [0.85, 1.25, 0], pivot: [0.05, 0.12, 0], muzzles: [[0.5, 0, 0]], elev: GUN },
   sonicCannon: { turret: [-0.1, 0.83, 0], pivot: [0.35, 0.3, 0], muzzles: [[1.3, 0, 0]], elev: GUN },

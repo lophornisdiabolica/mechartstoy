@@ -163,6 +163,10 @@ export type GameEvents = {
   /** A shot glancing off a front shield (see UnitDef.frontShield). */
   blocked: { x: number; y: number; z: number };
   /** A breakable front shield giving way (see breacher.ts). */
+  /** A horn calling its side onto a prey kind (see wildhunt.ts), from where the horn is. */
+  hornCall: { x: number; y: number; z: number; faction: number; prey: string };
+  /** A red flare over a unit a horn call marked as prey. */
+  preyMarked: { x: number; y: number; z: number; faction: number };
   shieldBroke: { x: number; y: number; z: number };
   /** A leader's aura ring going out along the ground (see auras.ts). */
   auraPulse: { x: number; y: number; z: number; radius: number; color: number };

@@ -108,6 +108,11 @@ replays, the page's view of the worker's battle, and who fights whom.
   `moods.ts`): add the next one there, and have the systems it changes
   read it (reload pace in `systems/weapons.ts`, speed in
   `systems/movement.ts`, the look in `render/entityView.ts`).
+- **Horns** (`UnitDef.horn`, `BuildingDef.horn`, `game/wildhunt.ts`):
+  anything with a horn calls for its own side, whatever its doctrine, and
+  every unit of that side in reach hears it (a `Quarry` component that
+  targeting reads). Give a unit or building a horn to use it; don't
+  check for the Wild Hunt.
 - **Auras** (`UnitDef.aura`, `game/auras.ts`): the one way for a unit to
   make the allies round it fight better, so a boss's titan, a banner
   bearer and a campaign unit all use it; don't build another. Every half

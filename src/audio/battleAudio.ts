@@ -20,6 +20,7 @@ const LOUDNESS: Record<SoundId, number> = {
   shatter: 0.4,
   glitch: 0.3,
   shieldHit: 0.3,
+  horn: 0.45,
   tock: 0.28,
   blast: 0.95,
   wreck: 0.65,
@@ -176,6 +177,7 @@ export class BattleAudio {
     // A Tempest arc leaping to the next enemy (see game/tempest.ts): a short crackle.
     on('arc', (e) => this.cue('zap', 'cannons', e.x, e.z, 0.45));
     on('hacked', (e) => this.cue('glitch', 'cannons', e.x, e.z, e.back ? 0.6 : 1));
+    on('hornCall', (e) => this.cue('horn', 'alerts', e.x, e.z, 1));
     on('shieldHit', (e) => this.cue('shieldHit', 'cannons', e.x, e.z, 1));
     // Horologe's beat: one tick of the escapement for a side's volley, not one for every gun (see game/horologe.ts).
     on('volley', (e) => this.cue('tock', 'cannons', e.x, e.z, 1));
