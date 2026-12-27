@@ -7,7 +7,7 @@ import { hardpointAt } from '../src/game/garage';
 import { HULLS, HullId } from '../src/game/kits';
 import { hull as drawScrapHull } from '../src/render/models/kits';
 import { factionColors } from '../src/render/models';
-import { hullTopsOf, liftUnitTurret, liftWeapon, strippedHull, undersideOf } from '../src/render/models/designs';
+import { hullTopsOf, isRealTurret, liftUnitTurret, turretBody, liftWeapon, strippedHull, undersideOf } from '../src/render/models/designs';
 import { mountOf } from '../src/game/mounts';
 
 /*
@@ -19,11 +19,6 @@ import { mountOf } from '../src/game/mounts';
  * `UPDATE_PART_SHAPES=1 npx vitest run test/partShapes.test.ts` to rewrite it.
  */
 
-/** A hull's own turret body at least this wide and tall is a real turret (see HULL_TURRETS). */
-const TURRET_WIDE = 0.58;
-const TURRET_TALL = 0.24;
-/** ...and no taller than this: a mast or dish frame isn't a turret. */
-const TURRET_SQUAT = 0.8;
 
 const r = (v: number, k = 100) => Math.round(v * k) / k + 0; // + 0 turns -0 into 0
 
@@ -83,7 +78,10 @@ function measure(): Record<string, PartShape | null> {
     const from = partSlot(p)!;
     const m = mountOf(from.mount === null ? from.unit.model : from.unit.mounts![from.mount].mount!)!;
     const pitches = [0, m.rest ?? 0, Math.min(0.6, m.elev?.[1] ?? 0)];
-    shape.under = undersideOf(t, lifted.barrels, pitches).map((v) => r(v));
+    const u = undersideOf(t, lifted.barrels, pitches);
+    shape.under = u.under.map((v) => r(v));
+    shape.fore = u.fore.map((v) => r(v));
+    shape.aft = u.aft.map((v) => r(v));
     t.updateMatrixWorld(true);
     if (liftMode(p) === 'guns') shape.muzzles = lifted.muzzles.map((m) => m.getWorldPosition(new THREE.Vector3()).toArray().map((v) => r(v, 1000)) as [number, number, number]);
     out[p.id] = shape;
@@ -96,7 +94,7 @@ describe('garage part shapes', () => {
     const now = measure();
     const hulls = measureHulls();
     // Every hull's top round each hardpoint, above the deck there (decks from the floors just measured).
-    const tops: Record<string, number[][]> = {};
+    const tops: Record<string, number[][][]> = {};
     const turrets: Record<string, boolean[]> = {};
     const c = factionColors(0);
     for (const h of [...(Object.keys(HULLS) as HullId[]), ...unitHullIds()]) {
@@ -110,7 +108,7 @@ describe('garage part shapes', () => {
       const mounts: (number | null)[] = u ? [null, ...(u.mounts ?? []).flatMap((m, i) => (mountOf(m.mount!)!.rides ? [] : [i]))] : [];
       tops[h] = hardpointsOf(h)!.map((_, slot) => {
         const at = hardpointAt(h, slot);
-        return hullTopsOf(root, at, at[1] + (scrap ? 0 : hulls[h][slot])).map((v) => r(v));
+        return hullTopsOf(root, at, at[1] + (scrap ? 0 : hulls[h][slot])).map((t) => t.map((v) => r(v)));
       });
       if (!u) continue;
       // Whether each hardpoint's own gun sat in a real turret, a body round its barrels' pivot, which the garage keeps (garage.ts fitting):
@@ -119,15 +117,7 @@ describe('garage part shapes', () => {
         const m = mountOf(mi === null ? u.model : u.mounts![mi].mount!)!;
         const own = liftUnitTurret(u, mi, 0);
         if (!own || !m.pivot || own.barrels.length === 0) return false;
-        own.turret.updateMatrixWorld(true);
-        const body = new THREE.Box3();
-        own.turret.traverse((o) => {
-          let inBarrels = false;
-          for (let q: THREE.Object3D | null = o; q; q = q.parent) if (own.barrels.includes(q)) inBarrels = true;
-          if ((o as THREE.Mesh).isMesh && !inBarrels) body.expandByObject(o);
-        });
-        const s = body.getSize(new THREE.Vector3());
-        return Math.min(s.x, s.z) >= TURRET_WIDE && s.y >= TURRET_TALL && s.y <= TURRET_SQUAT && body.min.y > -0.1;
+        return isRealTurret(turretBody(own.turret, own.barrels));
       });
     }
     // Node's own modules, without node's types in this project.
@@ -135,7 +125,7 @@ describe('garage part shapes', () => {
     if (env.UPDATE_PART_SHAPES) {
       const { writeFileSync } = (await import('node:fs' as string)) as { writeFileSync(path: URL, text: string): void };
       const v3 = (v: readonly number[]) => `[${v.join(', ')}]`;
-      const lines = Object.entries(now).map(([id, s]) => `  '${id}': ${s ? `{ box: ${v3(s.box)}${s.muzzles ? `, muzzles: [${s.muzzles.map(v3).join(', ')}]` : ''}${s.under ? `, under: ${v3(s.under)}` : ''} }` : 'null'},`);
+      const lines = Object.entries(now).map(([id, s]) => `  '${id}': ${s ? `{ box: ${v3(s.box)}${s.muzzles ? `, muzzles: [${s.muzzles.map(v3).join(', ')}]` : ''}${s.under ? `, under: ${v3(s.under)}` : ''}${s.fore ? `, fore: ${v3(s.fore)}, aft: ${v3(s.aft!)}` : ''} }` : 'null'},`);
       const file = `import type { V3 } from './mounts';
 
 /*
@@ -153,6 +143,9 @@ export interface PartShape {
   muzzles?: V3[];
   /** Its underside as it turns: the lowest point at each radius bin from its pivot (render/models/designs.ts undersideOf). */
   under?: number[];
+  /** Its underside ahead of and behind the pivot, pointing ahead (undersideOf). */
+  fore?: number[];
+  aft?: number[];
 }
 
 export const PART_SHAPES: Record<string, PartShape | null> = {
@@ -160,15 +153,15 @@ ${lines.join('\n')}
 };
 `;
       const hullLines = Object.entries(hulls).map(([id, f]) => `  ${id}: ${v3(f)},`);
-      const topLines = Object.entries(tops).map(([id, t]) => `  ${id}: [${t.map(v3).join(', ')}],`);
+      const topLines = Object.entries(tops).map(([id, t]) => `  ${id}: [${t.map((s) => `[${s.map(v3).join(', ')}]`).join(', ')}],`);
       writeFileSync(new URL('../src/game/partShapes.ts', import.meta.url), `${file}
 /** Each real unit's hull (parts.ts unitHull): how far below each hardpoint its own turret's lowest point was, its deck there. Generated with the table above. */
 export const HULL_FLOORS: Record<string, readonly number[]> = {
 ${hullLines.join('\n')}
 };
 
-/** Every hull's top round each hardpoint (render/models/designs.ts hullTopsOf): what a weapon there has to clear. Generated with the tables above. */
-export const HULL_TOPS: Record<string, readonly (readonly number[])[]> = {
+/** Every hull's top round each hardpoint, all round, ahead and behind (render/models/designs.ts hullTopsOf): what a weapon there has to clear. Generated with the tables above. */
+export const HULL_TOPS: Record<string, readonly (readonly (readonly number[])[])[]> = {
 ${topLines.join('\n')}
 };
 

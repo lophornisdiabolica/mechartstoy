@@ -68,10 +68,19 @@ back to it, and Esc leaves the settings menu or the encyclopedia.
   its barrels in, so the vehicle still looks like itself (a mech gun
   gets a cross bar, and a post where the turret's pivot stood above
   it). Elsewhere (scrap hulls, a truck's turntable or post) the weapon
-  brings its whole turret, leaving its unit's pedestal behind; where it
-  would clip the hull, a cab in front of a truck bed say, or couldn't
-  aim up (lobbed weapons especially), it stands on a grey spacer just
-  tall enough to clear it. A unit's own gun on its own hull always looks
+  brings its whole turret, leaving its unit's pedestal behind (a gun
+  from a small ring keeps its gun shield even when only its barrels are
+  swapped in). Where it would clip the hull close round its ring, or
+  where its guns point straight ahead or behind (a cab in front of a
+  truck bed), or couldn't aim up (lobbed weapons especially), it stands
+  on a grey spacer just tall enough to clear it; something off to the
+  side or behind a gun on a cab doesn't count. A real unit's hull keeps
+  its built-in abilities (a dome truck's shield, an APC's passengers, a
+  salvage truck's crane...) as well as the system you add; holograms
+  aren't hulls. Melee weapons aren't parts, except the machine arms (the
+  Reaver's axe arm, the Fabricator's cutting arm), which go on the main
+  hardpoint and swing as on their own unit. The Tin Robot's ray eyes
+  come with its whole head. A unit's own gun on its own hull always looks
   as it did. The arrows beside the hull list and beside
   each hardpoint step to the previous or next hull, or the previous or
   next weapon in the order the parts browser last showed (its search,

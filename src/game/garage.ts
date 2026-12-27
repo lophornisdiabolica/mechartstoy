@@ -172,26 +172,17 @@ export function designUnit(d: Design): UnitDef {
 
 /**
  * A design on a real unit's hull: that unit's moves, size and toughness,
- * none of its own behaviours (those come as systems), and a mount on each
- * of its hardpoints. Systems apply as on a scrap hull.
+ * its own built-in abilities too (a dome truck's shield, an APC's
+ * passengers, a salvage truck's crane...), on top of whatever systems
+ * the design adds, and a mount on each of its hardpoints. What went with
+ * its own gun (an ammunition magazine) or its own place in the battle
+ * (its name, cap cost and kind) doesn't come along.
  */
 function onUnitHull(d: Design, parts: WeaponPart[]): UnitDef {
   const u = unitHull(d.hull)!.unit;
   const base = UNIT_DEFS.scrapTank as UnitDef;
-  const def: UnitDef = {
-    ...base,
-    move: u.move,
-    speed: u.speed,
-    turnRate: u.turnRate,
-    radius: u.radius,
-    hp: u.hp,
-    armor: u.armor,
-    sight: u.sight,
-    turretTurnRate: u.turretTurnRate,
-    wreckTime: u.wreckTime,
-    name: defaultName(d),
-    model: designKey(d),
-  };
+  const { id: _id, name: _name, class: _class, category: _cat, role: _role, siege: _siege, model: _model, weapon: _weapon, mounts: _mounts, kit: _kit, capCost: _cap, magazine: _mag, ...own } = u;
+  const def: UnitDef = { ...base, ...own, name: defaultName(d), model: designKey(d) };
   delete def.kit;
   const mounts = parts.slice(1).map((p, i) => ({ weapon: p.weapon, mount: sideKey(d.hull, i + 1, p.id), turnRate: 3.5 }));
   if (mounts.length > 0) def.mounts = mounts;
@@ -369,6 +360,8 @@ export function seat(p: WeaponPart, hull: string, slot: number): V3 {
 /** Clearance a weapon needs over its hull before it gets a spacer, and the gap a spacer leaves above the hull. */
 const SPACER_FROM = 0.1;
 const SPACER_GAP = 0.03;
+/** Radius bins (render/models/designs.ts PROFILE_BIN, 0.2 wide) round a hardpoint that a weapon has to clear all the way round. */
+const SPACER_RING = 2;
 
 /**
  * How tall a spacer a weapon needs under it on a hardpoint: enough that
@@ -381,12 +374,18 @@ const SPACER_GAP = 0.03;
  */
 export function spacerFor(p: WeaponPart, hull: string, slot: number): number {
   if (fitting(p, hull, slot) !== 'whole') return 0;
-  const under = p.lifted ? PART_SHAPES[p.id]?.under : undefined;
+  const shape = p.lifted ? PART_SHAPES[p.id] : undefined;
   const tops = HULL_TOPS[hull]?.[slot];
-  if (!under || !tops) return 0;
-  const floor = PART_SHAPES[p.id]!.box[3];
+  if (!shape?.under || !tops) return 0;
+  const floor = shape.box[3];
   let need = 0;
-  for (let i = 0; i < under.length && i < tops.length; i++) need = Math.max(need, tops[i] - (under[i] - floor));
+  // Close round its ring it clears the hull all round; farther out, only the hull ahead of and behind it, where its guns point when it
+  // fights straight ahead (a gun on a truck's cab needn't clear the projector behind it, but one in the bed must clear the cab).
+  for (let i = 0; i < SPACER_RING && i < shape.under.length; i++) need = Math.max(need, tops[0][i] - (shape.under[i] - floor));
+  for (const [top, low] of [[tops[1], shape.fore], [tops[2], shape.aft]] as const) {
+    if (!low) continue;
+    for (let i = 0; i < low.length && i < top.length; i++) need = Math.max(need, top[i] - (low[i] - floor));
+  }
   return need > SPACER_FROM ? Math.round((need + SPACER_GAP) * 100) / 100 : 0;
 }
 
@@ -419,7 +418,9 @@ export function fitting(p: WeaponPart, hull: string, slot: number): 'own' | 'bar
   const hp = unitHull(hull)?.hardpoints[slot];
   if (!hp || !p.lifted) return 'whole';
   if (p.id === `${hull}.${hp.mount === null ? 'main' : `m${hp.mount}`}`) return 'own';
-  if (!HULL_TURRETS[hull]?.[slot] || (p.mode !== 'turret' && p.mode !== 'barrels') || !partMount(p)?.pivot) return 'whole';
+  // (A mech's head lifted whole, the Tin Robot's, comes whole: its eyes alone mean nothing.)
+  const fromMech = (UNIT_DEFS[p.source as UnitId] as UnitDef | undefined)?.class === 'mech';
+  if (!HULL_TURRETS[hull]?.[slot] || !(p.mode === 'barrels' || (p.mode === 'turret' && !fromMech)) || !partMount(p)?.pivot) return 'whole';
   return 'barrels';
 }
 

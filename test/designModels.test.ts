@@ -61,6 +61,8 @@ function swapDesigns(): Design[] {
       if (p) out.push({ ...d, weapons: [p.id, ...d.weapons.slice(1)] });
     }
   }
+  // And every weapon that swaps into the plain Battle Tank's turret (gun shields and all).
+  for (const p of weaponParts()) if (fits(p, 'tank', 0) && fitting(p, 'tank', 0) === 'barrels' && !out.some((d) => d.hull === 'tank' && d.weapons[0] === p.id)) out.push({ name: '', hull: 'tank', weapons: [p.id], systems: [] });
   return out;
 }
 
@@ -102,7 +104,8 @@ describe('garage design models', () => {
       obj.updateMatrixWorld(true);
       const turrets = [rig.turret, ...(rig.mounts ?? []).map((m) => m.turret)];
       d.weapons.forEach((id, slot) => {
-        if (!weaponPart(id)!.lifted) return;
+        // (A hull's own turret kept on it stands where it always stood.)
+        if (!weaponPart(id)!.lifted || fitting(weaponPart(id)!, d.hull, slot) !== 'whole') return;
         // The turret itself, not barrels that may dip past the hull's nose.
         const barrels = slot === 0 ? (rig.barrels ?? []) : (rig.mounts![slot - 1].barrels ?? []);
         const body = new THREE.Box3();

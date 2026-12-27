@@ -35,8 +35,8 @@ import { mountOf, V3 } from './mounts';
  * cannon, a missile weapon as the rocket rack, and so on.
  *
  * Left out: weapons that only work with their own unit (Salvo's launched
- * missiles, orbital strikes, a planting or nova weapon), melee weapons,
- * which need the unit to lunge, infantry weapons (the owner's call: those
+ * missiles, orbital strikes, a planting or nova weapon), melee weapons
+ * other than machine arms (`MELEE_PARTS`), infantry weapons (the owner's call: those
  * may come back as tech-unlocked systems, firing ports or tank riders), and
  * aircraft weapons, until there are air hulls to carry them.
  */
@@ -125,7 +125,7 @@ export const GARAGE_TURRETS: Record<MountClass, { length: number; height: number
 /** How a part from unit `def` (its main weapon, or a mount) is drawn. */
 function lookMode(def: UnitDef, slot: string, liftable: boolean): LookMode {
   if (!liftable) return 'scrap';
-  if (def.class !== 'mech' || slot !== 'main') return 'turret';
+  if (def.class !== 'mech' || slot !== 'main' || WHOLE_HEADS.has(def.id)) return 'turret';
   return mountOf(def.model)?.pivot ? 'barrels' : 'guns';
 }
 
@@ -148,6 +148,17 @@ export function sizeOf(shape: readonly number[]): MountClass {
  * none of them are parts. Add a unit here when its weapon looks wrong
  * lifted off it; fix it one at a time when it should be a part after all.
  */
+/** Mechs whose main gun is their head, lifted whole (the Tin Robot's ray eyes): its eyes alone on a garage turret would mean nothing. */
+const WHOLE_HEADS: ReadonlySet<string> = new Set(['tinRobot']);
+
+/**
+ * Melee weapons that are parts after all: machine arms that bolt onto a
+ * hull as they sit on their own (the Reaver's axe arm, the Fabricator's
+ * cutting arm), not a creature's jaws or claws. Main hardpoint only: the
+ * whole unit lunges with it.
+ */
+const MELEE_PARTS: ReadonlySet<string> = new Set(['reaver.main', 'fabricator.main']);
+
 const NOT_PARTS: ReadonlySet<string> = new Set(['leviathan', 'gorilla', 'wormKing', 'carapace', 'carapaceSegment', 'carapaceMid', 'carapaceTail', 'myriad', 'myriadMortar']);
 
 let owners: Map<UnitId, DoctrineId> | null = null;
@@ -162,8 +173,8 @@ export function unitOwners(): Map<UnitId, DoctrineId> {
 }
 
 /** Whether a weapon can go on a design at all. */
-function usable(w: WeaponDef): boolean {
-  return w.range > 0 && w.damage > 0 && !w.launches && !w.melee && !w.orbital && !w.nova && !w.plants;
+function usable(w: WeaponDef, id: string): boolean {
+  return w.range > 0 && w.damage > 0 && !w.launches && (!w.melee || MELEE_PARTS.has(id)) && !w.orbital && !w.nova && !w.plants;
 }
 
 /** The scrap guns' own classes: they fit where they always have (a main gun on any main hardpoint, a side gun on any side one). */
@@ -191,7 +202,7 @@ export function weaponParts(): WeaponPart[] {
     if (def.kit || MOVE_RULES[def.move].altitude > 0 || def.category === 'infantry' || NOT_PARTS.has(id)) continue;
     const slots: [string, WeaponDef][] = [['main', def.weapon], ...(def.mounts ?? []).map((m, i) => [`m${i}`, m.weapon] as [string, WeaponDef])];
     for (const [slot, w] of slots) {
-      if (!usable(w) || seen.has(w.name)) continue;
+      if (!usable(w, `${id}.${slot}`) || seen.has(w.name)) continue;
       seen.add(w.name);
       const shape = PART_SHAPES[`${id}.${slot}`];
       const cls = classOf(w);
@@ -267,7 +278,8 @@ function buildUnitHulls(): Map<string, UnitHull> {
   for (const def of Object.values(UNIT_DEFS) as UnitDef[]) for (const c of def.chain?.cars ?? []) cars.add(c);
   for (const def of Object.values(UNIT_DEFS) as UnitDef[]) {
     if (def.class !== 'vehicle' || def.category === 'super' || def.kit || !HULL_MOVES.has(def.move)) continue;
-    if (def.chain || def.modes || cars.has(def.id) || NOT_PARTS.has(def.id) || def.id in HULLS) continue;
+    // (Nor a hologram's: it's not real.)
+    if (def.chain || def.modes || def.decoy || cars.has(def.id) || NOT_PARTS.has(def.id) || def.id in HULLS) continue;
     const main = mountOf(def.model);
     if (!main || main.hull || main.yaw !== undefined) continue;
     const sides: UnitHull['hardpoints'] = [];
@@ -312,6 +324,8 @@ export function fits(part: WeaponPart, hull: string, slot: number): boolean {
   const hardpoint = hardpointsOf(hull)?.[slot];
   if (!hardpoint) return false;
   if (part.source === null) return part.class === KIT_SIDE_CLASS ? slot > 0 : slot === 0;
+  // A melee arm swings with the whole unit lunging behind it: on the main hardpoint only.
+  if (part.weapon.melee && slot > 0) return false;
   const power = rank(hardpoint) - rank(part.class);
   const size = rank(part.size) - rank(hardpoint);
   return (power === 0 || power === 1) && size <= 1;

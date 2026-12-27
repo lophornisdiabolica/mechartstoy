@@ -41,9 +41,23 @@ describe('the garage', () => {
     const hulls = Object.keys(HARDPOINTS) as HullId[];
     for (const p of parts) {
       expect(p.weapon.launches, p.id).toBeUndefined();
-      expect(p.weapon.melee, p.id).toBeUndefined();
+      // Melee: only the machine arms.
+      if (p.weapon.melee) expect(['reaver.main', 'fabricator.main'], p.id).toContain(p.id);
       expect(hulls.some((h) => HARDPOINTS[h].some((_, slot) => fits(p, h, slot))), p.id).toBe(true);
     }
+  });
+
+  it("a unit's hull keeps its own abilities, and a melee arm lunges", () => {
+    const dome = designUnit({ name: '', hull: 'domeTruck', weapons: ['tank.main'], systems: ['smoke'] });
+    expect(dome.shield).toEqual((UNIT_DEFS.domeTruck as UnitDef).shield);
+    const apc = designUnit({ name: '', hull: 'carrier', weapons: ['flakTank.main'], systems: [] });
+    expect(apc.carries).toEqual((UNIT_DEFS.carrier as UnitDef).carries);
+    expect(apc.magazine).toBeUndefined();
+    const axe = weaponPart('reaver.main')!;
+    expect(axe.lifted).toBe(true);
+    const hull = (Object.keys(HARDPOINTS) as HullId[]).find((h) => fits(axe, h, 0))!;
+    expect(hull).toBeDefined();
+    expect(designUnit({ name: '', hull, weapons: [axe.id, ...HARDPOINTS[hull].slice(1).map(() => 'kit.mg')], systems: [] }).weapon.melee).toBeDefined();
   });
 
   it('turns every part into a working unit on a hull it fits', () => {

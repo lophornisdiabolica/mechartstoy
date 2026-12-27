@@ -4,7 +4,7 @@ import { PART_SHAPES } from '../../game/partShapes';
 import type { UnitDef } from '../../game/units';
 import { GARAGE_TURRETS, liftMode, MountClass, partSlot, unitHull, weaponPart, WeaponPart } from '../../game/parts';
 import { mountOf } from '../../game/mounts';
-import { box, createModel, factionColors, getRig, mounted, registerModelFamily, setRig } from '../models';
+import { box, createModel, factionColors, getRig, ModelRig, mounted, registerModelFamily, setRig } from '../models';
 import { hull, mainGun, sideGun, system } from './kits';
 import { kitKey } from '../../game/kits';
 
@@ -43,7 +43,7 @@ export function liftTurret(part: WeaponPart, faction: number): { turret: THREE.O
 }
 
 /** A unit's main turret (`mount` null) or its nth mount's, lifted off a fresh model of it (see liftTurret). */
-export function liftUnitTurret(unit: UnitDef, mount: number | null, faction: number): { turret: THREE.Object3D; barrels: THREE.Object3D[] } | null {
+export function liftUnitTurret(unit: UnitDef, mount: number | null, faction: number): { turret: THREE.Object3D; barrels: THREE.Object3D[]; strike?: ModelRig['strike'] } | null {
   const key = mount === null ? unit.model : unit.mounts?.[mount]?.mount;
   const m = key ? mountOf(key) : undefined;
   if (!m || m.hull) return null;
@@ -56,7 +56,8 @@ export function liftUnitTurret(unit: UnitDef, mount: number | null, faction: num
   turret.removeFromParent();
   turret.position.set(0, 0, 0);
   turret.rotation.set(0, 0, 0);
-  return { turret, barrels: own?.barrels ?? [] };
+  // A melee arm's swing moves pieces inside the turret, so it comes along with it.
+  return { turret, barrels: own?.barrels ?? [], ...(mount === null && rig?.strike ? { strike: rig.strike } : {}) };
 }
 
 /** The muzzle markers inside a lifted turret, in order. */
@@ -75,6 +76,8 @@ export interface LiftedWeapon {
   turret: THREE.Object3D;
   barrels: THREE.Object3D[];
   muzzles: THREE.Object3D[];
+  /** A melee arm's swing (ModelRig.strike). */
+  strike?: ModelRig['strike'];
 }
 
 /** A plain garage turret for a mech's gun (parts.ts, GARAGE_TURRETS), painted like the design. */
@@ -254,10 +257,33 @@ export function stripPedestal(turret: THREE.Object3D, barrels: readonly THREE.Ob
   let kept = 0;
   turret.traverse((o) => {
     if (!(o as THREE.Mesh).isMesh || inside(o, barrels, turret)) return;
-    if (new THREE.Box3().setFromObject(o).max.y <= PEDESTAL_TOP) low.push(o);
+    // Hanging down below the pivot, not a barrel lying level with it (a side cannon with no pitching barrels of its own).
+    const b = new THREE.Box3().setFromObject(o);
+    if (b.max.y <= PEDESTAL_TOP && b.min.y < -PEDESTAL_TOP * 2) low.push(o);
     else kept++;
   });
   if (kept > 0) for (const o of low) o.removeFromParent();
+}
+
+/** A turret's body, its barrels aside, in its own space. */
+export function turretBody(turret: THREE.Object3D, barrels: readonly THREE.Object3D[]): THREE.Box3 {
+  turret.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(turret.matrixWorld).invert();
+  const body = new THREE.Box3();
+  turret.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh && !inside(o, barrels, turret)) body.union(new THREE.Box3().setFromObject(o).applyMatrix4(inv));
+  });
+  return body;
+}
+
+/** A real turret (a tank's), not a ring, post or pedestal: at least this wide and tall round its pivot, and no taller than a mast or dish frame. */
+const TURRET_WIDE = 0.58;
+const TURRET_TALL = 0.24;
+const TURRET_SQUAT = 0.8;
+export function isRealTurret(body: THREE.Box3): boolean {
+  if (body.isEmpty()) return false;
+  const s = body.getSize(new THREE.Vector3());
+  return Math.min(s.x, s.z) >= TURRET_WIDE && s.y >= TURRET_TALL && s.y <= TURRET_SQUAT && body.min.y > -0.1;
 }
 
 /** How far above its pivot a turret piece can reach and still be a pedestal under it. */
@@ -278,15 +304,32 @@ function binsOf(b: THREE.Box3, x: number, z: number): number[] {
   return out;
 }
 
+/** Half the width of the lane ahead of and behind a hardpoint that barrels are checked along (see hullTopsOf). */
+export const BARREL_LANE = 0.3;
+
+/** For each distance bin ahead of (`dir` 1) or behind (-1) x, the bins a box covers, if it reaches into the lane `lane` either side of z. */
+function binsAlong(b: THREE.Box3, x: number, z: number, dir: 1 | -1, lane: number): number[] {
+  if (b.max.z < z - lane || b.min.z > z + lane) return [];
+  const near = dir > 0 ? b.min.x - x : x - b.max.x;
+  const far = dir > 0 ? b.max.x - x : x - b.min.x;
+  if (far < 0) return [];
+  const out: number[] = [];
+  for (let i = Math.floor(Math.max(0, near) / PROFILE_BIN); i <= Math.min(PROFILE_BINS - 1, Math.floor(far / PROFILE_BIN)); i++) out.push(i);
+  return out;
+}
+
 /**
- * A weapon's underside as it turns: for each radius bin from its pivot,
- * the lowest point of the weapon anywhere that far out, at every aim its
- * barrels take (level, at rest, and pitched right up, so a rack that tilts
- * up to fire swings its back end down). Above its pivot, model units; 9
- * where nothing reaches.
+ * A weapon's underside, for the garage's spacers: `under` is as it turns,
+ * the lowest point at each radius bin from its pivot; `fore` and `aft`
+ * are pointing ahead, the lowest point at each distance in front of and
+ * behind the pivot. Both at
+ * every aim they take (level, at rest, and pitched right up, so a rack
+ * that tilts up to fire swings its back end down). Above its pivot, model
+ * units; 9 where nothing reaches.
  */
-export function undersideOf(turret: THREE.Object3D, barrels: readonly THREE.Object3D[], pitches: readonly number[]): number[] {
-  const out = new Array<number>(PROFILE_BINS).fill(9);
+export function undersideOf(turret: THREE.Object3D, barrels: readonly THREE.Object3D[], pitches: readonly number[]): { under: number[]; fore: number[]; aft: number[] } {
+  const fill = () => new Array<number>(PROFILE_BINS).fill(9);
+  const out = { under: fill(), fore: fill(), aft: fill() };
   turret.position.set(0, 0, 0);
   turret.rotation.set(0, 0, 0);
   for (const pitch of barrels.length > 0 ? pitches : [0]) {
@@ -295,7 +338,9 @@ export function undersideOf(turret: THREE.Object3D, barrels: readonly THREE.Obje
     turret.traverse((o) => {
       if (!(o as THREE.Mesh).isMesh) return;
       const box = new THREE.Box3().setFromObject(o);
-      for (const i of binsOf(box, 0, 0)) out[i] = Math.min(out[i], box.min.y);
+      for (const i of binsAlong(box, 0, 0, 1, Infinity)) out.fore[i] = Math.min(out.fore[i], box.min.y);
+      for (const i of binsAlong(box, 0, 0, -1, Infinity)) out.aft[i] = Math.min(out.aft[i], box.min.y);
+      for (const i of binsOf(box, 0, 0)) out.under[i] = Math.min(out.under[i], box.min.y);
     });
   }
   for (const b of barrels) b.rotation.z = 0;
@@ -303,19 +348,27 @@ export function undersideOf(turret: THREE.Object3D, barrels: readonly THREE.Obje
 }
 
 /**
- * A hull's top round a hardpoint: for each radius bin from it, the highest
- * point of the hull anywhere that far out, above the deck there; -9 where
- * there's nothing.
+ * A hull's top round a hardpoint, above the deck there, -9 where there's
+ * nothing: `all`, the highest point at each radius bin (what a turret
+ * has to clear as it turns), and `fore` and `aft`, the highest at each
+ * distance ahead of and behind it in a lane BARREL_LANE either side (what
+ * barrels pointing ahead have to clear: a truck's cab in front of a gun
+ * in its bed, but not a projector behind a gun on the cab).
  */
-export function hullTopsOf(hull: THREE.Object3D, at: readonly number[], deck: number): number[] {
-  const out = new Array<number>(PROFILE_BINS).fill(-9);
+export function hullTopsOf(hull: THREE.Object3D, at: readonly number[], deck: number): number[][] {
+  const fill = () => new Array<number>(PROFILE_BINS).fill(-9);
+  const all = fill();
+  const fore = fill();
+  const aft = fill();
   hull.updateMatrixWorld(true);
   hull.traverse((o) => {
     if (!(o as THREE.Mesh).isMesh) return;
     const box = new THREE.Box3().setFromObject(o);
-    for (const i of binsOf(box, at[0], at[2])) out[i] = Math.max(out[i], box.max.y - deck);
+    for (const i of binsOf(box, at[0], at[2])) all[i] = Math.max(all[i], box.max.y - deck);
+    for (const i of binsAlong(box, at[0], at[2], 1, BARREL_LANE)) fore[i] = Math.max(fore[i], box.max.y - deck);
+    for (const i of binsAlong(box, at[0], at[2], -1, BARREL_LANE)) aft[i] = Math.max(aft[i], box.max.y - deck);
   });
-  return out;
+  return [all, fore, aft];
 }
 
 /** The spacer under a weapon that has to stand higher on this hull (game/garage.ts spacerFor): a plain column from the deck up to it. */
@@ -384,6 +437,21 @@ function barrelsInto(kept: KeptTurret, part: WeaponPart, pivot: readonly number[
     if ((o as THREE.Mesh).isMesh) body.union(new THREE.Box3().setFromObject(o).applyMatrix4(inv));
   });
   lifted.turret.updateMatrixWorld(true);
+  // A gun from a small mount (a ring with a gun shield, not a turret of its own) keeps the shield and whatever else stands round
+  // its barrels above the ring: it's part of how the gun looks.
+  const src = turretBody(lifted.turret, lifted.barrels);
+  const extras: THREE.Object3D[] = [];
+  if (liftMode(part) === 'turret' && !isRealTurret(src)) {
+    lifted.turret.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh && !inside(o, lifted.barrels, lifted.turret) && new THREE.Box3().setFromObject(o).min.y > PEDESTAL_TOP * 0.6) extras.push(o);
+    });
+  }
+  for (const o of extras) {
+    const at = o.getWorldPosition(new THREE.Vector3());
+    o.removeFromParent();
+    o.position.set(pivot[0] + at.x - srcPivot[0] + 0.0031, pivot[1] + at.y - srcPivot[1] + 0.0049, pivot[2] + at.z - srcPivot[2]);
+    kept.turret.add(o);
+  }
   const barrels = lifted.barrels.map((b) => {
     const at = b.getWorldPosition(new THREE.Vector3());
     b.removeFromParent();
@@ -437,14 +505,14 @@ registerModelFamily('gd:', (faction, key) => {
   // The main weapon on the turret ring.
   const inOwn = kept(0);
   const main = inOwn ?? (parts[0].lifted ? liftWeapon(parts[0], faction) : null);
-  let rig: { turret: THREE.Object3D; barrels?: THREE.Object3D[]; muzzles?: THREE.Object3D[] };
+  let rig: { turret: THREE.Object3D; barrels?: THREE.Object3D[]; muzzles?: THREE.Object3D[]; strike?: ModelRig['strike'] };
   if (inOwn) rig = { turret: inOwn.turret, ...(inOwn.barrels.length ? { barrels: inOwn.barrels } : {}), muzzles: inOwn.muzzles };
   else if (main) {
     const at = seat(parts[0], d.hull, 0);
     main.turret.position.set(at[0], at[1], at[2]);
     root.add(main.turret);
     addSpacer(root, parts[0], d.hull, 0);
-    rig = { turret: main.turret, ...(main.barrels.length ? { barrels: main.barrels } : {}), muzzles: main.muzzles };
+    rig = { turret: main.turret, ...(main.barrels.length ? { barrels: main.barrels } : {}), muzzles: main.muzzles, ...(main.strike ? { strike: main.strike } : {}) };
   } else {
     const kk = kitKey(look);
     const { turret, barrels } = mainGun(root, kk, look, c);
