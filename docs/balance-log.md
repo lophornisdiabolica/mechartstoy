@@ -25,6 +25,7 @@ Cloud, `--latin --only 1v1 --involving ironclad` (medium maps, same seeds each t
 - Trimmed again (cruisers 650 hp, armour 10, 22 dmg; Sovereign 2000 hp, bow guns 45): **56% ±17**, strength 1.07x, 2 undecided, median battle 21.8 min. Sovereign 954 dmg per slot-minute (trade 3.0); land cruisers trade 2.8.
 
 - Jbt 12-26: cruisers should cost 2 slots, not 3, so the survivors can build up. Cruisers 2 slots, 560 hp, 18 dmg: **46% ±17**, strength 1.05x, median 17.8 min; cruisers trade 2.2.
+- Jbt 12-27: cruisers should match other doctrines' strong units per slot (the Lancer), not the battle tank. Duels, 20 rounds each, at equal slots against Lancers (capCost 1): at 560 hp / 18 dmg, 3 cruisers lose 0-20 to 6 Lancers. Raising only hp and damage: 850/28 10%, 1050/21 20%, 1050/24 40%, **1050/25 55%** (2 vs 4: 80%), 1050/32 100%. Shipped 1050 hp, 25 dmg on all three turrets; it beats 6 battle tanks 20-0 and 36 AT troopers. Probe at that: **71% ±15** (24 of 34 decided), strength 1.22x, cruisers 464 dmg per slot-minute, trade 3.1; Sovereign 814, trade 2.9. A check at 880 hp / 22 dmg (10% against Lancers) still gave 68% ±16, so on 34 battles the cruiser alone doesn't explain the jump; the PC pass decides whether to trim the Sovereign or the stamped tanks instead.
 
 Owed before merging: a PC pass over the five ground types, then fresh seeds.
 
