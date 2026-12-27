@@ -52,6 +52,9 @@ export const HOME_BAND: Record<DoctrineId, TerrainBand> = {
   howl: 'city',
   serum: 'forest',
   wildhunt: 'forest',
+  horologe: 'city',
+  minefield: 'temperate',
+  bulwark: 'highland',
   overwatch: 'highland',
   bastionSpider: 'highland',
 };

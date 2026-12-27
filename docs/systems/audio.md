@@ -158,6 +158,11 @@ is a zap at a little under half level where it lands. A hunting horn
 two-note call, a short note and a long one a fifth up, built from a stack
 of harmonics under a low-pass, played where the horn is in the alerts mix.
 
+Horologe's guns fire together on their side's beat, so a volley gets one
+quiet tick of an escapement (`tock`, at a little over a quarter level) on
+top of its shots, never one tick per gun. A mine going off is an
+ordinary artillery-sized blast where it was.
+
 Alert chimes work differently. By default they are heard wherever they
 happen and are never muffled, because their job is to tell you something.
 They queue up and play at least 0.9 seconds apart so a burst of captures
