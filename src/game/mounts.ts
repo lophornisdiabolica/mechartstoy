@@ -205,6 +205,18 @@ export const MOUNTS: Record<string, Mount> = {
   walkerJetFlying: { turret: [0.55, -0.05, 0], pivot: [0, 0, 0], muzzles: [[0.45, 0, 0]], elev: [-1.3, 0.4] },
   pivotApc: { turret: [0.25, 1.02, 0], pivot: [0.1, 0.18, 0], muzzles: pair(0.8, 0, 0.12), elev: AA },
   pivotApcLegs: { turret: [0.25, 1.62, 0], pivot: [0.1, 0.18, 0], muzzles: pair(0.8, 0, 0.12), elev: AA },
+  // Minefield: a minelayer's cupola gun, a towed AT gun, the flail tank's blows, and the Sower's head.
+  mineLayer: { turret: [0.45, 0.91, 0], muzzles: [[0.55, 0.12, 0]] },
+  atGun: { turret: [0, 0, 0], muzzles: [[1.02, 0.55, 0]], hull: true },
+  flailTank: { turret: [0, 0, 0], muzzles: [[2.65, 0.64, 0]], hull: true },
+  sower: { turret: [1.0, 2.75, 0], muzzles: pair(1.45, -0.05, 0.28), salvo: 'together' },
+  // Horologe: a walker with a cannon either side of its clock-face chest, a mortar walker, and the Grand Orrery
+  // (its planet guns fire from the barrels on its eight planets, one for each of the nova's directions in turn, its sun
+  // gun from a mount on top).
+  clockWalker: { turret: [0, 1.7, 0], muzzles: pair(1.0, -0.05, 0.62), salvo: 'together' },
+  clockMortar: { turret: [0, 1.45, 0], pivot: [0, 0.15, 0], muzzles: [[0.6, 0, 0]], elev: [0.5, 1.3], rest: 0.9 },
+  orrery: { turret: [0, 0, 0], muzzles: [[1.07, 4.45, 0.03], [1.41, 4.68, -1.38], [-0.0, 4.04, -1.53], [-1.41, 4.68, -1.38], [-1.07, 4.45, 0.03], [-1.41, 4.39, 1.43], [0.0, 4.95, 1.41], [1.41, 4.39, 1.43]], hull: true },
+  'orrery#sun': { turret: [0, 4.82, 0], pivot: [0, 0.1, 0], muzzles: [[1.05, 0, 0]], elev: GUN },
   // Howl: a truck with a cluster of loudspeaker horns, a tank with one great horn, and the Shatterbird.
   loudspeakerTruck: { turret: [-0.45, 1.0, 0], pivot: [0, 0.42, 0], muzzles: [[0.385, 0, 0]], elev: GUN },
   'loudspeakerTruck#gun': { turret: [0.85, 1.25, 0], pivot: [0.05, 0.12, 0], muzzles: [[0.5, 0, 0]], elev: GUN },
@@ -218,6 +230,16 @@ export const MOUNTS: Record<string, Mount> = {
   dartTruck: { turret: [-0.8, 1.67, 0], pivot: [0, 0.28, 0], muzzles: [[0.7, 0, 0]], elev: [-0.1, 0.9], rest: 0.3 },
   'dartTruck#gun': { turret: [0.9, 1.395, 0], pivot: [0.05, 0.16, 0], muzzles: [[1.05, 0, 0]], elev: GUN },
   gorilla: { turret: [0, 0, 0], muzzles: [[1.46, 0.45, -1.1]], hull: true },
+  // Bulwark: the assault gun's casemate gun (fixed in the hull, which turns to lay it), the Keep's cannon on its tower,
+  // the prefab bunker's gun poking through the slit that runs all the way round it, and the Keep set down: its cannon
+  // on the raised tower and a machine gun in a nest on each front corner.
+  assaultGun: { turret: [0, 0, 0], muzzles: [[2.05, 0.92, 0]], hull: true },
+  keep: { turret: [-0.2, 2.1, 0], pivot: [0.5, 0.25, 0], muzzles: [[1.71, 0, 0]], elev: GUN },
+  'bld:prefabBunker': { turret: [0, 0.5, 0], pivot: [0.3, 0.2, 0], muzzles: [[0.95, 0, 0]], elev: [-0.1, 0.2] },
+  'bld:gunBunker': { turret: [-0.2, 0.86, 0], pivot: [0.12, 0.16, 0], muzzles: [[0.7, 0, 0]], elev: [-0.3, 0.4] },
+  'bld:keepFort': { turret: [-0.2, 2.9, 0], pivot: [0.5, 0.25, 0], muzzles: [[1.71, 0, 0]], elev: GUN },
+  'keepFort#mgL': { turret: [2.3, 1.6, 1.75], pivot: [0.08, 0.15, 0], muzzles: [[0.55, 0, 0]], elev: [-0.5, 1.0] },
+  'keepFort#mgR': { turret: [2.3, 1.6, -1.75], pivot: [0.08, 0.15, 0], muzzles: [[0.55, 0, 0]], elev: [-0.5, 1.0] },
   // The Tidal Throne: the launch's bow gun, the deep walker's twin cannon on its dome, the tide engine's cab gun, and
   // the Throne's lighthouse gun in the lantern room atop its tower, with a twin gun on each outer hull's sluice tower
   // (they dip steeply: they're high up, and have to reach what comes in under the hulls).
