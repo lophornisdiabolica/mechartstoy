@@ -2,6 +2,7 @@ import { BASE_TECH_IDS, TECH_IDS, TECHS } from '../game/techs';
 import { BASE_TIER_IDS, BASE_TIERS, BaseTier, DEFAULT_BASE_TIER, isBaseTier, isMapEdge, MAP_EDGES } from '../game/baseTiers';
 import { AttackTiming, BaseLayout, CityMode, BattleMode, rampMode, SuperGrowth, BattleSettings, cloneSettings, compactTeams, placementsInUse, defaultFaction, defaultSettings, LIMITS, MAP_SIZES, MapSize, MAX_FACTIONS, TOWN_SIZES, TownSize, tunedUnits, UNIT_IDS, UnitTuning } from '../game/settings';
 import { weaponsOf } from '../game/arsenal';
+import { hitsPerShot, PELLETS_LAND } from '../game/offensive';
 import { BIOME_IDS, BIOMES, BiomeId, TOWN_STYLE_IDS, TOWN_STYLES, TownStyle } from '../world/biomes';
 import { TERRAIN_STYLE_IDS, TERRAIN_STYLES, TerrainStyle } from '../world/terrainStyles';
 import { MAP_OUTLINE_IDS, MAP_OUTLINES, MapOutline } from '../world/outlines';
@@ -121,10 +122,17 @@ function short(v: number): string {
   return v >= 10 ? String(Math.round(v)) : String(Math.round(v * 10) / 10);
 }
 
-/** Damage per second, counting bursts. */
+/** Damage per second, counting bursts and the pellets a shotgun lands. */
 function dps(def: UnitDef): number {
   // Every weapon it carries (see UnitDef.mounts).
-  return weaponsOf(def).reduce((sum, w) => sum + (w.damage * w.burst) / w.cooldown, 0);
+  return weaponsOf(def).reduce((sum, w) => sum + (w.damage * hitsPerShot(w) * w.burst) / w.cooldown, 0);
+}
+
+/** A shotgun's pellets, for the stats table's damage line. */
+function pellets(def: UnitDef): { sub: string; title: string } {
+  const p = def.weapon.pellets;
+  if (!p) return { sub: '', title: '' };
+  return { sub: ` ×${p.count} pellets`, title: ` × ${p.count} pellets a shot (about ${Math.round(PELLETS_LAND * 100)}% land)` };
 }
 
 /** What a stat works out to after its multiplier, for the stats table (with a second line for armour and damage per hit). */
@@ -132,8 +140,8 @@ const STAT_RESULTS: Record<keyof UnitTuning, (def: UnitDef) => { text: string; s
   hp: (d) => ({ text: short(d.hp), sub: `armour ${d.armor}`, title: `${short(d.hp)} hit points, armour ${d.armor} (taken off every hit)` }),
   damage: (d) => ({
     text: `${short(dps(d))}/s`,
-    sub: `${short(d.weapon.damage)} a hit${d.weapon.burst > 1 ? ` ×${d.weapon.burst}` : ''}`,
-    title: `${short(dps(d))} damage per second: ${short(d.weapon.damage)} per hit${d.weapon.burst > 1 ? ` × ${d.weapon.burst} a burst` : ''}, every ${d.weapon.cooldown}s`,
+    sub: `${short(d.weapon.damage)} a hit${pellets(d).sub}${d.weapon.burst > 1 ? ` ×${d.weapon.burst}` : ''}`,
+    title: `${short(dps(d))} damage per second: ${short(d.weapon.damage)} per hit${pellets(d).title}${d.weapon.burst > 1 ? ` × ${d.weapon.burst} a burst` : ''}, every ${d.weapon.cooldown}s`,
   }),
   speed: (d) => ({ text: short(d.speed), title: `${short(d.speed)} metres per second` }),
   range: (d) => ({ text: `${short(d.weapon.range)}m`, title: `Range ${short(d.weapon.range)} metres` }),
