@@ -16,6 +16,15 @@ history, not a baseline.
 
 ---
 
+### 2026-12-27 · How far watered vines creep (branch `claude/project-thread-ooq8g6`, `775e49a`) · PC · 330 battles
+
+`npm run sims -- --only 1v1,2v2,1v3,ffa3,ffa4 --battles 32 --doctrine-pool firestorm,tempest,verdant,rime --with tempest,verdant --sweep "vreach=0,2,4,8,99" --workers 5 --name vine-reach1`, 66 battles per variant, same seeds, every battle with both Tempest and Verdant:
+
+- Win rates move nothing past the noise at any reach: Verdant 44 / 51 / 48 / 49 / 50% (±11), Tempest 31 / 28 / 30 / 32 / 27% (±10) for reach 0 / 2 / 4 / 8 / unlimited; lengths 13.0-14.0 min.
+- What the reach changes is how much vine there is: vines grown 18,800 / 40,600 / 83,900 / 87,600 / 133,000 a battle, fire running along vines 117 / 207 / 413 / 764 / 1,827 times, boils 203 / 241 / 410 / 644 / 1,388 (vines spreading over wet ground into fire's way).
+- Reading: 4 doubles the vines of 2 and gets almost all of 8's, while unlimited is the runaway (half as much vine again, and the most fire).
+- Fresh seeds (`--offset 5000 --sweep "vreach=0,3,4" --name vine-reach2`, 198 battles): again nothing past the noise (Verdant 46 / 50 / 47%, Tempest 26 / 28 / 28%, Firestorm 50 / 57 / 63% ±18); vines grown 14,600 / 35,800 / 40,500, fire running on vines 124 / 300 / 411. **4 kept** (`VINE_REACH`): vines nearly three times as thick as with no creeping, without the runaway.
+
 ### 2026-12-27 · Ground reactions, stronger steam and hard ice (branch `claude/project-thread-ooq8g6`, `8e2c519`) · PC · 216 battles
 
 Same command and seeds as the entry below, `--sweep "react=1,fwi,sfw" --name react-impact2` (react=0 is unchanged from it). Steam 12 dps for about 5 s and billowing into the cells beside it; hard ice at 0.3 speed, thawing at half rate:
