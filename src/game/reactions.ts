@@ -67,7 +67,7 @@ const CATCH = 0.6;
 const GROW = 1.2;
 const CREEP = 0.4;
 /** How many cells out from where they were laid watered vines creep at most (the setting's `vineReach` overrides it, for sims). */
-export const VINE_REACH = 4;
+export const VINE_REACH = 3;
 /** Water per second frost draws in from wet ground, and frost it makes of each unit of water. */
 const FREEZE = 2;
 const ICE_PER_WATER = 2;
