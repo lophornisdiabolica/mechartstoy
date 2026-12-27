@@ -450,7 +450,8 @@ A map style re-roll gives most maps a trait or two (the link key is
     shot-down one flies on as it falls and explodes where it hits.
     Super unit: the Airship Carrier, a slow armoured airship that launches drones.
   - *Bastion:* howitzers (its signature unit), railgun batteries (long,
-    flat, armour-piercing shots), battle tanks and flak tanks, a **sensor
+    flat, armour-piercing shots that land the instant they're fired, as a
+    bright streak, like every railgun and coilgun), battle tanks and flak tanks, a **sensor
     mast** and two extra guard towers; 1.1× vehicles. Howitzers and
     railguns shoot further than their crews can see; inside the mast's
     30-unit radius, the Fortress Walker's 26, or 14 round any of its scout
@@ -713,6 +714,38 @@ A map style re-roll gives most maps a trait or two (the link key is
     adds **AT guns** (towed guns, two at a time); no battle tanks. Its **Mine Works** turns out
     more mine-laying tracks and flail tanks. Super unit: the Sower, a big walker with twin
     cannons that sows a dense field wherever it goes.
+  - *Bulwark:* works that move forward (`game/bulwark.ts`, the bunker job
+    in `game/commander/engineers.ts`), in Granite Charter colours (dark
+    granite with a brick-red trim). As well as walls and field towers, its
+    engineers set **prefab bunkers** down ahead of its army, two kinds by
+    turns: **MG bunkers** (low six-sided pillboxes with a machine gun at a
+    slit that runs all the way round, for infantry; 420 health, two
+    riflemen inside) on one side of the way and **gun bunkers** (precast
+    boxes with a short AT gun in a cupola on the roof, for armour; 460
+    health, an AT trooper inside) on the other. Each goes a step beyond the
+    furthest one standing toward the enemy, up to just behind the front:
+    the furthest of its rally point, its army's middle on a push, and its
+    set-down Keeps. They go up in 5 seconds and stay where they're put; a
+    side has at most one for every 9 units of the way to the nearest enemy
+    base (5 to 12), with up to three being set at once. When one is
+    destroyed its crew bolts out of it. Bulwark trains one more engineer
+    than the setting while it has bunkers to set. Its factory makes battle
+    tanks, flak tanks and scout copters, and its **Precast Yard** makes
+    **assault guns**: turretless tanks with a heavy gun (range 17,
+    armour-piercing) in a sloped casemate. Super unit: the **Keep**, a
+    fortress folded up on four tracks. It drives with the army; once an
+    enemy is within 20 of it, out past home, it sets down where it stands
+    and unfolds over 8 seconds into a fortress with a heavy cannon on its
+    tower and a machine-gun nest at each side of its gate, and never moves
+    again. Set down, it frees the super slot, so the mech bay builds the
+    next Keep, which drives on past it and sets down further forward: the
+    Keeps leapfrog, and the bunker line follows them up. A side has at
+    most three forts standing, none within 28 of another; a Keep that can't
+    set down fights on with the army. Once it has a fort, its army masses
+    just behind the furthest one, not in front of its base, so each push
+    sets out from the line the last one left. Bunkers and forts never go
+    up near a bridge or in a narrow neck or pass (water or cliffs close on
+    both sides), so a crossing always stays open for its own army.
   - *Maelstrom:* the elements under their banners (`game/maelstrom.ts`),
     in the colours of The Unbound (storm slate with pale silver). A boss
     doctrine in the campaign; in a skirmish it is an ordinary doctrine.
@@ -1121,10 +1154,10 @@ stealth, jamming pulses, holograms and a fabricator's salvage where a
 unit has them. Hover a circle for its percentage.
 
 Some units lead the allies round them with an **aura** (a boss's titans,
-banner bearers): a faint ring in the aura's colour runs out along the
-ground from the leader every few seconds to show how far it reaches, and
-every unit it's helping has short turning arcs of that colour on the
-ground under it. A unit in two auras gets the better of each bonus, not
+banner bearers): a dim ring in the aura's colour runs out along the
+ground from the leader every few seconds to hint how far it reaches, and
+every unit it's helping has short turning arcs of that colour under it,
+drawn over the ground like an outpost's ring so they show on slopes. A unit in two auras gets the better of each bonus, not
 both added up. Kill the leader and the arcs fade.
 
 ### God powers

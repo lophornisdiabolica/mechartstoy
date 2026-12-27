@@ -119,7 +119,7 @@ replays, the page's view of the worker's battle, and who fights whom.
   `pace` in the weapons system's reload, `guard` in `applyDamage`. An
   `element` limits it to units that fight in that element (`elementOf`,
   read from their weapons, so borrowed units count), `'any'` to every unit
-  with one. The look is shared too: a ring of the aura's `color` goes out
+  with one. The look is shared too: a dim ring of the aura's `color` goes out
   from the leader every few seconds (`auraPulse`), and each unit it leads
   has turning arcs of that colour under it (`render/auraMarks.ts`). Give
   an aura one or two effects big enough to see in a fight; a new effect
@@ -178,6 +178,15 @@ replays, the page's view of the worker's battle, and who fights whom.
   hardly hurts but intimidates or rattles counts in a side's strength by
   `INTIMIDATION_WORTH` (`offensive.ts`), so the Commander doesn't take an
   army of subwoofer trucks for nothing.
+- **A unit that sets down as a building for good** (`UnitDef.settles`,
+  `game/bulwark.ts`; Bulwark's Keep): unlike a Nomad crawler
+  (`UnitDef.deploys`), it's part of the army until it sets down, and never
+  packs up. Set down, it no longer takes a super slot, so the mech bay
+  builds the next one; `settles.most` and `settles.apart` bound how many
+  stand and how close (a unit that can't set down fights on as it is).
+  Give such a building `field: true` so it isn't rebuilt where it fell. A building with `crew` lets that many
+  soldiers out when it's destroyed (bunker crews: no unit is ever inside
+  a building).
 - **Spotting for long guns** (`systems/targeting.ts`): a weapon whose
   range is more than its unit's sight shoots past its sight only at what
   an allied spotter sees. A spotter is a building with `spots`, a unit with
@@ -436,6 +445,11 @@ armour is taken per pellet and `pierce` matters a lot), never hits its
 own side, and draws `pellet` tracers (`render/pelletTrails.ts`). `buildingsOnly`
 keeps a weapon (the breachers' demolition charge) off everything but
 buildings; with `steers: 'any'` it still decides where they stand.
+A weapon with **`tracer: true`** (railguns and coilguns) fires a slug
+that lands in the instant it's fired: `fire()` traces the shot as usual
+but gives the projectile no flight time, so the projectile system lands
+it the same tick, and emits a `slug` event that `render/pelletTrails.ts`
+draws as one thick streak (no shell is ever drawn in flight). Direct fire only.
 A `frontShield` with an `hp` is **breakable**: spawn gives the unit a
 `Plate`, `shieldShare` (used by shells and pellets alike) soaks hits from
 the front into it, and at 0 it breaks (`shieldBroke` event) until

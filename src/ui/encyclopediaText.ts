@@ -86,6 +86,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'Ground you can\'t trust. Its minelayers and sappers sow fields of little mines wherever the front is, and you only learn where a field is when one goes off under a tank or an aircraft flies over it; after that your vehicles go round. Lead with soldiers, who walk over mines, scout ahead with aircraft, or burn the fields off.',
   horologe:
     'One army, one beat. Its guns hold their fire and go off together, a heavy volley rippling down the line, then a pause while they reload. Each volley hits hard, but between them it fires nothing: rush it in the pause, or spread out so one volley can\'t catch everything.',
+  bulwark:
+    'Works that walk forward. Its engineers set concrete bunkers down a step beyond the last, so every push leaves a line behind it, and the next push starts from there. Bunkers are cheap and fall quickly, so the front surges back and forth rather than holding. Kill its engineers and the line stops growing; break its tanks and the bunkers are left to stand alone.',
   maelstrom:
     'The elements, each under its banner. Fire, frost, vine and storm teams march out together, each with a banner bearer of its element and a weathervane mortar firing that element, and the teams of each element take their own road. Units fight harder round their banner. Kill the banner bearers and each team fights alone, and bring an army that doesn\'t mind one element in particular.',
   overwatch:
@@ -283,6 +285,8 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   tiger: 'A mutant tiger, let out of a pen truck one at a time. Tough for a beast, it leaps in and claws vehicles and soldiers alike.',
   penTruck: 'A truck with a cage on the back. It drives up to the fight and lets a tiger out, then grows another.',
   dartTruck: 'A truck that fires stimulant darts into its own side\'s worst hurt beasts and soldiers (never machines): the dart mends them and sends them into a rage. A long cannon for the enemy. It hangs back, and is the thing to hunt.',
+  assaultGun: 'Bulwark\'s assault gun from the precast yard: a turretless tank with a heavy gun in a sloped casemate. Tougher and harder hitting than a battle tank, but it has to turn its whole hull to aim.',
+  keep: 'Bulwark\'s super unit: a fortress folded up on four tracks. It drives with the army and, once the enemy is near, sets down where it stands and unfolds into a fortress with a heavy cannon and machine-gun nests, never to move again.',
   gorilla: 'Serum\'s super unit: a giant mutant gorilla in a harness, which wades in and smashes everything round it with its fists.',
   fireBanner: 'A light walker with a tall pole and a flame-red flag, which marches out with every fire team and keeps with it. Fire units round the banner reload faster; kill it and the team fights on alone.',
   frostBanner: 'A light walker with a tall pole and an ice-white flag, which marches out with every frost team and keeps with it. Frost units round the banner reload faster; kill it and the team fights on alone.',

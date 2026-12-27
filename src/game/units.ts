@@ -185,6 +185,13 @@ export interface WeaponDef {
    * Each pellet hits the nearest enemy covering the angle it flies at.
    */
   pellets?: { count: number; cone: number };
+  /**
+   * A railgun or coilgun: its slug lands in the instant it's fired, where
+   * the shot's line ends (see systems/weapons.ts fire), and is drawn as one
+   * bright streak from the muzzle (a 'slug' event; see render/pelletTrails.ts)
+   * instead of a shell in flight. Direct fire only.
+   */
+  tracer?: true;
   /** Only ever aims at buildings (Breacher's demolition charges). */
   buildingsOnly?: boolean;
   /** Never aims at what's on foot (see onFoot in arsenal.ts): rockets kept for vehicles, aircraft and buildings (Armsmaster's rocket pods). */
@@ -542,6 +549,15 @@ export interface UnitDef {
   eats?: EatsDef;
   /** A Nomad crawler (see nomad.ts): it sets up as this building, taking `time` seconds to unfold or pack up. */
   deploys?: { into: string; time: number };
+  /**
+   * Bulwark's Keep (see bulwark.ts): a unit of the army that, once an enemy
+   * comes within `near`, unfolds where it stands into this building over
+   * `time` seconds and stays there for good. Set down, it frees its super
+   * slot, so the mech bay builds the next one; a side has at most `most`
+   * standing, each at least `apart` from the others, and a Keep that can't
+   * set down fights on with the army.
+   */
+  settles?: { into: string; time: number; near: number; most: number; apart: number };
   /**
    * A shield held up in front (Antiquity's shield walls): direct fire that
    * comes at it within `arc` radians of straight ahead loses `block` of its
@@ -1600,7 +1616,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 0.8,
     // Long, flat and hard: a slug that goes through a tank's armour from further than the tank can answer.
-    weapon: weapon({ name: 'Railgun', range: 28, damage: 100, cooldown: 7, projectile: 'shell', speed: 90, splash: 0.4, spread: 0.02, muzzleHeight: 1.1 }),
+    weapon: weapon({ name: 'Railgun', range: 28, damage: 100, cooldown: 7, projectile: 'shell', speed: 90, splash: 0.4, spread: 0.02, muzzleHeight: 1.1, tracer: true }),
     wreckTime: 25,
     siege: false,
   },
@@ -2948,7 +2964,7 @@ export const UNIT_DEFS = {
     sight: 20,
     turret: true,
     turretTurnRate: 1.8,
-    weapon: weapon({ name: 'Rail gun', range: 22, damage: 30, cooldown: 4.5, projectile: 'bullet', speed: 120, spread: 0.02, muzzleHeight: 0.8, pierce: 0.4 }),
+    weapon: weapon({ name: 'Rail gun', range: 22, damage: 30, cooldown: 4.5, projectile: 'bullet', speed: 120, spread: 0.02, muzzleHeight: 0.8, pierce: 0.4, tracer: true }),
     wreckTime: 15,
     siege: false,
   },
@@ -3339,7 +3355,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 2,
     // A weakened Lodestar coilgun on the turret: its only answer to armour besides AT troopers.
-    weapon: weapon({ name: 'Light coilgun', range: 15, damage: 32, cooldown: 3.4, projectile: 'shell', speed: 80, spread: 0.03, muzzleHeight: 1.4, pierce: 0.45 }),
+    weapon: weapon({ name: 'Light coilgun', range: 15, damage: 32, cooldown: 3.4, projectile: 'shell', speed: 80, spread: 0.03, muzzleHeight: 1.4, pierce: 0.45, tracer: true }),
     // And a water cannon that soaks the ground round what it's aiming at, so the arcs jump further.
     mounts: [{ weapon: weapon({ name: 'Water cannon', range: 12, damage: 1, cooldown: 1.2, projectile: 'frost', speed: 16, splash: 1.6, spread: 0.12, arc: true, muzzleHeight: 1.6, soaks: 2.2 }), mount: 'hoseTruck#hose', turnRate: 3 }],
     wreckTime: 15,
@@ -4796,7 +4812,7 @@ export const UNIT_DEFS = {
     sight: 18,
     turret: true,
     turretTurnRate: 1.8,
-    weapon: weapon({ name: 'Coilgun', range: 17, damage: 48, cooldown: 3, projectile: 'shell', speed: 80, spread: 0.03, muzzleHeight: 1.1, pierce: 0.6 }),
+    weapon: weapon({ name: 'Coilgun', range: 17, damage: 48, cooldown: 3, projectile: 'shell', speed: 80, spread: 0.03, muzzleHeight: 1.1, pierce: 0.6, tracer: true }),
     wreckTime: 20,
     siege: false,
   },
@@ -4818,7 +4834,7 @@ export const UNIT_DEFS = {
     turret: true,
     turretTurnRate: 1.2,
     weapon: weapon({ name: 'Wreck hurl', range: 24, minRange: 5, damage: 95, cooldown: 3.6, projectile: 'scrap', speed: 18, splash: 2.4, spread: 0.07, arc: true, muzzleHeight: 4.5, pierce: 0.4, flings: 0.3 }),
-    mounts: [{ weapon: weapon({ name: 'Coilguns', range: 16, damage: 30, cooldown: 2, burst: 2, burstGap: 0.2, projectile: 'shell', speed: 80, spread: 0.04, muzzleHeight: 2.8, pierce: 0.5 }), mount: 'lodestone#coils', turnRate: 2.5 }],
+    mounts: [{ weapon: weapon({ name: 'Coilguns', range: 16, damage: 30, cooldown: 2, burst: 2, burstGap: 0.2, projectile: 'shell', speed: 80, spread: 0.04, muzzleHeight: 2.8, pierce: 0.5, tracer: true }), mount: 'lodestone#coils', turnRate: 2.5 }],
     walls: 25,
     wreckTime: 45,
     siege: true,
@@ -5327,6 +5343,53 @@ export const UNIT_DEFS = {
     lays: { every: 0.8, spacing: 1.8 },
     wreckTime: 35,
     siege: false,
+  },
+  // Bulwark: works that move forward and stay put (see bulwark.ts and the bunker job in commander/engineers.ts).
+  // From the precast yard: a turretless tank with its gun in a sloped casemate, a bunker that drives.
+  assaultGun: {
+    id: 'assaultGun',
+    name: 'Assault Gun',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'assaultGun',
+    hp: 260,
+    armor: 9,
+    speed: 2.1,
+    turnRate: 1.3,
+    radius: 1.15,
+    sight: 18,
+    // No turret: the whole hull turns to lay the gun, which traverses only a little in its mantlet.
+    turret: false,
+    turretTurnRate: 1.3,
+    weapon: weapon({ name: 'Casemate gun', range: 17, damage: 56, cooldown: 4, projectile: 'shell', speed: 38, splash: 1.2, spread: 0.04, muzzleHeight: 0.92, pierce: 0.35 }),
+    wreckTime: 20,
+    siege: false,
+  },
+  // Bulwark's super: the Keep, a fortress folded up on four tracks. It drives with the army and, once the enemy
+  // is near, sets down where it stands and unfolds into a fortress that never moves again (see bulwark.ts).
+  keep: {
+    id: 'keep',
+    name: 'Keep',
+    class: 'vehicle',
+    category: 'super',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'keep',
+    hp: 1500,
+    armor: 16,
+    speed: 1.6,
+    turnRate: 0.6,
+    // Narrower than its hull's corners so it fits the thin passes a battle tank does (at 2.4 it wedged on rugged maps).
+    radius: 1.8,
+    sight: 22,
+    turret: true,
+    turretTurnRate: 1.2,
+    weapon: weapon({ name: 'Keep cannon', range: 18, damage: 55, cooldown: 3.4, projectile: 'shell', speed: 40, splash: 1.5, spread: 0.04, muzzleHeight: 2.35, pierce: 0.4 }),
+    settles: { into: 'keepFort', time: 8, near: 20, most: 3, apart: 28 },
+    wreckTime: 45,
+    siege: true,
   },
   // Maelstrom (see maelstrom.ts). A banner bearer of each element: a light walker with a tall pole, its flag in the
   // element's colour, which comes out with every element team and keeps with it. Near it, units of its element

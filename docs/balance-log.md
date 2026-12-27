@@ -31,6 +31,22 @@ Same command and seeds as the pass below, `--name maelstrom-pc2`. Arc trooper sq
 ### 2026-12-25 · Maelstrom first draft, cloud probes (branch `claude/project-thread-ymicb2`) · cloud · 72 battles
 
 `npm run sims -- --only 1v1 --latin --involving maelstrom --workers 4` (medium maps only), 36 battles each. Probe 1: **83% ±13** with two-vehicle factory squads (shard tank + freezer truck, arc tank + hose truck, 2 stranglers), vehicle cap 1.1 and banners at 1.25x reload. Probe 2, one unit per factory slot, vehicle cap 0.9, banners 1.2x: **61% ±16**, strength 1.18x. Storm Walker does about a quarter of the super's usual share; arc troopers do the most damage (7,659 built over 36 battles), and storm bearers are built very often (2,620), since every arc squad brings one. A draft only: the five-ground PC pass is owed when the doctrine is worked on.
+### 2026-12-26 · Bulwark round 2: two bunkers, leapfrogging Keeps (branch `claude/project-thread-yddgyy`) · PC · 570 battles
+
+`npm run sims -- --latin --involving bulwark --only 1v1 --maps medium,wet,dry,hilly,rugged --niche --name bw-pc<N>`, 190 battles each, same seeds:
+
+- pc1 `1a9af69` (MG and gun bunkers, walls and towers back, forts free the super slot, two at most): **31% ±8** (medium 44, wet 14, dry 58, hilly 13, rugged 11), 25% undecided. Per one set down: MG bunker 1.8 kills, 78 damage; gun bunker 2.6, 210; Keep fort 30 kills, 2,800. Bunkers stood 29-32% of the way out, forts 39%; 85% of them fell.
+- pc2 `241f589` (Keeps set down only on a push; bunkers 420/460 hp, MG 9, AT gun 55): **24% ±7**. Fewer forts (5.2 a battle against 6.8), and forts carry the side.
+- pc3 `18b7f9d` (pc2's bunkers, Keeps set down whenever the enemy is near again, three forts, Keep speed 1.6, vehicle cap 1.15): **48% ±9** (medium 72, wet 21, dry 64, hilly 38, rugged 17), 31% undecided (wet 19, rugged 20 of 38), median 34.7 min. Damage: assault guns 29%, forts 19%, tanks 16%, Keeps 12%. 9.4 forts a battle at 43% out; bunkers 34% out.
+- Traced two undecided pc3 battles (wet v Legion, rugged v Aegis): Bulwark's army massed at 10-20% of the way out, behind its works, and walked to fights at 50-60%, out of their cover.
+- pc4 `8034eb9` (pc3 plus the army masses 8 behind its furthest fort): **57% ±8** (medium 78, wet 35, dry 76, hilly 46, rugged 26), 19% undecided (wet 15, rugged 19 of 38), median 28.1 min. Forts 7.8 a battle at 44% out, 27 kills each; bunkers 33-35% out, 2-2.5 kills each.
+- pc5 `e791a7e` (vehicle cap 1.1, Keeps set down only 15% or more of the way out): **56% ±8** (medium 78, wet 38, dry 76, hilly 43, rugged 25), 18% undecided, median 27.7 min. The cap rarely binds.
+- Jbt: on rugged's narrow water lanes Bulwark's works block its own way across. pc7 `9b4336a` (bunkers and forts keep 5 clear of water, cliffs and bridges): **49% ±8**, undecided 18% -> 12%, rugged stalls 18 -> 8 of 38, but wet wins 38% -> 16% (works kept off every shore). pc8 `419e5ae` (only out of gaps, water or cliffs on opposite sides): **54% ±8** (medium 78, wet 36, dry 76, hilly 37, rugged 27), 16% undecided (wet 13, rugged 12 of 38), median 26.6 min. Paired with pc5: wet wins kept, rugged 5 -> 7 wins and 18 -> 12 stalls.
+- Fresh seeds (`--fresh`, `bw-fresh1`, same code as pc8): **56% ±8** (medium 68, wet 36, dry 71, hilly 53, rugged 23 ±24), strength 1.00x, 24% undecided, median 27 min. Rugged: 25 of 38 ran the full hour; wet 13. Worst against Aegis 0-4, Tidewater, Zenith, Leviathan 1-4.
+- Traced the longest rugged stall (v Minefield): the Keeps (radius 2.4) couldn't fit the thin passes and sat wedged at 10-20% for 20 minutes. `bw-fresh2` `ec29397` (Keep radius 1.8, same fresh seeds, `--offset 48595000`): **62% ±8** (medium 73, wet 60, dry 68, hilly 62, rugged 33), 18% undecided (rugged 17, wet 13 of 38), median 24.6 min. Rugged 3 -> 7 wins, 25 -> 17 stalls.
+- A rugged battle that stalled in both (v Armour), replayed: nothing wedged; both armies keep moving and trade evenly across a long map.
+- `bw-fresh3` `1c8661f` (assault gun 56 damage, fort 2,100 hp, same seeds): **54% ±8** (medium 82, wet 42, dry 56, hilly 50, rugged 21), 21% undecided (rugged 19), median 24.4 min.
+- Open: rugged under 30 and half undecided; medium over 70 (±15).
 
 ### 2026-12-24 · Minefield mines that kill, Horologe all guns on the beat · cloud · 4 × 37 battles
 

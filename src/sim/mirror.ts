@@ -71,6 +71,7 @@ const EVENT_TYPES: Record<keyof GameEvents, true> = {
   shieldBroke: true,
   auraPulse: true,
   pellet: true,
+  slug: true,
   volley: true,
   mineLaid: true,
   mineBlast: true,
@@ -694,6 +695,7 @@ export class SimView {
     if (s.commander) {
       ctx.commander.state = s.commander;
       ctx.lanes.shifts = [...ctx.commander.rallyShifts];
+      ctx.lanes.advances = [...ctx.commander.rallyAdvances];
     }
     ctx.god.blessings = s.god;
     if (s.fire) ctx.fire.apply(s.fire);
