@@ -191,7 +191,8 @@ replays, the page's view of the worker's battle, and who fights whom.
   field with different numbers. A new one goes in `SimContext`, in what
   `sim/mirror.ts` sends (`snapshot`/`apply`, like `tangle` and `wet`), and
   gets a `PatchLook` in `render/frostGround.ts` added in `render/stage.ts`.
-  How they meet each other (with the Ground reactions setting) is in
+  How they meet each other (the Ground reactions setting, on by default:
+  the owner wants them as flavour wherever the effects meet) is in
   `game/reactions.ts`: rules by what an effect is (hot, wet, cold, vines),
   never by which doctrine laid it, and a product (steam, fire running
   along vines, hard ice) belongs to the side whose effect did the acting

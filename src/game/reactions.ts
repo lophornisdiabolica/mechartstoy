@@ -71,7 +71,7 @@ const ICE_PER_WATER = 2;
 if (FIRE_CELL !== FROST_CELL) throw new Error('reactions.ts needs fire and frost on the same grid');
 
 export function reactionsOn(ctx: SimContext): boolean {
-  return !!ctx.settings.map.reactions;
+  return ctx.settings.map.reactions !== false;
 }
 
 /**

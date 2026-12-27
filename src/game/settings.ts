@@ -184,7 +184,8 @@ export interface BattleSettings {
      * Ground effects react with each other (see reactions.ts): fire boils
      * wet ground and frost into scalding steam, vines burn as fuel that
      * carries the fire along them, watered vines grow thick, and frost
-     * freezes wet ground into hard ice. Missing in settings saved before it existed.
+     * freezes wet ground into hard ice. On by default; missing (settings
+     * saved before it existed) counts as on.
      */
     reactions?: boolean;
     /** Which of the reactions' rules are on, by letter (see REACTION_RULES in reactions.ts); missing for all of them. For sims, to measure each rule. */
@@ -398,7 +399,7 @@ export function defaultSettings(): BattleSettings {
   return {
     seed: '',
     mode: 'eternal',
-    map: { size: 'medium', water: 0.5, hills: 1, mountains: 0, cliffs: 0, terrain: 'rolling', outline: 'full', townStyle: 'biome', traits: [], shape: 1, biome: 'temperate', layout: 'ring', towns: 1, townSize: 'medium', city: 'off', townLife: true, waterways: true, forest: 0.2, scrap: true, wreckage: 1, wreckageLife: 1, craters: true, outposts: 'auto', outpostKinds: [...DEFAULT_OUTPOST_KINDS], placed: { bases: null, towns: null, outposts: null } },
+    map: { size: 'medium', water: 0.5, hills: 1, mountains: 0, cliffs: 0, terrain: 'rolling', outline: 'full', townStyle: 'biome', traits: [], shape: 1, biome: 'temperate', layout: 'ring', towns: 1, townSize: 'medium', city: 'off', townLife: true, waterways: true, forest: 0.2, scrap: true, wreckage: 1, wreckageLife: 1, craters: true, reactions: true, outposts: 'auto', outpostKinds: [...DEFAULT_OUTPOST_KINDS], placed: { bases: null, towns: null, outposts: null } },
     armies: {
       caps: { infantry: 45, vehicle: 15, air: 4, super: 1 },
       superGrowth: 'tide',

@@ -105,7 +105,8 @@ export function settingsToParams(s: BattleSettings): URLSearchParams {
   if (s.map.city !== d.map.city) p.set('city', String(CITY_MODES.indexOf(s.map.city)));
   if (s.map.craters !== d.map.craters) p.set('crater', s.map.craters ? '1' : '0');
   if (s.map.bridgesFall) p.set('bfall', '1');
-  if (s.map.reactions) p.set('react', s.map.reactionRules ?? '1');
+  if (s.map.reactions === false) p.set('react', '0');
+  else if (s.map.reactionRules) p.set('react', s.map.reactionRules);
   // A province's memory of earlier fighting (see world/scars.ts), as JSON.
   if (s.map.scars) p.set('mem', JSON.stringify(s.map.scars));
   if (s.map.outposts !== d.map.outposts) p.set('outposts', String(s.map.outposts));

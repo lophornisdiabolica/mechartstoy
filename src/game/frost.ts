@@ -251,7 +251,7 @@ export function frostSystem(ctx: SimContext): System {
     update(world, dt) {
       // The reactions' fuel rule (see ruleOn in reactions.ts, not imported here: it imports this file).
       const only = ctx.settings.map.reactionRules;
-      const vinesAreFuel = !!ctx.settings.map.reactions && (only === undefined || only.includes('f'));
+      const vinesAreFuel = ctx.settings.map.reactions !== false && (only === undefined || only.includes('f'));
       const frost = ctx.frost;
       const burning = (x: number, z: number) => ctx.fire.count > 0 && ctx.fire.heatAt(x, z) > 0.25;
       if (frost.count > 0) frost.thaw(dt, burning);

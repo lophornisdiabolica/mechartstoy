@@ -53,14 +53,17 @@ export interface PatchLook {
   spikes?: boolean;
 }
 
-/** Ice spikes on a hard ice cell, their colour, and the most drawn at once. */
-const SPIKES_PER_CELL = 4;
+/** Ice spikes on a hard ice cell (the last SHORT_SPIKES of them shorter), their colour, and the most drawn at once. */
+const SPIKES_PER_CELL = 6;
+const SHORT_SPIKES = 2;
 const SPIKE_COLOUR = new THREE.Color(0xf2fbff);
-const MOST_SPIKES = 6000;
+const MOST_SPIKES = 9000;
+/** How much thicker a hard ice plate is than a frost one. */
+const HARD_THICK = 1.8;
 
 /** A snub six-sided pyramid of ice: wide at its foot, cut off short of a point. */
 function spike(): THREE.BufferGeometry {
-  return new THREE.CylinderGeometry(0.05, 0.21, 0.5, 6).translate(0, 0.23, 0);
+  return new THREE.CylinderGeometry(0.04, 0.16, 0.5, 6).translate(0, 0.23, 0);
 }
 
 /** A flat six-sided slab, flat sides across the rows (along x), points along them (z): one cell wide, as tall as the lattice needs. */
@@ -241,8 +244,8 @@ const _p = new THREE.Vector3();
  *
  * What's drawn eases toward the sim's frost rather than jumping with it,
  * so an aura's edge, freezing and thawing a little every tick, doesn't
- * flicker. Hard ice (frost that froze wet ground) gets a few snub
- * six-sided ice spikes standing up out of each cell. Verdant's tangle is drawn the same way, as brambles of root
+ * flicker. Hard ice (frost that froze wet ground) is a thicker plate
+ * with six snub six-sided ice spikes standing up out of it, two of them shorter. Verdant's tangle is drawn the same way, as brambles of root
  * with arches between them (TANGLE_LOOK), and without the plates.
  */
 export class FrostGround {
@@ -366,11 +369,12 @@ export class FrostGround {
       const yaw = this.look.turns ? ((k * 2654435761) >>> 0) / 4294967296 * Math.PI * 2 : 0;
       // Stretched along the rows by 2/√3 so the rows, a cell apart, meet point to point.
       // A tangle's pieces rise as well as spread as it thickens, and keep their shape however they're turned.
+      const hard = this.spikes !== null && frost.hard[k] === 1 && amount >= FROZEN;
       if (this.look.turns) _s.set(size, size, size);
-      else _s.set(size, 1, size * (2 / Math.sqrt(3)));
+      else _s.set(size, hard ? HARD_THICK : 1, size * (2 / Math.sqrt(3)));
       this.put(q, x, z, yaw, _s, shade);
       q++;
-      if (this.spikes && frost.hard[k] && amount >= FROZEN) spikes = this.spike(k, c.x, c.z, Math.min(1, amount / FULL), spikes);
+      if (hard) spikes = this.spike(k, x, z, size, Math.min(1, amount / FULL), spikes);
       if (amount >= FROZEN) {
         at[k * 3] = _p.x;
         at[k * 3 + 1] = _p.y;
@@ -403,20 +407,27 @@ export class FrostGround {
   }
 
   /**
-   * A hard ice cell's spikes, from `q` on: a few, each at its own spot in
-   * the cell, height and lean (picked from the cell's index, so they stay
-   * put frame to frame), growing with the ice. Returns the next free one.
+   * A hard ice plate's spikes, from `q` on: SPIKES_PER_CELL round its
+   * middle (`px, pz`), each in its own sixth of the plate at its own
+   * distance out, height and lean (picked from the cell's index, so they
+   * stay put frame to frame), all well inside the plate's edge, growing
+   * with the ice. `size` is the plate's (see FILL). Returns the next free one.
    */
-  private spike(k: number, cx: number, cz: number, grown: number, q: number): number {
+  private spike(k: number, px: number, pz: number, size: number, grown: number, q: number): number {
     const field = this.game.field;
+    // The plate's inner radius (middle to a flat side), less a spike's foot.
+    const room = Math.max(0, (FROST_CELL / 2) * size - 0.16 * grown);
+    const turn = (((k * 2246822519) >>> 0) / 4294967296) * Math.PI * 2;
     for (let n = 0; n < SPIKES_PER_CELL && q < MOST_SPIKES; n++) {
       const h = (i: number) => (((k * 2654435761) ^ ((n * 4 + i + 1) * 40503)) >>> 0) / 4294967296;
-      const x = cx + (h(0) - 0.5) * FROST_CELL * 0.75;
-      const z = cz + (h(1) - 0.5) * FROST_CELL * 0.75;
-      _p.set(x, Math.max(field.surfaceAt(x, z), field.seaLevel) + LIFT + THICK * 0.5, z);
-      _e.set((h(2) - 0.5) * 0.5, h(3) * Math.PI * 2, (h(4) - 0.5) * 0.5, 'YXZ');
+      const a = turn + ((n + 0.2 + h(0) * 0.6) / SPIKES_PER_CELL) * Math.PI * 2;
+      const out = room * (0.25 + 0.75 * h(1));
+      const x = px + Math.cos(a) * out;
+      const z = pz + Math.sin(a) * out;
+      _p.set(x, Math.max(field.surfaceAt(x, z), field.seaLevel) + LIFT + THICK * HARD_THICK * 0.8, z);
+      _e.set((h(2) - 0.5) * 0.4, h(3) * Math.PI * 2, (h(4) - 0.5) * 0.4, 'YXZ');
       _q.setFromEuler(_e);
-      const tall = 0.7 + h(5) * 0.7;
+      const tall = n >= SPIKES_PER_CELL - SHORT_SPIKES ? 0.6 + h(5) * 0.15 : 0.85 + h(5) * 0.4;
       _s.set(grown, grown * tall, grown);
       _m.compose(_p, _q, _s);
       this.spikes!.setMatrixAt(q++, _m);

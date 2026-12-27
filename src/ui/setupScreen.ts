@@ -914,7 +914,7 @@ export class SetupScreen {
     const reactLabel = el('label', { class: 'check' });
     reactLabel.append(react, document.createTextNode(' Fire, water, frost and vines react: steam, burning vines, thick watered vines, hard ice'));
     row(map, 'Ground reactions', reactLabel);
-    this.sync.push(() => (react.checked = this.settings.map.reactions ?? false));
+    this.sync.push(() => (react.checked = this.settings.map.reactions !== false));
     map.append(
       el(
         'p',
