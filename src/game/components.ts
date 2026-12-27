@@ -257,6 +257,8 @@ export interface Hit {
   faction: number;
   /** The weapon's name (WeaponDef.name), for damage by weapon in the stats; left out for burning ground, crushes and the like. */
   weapon?: string;
+  /** The damage multiplier an aura gave the shot (Projectile.boost; see auras.ts), for the sims' aura report. */
+  boost?: number;
 }
 
 export interface Health {
@@ -339,6 +341,8 @@ export interface Armed {
   /** Jammed (Cipher; see hacking.ts) until this sim time: it reloads at `jamPace` of its usual rate. */
   jammed?: number;
   jamPace?: number;
+  /** A weapon on the beat (Horologe; see horologe.ts): the beat it last fired on. */
+  beatOn?: number;
 }
 export const Armed = defineComponent<Armed>('Armed');
 
@@ -464,15 +468,16 @@ export interface Moods {
 export const Moods = defineComponent<Moods>('Moods');
 
 /**
- * Led by an aura (UnitDef.aura; see triumvirate.ts): the best of each
- * multiplier from whatever leads it. Dropped once it leaves every aura,
- * so most units carry none.
+ * Led by an aura (UnitDef.aura; see auras.ts): the best of each multiplier
+ * from every aura it's in, and the colour of the nearest one leading it
+ * (for its mark). Dropped once it leaves every aura, so most units carry none.
  */
 export interface Inspired {
   damage: number;
   range: number;
-  guard: number;
   pace: number;
+  guard: number;
+  color: number;
 }
 export const Inspired = defineComponent<Inspired>('Inspired');
 
@@ -548,7 +553,7 @@ export interface Projectile {
   from?: Entity;
   /** The emitter of an enemy energy dome the shot bursts on (see shields.ts), if one's in the way. */
   dome?: Entity;
-  /** Its damage times this, from an aura round the shooter when it fired (see triumvirate.ts). */
+  /** Its damage times this, from an aura leading the shooter when it fired (see auras.ts). */
   boost?: number;
   elapsed: number;
   duration: number;

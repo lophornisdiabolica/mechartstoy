@@ -399,3 +399,57 @@ registerModel('bld:railBattery', (faction) => {
   g.add(turret);
   return setRig(g, { turret, ...mounted('bld:railBattery', g, turret, [rail]) });
 });
+
+/** The concrete under the seat works. */
+const PAD = 0x8a8a84;
+
+// The shield seat's works: a heavy armoured hall faced with one great sloped plate, its door let into the slope, a cobalt stripe on the roof.
+registerModel('bld:shieldSeat', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(5.8, 0.25, 4.8, PAD, 0, 0.12, 0));
+  g.add(box(4.6, 2.6, 4.0, METAL, -0.4, 1.55, 0)); // hall
+  g.add(box(4.8, 0.2, 4.2, primary, -0.4, 2.95, 0)); // roof
+  g.add(box(4.0, 0.1, 0.5, SEAT_SHIELD, -0.4, 3.1, 0)); // seat stripe
+  g.add(slope(0.3, 2.9, 3.6, secondary, 2.15, 1.45, 0, 0.35)); // the sloped front plate, leaning on the hall
+  g.add(slope(0.08, 1.7, 2.0, DARK, 2.48, 1.09, 0, 0.35)); // the door, let into the slope
+  return g;
+});
+
+// The gun seat's works: a long gun shed with a railgun barrel up on a test gantry along its roof, a gold stripe down each side.
+registerModel('bld:gunSeat', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(5.8, 0.25, 4.6, PAD, 0, 0.12, 0));
+  g.add(box(5.0, 2.2, 3.6, METAL, -0.2, 1.35, 0)); // shed
+  g.add(box(5.1, 0.2, 3.8, primary, -0.2, 2.55, 0)); // roof
+  g.add(box(0.06, 1.7, 2.6, DARK, 2.33, 1.1, 0)); // vehicle door
+  for (const z of [-1.81, 1.81]) g.add(box(4.0, 0.25, 0.05, SEAT_GUN, -0.2, 1.9, z)); // seat stripes
+  for (const x of [-1.6, 1.0]) g.add(box(0.3, 1.0, 0.3, secondary, x, 3.15, 0)); // gantry posts
+  g.add(box(4.2, 0.22, 0.22, DARK, -0.2, 3.75, 0)); // the barrel on test
+  g.add(box(0.3, 0.32, 0.32, METAL, 1.95, 3.75, 0)); // its muzzle
+  const coil = glowBox(3.0, 0.04, 0.1, 0x7adcff);
+  coil.position.set(-0.3, 3.88, 0);
+  g.add(coil);
+  return g;
+});
+
+// The banner seat's works: a hall under a sensor mast with a dish and a light, and the side's banner on a pole over its door.
+registerModel('bld:bannerSeat', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(5.2, 0.25, 4.6, PAD, 0, 0.12, 0));
+  g.add(box(4.2, 2.4, 3.6, METAL, -0.3, 1.45, 0)); // hall
+  g.add(box(4.3, 0.18, 3.7, primary, -0.3, 2.74, 0)); // roof
+  g.add(box(0.06, 1.7, 2.2, DARK, 1.83, 1.1, 0)); // vehicle door
+  g.add(box(0.2, 4.0, 0.2, METAL, -1.6, 4.83, 1.2)); // mast
+  g.add(box(0.15, 0.7, 1.0, DARK, -1.5, 5.9, 1.2)); // dish
+  const light = glowBox(0.14, 0.14, 0.14, 0xff5040);
+  light.position.set(-1.6, 6.88, 1.2);
+  g.add(light);
+  g.add(box(0.12, 3.0, 0.12, METAL, 0.8, 4.33, -1.0)); // banner pole
+  g.add(box(0.22, 0.1, 1.2, METAL, 0.86, 5.79, -1.0)); // crossbar
+  g.add(box(0.04, 1.4, 1.0, secondary, 0.95, 5.04, -1.0)); // the banner
+  g.add(box(0.045, 0.2, 1.02, SEAT_BANNER, 0.95, 4.34, -1.0)); // its fringe
+  return g;
+});

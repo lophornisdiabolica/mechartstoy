@@ -4,12 +4,12 @@ import { createModel, getRig } from '../src/render/models';
 import '../src/render/models/buildings';
 import '../src/render/models/units';
 import { hullMatrix, MOUNTS, muzzleWorld, turretYaw } from '../src/game/mounts';
-import { UNIT_DEFS } from '../src/game/units';
+import { UNIT_DEFS, type UnitDef } from '../src/game/units';
 import { BUILDING_DEFS, BuildingDef } from '../src/game/buildings';
 import { Rng } from '../src/core/rng';
 
 /** Soldiers are sprites: their shots leave from in front of them at the weapon's height. */
-const SPRITES = new Set(['trooper', 'atTrooper', 'mortar', 'flameTrooper', 'cryoTrooper', 'droneOperator', 'shadeTrooper', 'engineer', 'cultist', 'zealot', 'gunner', 'boarder', 'arcTrooper', 'powerSuit', 'spotter', 'breacher', 'mantisTrooper', 'shoulderTrooper', 'legionary', 'crossbowman']);
+const SPRITES = new Set(['trooper', 'atTrooper', 'mortar', 'flameTrooper', 'cryoTrooper', 'droneOperator', 'shadeTrooper', 'engineer', 'cultist', 'zealot', 'gunner', 'boarder', 'arcTrooper', 'powerSuit', 'spotter', 'breacher', 'mantisTrooper', 'shoulderTrooper', 'clockTrooper', 'sapper', 'legionary', 'crossbowman']);
 
 /** Pose a model as the entity view does: heading, pitch and roll on the hull, the turret turned on it, the barrels pitched on the turret. */
 function pose(obj: THREE.Object3D, heading: number, pitch: number, roll: number, aim: number, elev: number): void {
@@ -70,9 +70,13 @@ describe('weapon mounts', () => {
           mesh.geometry.computeBoundingBox();
           boxes.push(mesh.geometry.boundingBox!.clone().applyMatrix4(mesh.matrixWorld));
         });
+        // Guns firing a ring all round (WeaponDef.nova, the Grand Orrery's planets) point every way, not just forward.
+        const allRound = (Object.values(UNIT_DEFS) as UnitDef[]).some((d) => d.model === key && d.weapon.nova);
+        const atEnd = (b: THREE.Box3, p: THREE.Vector3) =>
+          allRound ? Math.min(...(['x', 'y', 'z'] as const).flatMap((a) => [Math.abs(b.max[a] - p[a]), Math.abs(b.min[a] - p[a])])) < 0.05 : Math.abs(b.max.x - p.x) < 0.05;
         for (const m of rig.muzzles!) {
           const p = m.getWorldPosition(new THREE.Vector3());
-          const end = boxes.some((b) => b.clone().expandByScalar(0.04).containsPoint(p) && Math.abs(b.max.x - p.x) < 0.05);
+          const end = boxes.some((b) => b.clone().expandByScalar(0.04).containsPoint(p) && atEnd(b, p));
           expect(end, `muzzle at ${p.toArray().map((v) => v.toFixed(2))}`).toBe(true);
         }
       });

@@ -13,7 +13,7 @@ import type { BuildingDef } from './buildings';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'triumvirate';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark' | 'triumvirate';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -35,6 +35,10 @@ export interface DoctrineDef {
   inland?: BuildingId;
   /** Guard towers on top of the usual three. */
   extraTowers?: number;
+  /** Built in the vehicle factory's place, and for every extra factory (the Triumvirate's shield seat). */
+  factory?: BuildingId;
+  /** More production buildings, placed with the signature (the Triumvirate's gun seat). */
+  extra?: BuildingId[];
   /** Eternal-mode reinforcement waves for a side with no production left. */
   waves: ProductionEntry[];
   /**
@@ -73,6 +77,12 @@ const suitSquad = (weight = 1): ProductionEntry => ({ unit: 'powerSuit', weight,
 
 /** Overwatch's spotter teams: two spotters, who spot for the sniper drones, with two riflemen to keep them alive. */
 const spotterTeam = (weight = 1): ProductionEntry => ({ unit: 'spotter', weight, count: 2, with: { unit: 'trooper', count: 2 } });
+
+/** Horologe's squads: clockwork troopers, who fire on the beat, and an ordinary AT trooper, who doesn't. */
+const clockSquad = (troopers: number, weight = 1): ProductionEntry => ({ unit: 'clockTrooper', weight, count: troopers, with: { unit: 'atTrooper', count: 1 } });
+
+/** Minefield's sapper teams: two sappers, who bury mines near the front, with two riflemen. */
+const sapperTeam = (weight = 1): ProductionEntry => ({ unit: 'sapper', weight, count: 1, with: { unit: 'trooper', count: 3 } });
 
 /** Pivot's squads: mantis troopers and a shoulder rocketeer. */
 const mantisSquad = (troopers: number, weight = 1): ProductionEntry => ({ unit: 'mantisTrooper', weight, count: troopers, with: { unit: 'shoulderTrooper', count: 1 } });
@@ -722,7 +732,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     id: 'tempest',
     name: 'Tempest',
     blurb: 'Lightning. Its arc troopers, arc tanks and pylons fire bolts that jump from the enemy they hit to the next one close by, and the next, much further over water and wet ground. Capacitor spiders walk into the enemy and let go a shock at everything round them at once, wider over the wet. Its engineers put up arc pylons at the front. Hose trucks soak the ground round what they aim at to carry the arcs, and their light coilguns are, with its AT troopers, all it has against armour: the arcs do little to it. Wet ground also puts out fire. Super unit: the Thunderhead, a heavy storm bomber that rains on the ground below from its spray booms and strikes with lightning.',
-    caps: { infantry: 1, vehicle: 1.15 },
+    caps: { infantry: 1, vehicle: 1.1 },
     production: {
       barracks: { table: [{ unit: 'arcTrooper', weight: 2, count: 4 }, { unit: 'atTrooper', weight: 1.2, count: 3 }] },
       hq: { table: [{ unit: 'arcTrooper', weight: 1, count: 3 }] },
@@ -898,28 +908,109 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     signature: 'kennels',
     waves: [{ unit: 'wolf', weight: 3, count: 4 }, rifleSquad(4, 2), { unit: 'penTruck', weight: 1.5, count: 1 }, { unit: 'dartTruck', weight: 1, count: 1 }],
   },
+  horologe: {
+    id: 'horologe',
+    name: 'Horologe',
+    blurb: 'Clockwork that keeps one beat. Its troopers, walkers and mortar walkers hold their fire once they are loaded, and on the beat every gun in the army goes off together, rippling down the line nearest first: one heavy volley, then a pause while they reload and walk on. Its clock tower turns out more walkers. Flak tanks, scout copters and AT troopers fire as they please. No battle tanks. Super unit: the Grand Orrery, a walking orrery whose planets all fire at once on the beat, a ring of shells round it, while the sun fires its long gun every other beat.',
+    caps: { infantry: 1, vehicle: 1.3 },
+    production: {
+      barracks: { table: [clockSquad(4, 2), { unit: 'atTrooper', weight: 0.8, count: 2 }] },
+      hq: { table: [clockSquad(4, 1)] },
+      barracksBlock: { table: [clockSquad(4, 1)] },
+      factory: {
+        table: [
+          { unit: 'clockWalker', weight: 2.4, count: 1 },
+          { unit: 'clockMortar', weight: 1.4, count: 1 },
+          { unit: 'flakTank', weight: 1, count: 1 },
+          { unit: 'scout', weight: 0.7, count: 1 },
+        ],
+      },
+      clockTower: { table: [{ unit: 'clockWalker', weight: 1, count: 1 }], interval: 26 },
+      mechbay: { table: [{ unit: 'orrery', weight: 1, count: 1 }] },
+    },
+    signature: 'clockTower',
+    waves: [clockSquad(4, 3), { unit: 'clockWalker', weight: 2, count: 1 }, { unit: 'clockMortar', weight: 1, count: 1 }],
+  },
+  minefield: {
+    id: 'minefield',
+    name: 'Minefield',
+    blurb: 'Mines. Mine-laying tracks tag along behind its army and drop mines out of a chute as they go, and sappers bury them where they stand, wherever the front is: little mines on the ground, in fields, never on roads or bridges. A mine goes off under an enemy vehicle (soldiers walk over them) and hurts it. The enemy doesn\'t know a field is there until one goes off under it or one of its aircraft flies over it: then red flags go up, and its vehicles route round that field from then on. Fire cooks mines off, and so does lightning. Flail tanks thrash whatever they drive into, going for buildings first, AT guns cover the fields, and its mine works turns out more mine-laying tracks. Super unit: the Sower, a great walker that sows a field behind it as it walks.',
+    caps: { infantry: 1.1, vehicle: 1.1 },
+    production: {
+      barracks: { table: [rifleSquad(4, 2), sapperTeam(1), { unit: 'atGun', weight: 1, count: 2 }] },
+      hq: { table: [rifleSquad(4, 1)] },
+      barracksBlock: { table: [rifleSquad(4, 1), sapperTeam(1)] },
+      factory: {
+        table: [
+          { unit: 'flailTank', weight: 2.2, count: 1 },
+          { unit: 'mineLayer', weight: 1, count: 1 },
+          { unit: 'flakTank', weight: 0.8, count: 1 },
+          { unit: 'scout', weight: 0.6, count: 1 },
+        ],
+      },
+      mineWorks: { table: [{ unit: 'mineLayer', weight: 1, count: 1 }, { unit: 'flailTank', weight: 0.5, count: 1 }], interval: 32 },
+      mechbay: { table: [{ unit: 'sower', weight: 1, count: 1 }] },
+    },
+    signature: 'mineWorks',
+    waves: [rifleSquad(4, 3), sapperTeam(1.5), { unit: 'flailTank', weight: 2.2, count: 1 }, { unit: 'mineLayer', weight: 1, count: 1 }],
+  },
+
+  bulwark: {
+    id: 'bulwark',
+    name: 'Bulwark',
+    blurb: 'Works that move forward. Its engineers set prefab concrete bunkers down ahead of its army, each a step beyond the last, so a staggered line of bunkers walks toward the enemy behind every push and stays where it was put. Bunkers are quick to set down and not hard to break: the front surges in waves, pushed back and set down again. More engineers than anyone. A mobile arm of ordinary battle tanks, flak tanks and scout copters, and assault guns (turretless casemate tanks) from its precast yard. Super unit: the Keep, a fortress folded up on four tracks that drives with the army and, when the enemy is near, unfolds where it stands and never moves again.',
+    caps: { infantry: 1, vehicle: 1.15 },
+    production: {
+      factory: {
+        table: [
+          { unit: 'tank', weight: 3, count: 1 },
+          { unit: 'flakTank', weight: 1.4, count: 1 },
+          { unit: 'scout', weight: 0.8, count: 1 },
+        ],
+      },
+      mechbay: { table: [{ unit: 'keep', weight: 1, count: 1 }] },
+    },
+    signature: 'precastYard',
+    waves: [rifleSquad(4, 3), { unit: 'tank', weight: 2, count: 1 }, { unit: 'assaultGun', weight: 1.5, count: 1 }, { unit: 'flakTank', weight: 1, count: 1 }],
+  },
+
   // A boss's sandbox doctrine (the campaign tech tree's Triumvirate): the modern army under three titans at once.
   triumvirate: {
     id: 'triumvirate',
     name: 'Triumvirate',
-    blurb: 'Three titans at once. Its mech bay builds one of each, and only one of each: the shield titan, which leads the defence with a planted tower shield and sloped plates that turn shots aside, and has the units round it take a little less; the gun titan, with a long railgun down its spine and a weak aura for damage and range; and the long-legged banner titan under its mast and standard, which spots for every gun and has strong auras for damage, range and defence round it. Each is weaker at the other two. Round them, the modern army: battle tanks and wedge tanks whose sloped fronts turn shots aside, howitzers, striders, Breacher\'s shield walkers and big Legion squads, with command cars that make the units round them fire faster and drone relays that send spotter drones up over the front. Its engineers put up rail batteries, fixed railguns that fire very far and very slowly.',
+    blurb: 'Three titans at once, and a works for each seat instead of a factory. Its mech bay builds one of each titan, and only one of each: the shield titan, which leads the defence with a planted tower shield and sloped plates that turn shots aside, and has the units round it take less; the gun titan, with a long railgun down its spine, whose aura adds damage; and the long-legged banner titan under its standard, which spots for every gun and adds a little damage, reload speed and defence over a wider ring. Its auras stack, so a unit in all three gets them all. The Shield Seat Works makes battle tanks, wedge tanks with sloped fronts and shield walkers; the Gun Seat Works howitzers, railgun walkers and flak; the Banner Seat Works striders, scouts, command cars that make the units round them fire faster and drone relays that send spotter drones up over the front. Its engineers put up rail batteries, fixed railguns that fire very far and very slowly.',
     caps: { infantry: 1, vehicle: 1.2, super: 3 },
     production: {
       barracks: { table: [rifleSquad(4, 3, 2), { unit: 'mortar', weight: 0.8, count: 2 }] },
       hq: { table: [rifleSquad(4, 1)] },
       barracksBlock: { table: [rifleSquad(5, 1, 2)] },
-      factory: {
+      // Each seat has its own works: the shield seat Armour's and Legion's heavy armour and Breacher's and Glacis' shield
+      // units, the gun seat Bastion's guns, the banner seat Talon's walkers and its own command cars and drone relays.
+      // Each works builds about a third as often as one factory (18 s), so the three together match one.
+      shieldSeat: {
         table: [
-          { unit: 'tank', weight: 2.2, count: 1 },
-          { unit: 'wedgeTank', weight: 1.6, count: 1 },
-          { unit: 'howitzer', weight: 1.4, count: 1 },
-          { unit: 'strider', weight: 1.2, count: 2 },
-          { unit: 'shieldWalker', weight: 0.8, count: 1 },
-          { unit: 'commandCar', weight: 0.6, count: 1 },
-          { unit: 'droneRelay', weight: 0.4, count: 1 },
-          { unit: 'flakTank', weight: 0.8, count: 1 },
-          { unit: 'scout', weight: 0.5, count: 1 },
+          { unit: 'tank', weight: 2, count: 1 },
+          { unit: 'wedgeTank', weight: 2, count: 1 },
+          { unit: 'shieldWalker', weight: 1.2, count: 1 },
         ],
+        interval: 50,
+      },
+      gunSeat: {
+        table: [
+          { unit: 'howitzer', weight: 2, count: 1 },
+          { unit: 'railgun', weight: 1, count: 1 },
+          { unit: 'flakTank', weight: 1, count: 1 },
+        ],
+        interval: 58,
+      },
+      bannerSeat: {
+        table: [
+          { unit: 'strider', weight: 2, count: 2 },
+          { unit: 'commandCar', weight: 1, count: 1 },
+          { unit: 'droneRelay', weight: 0.7, count: 1 },
+          { unit: 'scout', weight: 0.6, count: 1 },
+        ],
+        interval: 60,
       },
       mechbay: {
         table: [
@@ -930,7 +1021,9 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
         interval: 40,
       },
     },
-    signature: 'sensorMast',
+    signature: 'bannerSeat',
+    factory: 'shieldSeat',
+    extra: ['gunSeat'],
     waves: [rifleSquad(4, 3, 2), { unit: 'tank', weight: 2, count: 1 }, { unit: 'wedgeTank', weight: 2, count: 1 }, { unit: 'howitzer', weight: 1, count: 1 }, { unit: 'strider', weight: 1, count: 2 }],
   },
 };
@@ -950,7 +1043,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'triumvirate'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark', 'triumvirate'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

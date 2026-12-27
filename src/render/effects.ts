@@ -224,11 +224,6 @@ export class Effects {
         this.flashes.spawn({ x: e.x, y: e.y, z: e.z, vx: e.dx * sp, vy: rand(1.5, 4), vz: e.dz * sp, life: rand(0.18, 0.3), size: 0.1, endSize: 0.03, color: 0xffd890, endColor: 0x603000, drag: 1 });
       }
     });
-    // A leader's aura (game/triumvirate.ts): a faint ring in its colour running out along the ground to the aura's edge.
-    events.on('rallied', (e) => {
-      const g = this.groundAt(e.x, e.z, e.y);
-      this.shocks.spawn({ x: e.x, y: g + 0.12, z: e.z, life: 1.1, size: 1, endSize: e.radius, color: e.color, endColor: 0x000000 });
-    });
     events.on('pellet', (e) => this.pellet(e.x, e.y, e.z));
     events.on('shieldBroke', (e) => this.shieldBroke(e.x, e.y, e.z));
     // A toy tipped over: a little puff of dust where it lands.

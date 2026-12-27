@@ -95,6 +95,10 @@ export interface BaseExtras {
   inland?: BuildingId;
   /** Guard towers on top of the usual three. */
   extraTowers?: number;
+  /** Built in the vehicle factory's place, and for every extra factory. */
+  factory?: BuildingId;
+  /** More production buildings, placed with the signature (when the base has one) round the flanks. */
+  extra?: BuildingId[];
 }
 
 /**
@@ -126,7 +130,7 @@ export function layoutBase(field: Battlefield, site: BaseSite, rng: Rng, extras:
   const barracks: BuildingPlacement = { building: 'barracks', faction: f, ...at(0.75, 8), heading: forward };
   if (tier.barracks) layout.tryPlaceProducer(barracks);
   else layout.reserveProducer(barracks);
-  layout.tryPlaceProducer({ building: 'factory', faction: f, ...at(-0.75, 8.5), heading: forward });
+  layout.tryPlaceProducer({ building: extras.factory ?? 'factory', faction: f, ...at(-0.75, 8.5), heading: forward });
   if (tier.mechbay) layout.tryPlaceProducer({ building: 'mechbay', faction: f, ...at(Math.PI - 0.9, 10), heading: forward });
   // The doctrine's signature building: on the shore if it's coastal and there is one, else in the first free spot round the back.
   let signature = tier.signature ? extras.signature : undefined;
@@ -143,7 +147,7 @@ export function layoutBase(field: Battlefield, site: BaseSite, rng: Rng, extras:
     }
   }
   // A capital's second factory and any more production: each in the first free spot round the flanks and the back (the outskirts, if that's full).
-  const more: BuildingId[] = [...Array.from({ length: Math.max(0, tier.factories - 1) }, () => 'factory' as const), ...(tier.more ?? [])];
+  const more: BuildingId[] = [...(tier.signature ? (extras.extra ?? []) : []), ...Array.from({ length: Math.max(0, tier.factories - 1) }, () => extras.factory ?? 'factory'), ...(tier.more ?? [])];
   for (const building of more) {
     search: for (const dist of [10, 12, 13.5]) {
       for (let k = 0; k <= 8; k++) {

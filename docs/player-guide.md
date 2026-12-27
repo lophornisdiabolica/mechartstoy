@@ -44,6 +44,36 @@ The campaign mode has its own screen (**Campaign** on the main menu or
 beside the battle setup); see [systems/campaign.md](systems/campaign.md)
 for what it does today.
 
+**Battles** (on the start screen, and beside the turn buttons, where a
+change applies from the next turn) says how the campaign settles each
+battle:
+
+- *Real battles*: every battle is fought for real, in background workers
+  (all the cores but two). The default where there are four cores or more.
+- *Real when close*: quick-resolve gives each battle its attackers'
+  chance, and a battle whose chance falls between the two bounds (25% to
+  75% unless changed) is fought for real; lopsided ones are quick-resolved.
+- *Pick each turn*: the turn waits while you tick the battles to fight for
+  real, then **Send the turn off** quick-resolves the rest.
+- *Quick-resolve*: every battle is quick-resolved, so a turn takes a
+  moment. The only choice where web workers aren't available.
+
+While a turn's battles are being fought, the screen shows **Turn N under
+way**: a progress bar, and for each battle whether it's waiting for a
+worker, how many minutes in it is, or who won. **Watch** opens a battle of
+the turn under way, and its result is the one the campaign uses (god powers
+and all); leaving before it ends sends it back to the background.
+**Quick-resolve** settles one battle now, **Quick-resolve the rest** all
+those still being fought. The turn finishes, and the map moves, once every
+battle is in. **5 turns** and **To the end** keep starting turns until
+stopped (**Stop after this turn**). Watching is never required.
+
+A turn's report says of each battle whether it was fought for real or
+quick-resolved. **Watch** on a past turn's battle plays it again as the
+campaign asked for it; that changes nothing. The campaign is saved in the
+browser after every battle: the map, seed, turns and the reports of the
+battles fought for real.
+
 ## Setting up a battle
 
 The page opens on a **setup screen** over a battle that's already running.
@@ -420,7 +450,8 @@ A map style re-roll gives most maps a trait or two (the link key is
     shot-down one flies on as it falls and explodes where it hits.
     Super unit: the Airship Carrier, a slow armoured airship that launches drones.
   - *Bastion:* howitzers (its signature unit), railgun batteries (long,
-    flat, armour-piercing shots), battle tanks and flak tanks, a **sensor
+    flat, armour-piercing shots that land the instant they're fired, as a
+    bright streak, like every railgun and coilgun), battle tanks and flak tanks, a **sensor
     mast** and two extra guard towers; 1.1× vehicles. Howitzers and
     railguns shoot further than their crews can see; inside the mast's
     30-unit radius, the Fortress Walker's 26, or 14 round any of its scout
@@ -640,36 +671,114 @@ A map style re-roll gives most maps a trait or two (the link key is
     troopers come from the barracks (with scout copters, its only
     anti-air); no tanks. Super unit: the giant gorilla, a melee brute in a
     harness that wades in and smashes everything round it with its fists.
+  - *Horologe:* clockwork on one beat (`game/horologe.ts`), in Sterling
+    Chronarchy colours (silver with dark blue enamel). Every side keeps its
+    own beat, 3.5 seconds long. Its **clockwork troopers**, **clockwork
+    walkers** (from the factory and its **Clock Tower**) and **mortar
+    walkers** hold their fire once they're loaded and have a target, and
+    on the beat they all fire together, one heavy volley that ripples down
+    the line over half a second, nearest guns first; a gun that wasn't
+    ready can still join for a moment after the beat, then waits for the
+    next one. Mortar walkers fire every other beat. Clock faces on the
+    walkers and the tower sweep round once a beat and stand at twelve when
+    the guns go off, and each volley ticks once. Its AT troopers, flak tanks
+    and scout copters (and in a campaign anything it takes from other
+    doctrines) keep the beat too: a gun that would fire faster fires a
+    longer burst on the beat, one that would fire slower hits a little
+    harder, so each does about the same damage over time (a little more,
+    to make up for the time it spends holding). So does any unit it boards,
+    hacks or welds, and any you drop for it; melee blows land together on the
+    beat, and missile launchers launch on it; only held beams and air
+    strikes keep their own time. It has no battle tanks. Super unit:
+    the Grand Orrery, a four-legged walker carrying eight planets on rings round
+    an enamel sun ringed with small lights, each planet with a stubby barrel: on the beat every
+    planet fires, a ring of shells landing all round it, the rings step round to their next
+    planet, and every other beat the sun fires its long gun.
+  - *Minefield:* mines (`game/minefield.ts`), in Ochre Corps colours.
+    Its **mine-laying tracks** follow the army and, when the front is near,
+    throw mines out toward the enemy, onto its way in (you see each one arc
+    out and land); **sappers** (one to a team, with three riflemen) plant a
+    few a step or two ahead of them. Mines are small discs you can see,
+    in the side's colour; they never go on roads, paving or bridges, nor
+    within a few metres of water, a cliff or a bridge's end (so a narrow
+    crossing always keeps a clear lane), and a
+    map holds only so many (more on a bigger map). Only vehicles set them
+    off, and a blast hurts the vehicle on it and, less, vehicles beside it.
+    A side knows its own fields; the enemy doesn't, until a mine goes off
+    in view or one of its aircraft flies near, and then red flags go up
+    across the field (one for every few metres of it, not one a mine) and
+    its vehicles drive round it. Fields don't wear out. Fire
+    sets mines off where it burns, and so does lightning. The factory makes
+    **flail tanks** (a heavy melee tank with a spinning chain drum that goes for buildings first), the
+    mine-laying tracks, flak tanks and scout copters, and the barracks
+    adds **AT guns** (towed guns, two at a time); no battle tanks. Its **Mine Works** turns out
+    more mine-laying tracks and flail tanks. Super unit: the Sower, a big walker with twin
+    cannons that sows a dense field wherever it goes.
+  - *Bulwark:* works that move forward (`game/bulwark.ts`, the bunker job
+    in `game/commander/engineers.ts`), in Granite Charter colours (dark
+    granite with a brick-red trim). As well as walls and field towers, its
+    engineers set **prefab bunkers** down ahead of its army, two kinds by
+    turns: **MG bunkers** (low six-sided pillboxes with a machine gun at a
+    slit that runs all the way round, for infantry; 420 health, two
+    riflemen inside) on one side of the way and **gun bunkers** (precast
+    boxes with a short AT gun in a cupola on the roof, for armour; 460
+    health, an AT trooper inside) on the other. Each goes a step beyond the
+    furthest one standing toward the enemy, up to just behind the front:
+    the furthest of its rally point, its army's middle on a push, and its
+    set-down Keeps. They go up in 5 seconds and stay where they're put; a
+    side has at most one for every 9 units of the way to the nearest enemy
+    base (5 to 12), with up to three being set at once. When one is
+    destroyed its crew bolts out of it. Bulwark trains one more engineer
+    than the setting while it has bunkers to set. Its factory makes battle
+    tanks, flak tanks and scout copters, and its **Precast Yard** makes
+    **assault guns**: turretless tanks with a heavy gun (range 17,
+    armour-piercing) in a sloped casemate. Super unit: the **Keep**, a
+    fortress folded up on four tracks. It drives with the army; once an
+    enemy is within 20 of it, out past home, it sets down where it stands
+    and unfolds over 8 seconds into a fortress with a heavy cannon on its
+    tower and a machine-gun nest at each side of its gate, and never moves
+    again. Set down, it frees the super slot, so the mech bay builds the
+    next Keep, which drives on past it and sets down further forward: the
+    Keeps leapfrog, and the bunker line follows them up. A side has at
+    most three forts standing, none within 28 of another; a Keep that can't
+    set down fights on with the army. Once it has a fort, its army masses
+    just behind the furthest one, not in front of its base, so each push
+    sets out from the line the last one left. Bunkers and forts never go
+    up near a bridge or in a narrow neck or pass (water or cliffs close on
+    both sides), so a crossing always stays open for its own army.
   - *Triumvirate* (a boss's sandbox doctrine, first draft): three titans
     at once (`game/triumvirate.ts`), in Field-Grey Triumvirate colours
     (olive and grey), each with a stripe in its seat's colour (cobalt,
-    gold, violet). Its super cap is three and its mech bay builds one of
-    each titan, never two of one: the **shield titan** (defence) behind a
-    planted tower shield that soaks up direct fire from in front until it
-    breaks (like Breacher's shield walkers), with sloped plates, a light
-    autocannon, and an aura that has its own units within 9 take 12% less;
-    the **gun titan** (firepower), which hangs back with a long railgun
-    down its spine (range 30), a weaker shield, and an aura of 10% more
-    damage and 8% more range within 9; and the long-legged **banner
-    titan** (the army), which walks behind the line under a sensor mast
-    and a standard, spots for every gun out to 20, has a weaker sloped
-    front and only a heavy machine gun, and an aura within 12 of 20% more
-    damage, 12% more range and 15% less damage taken. Auras don't stack:
-    each unit takes the best of each from whatever leads it, and a leader
-    sends a faint ring in its colour out along the ground every few
-    seconds. **Sloped plates** (the titans and **wedge tanks**, a battle
-    tank with a steep wedge of a front) can turn a direct shot from in
-    front aside altogether, with a spark and a streak skipping off: likelier
-    the shallower it strikes, less likely the heavier the shot (a railgun
-    slug glances half as often as a rifle round). Lobbed shots and splash
-    land as usual. **Command cars** tag along behind the line and have the
-    units round them reload 15% faster; **drone relays** hang back and send
-    pairs of **spotter drones** up over the front to spot for every gun.
-    Battle tanks, howitzers, striders, Breacher's shield walkers, flak
-    tanks and big Legion squads (two AT troopers each) with mortar teams
-    make up the rest, and its engineers put up **rail batteries** (a field
-    tower variant: a fixed railgun, range 32, very slow) instead of field
-    towers.
+    gold, violet). Instead of a factory it has one works per seat, each
+    making that seat's units: the **Shield Seat Works** (battle tanks,
+    wedge tanks, Breacher's shield walkers), the **Gun Seat Works**
+    (howitzers, railgun walkers, flak tanks) and the **Banner Seat Works**
+    (its signature building: striders, command cars, drone relays and
+    scouts). Its mech bay is a normal one, but its super cap is three and
+    it builds one of each titan, never two of one: the **shield titan**
+    (defence) behind a planted tower shield that soaks up direct fire from
+    in front until it breaks (like Breacher's shield walkers), with sloped
+    plates, a light autocannon, and an aura that has its own units within
+    9 take 12% less; the **gun titan** (firepower), which hangs back with
+    a long railgun down its spine (range 30), a weaker shield, and an aura
+    of 12% more damage within 9; and the long-legged **banner titan** (the
+    army), which walks behind the line under a standard, spots for every
+    gun out to 20, has a weaker sloped front and only a heavy machine gun,
+    and a wider aura (12) of a little of everything: 6% more damage, 6%
+    faster reloads and 6% less damage taken. Its auras stack: a unit near
+    all three titans and a command car gets every bonus multiplied
+    together (two command cars still count once). **Sloped plates** (the
+    titans and **wedge tanks**, a battle tank with a steep wedge of a
+    front) can turn a direct shot from in front aside altogether, with a
+    spark and a streak skipping off: likelier the shallower it strikes,
+    less likely the heavier the shot (a railgun slug glances half as often
+    as a rifle round). Lobbed shots and splash land as usual. **Command
+    cars** tag along behind the line and have the units round them reload
+    15% faster; **drone relays** hang back and send pairs of **spotter
+    drones** up over the front to spot for every gun. Big Legion squads
+    (two AT troopers each) with mortar teams come from its barracks, and
+    its engineers put up **rail batteries** (a field tower variant: a
+    fixed railgun, range 32, very slow) instead of field towers.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:
@@ -1052,6 +1161,14 @@ four), the next batch and any flagship on a building that makes units,
 and shields, squads aboard a carrier, ammo and rearming, clockwork,
 stealth, jamming pulses, holograms and a fabricator's salvage where a
 unit has them. Hover a circle for its percentage.
+
+Some units lead the allies round them with an **aura** (a boss's titans,
+banner bearers): a faint outline in the aura's colour on the ground round
+the leader shows how far it reaches, and every unit it's helping has short
+turning arcs of that colour on the ground under it. A unit in two auras
+usually gets the better of each bonus, not both added up; some auras (the
+Triumvirate's) are made to stack, and each kind of leader adds its own
+bonus on top. Kill the leader and the arcs fade.
 
 ### God powers
 

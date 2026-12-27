@@ -1,5 +1,5 @@
-import { inspiredRange } from '../triumvirate';
 import { patient } from '../serum';
+import { inspiredRange } from '../auras';
 import { Entity, System, World } from '../../core/ecs';
 import { MOVE_RULES } from '../../world/moveClasses';
 import { Ai, Ammo, Armed, Arsenal, BoardFight, Building, Collider, Construction, Faction, Health, Mover, Targetable, Transform, Unit } from '../components';
@@ -52,7 +52,7 @@ export function effectiveRange(world: World, e: Entity, armed: Armed, target: En
   if (melee) return armed.weapon.range + (world.get(e, Collider)?.radius ?? 0) + (melee.lunge ?? 0);
   const dh = world.req(e, Transform).y - world.req(target, Transform).y;
   const reach = armed.weapon.range * (1 + Math.max(0, Math.min(HEIGHT_RANGE_MAX, dh * HEIGHT_RANGE_PER_UNIT)));
-  // An aura round it carries its guns further (see triumvirate.ts).
+  // An aura leading it carries its guns further (see auras.ts).
   const led = inspiredRange(world, e);
   return led !== 1 ? reach * led : reach;
 }

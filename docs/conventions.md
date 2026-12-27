@@ -108,20 +108,66 @@ replays, the page's view of the worker's battle, and who fights whom.
   `moods.ts`): add the next one there, and have the systems it changes
   read it (reload pace in `systems/weapons.ts`, speed in
   `systems/movement.ts`, the look in `render/entityView.ts`).
-- **Auras and sloped plates** (`UnitDef.aura`, `UnitDef.glance`,
-  `game/triumvirate.ts`): a unit with an aura marks the allies round it
-  `Inspired` (the best of each multiplier, never stacked), and each
-  multiplier is read in one place: damage when a shot is fired
-  (`Projectile.boost`, applied to the direct hit and the splash), range in
-  `effectiveRange`, reload pace in `systems/weapons.ts`, and guard in
-  `applyDamage`. A new way of dealing damage that skips those (a weapon
-  that hurts without a projectile) won't feel the damage aura. Sloped
-  plates are checked with the front shield in `frontBlock`
-  (`systems/projectiles.ts`): a glance spends the whole shot. Both draw
-  randomness or add components only for units that have them, so battles
-  without them don't change. A production entry with `alone` is never
-  picked while the side has one of that unit alive (the Triumvirate's
-  three titans from one mech bay).
+- **Auras** (`UnitDef.aura`, `game/auras.ts`): the one way for a unit to
+  make the allies round it fight better, so a boss's titan, a banner
+  bearer and a campaign unit all use it; don't build another. Every half
+  second each living leader marks its allies (`ctx.sides.allied`, itself
+  too) within `radius` as `Inspired` (copied to the page). A unit in
+  several auras takes the best of each multiplier, never the product,
+  unless the aura is tagged `stacks`: those multiply onto the rest, once
+  per kind of leader (two of the same unit count once).
+  `damage` goes on a shot when it's fired (`Projectile.boost`; melee blows
+  and shotgun pellets read it directly), `range` in `effectiveRange`,
+  `pace` in the weapons system's reload, `guard` in `applyDamage`. An
+  `element` limits it to units that fight in that element (`elementOf`,
+  read from their weapons, so borrowed units count), `'any'` to every unit
+  with one. The look is shared too (`render/auraMarks.ts`): a faint outline of
+  the aura's `color` on the ground round each leader, and turning arcs of
+  that colour under each unit it leads. Give
+  an aura one or two effects big enough to see in a fight; a new effect
+  goes in `AuraDef`, `Inspired`, the best-of merge, and the system that
+  reads it.
+- **Weapons on the beat** (`WeaponDef.beat`, `game/horologe.ts`): a gun
+  that's loaded and in reach holds until its side's beat (a function of
+  sim time and the faction, so the page reads it without copying), fires
+  in its place in the ripple, then reloads to the next beat it's due on.
+  Its `cooldown` is a whole number of beats (`test/horologe.test.ts`
+  holds it to that), so its damage per second and a side's strength read
+  it as usual. A model that keeps the beat gives its rig a `beat(since)`
+  (`render/models.ts`). On a Horologe side every other gun is put on the
+  beat as well (`onTheBeat`, applied to the side's `ctx.mods` in
+  `game.ts`): cooldown rounded to whole beats, burst (up to 8 shots) and
+  then damage changed so damage per second stays the same, times
+  `BEAT_BONUS` for the time it spends holding. Melee blows land on the
+  beat too (harder, never more often); a missile launcher launches on the
+  beat at the nearest whole number of beats, its missiles unchanged. Only
+  Lumen's held beams and called-in strikes keep their own time. The
+  weapons system also checks each gun against the side holding it every
+  tick (`keepTime`; the converted weapon remembers the original in
+  `offBeat`), so a unit boarded, hacked or welded onto a Horologe side
+  keeps its beat, and goes back to its own time if it leaves.
+- **Mines** (`ctx.mines`, `game/minefield.ts`): a unit with
+  `UnitDef.lays` drops mines near the front (behind itself, or with
+  `ahead` out toward the nearest enemy), never on water,
+  roads, paving or bridge decks, and never within `CLEAR` (5 m) of water,
+  ground tracked vehicles can't cross or a bridge's end, so every shore,
+  cliff and narrow neck keeps a clear lane (mined-shut chokes stalled wet
+  and rugged battles for an hour), up to a cap that grows
+  with the map. Only vehicles set them off (`setsOff`). Each side knows
+  its own and its allies' fields, and learns an enemy field when one goes
+  off in view or an aircraft passes near it; from then on its vehicles
+  route round that field (`mines.minding` adds a cost to the shared nav's
+  `hazard` only while that side plans). The mines are copied to the page
+  by version (`sim/mirror.ts`); `render/mines.ts` draws them. Fire cooks
+  them off and so does a lightning arc landing on them. `mineSystem` is
+  registered only when a side plays Minefield, so other battles don't
+  change.
+- **Sloped plates** (`UnitDef.glance`, `game/triumvirate.ts`): checked
+  with the front shield in `frontBlock` (`systems/projectiles.ts`); a
+  glance spends the whole shot. It draws randomness only for units that
+  have plates, so battles without them don't change. A production entry
+  with `alone` is never picked while the side has one of that unit alive
+  (the Triumvirate's three titans from one mech bay).
 - **Shots for your own side** (`WeaponDef.heals`, `game/serum.ts`):
   targeting picks the ally in range with the most health missing
   (`patient`), and the projectile system mends it where the shot lands
@@ -131,6 +177,15 @@ replays, the page's view of the worker's battle, and who fights whom.
   hardly hurts but intimidates or rattles counts in a side's strength by
   `INTIMIDATION_WORTH` (`offensive.ts`), so the Commander doesn't take an
   army of subwoofer trucks for nothing.
+- **A unit that sets down as a building for good** (`UnitDef.settles`,
+  `game/bulwark.ts`; Bulwark's Keep): unlike a Nomad crawler
+  (`UnitDef.deploys`), it's part of the army until it sets down, and never
+  packs up. Set down, it no longer takes a super slot, so the mech bay
+  builds the next one; `settles.most` and `settles.apart` bound how many
+  stand and how close (a unit that can't set down fights on as it is).
+  Give such a building `field: true` so it isn't rebuilt where it fell. A building with `crew` lets that many
+  soldiers out when it's destroyed (bunker crews: no unit is ever inside
+  a building).
 - **Spotting for long guns** (`systems/targeting.ts`): a weapon whose
   range is more than its unit's sight shoots past its sight only at what
   an allied spotter sees. A spotter is a building with `spots`, a unit with
@@ -355,11 +410,13 @@ healing, stats). An unarmed unit (the Quartermaster supply truck) still has a ma
 A weapon with `melee` (`MeleeDef`) is a **melee weapon**
 (`systems/melee.ts`): it fires no projectile but lands a blow on what it's
 touching. Its reach runs from the striker's own edge, so melee units close
-to contact and keep pressing in, and go straight at enemies rather than
-steering round them. One in reach but turned well away from its target
-stops pressing and squares up first (`ai.ts`, `MELEE_SQUARE`): a blocked
-press-in would otherwise leave it facing wherever its path pointed, never
-able to swing. All of it is physical: a `lunge` bounds the last
+to contact, and go straight at enemies rather than steering round them.
+One in reach stops pressing and lets the weapons system turn it square if
+it's turned well away (`ai.ts`, `MELEE_SQUARE`: a blocked press-in would
+otherwise leave it facing wherever its path pointed, never able to swing)
+or already nearly facing its target (`MELEE_HOLD`: pressing on into the
+target slid its nose to and fro); in between, it presses in and turns as it
+goes. All of it is physical: a `lunge` bounds the last
 stretch in, a `knock` shoves the struck back (small things further than
 big ones), a `sweep` catches enemies either side of the target too, and a
 `charge` runs at a target it can see but not yet reach. The Commander
@@ -387,6 +444,11 @@ armour is taken per pellet and `pierce` matters a lot), never hits its
 own side, and draws `pellet` tracers (`render/pelletTrails.ts`). `buildingsOnly`
 keeps a weapon (the breachers' demolition charge) off everything but
 buildings; with `steers: 'any'` it still decides where they stand.
+A weapon with **`tracer: true`** (railguns and coilguns) fires a slug
+that lands in the instant it's fired: `fire()` traces the shot as usual
+but gives the projectile no flight time, so the projectile system lands
+it the same tick, and emits a `slug` event that `render/pelletTrails.ts`
+draws as one thick streak (no shell is ever drawn in flight). Direct fire only.
 A `frontShield` with an `hp` is **breakable**: spawn gives the unit a
 `Plate`, `shieldShare` (used by shells and pellets alike) soaks hits from
 the front into it, and at 0 it breaks (`shieldBroke` event) until
