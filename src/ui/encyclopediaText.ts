@@ -92,6 +92,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'An army that works the water. Its deep walkers cross rivers along the bottom, out of reach until they rise on your bank, and its tide engines flood the hollows your army stands in, then let the boats in. Watch the far bank of every river, get out of the hollows when the white water boils, and kill the pump trucks behind the line.',
   overwatch:
     'Shots from far off, on a spotter\'s word. Its sniper drones hang high and well back and fire at what the spotter teams on the ground can see. Kill the spotters, or keep out of their sight, and the drones have to come in close, where flak can reach them.',
+  throneNaval:
+    'The Tidal Throne as usual, but its marine launches are boats: they put out from its dock and land their marines on the bank nearest the fight, so the landings come round the flanks by water.',
   bastionSpider:
     'Bastion as usual, with its Siege Spider in place of the Fortress Walker: a giant howitzer that spots for itself and climbs over buildings to find a firing spot.',
 };
@@ -290,6 +292,7 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   gorilla: 'Serum\'s super unit: a giant mutant gorilla in a harness, which wades in and smashes everything round it with its fists.',
   marine: 'A Tidal Throne marine: a rifleman in a sea helmet and a life vest, a little tougher than a trooper. They come in squads with an AT trooper, from the barracks and over the side of a launch.',
   marineLaunch: 'A landing launch on a hover skirt, a bow gun up front: it runs a marine squad in over water or land, lets them off by the fight and goes back for more.',
+  marineBoat: 'The marine launch as a boat (the naval test): it puts out from the dock, runs a marine squad round by water and lands them on the bank nearest the fight.',
   deepWalker: 'A squat walker that walks into any river or sea and across along the bottom. Under the water nothing can see it or hit it, and it can\'t fire; it comes up dripping on the far bank and opens up with its twin cannon.',
   tideEngine: 'A pump truck, a small sluice on wheels. It stops by a hollow where enemies on foot or wheels stand and pumps it full: white water first, then a pond that drowns whoever didn\'t get out and lets boats and hovers in, until it drains again.',
   tidalThrone: 'The Tidal Throne\'s super unit: a harbour city of linked hulls on six stilt legs, a stepped citadel in the middle, a lighthouse gun on its tallest tower and cannon on its sluice towers. It wades through water of any depth and puts marines over the side every so often.',

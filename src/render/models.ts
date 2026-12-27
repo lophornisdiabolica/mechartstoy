@@ -66,6 +66,12 @@ export interface ModelRig {
    * the end of a switch starts where the old one left off.
    */
   morph?(k: number): void;
+  /**
+   * A light along the main gun that reaches to what it's laid on (the Tidal
+   * Throne's lighthouse beam): the point aimed at, in world space, every
+   * frame, or null with nothing to aim at.
+   */
+  reach?(to: { x: number; y: number; z: number } | null): void;
   /** Clockwork on its side's beat (Horologe; see game/horologe.ts): seconds since the beat struck and the beat's count, every frame (the Orrery's rings, clock hands). */
   beat?(since: number, index: number): void;
   /**

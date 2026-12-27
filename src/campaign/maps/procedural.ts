@@ -57,6 +57,7 @@ export const HOME_BAND: Record<DoctrineId, TerrainBand> = {
   throne: 'coast',
   overwatch: 'highland',
   bastionSpider: 'highland',
+  throneNaval: 'coast',
 };
 
 export interface ProceduralOptions {

@@ -5402,6 +5402,29 @@ export const UNIT_DEFS = {
     wreckTime: 18,
     siege: false,
   },
+  // The naval test variant's launch (see DOCTRINES.throneNaval): the same launch as a boat, which puts its squad
+  // ashore on the bank nearest its fight, so the marines come in round the flanks by water.
+  marineBoat: {
+    id: 'marineBoat',
+    name: 'Marine Boat',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'naval',
+    role: 'frontline',
+    model: 'marineLaunch',
+    hp: 160,
+    armor: 4,
+    speed: 3.8,
+    turnRate: 2,
+    radius: 1.1,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 3,
+    weapon: weapon({ name: 'Bow gun', range: 11, damage: 6, cooldown: 1, burst: 3, burstGap: 0.1, projectile: 'bullet', speed: 55, splash: 0.3, spread: 0.07, muzzleHeight: 1.0, targets: 'both' }),
+    carries: { squad: [{ unit: 'marine', count: 4 }, { unit: 'atTrooper', count: 1 }], every: 50 },
+    wreckTime: 18,
+    siege: false,
+  },
   // A squat walker that walks along the bottom of the water and comes up on the far side (see throne.ts).
   deepWalker: {
     id: 'deepWalker',
@@ -5457,7 +5480,7 @@ export const UNIT_DEFS = {
     move: 'deep',
     role: 'frontline',
     model: 'tidalThrone',
-    hp: 1650,
+    hp: 1550,
     armor: 14,
     speed: 1.3,
     turnRate: 0.6,
@@ -5465,7 +5488,7 @@ export const UNIT_DEFS = {
     sight: 24,
     turret: true,
     turretTurnRate: 0.9,
-    weapon: weapon({ name: 'Lighthouse gun', range: 22, damage: 82, cooldown: 3.9, projectile: 'shell', speed: 34, splash: 1.6, spread: 0.06, muzzleHeight: 6.6, pierce: 0.3 }),
+    weapon: weapon({ name: 'Lighthouse gun', range: 22, damage: 76, cooldown: 3.9, projectile: 'shell', speed: 34, splash: 1.6, spread: 0.06, muzzleHeight: 6.6, pierce: 0.3 }),
     mounts: [
       { weapon: weapon({ name: 'Sluice tower guns', range: 15, damage: 21, cooldown: 2, burst: 2, burstGap: 0.2, projectile: 'shell', speed: 40, splash: 0.7, spread: 0.07, muzzleHeight: 4.4 }), mount: 'tidalThrone#port', turnRate: 1.6 },
       { weapon: weapon({ name: 'Sluice tower guns', range: 15, damage: 21, cooldown: 2, burst: 2, burstGap: 0.2, projectile: 'shell', speed: 40, splash: 0.7, spread: 0.07, muzzleHeight: 4.4 }), mount: 'tidalThrone#starboard', turnRate: 1.6 },

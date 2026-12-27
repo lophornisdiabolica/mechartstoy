@@ -18,16 +18,47 @@ const LAMP = 0xfff0c0;
 /** Weathered hull timber below the waterline. */
 const WEED = 0x3e5a4a;
 
-/** The lighthouse beam: a faint cone of light out ahead of the lantern, pointing where the gun points. */
+/**
+ * The lighthouse beam: a faint cone of light out ahead of the lantern, along
+ * the gun. With something to shell, it reaches all the way to it, and the
+ * further that is, the tighter the cone (its end widens only a little, from
+ * BEAM_NEAR to BEAM_FAR across the gun's range); with nothing, it's a short
+ * glow, BEAM_SHORT long.
+ */
 const beamMaterial = markShared(new THREE.MeshBasicMaterial({ color: LAMP, transparent: true, opacity: 0.16, depthWrite: false }));
+const BEAM_SHORT = 3.2;
+const BEAM_NEAR = 0.7;
+const BEAM_FAR = 1.1;
+/** Where the beam's end stops short of the point aimed at, and the length over which its end goes from BEAM_NEAR to BEAM_FAR. */
+const BEAM_SHY = 0.4;
+const BEAM_SPAN = 20;
 
-function beam(length: number, spread: number): THREE.Mesh {
-  const g = new THREE.ConeGeometry(spread, length, 12, 1, true);
+/** A cone one long with an end one wide, tip at the origin, open along +x: scaled to the beam's length and width. */
+const beamGeometry = (() => {
+  const g = new THREE.ConeGeometry(1, 1, 12, 1, true);
   g.rotateZ(Math.PI / 2); // tip at -x, open end at +x
-  g.translate(length / 2, 0, 0);
-  const m = new THREE.Mesh(g, beamMaterial);
-  m.userData.noShadow = true;
-  return m;
+  g.translate(0.5, 0, 0);
+  return g;
+})();
+
+function beam(gun: THREE.Object3D): { mesh: THREE.Mesh; reach(to: { x: number; y: number; z: number } | null): void } {
+  const mesh = new THREE.Mesh(beamGeometry, beamMaterial);
+  mesh.userData.noShadow = true;
+  mesh.scale.set(BEAM_SHORT, BEAM_NEAR, BEAM_NEAR);
+  const from = new THREE.Vector3();
+  return {
+    mesh,
+    reach(to) {
+      let len = BEAM_SHORT;
+      if (to) {
+        gun.updateWorldMatrix(true, false);
+        from.setFromMatrixPosition(gun.matrixWorld);
+        len = Math.max(BEAM_SHORT, from.distanceTo(to as THREE.Vector3) - BEAM_SHY);
+      }
+      const r = BEAM_NEAR + (BEAM_FAR - BEAM_NEAR) * Math.min(1, (len - BEAM_SHORT) / BEAM_SPAN);
+      mesh.scale.set(len, r, r);
+    },
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -238,7 +269,8 @@ function throne(faction: number, four: boolean): THREE.Object3D {
   const gun = barrelPivot('tidalThrone', turret);
   gun.add(box(0.5, 0.26, 0.3, DARK, 0.05, 0, 0)); // breech
   gun.add(box(1.3, 0.16, 0.16, DARK, 0.65, 0, 0)); // the lighthouse gun's barrel
-  gun.add(beam(3.2, 0.7)); // the beam, out along the barrel
+  const light = beam(gun); // the beam, out along the barrel
+  gun.add(light.mesh);
   body.add(turret);
   const towerGun = (key: string) =>
     ownMount(body, key, (t) => t.add(box(0.55, 0.25, 0.55, primary, 0, 0.125, 0)), (pivot) => {
@@ -256,7 +288,7 @@ function throne(faction: number, four: boolean): THREE.Object3D {
     body.add(leg.hip);
     legs.push(leg);
   }
-  return setRig(root, { turret, ...walker(legs, body, 2.2, 0.22), ...mounted('tidalThrone', root, turret, [gun]), mounts: [port, starboard] });
+  return setRig(root, { turret, ...walker(legs, body, 2.2, 0.22), ...mounted('tidalThrone', root, turret, [gun]), mounts: [port, starboard], reach: light.reach });
 }
 registerModel('tidalThrone', (faction) => throne(faction, false));
 registerModel('tidalThrone~b', (faction) => throne(faction, true));

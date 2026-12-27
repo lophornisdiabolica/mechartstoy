@@ -4,6 +4,7 @@ import { beatOf } from '../game/horologe';
 import { Armed, Arsenal, Building, Collider, Construction, Faction, Morph, Nomad, Plate, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment, Moods } from '../game/components';
 import { UNIT_DEFS, UnitDef } from '../game/units';
 import { hullMatrix, mountOf, turretYaw } from '../game/mounts';
+import { aimPoint } from '../game/lineOfFire';
 import { Batcher } from './batcher';
 import { createModel, getRig, modelKeys } from './models';
 import { breakModel, Collapse, Crumble, startCrumble, stepCollapse, stepCrumble } from './wrecks';
@@ -371,6 +372,11 @@ export class EntityView {
         const tilted = obj.rotation.x !== 0 || obj.rotation.z !== 0;
         rig.turret.rotation.y = tilted && mountOf(w.req(e, Renderable).model) ? turretYaw(hullMatrix(obj.rotation.y, obj.rotation.z, obj.rotation.x, _m), armed.aim) : armed.aim - obj.rotation.y;
         if (rig.barrels) for (const b of rig.barrels) b.rotation.z = armed.elev;
+      }
+      // A gun's light reaches out to what the gun is laid on (the Tidal Throne's lighthouse beam).
+      if (rig?.reach) {
+        const target = armed?.target;
+        rig.reach(target != null && w.isAlive(target) && w.has(target, Transform) ? aimPoint(w, target) : null);
       }
       // A segment's neck bends toward the piece in front of it.
       if (rig?.neck) {

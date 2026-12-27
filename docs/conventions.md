@@ -198,6 +198,13 @@ replays, the page's view of the worker's battle, and who fights whom.
   routes off it first through the nav hazard, and has the AI walk units
   out (`pondEscape`, beside `floodEscape` in `systems/ai.ts`); it puts
   the old heights back when it drains.
+- **Boats that carry a squad** (`UnitDef.carries` on a `naval` unit, the
+  Throne's naval test): `systems/carriers.ts` lets one drop a little
+  further from its fight than a land carrier (LAND_SLACK) and only where
+  there's dry ground beside it, so it lands the squad on a bank.
+- **A gun's light** (`ModelRig.reach`): the entity view hands the rig the
+  point the main weapon's target is aimed at (`aimPoint`) every frame, or
+  null; the Throne's lighthouse beam scales its cone to reach it.
 - **Ground patch fields** (`FrostField` with its `PatchRules`, `game/frost.ts`):
   frost, Verdant's tangle and Tempest's wet ground are the same coarse-grid
   field with different numbers. A new one goes in `SimContext`, in what

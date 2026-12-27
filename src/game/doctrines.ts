@@ -13,7 +13,7 @@ import type { BuildingDef } from './buildings';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark' | 'throne';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark' | 'throne' | 'throneNaval';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -86,7 +86,7 @@ const mantisSquad = (troopers: number, weight = 1): ProductionEntry => ({ unit: 
 /** The Tidal Throne's squads: four marines and an AT trooper. */
 const marineSquad = (weight = 1): ProductionEntry => ({ unit: 'marine', weight, count: 4, with: { unit: 'atTrooper', count: 1 } });
 
-const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
+const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider' | 'throneNaval'>, DoctrineDef> = {
   armour: {
     id: 'armour',
     name: 'Armour',
@@ -1018,13 +1018,26 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
   blurb: 'Bastion with a different super unit, to try out: the Siege Spider, a giant eight-legged howitzer that spots for itself and climbs over buildings, instead of the Fortress Walker.',
   production: { ...CANONICAL.bastion.production, mechbay: { table: [{ unit: 'siegeSpider', weight: 1, count: 1 }] } },
   testOf: 'bastion',
+}, throneNaval: {
+  ...CANONICAL.throne,
+  id: 'throneNaval',
+  name: 'Tidal Throne (naval launches test)',
+  blurb: 'The Tidal Throne with its marine launches as boats, to try out: they come only from the dock, by water, and put their marines ashore on the bank nearest the fight, round the flanks, instead of driving in over land.',
+  production: {
+    ...CANONICAL.throne.production,
+    factory: { ...CANONICAL.throne.production.factory!, table: CANONICAL.throne.production.factory!.table.filter((x) => x.unit !== 'marineLaunch') },
+    dock: { table: [{ unit: 'gunboat', weight: 2, count: 2 }, { unit: 'marineBoat', weight: 1.5, count: 1 }], interval: 26 },
+    hoverPad: { table: [{ unit: 'skimmer', weight: 1, count: 1 }], interval: 28 },
+  },
+  waves: CANONICAL.throne.waves?.filter((x) => x.unit !== 'marineLaunch'),
+  testOf: 'throne',
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
 export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark', 'throne'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
-export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];
+export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider', 'throneNaval'];
 
 /** Every doctrine, test variants last: for reports that list whatever was played. */
 export const ALL_DOCTRINE_IDS: DoctrineId[] = [...DOCTRINE_IDS, ...TEST_DOCTRINE_IDS];

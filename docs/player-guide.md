@@ -767,12 +767,20 @@ A map style re-roll gives most maps a trait or two (the link key is
     deep walkers can use it. It drains after 45 seconds (a boat still on
     it runs aground), and the engine can pump another 30 seconds after
     it started. Corsair's gunboats and launches put out from a dock on
-    the coast (a hover pad if its base has none). Super unit: the Tidal
+    the coast (a hover pad if its base has none). Its engineers dig
+    canals as Tidewater's do, but two toward the enemy, one round each
+    flank, keeping well out from the straight way between the bases, so
+    its boats come in from the sides. Super unit: the Tidal
     Throne, a harbour city of linked hulls on six stilt legs, which walks
     the bottom of any water standing far above it, shells from a
     lighthouse gun (range 22) whose beam swings to what it'll shell
-    next, fires twin guns from the sluice towers on its outer hulls,
+    next and reaches all the way to it, a tighter cone the further it
+    is, fires twin guns from the sluice towers on its outer hulls,
     and puts a squad of marines over the side every 45 seconds.
+    *Tidal Throne (naval launches test)*, under "Test" and nowhere by
+    default, makes its launches **marine boats**: only from the dock, by
+    water, landing their squad on the bank nearest the fight once they're
+    about as near it as the water lets them come.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:
