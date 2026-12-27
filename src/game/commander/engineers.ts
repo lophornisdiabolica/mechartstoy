@@ -68,10 +68,11 @@ import { Shortcuts } from './shortcuts';
  *   set.
  * - Skyline puts up forward helipads at outposts it holds out toward the
  *   enemy, where its aircraft rearm without flying all the way home.
- * - The Halo's anchor crews stake sky anchors (see halo.ts): the first a
- *   little over a quarter of the way toward the nearest enemy, then behind
- *   outposts it holds out front, ANCHORS_MOST at most, so its ring can
- *   move up on their cables.
+ * - The Halo's anchor crews stake a chain of sky anchors (see halo.ts),
+ *   the bunker leapfrog's way: each one ANCHOR_STEP beyond the side's
+ *   furthest anchor toward its front (the rally point, or the army's middle
+ *   on a push), ANCHORS_MOST at most, so the ring can move up the chain on
+ *   their cables and come back down it.
  * - Quartermaster puts up forward dumps (see magazines.ts): the first a
  *   third of the way toward the nearest enemy, then behind outposts it
  *   holds out front, two at most between them, where its supply trucks load
@@ -322,9 +323,14 @@ const GUARD_SLACK = 4;
 export const HELIPADS_MOST = 2;
 const HELIPAD_BACK = 6;
 const HELIPAD_APART = 14;
-/** The Halo's sky anchors: most a side has standing (they share the helipads' count), and how far out the first goes. */
-export const ANCHORS_MOST = 3;
-const ANCHOR_OUT = 0.28;
+/**
+ * The Halo's sky anchors: most a side has standing (they share the helipads' count), how far each goes beyond the
+ * furthest anchor it has toward the front (well inside a cable's reach, so the ring between two holds both), and
+ * how far short of the front the chain stops.
+ */
+export const ANCHORS_MOST = 5;
+export const ANCHOR_STEP = 26;
+const ANCHOR_BEHIND = 6;
 
 /** Engineers' bridges: most a side has standing, how far either side of a canal's middle the ends go, seconds to put one up, health and armour, and how long one lasts. */
 export const SPANS_MOST = 3;
@@ -834,11 +840,10 @@ export class Engineers {
       this.casting[side] = bunkers.length > 0;
       out.push(...bunkers);
     }
-    // The Halo: a sky anchor out along the way to the enemy, then more at outposts out front (sharing the helipads' count).
-    if (doctrine === 'halo' && (this.pads[side] ?? 0) < ANCHORS_MOST) {
-      const anchor = this.approachArray(world, ctx, side, ctx.buildings.skyAnchor, ANCHOR_OUT);
-      if (anchor) out.push({ ...anchor, urgent: true });
-      out.push(...this.helipadJobs(world, ctx, side, ctx.buildings.skyAnchor, ANCHORS_MOST));
+    // The Halo: a chain of sky anchors out toward the front, for its ring to move up along (the bunker leapfrog's way).
+    if (doctrine === 'halo') {
+      const anchor = this.anchorJob(world, ctx, side);
+      if (anchor) out.push(anchor);
     }
     // Everyone but Tidewater: bridges over an enemy Tidewater's canals, where they cut the way short.
     if (doctrine !== 'tidewater') {
@@ -1154,6 +1159,55 @@ export class Engineers {
       k++;
     }
     return jobs;
+  }
+
+  /**
+   * The Halo's anchor chain, the bunker leapfrog's way: the next sky anchor a step (ANCHOR_STEP) beyond the
+   * furthest anchor the side has toward the front (its rally point, or its army's middle on a push), while that's
+   * still short of the front. Its ring moves up along the chain, taking up the new cable and letting go of those
+   * left behind, and comes back down it the same way (see game/halo.ts).
+   */
+  private anchorJob(world: World, ctx: SimContext, side: number): BuildJob | null {
+    if ((this.pads[side] ?? 0) >= ANCHORS_MOST) return null;
+    const enemy = this.nearestEnemy(ctx, side);
+    if (enemy === null) return null;
+    const { lanes } = ctx;
+    const time = world.time;
+    const rally = lanes.rally(side, enemy, 0);
+    let fx = rally.x;
+    let fz = rally.z;
+    const picture = ctx.commander.sides[side];
+    if (ctx.offensive.attacking(side, time) && picture?.armyX != null && picture.armyZ != null && lanes.progress(side, enemy, picture.armyX, picture.armyZ) > lanes.progress(side, enemy, fx, fz)) {
+      fx = picture.armyX;
+      fz = picture.armyZ;
+    }
+    // The furthest anchor toward the front (the anchor fort, the mech bay, or a sky anchor).
+    let ax = NaN;
+    let az = NaN;
+    let best = -Infinity;
+    for (const e of world.query(Building, Faction, Transform)) {
+      if (world.req(e, Faction).id !== side || !world.req(e, Building).def.holdsCable) continue;
+      const t = world.req(e, Transform);
+      const at = lanes.progress(side, enemy, t.x, t.z);
+      if (at > best) {
+        best = at;
+        ax = t.x;
+        az = t.z;
+      }
+    }
+    if (!Number.isFinite(ax)) return null;
+    const d = D.hypot(fx - ax, fz - az);
+    if (d < ANCHOR_STEP * 0.5 + ANCHOR_BEHIND) return null;
+    const step = Math.min(ANCHOR_STEP, d - ANCHOR_BEHIND);
+    const dx = (fx - ax) / d;
+    const dz = (fz - az) / d;
+    const def = ctx.buildings.skyAnchor;
+    const cell = ctx.navs.land.nearestOpen(ax + dx * step, az + dz * step, 4, def.radius + 0.5);
+    if (!cell) return null;
+    const p = ctx.navs.land.center(cell[0], cell[1]);
+    if (!roomForWorks(ctx, p.x, p.z, def.radius)) return null;
+    const job = this.buildAt(world, ctx, side, def, p.x, p.z, D.atan2(-dz, dx), dx, dz);
+    return job ? { ...job, urgent: true } : null;
   }
 
   /** Bastion's comms array out along the way to its nearest enemy, past where the base's mast spots. */

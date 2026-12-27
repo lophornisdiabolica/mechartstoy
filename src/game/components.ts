@@ -453,13 +453,16 @@ export const Morph = defineComponent<Morph>('Morph');
 /**
  * The Halo held on its cables (see halo.ts): the anchors it's tied to now
  * (nearest first, at most four), whether it hangs low enough for ground
- * guns to reach, and since when it has had no anchor at all within reach
- * (NaN while it has one). Drop and lowering clocks are world times.
+ * guns to reach, and since when it has been cut loose, with no anchor of
+ * its side left anywhere (NaN until then). Drop and lowering clocks are world times.
  */
 export interface Tether {
   anchors: Entity[];
   low: boolean;
   adrift: number;
+  /** Which way it drifts once cut loose: toward the nearest edge of the map. */
+  driftX: number;
+  driftZ: number;
   nextGliders: number;
   nextTank: number;
   cableAt: number;

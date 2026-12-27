@@ -6,6 +6,7 @@ import { newSquad, spawnUnit } from '../spawn';
 import { recordSquad } from '../territory';
 import { UnitId } from '../units';
 import { spawnSpot } from './production';
+import { launchGlider } from '../halo';
 import { MOVE_RULES } from '../../world/moveClasses';
 import * as D from '../../core/dmath';
 
@@ -126,6 +127,8 @@ export function dropSquad(world: World, ctx: SimContext, e: Entity, counts = cou
     const spot = MOVE_RULES[def.move].flies ? (ctx.field.contains(x, z, 1) ? { x, z } : null) : spawnSpot(ctx, x, z, def.radius);
     if (!spot) continue;
     const man = spawnUnit(world, ctx, def, faction, spot.x, spot.z, squad);
+    // Off a jump plane they come down on wing packs from its height.
+    if (carries.glide) launchGlider(world, man, Math.max(0, t.y - ctx.field.surfaceAt(spot.x, spot.z)));
     // A boarding crew goes straight for the vehicle the buggy brought it to.
     const b = prey !== null ? world.get(man, Boarder) : undefined;
     if (b) b.prey = prey;

@@ -195,7 +195,7 @@ export function spawnUnit(world: World, ctx: SimContext, def: UnitDef, faction: 
   if (def.carries) world.add(e, Carrier, { loaded: true, reloadAt: 0 });
   // The Halo hangs on cables to its side's anchors, and leans on them (see halo.ts).
   if (def.tether) {
-    world.add(e, Tether, { anchors: [], low: true, adrift: NaN, nextGliders: world.time + 12, nextTank: world.time + 24, cableAt: 0 });
+    world.add(e, Tether, { anchors: [], low: true, adrift: NaN, driftX: 0, driftZ: 0, nextGliders: world.time + 12, nextTank: world.time + 24, cableAt: 0 });
     if (!world.has(e, Tilt)) world.add(e, Tilt, { pitch: 0, roll: 0, ppitch: 0, proll: 0, sx: NaN, sz: NaN, sheading: NaN, wantPitch: 0, wantRoll: 0, lift: 0 });
   }
   if (def.modes) world.add(e, Morph, { pose: def.modes.pose, to: null, t: 0, time: 0, since: -Infinity });

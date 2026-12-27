@@ -128,9 +128,10 @@ export const MOUNTS: Record<string, Mount> = {
   bomber: { turret: [0.1, 0.05, 0], muzzles: [[0.1, 0.03, 0]], hull: true },
   jet: { turret: [0, 0, 0], muzzles: pair(1.6, 0.22, 0.1), hull: true },
   airship: { turret: [1.0, 0.1, 0], pivot: [0.1, 0.05, 0], muzzles: pair(0.6, 0, 0.1), elev: [-1.3, 1.0] },
-  // The Halo (see game/halo.ts): the beam projector under the ring's hub, and the interceptor's nose cannon, which points up.
-  halo: { turret: [0, -0.5, 0], pivot: [0, 0, 0], muzzles: [[0.6, 0, 0]], elev: [-1.5, 0.3] },
+  // The Halo (see game/halo.ts): the mortar deck at the fortress's bow, and the interceptor's nose cannon.
+  halo: { turret: [1.25, 0.87, 0], pivot: [0, 0.45, 0], muzzles: [[0.72, 0, 0.3], [0.72, 0, 0], [0.72, 0, -0.3]], elev: [-0.3, 1.1], rest: 0.6 },
   interceptor: { turret: [0.25, 0, 0], pivot: [0.05, 0.07, 0], muzzles: [[0.28, 0, 0]], elev: [-0.5, 1.2] },
+  jumpPlane: { turret: [0, 0, 0], muzzles: [[1.28, -0.06, 0]], hull: true },
   rotorWalker: { turret: [0, 1.3, 0], pivot: [0.4, 0, 0], muzzles: [[0.5, 0, 0]], elev: [-0.5, 0.6] },
 
   // Buildings.

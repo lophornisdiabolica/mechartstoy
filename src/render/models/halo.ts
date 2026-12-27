@@ -18,146 +18,155 @@ const LENS = 0xffe6a8;
 /** Cable steel. */
 const CABLE = 0x3a3a36;
 
-// The Halo: a ring of armoured sections that turns slowly round a hub, held to the hub by spokes. The hub
-// doesn't turn: under it hangs the beam projector (the turret), and the cables run from lugs under the rim.
-type HaloStyle = 'a' | 'b' | 'c';
+// The Halo: a sky fortress, a heavy armoured drum with a keel under it (the hangar the tanks are lowered from) and a
+// citadel and gun deck on top, ringed just outside its hull by a thin cable ring on struts: the cables run from lugs
+// under the ring. The gun deck at the bow is the turret, three short mortar tubes lobbing shells. Style 'a' is round;
+// 'b' is a six-sided hull with armour skirts and two side towers.
+type HaloStyle = 'a' | 'b';
 
 function haloModel(faction: number, style: HaloStyle): THREE.Object3D {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
-  const R = 3.2;
-  const sections = 12;
-  const ring = new THREE.Group();
-  root.add(ring);
+  const sides = style === 'b' ? 6 : 14;
+  const HULL = 2.5;
+  // The drum, an armour band round its middle, and the keel tapering away under it to the hangar doors.
+  root.add(cylinder(HULL, HULL, 1.2, sides, primary, 0, 0, 0));
+  root.add(cylinder(HULL + 0.1, HULL + 0.1, 0.34, sides, METAL, 0, 0.08, 0));
+  root.add(cylinder(HULL - 0.15, 1.2, 1.05, sides, secondary, 0, -1.07, 0));
+  root.add(box(1.3, 0.2, 1.3, DARK, 0, -1.62, 0)); // hangar doors
+  // The upper deck, and the citadel on it toward the stern, with its bridge tower and a mast.
+  root.add(cylinder(HULL - 0.3, HULL - 0.12, 0.3, sides, METAL, 0, 0.72, 0));
+  root.add(box(1.8, 1.0, 1.6, secondary, -0.6, 1.33, 0));
+  root.add(box(0.7, 0.72, 0.9, primary, -0.8, 2.17, 0));
+  const glass = glowBox(0.06, 0.12, 0.6, GLASS);
+  glass.position.set(-0.43, 2.3, 0);
+  root.add(glass);
+  root.add(box(0.08, 0.7, 0.08, DARK, -0.95, 2.86, 0));
+  if (style === 'b') {
+    // Armour skirts hanging off the drum, and a squat tower on each beam.
+    // Flat on each face of the six-sided drum (a cylinder's faces sit halfway between its corners).
+    const face = HULL * Math.cos(Math.PI / sides) + 0.05;
+    for (let k = 0; k < sides; k++) {
+      const a = (k / sides) * Math.PI * 2;
+      const skirt = box(0.14, 0.62, 1.9, METAL, 0, 0, 0);
+      skirt.position.set(Math.cos(a) * face, -0.42, Math.sin(a) * face);
+      skirt.rotation.y = -a;
+      root.add(skirt);
+    }
+    for (const side of [-1, 1]) root.add(box(0.8, 0.62, 0.8, primary, 0.1, 1.11, side * 1.35));
+  }
+  // The cable ring: thin armour sections on struts just outside the hull, with a lug under each strut for a
+  // cable and a small light on every fourth section. Neighbouring sections differ a touch, so their ends don't
+  // share faces.
+  const R = 3.9;
+  const sections = 16;
   const arc = (2 * Math.PI * R) / sections;
   for (let k = 0; k < sections; k++) {
     const a = (k / sections) * Math.PI * 2;
     const x = Math.cos(a) * R;
     const z = Math.sin(a) * R;
-    // Each section a curved-ish armour block, laid along the ring; trim plates on every other one.
-    // Neighbouring sections a touch different in height and depth, so their overlapping ends don't share faces.
-    const tall = (style === 'b' ? 0.32 : 0.5) - (k % 2) * 0.05;
-    const sec = box(arc * 1.04, tall, 0.62 - (k % 2) * 0.05, primary, 0, 0, 0);
+    const sec = box(arc * 1.05, 0.26 - (k % 2) * 0.04, 0.3 - (k % 2) * 0.04, METAL, 0, 0, 0);
     sec.position.set(x, 0, z);
     sec.rotation.y = -a - Math.PI / 2;
-    ring.add(sec);
-    if (k % 2 === 0) {
-      const plate = box(arc * 0.7, 0.08, 0.5, secondary, 0, 0, 0);
-      plate.position.set(x, tall / 2 + 0.04, z);
-      plate.rotation.y = -a - Math.PI / 2;
-      ring.add(plate);
-    }
-    // A small beam lens under every third section.
-    if (k % 3 === 1) {
-      const lens = glowBox(0.14, 0.06, 0.14, LENS);
-      lens.position.set(x, -tall / 2 - 0.03, z);
-      ring.add(lens);
-    }
-    if (style === 'b') {
-      // A second, thinner ring stacked over the first on short struts.
-      const upper = box(arc * 1.04, 0.2 - (k % 2) * 0.04, 0.42 - (k % 2) * 0.04, secondary, 0, 0, 0);
-      upper.position.set(x, 0.42, z);
-      upper.rotation.y = -a - Math.PI / 2;
-      ring.add(upper);
-      if (k % 2 === 1) ring.add(box(0.1, 0.3, 0.1, METAL, x, 0.22, z));
-    }
-    if (style === 'c' && k % 3 === 0) {
-      // A little gun tower standing on every third section, with a fin behind it.
-      const tower = box(0.42, 0.42, 0.42, secondary, x, 0.45, z);
-      ring.add(tower);
-      ring.add(box(0.06, 0.3, 0.06, DARK, x, 0.8, z));
-      const fin = box(0.5, 0.36, 0.05, primary, 0, 0, 0);
-      fin.position.set(x * 1.05, 0.2, z * 1.05);
-      fin.rotation.y = -a;
-      ring.add(fin);
+    root.add(sec);
+    if (k % 4 === 2) {
+      const light = glowBox(0.08, 0.06, 0.08, LENS);
+      light.position.set(x, 0.15, z);
+      root.add(light);
     }
   }
-  const ringTall = style === 'b' ? 0.32 : 0.5;
-  // Spokes from the ring in to the hub: four, or six on the castellated ring.
-  const spokes = style === 'c' ? 6 : 4;
-  for (let k = 0; k < spokes; k++) {
-    const a = (k / spokes) * Math.PI * 2 + Math.PI / 4;
-    const spoke = box(R - 0.6, 0.12, 0.16, METAL, 0, 0, 0);
-    spoke.position.set(Math.cos(a) * (R / 2 + 0.25), 0, Math.sin(a) * (R / 2 + 0.25));
-    spoke.rotation.y = -a;
-    ring.add(spoke);
-    // A cable lug under the ring at the end of each spoke.
-    ring.add(box(0.2, 0.22, 0.2, DARK, Math.cos(a) * R, -ringTall / 2 - 0.09, Math.sin(a) * R));
+  const struts = 8;
+  for (let k = 0; k < struts; k++) {
+    const a = (k / struts) * Math.PI * 2;
+    const strut = box(R - HULL + 0.2, 0.16, 0.18, DARK, 0, 0, 0);
+    strut.position.set(Math.cos(a) * ((R + HULL) / 2), -0.01, Math.sin(a) * ((R + HULL) / 2));
+    strut.rotation.y = -a;
+    root.add(strut);
+    root.add(box(0.22, 0.24, 0.22, DARK, Math.cos(a) * R, -0.21, Math.sin(a) * R));
   }
-  // The hub: a drum with a dome on top (glass on the first style), which the ring turns round.
-  root.add(cylinder(0.85, 0.85, 0.5, 10, secondary, 0, 0, 0));
-  root.add(cylinder(0.92, 0.92, 0.1, 10, METAL, 0, 0.27, 0));
-  if (style === 'a') root.add(cylinder(0.45, 0.7, 0.4, 10, GLASS, 0, 0.5, 0));
-  else root.add(cylinder(0.3, 0.6, 0.35, 8, primary, 0, 0.48, 0));
-  // Under the hub: the beam projector, on a turret, its lens pointing out and down.
+  // The gun deck at the bow: a turret drum with three mortar tubes, raised to lob.
   const turret = new THREE.Group();
-  turret.position.set(0, -0.5, 0);
-  turret.add(cylinder(0.4, 0.5, 0.3, 8, METAL, 0, 0.12, 0));
+  turret.position.set(1.25, 0.87, 0);
+  turret.add(cylinder(0.6, 0.66, 0.32, 10, METAL, 0, 0.16, 0));
   const gun = barrelPivot('halo', turret);
-  gun.add(box(0.6, 0.22, 0.22, DARK, 0.25, 0, 0));
-  const lens = glowBox(0.06, 0.14, 0.14, LENS);
-  lens.position.set(0.56, 0, 0);
-  gun.add(lens);
+  gun.add(box(0.36, 0.4, 0.9, DARK, 0, 0, 0)); // the tubes' breech block
+  for (const z of [-0.3, 0, 0.3]) {
+    const tube = cylinder(0.11, 0.11, 0.6, 8, DARK, 0.42, 0, z);
+    tube.rotation.z = Math.PI / 2;
+    gun.add(tube);
+  }
   root.add(turret);
   return setRig(root, {
     turret,
     ...mounted('halo', root, turret, [gun]),
     flies: true,
-    // The ring turns slowly round its hub, the way its shadow sweeps the field.
-    animate: ({ dt }) => {
-      ring.rotation.y += dt * 0.12;
-    },
   });
 }
 
 registerModel('halo', (faction) => haloModel(faction, 'a'));
 registerModel('halo~b', (faction) => haloModel(faction, 'b'));
-registerModel('halo~c', (faction) => haloModel(faction, 'c'));
 
-// Interceptor drone: a small dart with swept wings and a pusher prop, its cannon in the nose angled up (it hunts
-// aircraft). Variant B: a flat round drone on two ducted fans instead.
-function interceptorModel(faction: number, ducted: boolean): THREE.Object3D {
+// Interceptor drone: a little plane, a dart with swept wings and a pusher prop, its cannon in the nose.
+function interceptorModel(faction: number): THREE.Object3D {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
-  const spin: { group: THREE.Group; spin: number }[] = [];
-  if (!ducted) {
-    root.add(box(0.8, 0.14, 0.16, primary, 0, 0.1, 0)); // fuselage
-    root.add(box(0.2, 0.1, 0.12, GLASS, 0.22, 0.2, 0)); // sensor blister
-    for (const side of [-1, 1]) {
-      const wing = box(0.32, 0.03, 0.42, secondary, -0.08, 0.08, side * 0.26);
-      wing.rotation.y = side * 0.5;
-      root.add(wing);
-    }
-    root.add(box(0.16, 0.18, 0.03, secondary, -0.35, 0.22, 0)); // tail fin
-    const prop = new THREE.Group();
-    prop.position.set(-0.43, 0.1, 0);
-    prop.add(box(0.02, 0.36, 0.05, DARK, 0, 0, 0));
-    prop.add(box(0.07, 0.07, 0.07, DARK, 0.045, 0, 0));
-    root.add(prop);
-    // A pusher prop spins round the fuselage's own axis.
-    return setRig(root, {
-      turret: nose(root),
-      ...mounted('interceptor', root, root.userData.turret, [root.userData.gun]),
-      bank: 0.5,
-      flies: true,
-      animate: ({ dt }) => {
-        prop.rotation.x += dt * 45;
-      },
-    });
-  }
-  root.add(cylinder(0.3, 0.3, 0.12, 10, primary, 0, 0.1, 0)); // the disc
-  root.add(cylinder(0.14, 0.18, 0.08, 8, secondary, 0, 0.2, 0)); // its cap
+  root.add(box(0.8, 0.14, 0.16, primary, 0, 0.1, 0)); // fuselage
+  root.add(box(0.2, 0.1, 0.12, GLASS, 0.22, 0.2, 0)); // sensor blister
   for (const side of [-1, 1]) {
-    root.add(box(0.12, 0.05, 0.18, METAL, 0, 0.1, side * 0.3)); // arm out to the fan
-    root.add(cylinder(0.17, 0.17, 0.1, 10, DARK, 0, 0.12, side * 0.44)); // duct
-    const g = new THREE.Group();
-    g.position.set(0, 0.17, side * 0.44);
-    g.add(box(0.28, 0.02, 0.05, METAL, 0, 0, 0));
-    root.add(g);
-    spin.push({ group: g, spin: 40 });
+    const wing = box(0.32, 0.03, 0.42, secondary, -0.08, 0.08, side * 0.26);
+    wing.rotation.y = side * 0.5;
+    root.add(wing);
   }
-  return setRig(root, { turret: nose(root), ...mounted('interceptor', root, root.userData.turret, [root.userData.gun]), bank: 0.3, flies: true, animate: rotors(spin) });
+  root.add(box(0.16, 0.18, 0.03, secondary, -0.35, 0.22, 0)); // tail fin
+  const prop = new THREE.Group();
+  prop.position.set(-0.43, 0.1, 0);
+  prop.add(box(0.02, 0.36, 0.05, DARK, 0, 0, 0));
+  prop.add(box(0.07, 0.07, 0.07, DARK, 0.045, 0, 0));
+  root.add(prop);
+  // A pusher prop spins round the fuselage's own axis.
+  return setRig(root, {
+    turret: nose(root),
+    ...mounted('interceptor', root, root.userData.turret, [root.userData.gun]),
+    bank: 0.5,
+    flies: true,
+    animate: ({ dt }) => {
+      prop.rotation.x += dt * 45;
+    },
+  });
 }
+
+// Jump plane: a little high-winged transport on two props, with a wide side door the glider troopers jump from,
+// a tail boom and a gun in its chin.
+registerModel('jumpPlane', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(box(1.7, 0.42, 0.46, primary, 0, 0, 0)); // fuselage
+  root.add(box(0.36, 0.32, 0.38, primary, 0.98, -0.02, 0)); // nose
+  root.add(box(0.12, 0.1, 0.3, GLASS, 1.0, 0.14, 0)); // windscreen
+  root.add(box(0.9, 0.24, 0.3, primary, -1.2, 0.1, 0)); // tail boom
+  root.add(box(0.36, 0.42, 0.06, secondary, -1.5, 0.4, 0)); // fin
+  root.add(box(0.3, 0.05, 0.9, secondary, -1.47, 0.15, 0)); // tailplane
+  root.add(box(0.5, 0.07, 2.8, secondary, 0.15, 0.25, 0)); // high wing
+  for (const side of [-1, 1]) root.add(box(0.5, 0.26, 0.04, DARK, -0.2, -0.02, side * 0.235)); // side doors
+  root.add(box(0.36, 0.05, 0.05, DARK, 1.1, -0.06, 0)); // chin gun
+  const props: { group: THREE.Group; spin: number }[] = [];
+  for (const side of [-1, 1]) {
+    root.add(box(0.5, 0.18, 0.18, METAL, 0.3, 0.15, side * 0.8)); // engine under the wing
+    const prop = new THREE.Group();
+    prop.position.set(0.57, 0.15, side * 0.8);
+    prop.add(box(0.04, 0.5, 0.06, DARK, 0, 0, 0));
+    root.add(prop);
+    props.push({ group: prop, spin: 40 });
+  }
+  return setRig(root, {
+    ...mounted('jumpPlane', root, null),
+    bank: 0.4,
+    flies: true,
+    animate: ({ dt }) => {
+      for (const p of props) p.group.rotation.x += dt * p.spin;
+    },
+  });
+});
 
 /** The interceptor's nose cannon on a small turret: kept on root.userData for the rig. */
 function nose(root: THREE.Group): THREE.Group {
@@ -172,8 +181,7 @@ function nose(root: THREE.Group): THREE.Group {
   return turret;
 }
 
-registerModel('interceptor', (faction) => interceptorModel(faction, false));
-registerModel('interceptor~b', (faction) => interceptorModel(faction, true));
+registerModel('interceptor', (faction) => interceptorModel(faction));
 
 // Rotor walker: a light three-legged walker, a round body with an autocannon in front, and a two-blade rotor on a
 // mast on its back, which spins up when it hops. Variant B: a coaxial pair of rotors and a boxier body.

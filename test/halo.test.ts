@@ -7,6 +7,7 @@ import { UNIT_DEFS } from '../src/game/units';
 import { BUILDING_DEFS } from '../src/game/buildings';
 import { canHit } from '../src/game/systems/targeting';
 import { HIGH, LOW, launchGlider, ADRIFT_GONE } from '../src/game/halo';
+import { dropSquad } from '../src/game/systems/carriers';
 
 const DT = 1 / 30;
 
@@ -46,15 +47,21 @@ describe('The Halo: a ring on cables', () => {
     expect(canHit(world, gun, halo)).toBe(true);
   });
 
-  it('drifts off the battle once it has no anchor left', () => {
+  it('drifts off the edge of the map, climbing, once it has no anchor left', () => {
     const game = emptyGame();
     const { world, ctx } = game;
     const base = game.field.baseSites[0];
     const halo = spawnUnit(world, ctx, UNIT_DEFS.halo, 0, base.x, base.z);
     world.remove(halo, Ai);
-    run(game, ADRIFT_GONE - 2);
+    run(game, 1);
+    const t = world.req(halo, Transform);
+    const start = { x: t.x, y: t.y, z: t.z };
+    run(game, 6);
     expect(world.isAlive(halo)).toBe(true);
-    run(game, 4);
+    expect(world.has(halo, Armed)).toBe(false);
+    expect(Math.hypot(t.x - start.x, t.z - start.z)).toBeGreaterThan(8);
+    expect(t.y).toBeGreaterThan(start.y + 5);
+    run(game, ADRIFT_GONE);
     expect(world.isAlive(halo)).toBe(false);
   });
 
@@ -72,5 +79,19 @@ describe('The Halo: a ring on cables', () => {
     run(game, 8);
     expect(world.has(man, Glider)).toBe(false);
     expect(world.req(man, GroundFollow).offset).toBe(0);
+  });
+
+  it('glider troopers jump from a jump plane at its height', () => {
+    const game = emptyGame();
+    const { world, ctx } = game;
+    const base = game.field.baseSites[0];
+    const plane = spawnUnit(world, ctx, UNIT_DEFS.jumpPlane, 0, base.x, base.z);
+    world.remove(plane, Ai);
+    run(game, 4);
+    const before = new Set([...world.query(Glider)]);
+    expect(dropSquad(world, ctx, plane)).toBe(true);
+    const jumpers = [...world.query(Glider)].filter((e) => !before.has(e));
+    expect(jumpers.length).toBe(4);
+    for (const man of jumpers) expect(world.req(man, GroundFollow).offset).toBeGreaterThan(3);
   });
 });

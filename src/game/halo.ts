@@ -1,5 +1,5 @@
 import { Entity, System, World } from '../core/ecs';
-import { Armed, Building, Faction, Glider, GroundFollow, Health, Mover, Tether, Tilt, Transform, Unit } from './components';
+import { Ai, Armed, Building, Faction, Glider, GroundFollow, Health, Mover, Tether, Tilt, Transform, Unit } from './components';
 import { SimContext } from './context';
 import { canBuild, capCost, countByCategory } from './caps';
 import { newSquad, spawnUnit } from './spawn';
@@ -14,24 +14,30 @@ import * as D from '../core/dmath';
  * ground, and the army that comes down from it.
  *
  * Cables. The Halo (UnitDef.tether) is tied to every anchor of its side
- * (BuildingDef.anchor) within CABLE_REACH of it, the nearest four at most:
- * the anchor fort in its base, and the sky anchors its anchor crews stake
- * out toward the enemy (see commander/engineers.ts). It can only go where
- * an anchor can hold it, so it moves up as the anchors do. On two cables or
- * more it rides high, where only anti-air reaches it; on one it sags low
- * enough for tank guns and rifles (Tether.low; see canHit in
- * systems/targeting.ts), and it leans, the side with no cables lowest. With
- * no anchor in reach at all it drifts low toward the nearest one it has,
- * and with none left anywhere it drifts off the battle after ADRIFT_GONE
- * seconds, freeing the slot for another. So cutting its anchors is how an
- * army without much flak brings it down.
+ * (BuildingDef.holdsCable) within CABLE_REACH of it, the nearest four at
+ * most: the anchor fort and the mech bay in its base, and the chain of sky
+ * anchors its anchor crews stake out one step ahead of the last toward the
+ * front (see anchorJob in commander/engineers.ts). Its goal is pulled in to
+ * the cables' reach of the anchor nearest that goal, so it moves up the
+ * chain as the chain grows, and on its way home it lets go of the anchors
+ * behind it and picks up the ones nearer the base. On two cables or more
+ * it rides high, where only anti-air reaches it; on one it sags low enough
+ * for tank guns and rifles (Tether.low; see canHit in
+ * systems/targeting.ts), and it leans, the side with no cables lowest.
+ * With no anchor of its side left anywhere it is cut loose (letGo): it
+ * stops fighting and drifts off the nearest edge of the map, climbing and
+ * listing, and is gone. So cutting its anchors is how an army without much
+ * flak brings it down, and in its base the mech bay holds one, so a Halo
+ * built there isn't cut loose the moment it lifts off.
  *
  * What comes down from it. While it's fighting it drops a squad of glider
  * troops every GLIDERS_EVERY seconds, which glide on down from its height
  * and land behind whatever it's over, and lowers a battle tank on a cable
  * every TANK_EVERY seconds (if the caps have room). Its interceptor drones
- * are an ordinary carrier's (UnitDef.carries). Glider troops also launch
- * from the anchor fort's mast (BuildingDef.glideFrom, see production.ts).
+ * are an ordinary carrier's (UnitDef.carries). Glider troops also come
+ * from the anchor fort's jump planes, carriers that drop them over the
+ * front from their flying height (UnitDef.carries.glide, see carriers.ts)
+ * and fly home for the next squad.
  *
  * Gliding (Glider): sinking a metre or so a second, covering ground
  * GLIDE_PACE times as fast as walking; a tank on a cable hangs still until
@@ -50,8 +56,17 @@ export const HIGH_CABLES = 2;
 /** Its flying height, on enough cables and sagging. */
 export const HIGH = 14;
 export const LOW = 5;
-/** Seconds with no anchor of its side left anywhere before it drifts off the battle. */
-export const ADRIFT_GONE = 25;
+/**
+ * Cut loose: it drifts toward the nearest edge of the map, picking up speed
+ * to DRIFT_FASTEST (metres a second) and climbing DRIFT_CLIMB a second, and
+ * is gone once it's DRIFT_OUT past the edge, or after ADRIFT_GONE seconds.
+ */
+const DRIFT_START = 1.5;
+const DRIFT_GAIN = 0.7;
+const DRIFT_FASTEST = 9;
+const DRIFT_CLIMB = 1.4;
+const DRIFT_OUT = 30;
+export const ADRIFT_GONE = 45;
 /** How far it leans on each count of cables, radians (0, 1, 2, 3+). */
 const LEAN = [0.22, 0.16, 0.06, 0];
 /** How quickly it eases into its lean, per second. */
@@ -86,7 +101,7 @@ export function haloSystem(ctx: SimContext): System {
     update(world, dt) {
       const anchors: { e: Entity; x: number; z: number; f: number }[] = [];
       for (const b of world.query(Building, Faction, Transform)) {
-        if (!world.req(b, Building).def.anchor || world.req(b, Health).hp <= 0) continue;
+        if (!world.req(b, Building).def.holdsCable || world.req(b, Health).hp <= 0) continue;
         const t = world.req(b, Transform);
         anchors.push({ e: b, x: t.x, z: t.z, f: world.req(b, Faction).id });
       }
@@ -107,17 +122,15 @@ export function haloSystem(ctx: SimContext): System {
         const g = world.get(e, GroundFollow);
         if (g) g.want = tether.low ? LOW : HIGH;
 
-        // It can only go where an anchor holds it: its goal is pulled in to the cable's reach of the anchor nearest to it.
-        const mover = world.req(e, Mover);
+        // Nothing left to hold it: it lets go of the battle and drifts away (see drift below).
         if (own.length === 0) {
-          // Nothing left to hold it: it drifts off, and is gone.
-          if (tether.adrift !== tether.adrift) tether.adrift = world.time;
-          if (world.time - tether.adrift >= ADRIFT_GONE) {
-            world.destroy(e);
-            continue;
-          }
-        } else {
-          tether.adrift = NaN;
+          letGo(world, ctx, e);
+          continue;
+        }
+        // It can only go where an anchor holds it: its goal is pulled in to the cable's reach of the anchor nearest to it.
+        // Moving up means a crew staking out an anchor ahead first; going home means letting go of the ones it leaves.
+        const mover = world.req(e, Mover);
+        {
           const gx = mover.targetX ?? t.x;
           const gz = mover.targetZ ?? t.z;
           let best = own[0];
@@ -203,6 +216,32 @@ export function haloSystem(ctx: SimContext): System {
         mover.pace = glide.from === null ? GLIDE_PACE : 0;
       }
 
+      // A Halo cut loose drifts off the edge of the map, climbing and listing, and is gone.
+      for (const e of world.query(Tether, Transform)) {
+        const tether = world.req(e, Tether);
+        if (tether.adrift !== tether.adrift || world.has(e, Mover)) continue;
+        const t = world.req(e, Transform);
+        const age = world.time - tether.adrift;
+        const speed = Math.min(DRIFT_FASTEST, DRIFT_START + DRIFT_GAIN * age);
+        t.x += tether.driftX * speed * dt;
+        t.z += tether.driftZ * speed * dt;
+        t.y += DRIFT_CLIMB * dt;
+        const tilt = world.get(e, Tilt);
+        if (tilt) {
+          tilt.ppitch = tilt.pitch;
+          tilt.proll = tilt.roll;
+          const ch = D.cos(t.heading);
+          const sh = D.sin(t.heading);
+          // Trailing edge up, as if the wind has it.
+          const ease = Math.min(1, dt * LEAN_EASE);
+          tilt.pitch += (-LEAN[0] * (tether.driftX * ch - tether.driftZ * sh) - tilt.pitch) * ease;
+          tilt.roll += (LEAN[0] * (tether.driftX * sh + tether.driftZ * ch) - tilt.roll) * ease;
+        }
+        const b = ctx.field.bounds;
+        const out = Math.max(b.minX - t.x, t.x - b.maxX, b.minZ - t.z, t.z - b.maxZ);
+        if (out >= DRIFT_OUT || age >= ADRIFT_GONE) world.destroy(e);
+      }
+
       // Rotor walkers lift on their rotors over water and up steep faces.
       for (const e of world.query(Mover, GroundFollow, Transform)) {
         if (world.req(e, Mover).move !== 'rotor') continue;
@@ -213,6 +252,34 @@ export function haloSystem(ctx: SimContext): System {
       }
     },
   };
+}
+
+/**
+ * Cut loose: it stops fighting and steering, and the drift loop carries it
+ * off toward the nearest edge of the map. It keeps its health and its slot
+ * until it's gone, so it can still be shot down on the way out.
+ */
+function letGo(world: World, ctx: SimContext, e: Entity): void {
+  const tether = world.req(e, Tether);
+  const t = world.req(e, Transform);
+  const b = ctx.field.bounds;
+  const edges = [
+    { d: t.x - b.minX, x: -1, z: 0 },
+    { d: b.maxX - t.x, x: 1, z: 0 },
+    { d: t.z - b.minZ, x: 0, z: -1 },
+    { d: b.maxZ - t.z, x: 0, z: 1 },
+  ];
+  let near = edges[0];
+  for (const edge of edges) if (edge.d < near.d) near = edge;
+  tether.adrift = world.time;
+  tether.anchors = [];
+  tether.low = false;
+  tether.driftX = near.x;
+  tether.driftZ = near.z;
+  world.remove(e, Mover);
+  world.remove(e, GroundFollow);
+  world.remove(e, Armed);
+  world.remove(e, Ai);
 }
 
 /** A squad of glider troops off the Halo, as far as the infantry cap allows. */

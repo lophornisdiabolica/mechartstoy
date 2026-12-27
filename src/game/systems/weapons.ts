@@ -132,9 +132,9 @@ function fire(world: World, ctx: SimContext, e: Entity, armed: Armed, target: En
     dome = trace.dome;
   }
   const flight = D.hypot(ex - sx, ez - sz);
-  // Bombs dropped from aircraft just fall; everything else lobbed goes up and over.
+  // Bombs dropped from aircraft just fall; everything else lobbed goes up and over (the Halo's deck mortars too).
   const shooterMover = world.get(e, Mover);
-  const dropped = shooterMover !== undefined && MOVE_RULES[shooterMover.move].flies;
+  const dropped = shooterMover !== undefined && MOVE_RULES[shooterMover.move].flies && !world.get(e, Unit)?.def.tether;
 
   const p = world.create();
   world.add(p, Transform, makeTransform(sx, sy, sz, armed.aim));

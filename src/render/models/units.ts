@@ -958,10 +958,11 @@ function drawSheet(canvas: HTMLCanvasElement, primary: number, secondary: number
       px(0, 0, 1, 1, '#6ab8aa');
       px(5, 5, 2, 1, '#333'); // carbine
     } else if (kit === 'glider') {
-      // The Halo's glider trooper: a wing pack folded flat on the back (it opens as a 3D wing in the air), and a carbine.
+      // The Halo's glider trooper: a wing pack folded flat on the back (it opens as a 3D wing in the air), and a rocket tube.
       px(0, 3, 2, 4, '#c8ccd2'); // folded wing pack
       px(0, 3, 1, 1, hex(secondary));
-      px(5, 4, 3, 1, '#222'); // carbine
+      px(0, 2, 8, 1, '#56603f'); // rocket tube over the shoulder
+      px(7, 2, 1, 1, '#222');
     } else if (kit === 'anchor') {
       // The Halo's anchor crew: a coil of cable over the shoulder, and a stake mallet held up.
       px(0, 3, 2, 3, '#7a6a52'); // cable coil on the back

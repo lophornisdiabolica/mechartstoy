@@ -974,7 +974,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
   halo: {
     id: 'halo',
     name: 'The Halo',
-    blurb: 'A sky fortress on cables, and an army that comes down out of the sky. Its rifle squads come down by drop pod at its beacon runners, as Zenith\'s do, and glider troops launch from the top of its anchor fort\'s mast and glide out over the field. Rotor walkers, light three-legged walkers, spin up their rotors to hop over cliffs and rivers; interceptor drones chase aircraft; battle tanks hold the line. Its anchor crews stake sky anchors out toward the front. Super unit: the Halo itself, a great turning ring held down by cables to every anchor in reach. On two cables or more it rides high, where only anti-air reaches it; on fewer it sags low and leans, and anything can shoot it. While it fights it drops glider squads, lowers battle tanks on cables and sends up interceptors. Cut its anchors to bring it down.',
+    blurb: 'A sky fortress on cables, and an army that comes down out of the sky. Its rifle squads come down by drop pod at its beacon runners, as Zenith\'s do, and its anchor fort\'s jump planes fly glider troopers with rocket tubes out to the front, where they jump and glide down. Rotor walkers, light three-legged walkers, spin up their rotors to hop over cliffs and rivers; gunships strike from the air; interceptor drones chase aircraft; battle tanks hold the line. Its anchor crews stake a chain of sky anchors out toward the front. Super unit: the Halo itself, an armoured sky fortress held down by cables to every anchor in reach, which moves up the chain as it grows. On two cables or more it rides high, where only anti-air reaches it; on fewer it sags low and leans, and anything can shoot it. It lobs mortar shells, drops glider squads, lowers battle tanks on cables and sends up interceptors. Cut every anchor, its base\'s too, and it drifts away off the map.',
     caps: { infantry: 0.9, vehicle: 0.9, air: 1.4 },
     production: {
       barracks: { table: [rifleSquad(4, 3)], interval: 20 },
@@ -983,7 +983,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
           { unit: 'tank', weight: 2.2, count: 1 },
           { unit: 'rotorWalker', weight: 2.4, count: 1 },
           { unit: 'beaconRunner', weight: 0.8, count: 1 },
-          { unit: 'scout', weight: 0.6, count: 1 },
+          { unit: 'gunship', weight: 0.6, count: 1 },
         ],
       },
       mechbay: { table: [{ unit: 'halo', weight: 1, count: 1 }] },
