@@ -69,6 +69,7 @@ import { Divine, godSystem, Power, powerSpot } from './god';
 import { FireField, fireSystem } from './fire';
 import { Domes, shieldSystem } from './shields';
 import { FrostField, frostSystem } from './frost';
+import { ReactionStats, reactionSystem, reactionsOn } from './reactions';
 import { WreckageField } from './wreckage';
 import { SmokeField, smokeSystem } from './smoke';
 import { Mines, mineSystem } from './minefield';
@@ -198,6 +199,7 @@ export class Game {
       strikes: new Strikes(),
       camps: [],
       groves: new Groves(),
+      reactionStats: new ReactionStats(),
       towns: new Towns(this.field.townSites, seed, !!this.field.config.citySprawl),
       bridges: new BridgeWear(!!settings.map.bridgesFall),
       tracks: new Tracks(),
@@ -270,6 +272,8 @@ export class Game {
       ...(ctx.bridges.on || ctx.tidal || ctx.flood || ctx.ice ? [sinkingSystem(ctx)] : []),
       // Nobody's fire: wildfire in the woods, and everyone keeping clear of it and of burning oil.
       ...(wildfireOn(ctx) || ctx.traits.pools.length > 0 ? [wildfireSystem(ctx, seed)] : []),
+      // Fire, water, frost and vines changing each other, before the fire cools and the frost thaws (see reactions.ts).
+      ...(reactionsOn(ctx) ? [reactionSystem(ctx)] : []),
       fireSystem(ctx),
       frostSystem(ctx),
       smokeSystem(ctx),

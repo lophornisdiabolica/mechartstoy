@@ -202,6 +202,7 @@ export class Effects {
     events.on('impact', (e) => this.impact(e.x, e.y, e.z, e.kind, e.splash));
     events.on('struck', (e) => this.blow(e));
     events.on('shatter', (e) => this.shatter(e.x, e.y, e.z));
+    events.on('steam', (e) => this.steam(e.x, e.y, e.z, e.size));
     events.on('cable', (e) => this.cable(e.fx, e.fy, e.fz, e.x, e.y, e.z));
     events.on('arc', (e) => this.arc(e.x, e.y, e.z));
     events.on('boarded', (e) => this.hacked(e.x, e.y, e.z, false));
@@ -662,6 +663,27 @@ export class Effects {
   }
 
   /** Billowing pale dust ring, for collapses and construction starting. */
+  /** Fire boiling a puddle or melting frost (see game/reactions.ts): white steam billowing up and drifting off. */
+  private steam(x: number, y: number, z: number, size: number): void {
+    const puffs = Math.max(2, Math.round(4 * size));
+    for (let i = 0; i < puffs; i++) {
+      this.smoke.spawn({
+        x: x + rand(-0.6, 0.6),
+        y: y + 0.2,
+        z: z + rand(-0.6, 0.6),
+        vx: rand(-0.3, 0.3),
+        vy: rand(1.2, 2.2),
+        vz: rand(-0.3, 0.3),
+        life: rand(1.6, 2.6),
+        size: 0.5 * size,
+        endSize: 1.8 * size,
+        color: 0xf4f8fa,
+        endColor: 0xdfe6ea,
+        drag: 0.6,
+      });
+    }
+  }
+
   private dust(x: number, y: number, z: number, radius: number, puffs: number): void {
     for (let i = 0; i < puffs; i++) {
       const a = (i / puffs) * Math.PI * 2;

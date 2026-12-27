@@ -83,7 +83,9 @@ them, and the order matters:
    point defence (after weapons, so a shell fired this tick can be shot
    down before projectiles move it), god powers, projectiles, then the map's
    live features (traits, rail, drawbridges, tides, floods, ice, sinking,
-   wildfire) and lingering effects (fire, frost, smoke, hacking, Corsair's
+   wildfire), ground reactions (a setting: steam, burning vines, watered
+   vines, hard ice; before fire and frost so they see the fields first)
+   and lingering effects (fire, frost, smoke, hacking, Corsair's
    harpoons and boarding, Patchwork's salvage and welding, Myriad's body
    bridges and death throes (a tech), Railhead's track and trains, Tempest's wet ground
    and rain, Salvo's missiles in flight).
@@ -138,7 +140,7 @@ src/
     tide.ts, offensive.ts, lanes.ts        when and where teams attack
     outposts.ts, hill.ts, territory.ts, caps.ts, towns.ts, traffic.ts, lineOfFire.ts, retreat.ts
     scrap.ts, wreckage.ts, craters.ts, bridges.ts   things that change the map in battle
-    fire.ts, frost.ts, smoke.ts, shields.ts, hacking.ts, windup.ts, alternate.ts   doctrine mechanics
+    fire.ts, frost.ts, reactions.ts (ground effects meeting), smoke.ts, shields.ts, hacking.ts, windup.ts, alternate.ts   doctrine mechanics
     pointDefence.ts, magazines.ts   shared wave 4 mechanics: shooting down shells; ground ammo and resupply
     segments.ts      segmented units: a front and a line of segments that hang behind it (Myriad) or keep to its path (Railhead)
     mines.ts         Minefield's mines and the red flags on fields a side has found, from ctx.mines (mirrored)

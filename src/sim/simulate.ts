@@ -203,6 +203,8 @@ export interface BattleResult {
   link: string;
   /** For a generated (campaign) battle: what it leaves behind, in the campaign's terms (see campaign/report.ts). */
   report?: BattleReport;
+  /** With ground reactions on: what each rule did (see ReactionStats in game/reactions.ts). */
+  reactions?: Record<string, number>;
 }
 
 /** Seconds between army mix samples. */
@@ -555,6 +557,7 @@ export function runBattle(scenario: Scenario, battle: number, now: () => number 
     moments,
     link: settingsToParams(settings).toString(),
     ...(record ? { report: record() } : {}),
+    ...(settings.map.reactions ? { reactions: { ...game.ctx.reactionStats } } : {}),
   };
 }
 
@@ -821,8 +824,7 @@ export function orthogonalArray(levels: number, factors: number): number[][] {
  * that names a doctrine past the last dropped: each pair of doctrines still
  * meets equally often in any two sides' columns.
  */
-export function doctrineArray(sides: number, extra = 0): number[][] {
-  const n = DOCTRINE_IDS.length;
+export function doctrineArray(sides: number, extra = 0, n = DOCTRINE_IDS.length): number[][] {
   let q = n;
   while (!finiteField(q)) q++;
   const array = orthogonalArray(q, sides + extra);
@@ -860,19 +862,22 @@ export interface BattlePlan {
  *   equally often (exactly, when the number of map types divides the number of
  *   doctrines) at no extra cost; without, the battles take turns.
  */
-export function battlePlans(sides: number, count: number, options: { set?: string; doctrines?: boolean; maps?: string[]; cross?: boolean } = {}): BattlePlan[] {
+export function battlePlans(sides: number, count: number, options: { set?: string; doctrines?: boolean; pool?: DoctrineId[]; maps?: string[]; cross?: boolean } = {}): BattlePlan[] {
   const maps = (options.maps ?? []).map(mapType);
   // The first value of a setting wins (see applyParams), so the array's doctrines and the map type come before `set`.
   const join = (...parts: string[]) => parts.filter(Boolean).join('&');
   const base = options.set ?? '';
   // What each battle number plays before map types: doctrines from the array, or nothing.
   let rows: { set: string; level: number }[];
-  if (options.doctrines) {
-    const array = doctrineArray(sides, 1);
+  if (options.doctrines || options.pool) {
+    // With a pool, the array runs over just those doctrines, and battles with only one of them are left out.
+    const ids = options.pool ?? DOCTRINE_IDS;
+    let array = doctrineArray(sides, 1, ids.length);
+    if (options.pool) array = array.filter((row) => new Set(row.slice(0, sides)).size >= 2);
     const passes = Math.max(1, Math.round(count / array.length));
     rows = Array.from({ length: passes * array.length }, (_, i) => {
       const row = array[i % array.length];
-      return { set: row.slice(0, sides).map((d, f) => `doc${f + 1}=${DOCTRINE_IDS[d]}`).join('&'), level: row[sides] };
+      return { set: row.slice(0, sides).map((d, f) => `doc${f + 1}=${ids[d]}`).join('&'), level: row[sides] };
     });
   } else {
     rows = Array.from({ length: count }, (_, i) => ({ set: '', level: i }));
@@ -1592,8 +1597,35 @@ export function formatSweep(results: BattleResult[], variants: SweepVariant[]): 
       ),
     );
   }
+  const reacted = formatReactions(results, variants);
+  if (reacted) lines.push('', reacted);
   lines.push('', 'Every variant plays the same battles (seeds, doctrines and map types), so differences come from the setting, give or take the noise.');
   return lines.join('\n');
+}
+
+/** What the ground reactions did per battle, by variant (see ReactionStats in game/reactions.ts), or '' if none ran with them. */
+export function formatReactions(results: BattleResult[], variants: SweepVariant[]): string {
+  if (!results.some((r) => r.reactions)) return '';
+  const keys: [string, string, number][] = [
+    ['boiled', 'Boils', 0],
+    ['melted', 'Melts', 0],
+    ['steamDamage', 'Steam dmg', 0],
+    ['fuelSeconds', 'Vine fuel s', 0],
+    ['caught', 'Fire ran on', 0],
+    ['grown', 'Vines grown', 0],
+    ['crept', 'Vines crept', 0],
+    ['frozen', 'Water frozen', 1],
+  ];
+  return [
+    'Ground reactions, mean per battle (fuel in cell-seconds, grown and frozen in patch amounts):',
+    formatGrid(
+      ['Variant', ...keys.map((k) => k[1])],
+      variants.map((v) => {
+        const rs = results.filter((r) => r.variant === v.label && r.reactions);
+        return [v.label, ...keys.map(([k, , digits]) => (rs.length ? mean(rs.map((r) => r.reactions![k] ?? 0)).toFixed(digits) : '-'))];
+      }),
+    ),
+  ].join('\n');
 }
 
 /**

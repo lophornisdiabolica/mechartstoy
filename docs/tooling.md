@@ -268,6 +268,23 @@ multiplier written `skimmer.hp=0.9,1,1.1`) and prints lengths, wins,
 margins and doctrine win rates and strength per value side by side, for
 sizing a change before making it.
 
+`--doctrine-pool firestorm,tempest,verdant,rime` is `--doctrines` over
+just those doctrines (a prime-power count), leaving out battles where
+every side has the same one, so every battle has at least two of them; it
+works on any scenario, 1v1, 2v2, 1v3 or free-for-all. With the ground
+reactions (`react=` in a link: `0`, `1`, or the letters of the rules to
+play, `s` steam, `f` vines as fuel, `w` watered vines, `i` hard ice; see
+`game/reactions.ts`) a sweep also prints what each rule did per battle
+(boils, steam damage, vine fuel, fire running on, vines grown and crept,
+water frozen). Measuring each rule leaves one out at a time:
+`--only 1v1,2v2,1v3,ffa3,ffa4 --battles 16 --doctrine-pool
+firestorm,tempest,verdant,rime --sweep "react=0,1,fwi,swi,sfi,sfw"`
+(about 420 battles).
+`--with tempest,verdant` keeps only the planned battles that have every
+one of those doctrines on some side (same battle numbers as the full
+plan); `vreach=N` in a link sets how far watered vines may creep, for
+sizing it with a sweep.
+
 `--latin` (two-sided scenarios, with `--maps`) separates matchups from
 maps: every pairing of two different doctrines meets every map type once,
 taking turns at which is side 1, and the results are shown per pairing and
@@ -396,7 +413,7 @@ playwright install chromium`), to `shots-out/`. `--at 12m` fast-forwards
 first, `--look x,z,zoom` (or `base2`, `fight` to follow the fighting, `director` or `unit`)
 points the camera, `--every 30s --count 6` takes a series, `--clean` hides
 the HUD and panel, `--plans` shows the Commanders' plans, and `--size`
-sets the picture size. `npm run shot -- --help` lists the rest.
+sets the picture size. `--extra QUERY` adds page-only options to the link (render options that aren't settings). `npm run shot -- --help` lists the rest.
 
 **Model viewer:** **Model viewer** on the main menu, or the page with `?models`, shows every unit of a
 doctrine (or every building) standing on a slope, drawn by the battle's own
