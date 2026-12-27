@@ -117,13 +117,25 @@ export function fightingStrength(world: World, e: number): number {
   return strengthOf(h.hp, h.armor, arsenal ? [a.weapon, ...arsenal.arms.map((x) => x.weapon)] : a.weapon);
 }
 
-/** A weapon's damage per second, flat out (bursts and cooldowns, not armour or misses). */
+/**
+ * The share of a shotgun's pellets that land, on average (Breacher; see
+ * breacher.ts): bunched toward the middle and bending onto near misses,
+ * about 80% of them hit something in battle.
+ */
+export const PELLETS_LAND = 0.8;
+
+/** How many hits one of this weapon's shots is worth: a shotgun's pull lands most of its pellets, each a full hit. */
+export function hitsPerShot(w: WeaponDef): number {
+  return w.pellets ? w.pellets.count * PELLETS_LAND : 1;
+}
+
+/** A weapon's damage per second, flat out (bursts, cooldowns and a shotgun's pellets, not armour or other misses). */
 export function weaponDps(w: WeaponDef): number {
   // Noise that intimidates infantry or rattles crews (Howl's subwoofers; see moods.ts) hardly hurts, but it's worth something.
   const noise = (w.intimidates ? INTIMIDATION_WORTH * w.intimidates : 0) + (w.rattles ? INTIMIDATION_WORTH * w.rattles : 0);
   // Darts (Serum's) mend their own side: count the health they give back as if it were damage done.
   const mends = w.heals ?? 0;
-  return ((w.launches ? launchedDamage(w.launches) : w.damage + noise + mends) * w.burst) / Math.max(0.1, w.cooldown);
+  return ((w.launches ? launchedDamage(w.launches) : w.damage * hitsPerShot(w) + noise + mends) * w.burst) / Math.max(0.1, w.cooldown);
 }
 
 /** What a second of intimidation a shot leaves counts as, in damage, for a side's strength (see weaponDps). */

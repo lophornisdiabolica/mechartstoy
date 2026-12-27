@@ -446,7 +446,10 @@ A weapon with **`pellets: {count, cone}`** is a shotgun
 (`game/breacher.ts`): `weapons.ts` hands each volley to `shotgun()`,
 which deals every pellet as a hit of its own through `applyDamage` (so
 armour is taken per pellet and `pierce` matters a lot), never hits its
-own side, and draws `pellet` tracers (`render/pelletTrails.ts`). `buildingsOnly`
+own side, and draws `pellet` tracers (`render/pelletTrails.ts`). Its
+damage per second (`weaponDps`, so its cost and strength) counts
+`PELLETS_LAND` (0.8) of its pellets per shot, about the share that land in
+battle: change that if the pellet model's accuracy changes. `buildingsOnly`
 keeps a weapon (the breachers' demolition charge) off everything but
 buildings; with `steers: 'any'` it still decides where they stand.
 A weapon with **`tracer: true`** (railguns and coilguns) fires a slug

@@ -74,7 +74,8 @@ reads the battle, so its decisions take effect next tick.
   cap and its army outweighs the defence at the enemy base (units and
   towers there, by `fightingStrength`: the square root of toughness times
   damage per second; a missile launcher's damage is its missiles'
-  warheads', since its own shot does none) by a margin. The margin starts at 1.6× and falls to
+  warheads', since its own shot does none, and a shotgun's counts the
+  pellets that land, `PELLETS_LAND` of them) by a margin. The margin starts at 1.6× and falls to
   0.8× over 150 seconds of waiting, so evenly matched sides don't stall.
   A team whose bases are all under attack stays home to fight first. An
   attack is spent once the units that set out are down to 45% (units built

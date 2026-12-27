@@ -241,7 +241,8 @@ A map style re-roll gives most maps a trait or two (the link key is
   controls panel.
 - **Unit stats** take multipliers in steps of 0.05, and show what each stat
   works out to (HP, damage per second, speed, range, and below that armour
-  and damage per hit) under its box. Units are grouped in folding sections:
+  and damage per hit; a shotgun's damage per second counts the 80% of its
+  pellets that land on average) under its box. Units are grouped in folding sections:
   the ones every side builds, then each doctrine's own.
 - **Between battles** a new battle can re-roll the map, biome, style, sides
   and doctrines. Re-rolled sides go free-for-all, two even teams, two uneven
