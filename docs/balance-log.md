@@ -16,6 +16,31 @@ history, not a baseline.
 
 ---
 
+### 2026-12-27 · How far watered vines creep (branch `claude/project-thread-ooq8g6`, `775e49a`) · PC · 330 battles
+
+`npm run sims -- --only 1v1,2v2,1v3,ffa3,ffa4 --battles 32 --doctrine-pool firestorm,tempest,verdant,rime --with tempest,verdant --sweep "vreach=0,2,4,8,99" --workers 5 --name vine-reach1`, 66 battles per variant, same seeds, every battle with both Tempest and Verdant:
+
+- Win rates move nothing past the noise at any reach: Verdant 44 / 51 / 48 / 49 / 50% (±11), Tempest 31 / 28 / 30 / 32 / 27% (±10) for reach 0 / 2 / 4 / 8 / unlimited; lengths 13.0-14.0 min.
+- What the reach changes is how much vine there is: vines grown 18,800 / 40,600 / 83,900 / 87,600 / 133,000 a battle, fire running along vines 117 / 207 / 413 / 764 / 1,827 times, boils 203 / 241 / 410 / 644 / 1,388 (vines spreading over wet ground into fire's way).
+- Reading: 4 doubles the vines of 2 and gets almost all of 8's, while unlimited is the runaway (half as much vine again, and the most fire).
+- Fresh seeds (`--offset 5000 --sweep "vreach=0,3,4" --name vine-reach2`, 198 battles): again nothing past the noise (Verdant 46 / 50 / 47%, Tempest 26 / 28 / 28%, Firestorm 50 / 57 / 63% ±18); vines grown 14,600 / 35,800 / 40,500, fire running on vines 124 / 300 / 411. Jbt picked **3** (`VINE_REACH`): close to 4 in play (vines about two and a half times as thick as with no creeping) but visually smaller.
+
+### 2026-12-27 · Ground reactions, stronger steam and hard ice (branch `claude/project-thread-ooq8g6`, `8e2c519`) · PC · 216 battles
+
+Same command and seeds as the entry below, `--sweep "react=1,fwi,sfw" --name react-impact2` (react=0 is unchanged from it). Steam 12 dps for about 5 s and billowing into the cells beside it; hard ice at 0.3 speed, thawing at half rate:
+
+- Off -> all on: Firestorm 41 -> **55%** (±14), Rime 41 -> 42%, Verdant 39 -> 38%, Tempest 32 -> 30%. Without steam Firestorm is back to 39%: steam is most of the change. Without hard ice Rime 36%.
+- Steam now does **2,290 damage** a battle (449 before). Everything else per battle much as before.
+
+### 2026-12-27 · Ground reactions: what each rule does (branch `claude/project-thread-ooq8g6`, `9d8064f`) · PC · 432 battles
+
+`npm run sims -- --only 1v1,2v2,1v3,ffa3,ffa4 --battles 16 --doctrine-pool firestorm,tempest,verdant,rime --sweep "react=0,1,fwi,swi,sfi,sfw" --workers 5 --name react-impact`, 72 battles per variant, same seeds, every battle with 2+ of the four doctrines:
+
+- Off vs all on: Firestorm 41 -> 41%, Rime 41 -> 42%, Verdant 39 -> 45%, Tempest 32 -> 30% (±11-14); lengths 12.1 -> 12.2 min. Nothing past the noise.
+- Leaving one out moves nothing past the noise either; the biggest is Verdant 45% -> 36% without vines as fuel, 38% without watered vines.
+- Per battle, all on: 656 boils and 11,700 frost melts, but steam does only **449 damage** a battle; vines burn 684 cell-seconds, fire runs on 606 times; watered vines grow 58,700 and creep 17,300 cells; 5,300 water frozen. Rules eat each other's ground: with steam off, vines grow 20% more (less water boiled away).
+- Reading: at these numbers the reactions are mostly something to watch, not a balance factor, for these four doctrines.
+
 ### 2026-12-26 · Bulwark round 2: two bunkers, leapfrogging Keeps (branch `claude/project-thread-yddgyy`) · PC · 570 battles
 
 `npm run sims -- --latin --involving bulwark --only 1v1 --maps medium,wet,dry,hilly,rugged --niche --name bw-pc<N>`, 190 battles each, same seeds:

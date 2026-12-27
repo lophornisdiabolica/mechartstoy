@@ -373,6 +373,18 @@ A map style re-roll gives most maps a trait or two (the link key is
   it, and under heavy fire it comes down for good, taking whatever's on it
   into the water. The crossing is cut, so routes go round, and the sides'
   engineers bridge it again if the way round is long.
+  **Ground reactions** (on by default): the ground effects change each
+  other. Fire on wet ground or frost boils it into a cloud of white steam
+  that scalds the fire side's enemies in and around it for about five
+  seconds, through armour, about as hard as a flamer's fire; on wet ground
+  the fire goes out, on frost it keeps burning.
+  Fire on vines burns them down over a couple of seconds as fuel, and
+  runs on along the vines beside them. Vines on wet ground don't wither
+  while it stays wet: they grow thick and lush (broad bright leaves,
+  biggest where the vines were laid), creep out over the wet ground next
+  to them, a few cells at most, smaller as they go, and won't burn. Frost on wet ground draws the water in and
+  freezes into hard ice, a thicker plate with two or three ice spikes standing up out of it: it slows
+  the frost side's enemies as much as vines do and thaws at half the rate.
   **Scrap** (on by default): where enough vehicles are wrecked, the ground
   turns to scrap, a slog for tracks and hovers and easy for long legs,
   until it's cleared away four minutes later. **Wreckage:** a destroyed

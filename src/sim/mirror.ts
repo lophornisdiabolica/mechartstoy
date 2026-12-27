@@ -115,6 +115,7 @@ const EVENT_TYPES: Record<keyof GameEvents, true> = {
   crater: true,
   shieldHit: true,
   shatter: true,
+  steam: true,
   shieldDown: true,
   repair: true,
   strikeCalled: true,

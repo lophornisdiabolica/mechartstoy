@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { uploadInstances } from './upload';
 import { FROST_CELL, FROZEN, FrostField } from '../game/frost';
+import { WET_RULES } from '../game/tempest';
+import { VINE_REACH } from '../game/reactions';
 import { Game } from '../game/game';
 
 /** Most frosted cells drawn at once. */
@@ -49,6 +51,41 @@ export interface PatchLook {
   fine?: boolean;
   /** A small arch drawn between neighbouring cells that are both fully grown over, one cell long along x. */
   link?: () => THREE.BufferGeometry;
+  /** Ice spikes standing up out of hard ice (FrostField.hard, see game/reactions.ts). */
+  spikes?: boolean;
+  /** Watered vines get a look of their own: see WATERED_SIZE. */
+  watered?: boolean;
+}
+
+/**
+ * Watered vines (tangle on wet ground, or crept out over it, see
+ * game/reactions.ts) are lush: a bramble with broad bright leaves added,
+ * arched to every lush neighbour, biggest where the vines were laid
+ * (WATERED_SIZE) and smaller each cell they crept out, down to
+ * EDGE_SIZE at the furthest they can reach (VINE_REACH).
+ */
+const WATERED_SIZE = 1.25;
+const EDGE_SIZE = 0.85;
+
+
+/** Ice spikes' colour, and the most drawn at once (two or three a hard ice cell, see FrostGround.spike). */
+const SPIKE_COLOUR = new THREE.Color(0xf2fbff);
+const MOST_SPIKES = 6000;
+/** How much thicker a hard ice plate is than a frost one. */
+const HARD_THICK = 1.8;
+
+/** A number from 0 to 1 that looks random, from a cell and a salt (every bit of both stirred in, so neighbouring salts land far apart). */
+function mix(k: number, salt: number): number {
+  let h = Math.imul(k ^ Math.imul(salt, 0x9e3779b1), 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+
+/** A snub six-sided pyramid of ice: wide at its foot, cut off short of a point. */
+function spike(): THREE.BufferGeometry {
+  return new THREE.CylinderGeometry(0.04, 0.16, 0.5, 6).translate(0, 0.23, 0);
 }
 
 /** A flat six-sided slab, flat sides across the rows (along x), points along them (z): one cell wide, as tall as the lattice needs. */
@@ -196,7 +233,20 @@ function brambleLink(): THREE.BufferGeometry {
   ]);
 }
 
-export const FROST_LOOK: PatchLook = { name: 'frost-ground', field: (g) => g.ctx.frost, shades: FROST_SHADES, opacity: OPACITY };
+/** What watered vines add to a bramble: broad bright leaves round it. */
+function lushLeaves(): THREE.BufferGeometry {
+  const parts: [THREE.BufferGeometry, THREE.Color][] = [];
+  for (const [x, y, z, yaw] of [
+    [0.3, 0.45, 0.1, 0.2],
+    [-0.25, 0.4, 0.3, 2.1],
+    [0.05, 0.55, -0.4, 4.0],
+    [-0.45, 0.35, -0.05, 3.1],
+    [0.45, 0.35, -0.3, 5.2],
+  ]) parts.push([leaf(x, y, z, yaw, 0.32, 0.35), LEAF]);
+  return merged(parts);
+}
+
+export const FROST_LOOK: PatchLook = { name: 'frost-ground', field: (g) => g.ctx.frost, shades: FROST_SHADES, opacity: OPACITY, spikes: true };
 /** Tempest's wet ground (see game/tempest.ts): dark, glassy puddles, deeper blue as they fill. */
 export const WET_LOOK: PatchLook = {
   name: 'wet-ground',
@@ -210,7 +260,7 @@ export const WET_LOOK: PatchLook = {
   piece: droplet,
   fine: true,
 };
-export const TANGLE_LOOK: PatchLook = { name: 'tangle-ground', field: (g) => g.ctx.tangle, shades: TANGLE_SHADES, opacity: 1, piece: bramble, link: brambleLink, turns: true };
+export const TANGLE_LOOK: PatchLook = { name: 'tangle-ground', field: (g) => g.ctx.tangle, shades: TANGLE_SHADES, opacity: 1, piece: bramble, link: brambleLink, turns: true, watered: true };
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -229,7 +279,9 @@ const _p = new THREE.Vector3();
  *
  * What's drawn eases toward the sim's frost rather than jumping with it,
  * so an aura's edge, freezing and thawing a little every tick, doesn't
- * flicker. Verdant's tangle is drawn the same way, as brambles of root
+ * flicker. Watered vines are lush: see WATERED_SIZE. Hard ice (frost that froze wet ground) is a thicker plate
+ * with two or three snub six-sided ice spikes standing up out of it, leaning
+ * different ways. Verdant's tangle is drawn the same way, as brambles of root
  * with arches between them (TANGLE_LOOK), and without the plates.
  */
 export class FrostGround {
@@ -237,6 +289,11 @@ export class FrostGround {
   private readonly plates: THREE.InstancedMesh;
   /** The arches between neighbouring cells, for a look that has them. */
   private readonly links: THREE.InstancedMesh | null = null;
+  /** Ice spikes on hard ice, for a look that has them. */
+  private readonly spikes: THREE.InstancedMesh | null = null;
+  /** The leaves watered vines add (see WATERED_SIZE), and which cells are lush this frame. */
+  private readonly extras: THREE.InstancedMesh | null = null;
+  private wet: Uint8Array | null = null;
   /** Where each fully grown cell's piece stands this frame (x, y, z), for the links; NaN where none does. */
   private at: Float32Array | null = null;
   /** The frost as drawn, per cell, easing toward the sim's. */
@@ -278,6 +335,24 @@ export class FrostGround {
       this.links.userData.noShadow = true;
       this.root.add(this.links);
     }
+    if (look.watered) {
+      this.extras = new THREE.InstancedMesh(lushLeaves(), material, MOST);
+      this.extras.count = 0;
+      this.extras.frustumCulled = false;
+      this.extras.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      this.extras.renderOrder = 1;
+      this.extras.userData.noShadow = true;
+      this.root.add(this.extras);
+    }
+    if (look.spikes) {
+      const ice = new THREE.MeshLambertMaterial({ flatShading: true, color: SPIKE_COLOUR });
+      this.spikes = new THREE.InstancedMesh(spike(), ice, MOST_SPIKES);
+      this.spikes.count = 0;
+      this.spikes.frustumCulled = false;
+      this.spikes.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      this.spikes.userData.noShadow = true;
+      this.root.add(this.spikes);
+    }
   }
 
   update(seconds: number): void {
@@ -303,6 +378,9 @@ export class FrostGround {
     const at = this.at!;
     const most = this.plates.instanceMatrix.count;
     let q = 0;
+    let spikes = 0;
+    let extras = 0;
+    if (this.look.watered && (!this.wet || this.wet.length !== n)) this.wet = new Uint8Array(n);
     for (const k of this.live) {
       at[k * 3] = NaN;
       const want = frost.frost[k];
@@ -341,10 +419,21 @@ export class FrostGround {
       const yaw = this.look.turns ? ((k * 2654435761) >>> 0) / 4294967296 * Math.PI * 2 : 0;
       // Stretched along the rows by 2/√3 so the rows, a cell apart, meet point to point.
       // A tangle's pieces rise as well as spread as it thickens, and keep their shape however they're turned.
-      if (this.look.turns) _s.set(size, size, size);
-      else _s.set(size, 1, size * (2 / Math.sqrt(3)));
+      const hard = this.spikes !== null && frost.hard[k] === 1 && amount >= FROZEN;
+      // Lush: on wet ground, or crept out over it.
+      const reach = frost.reach[k];
+      const watered = this.wet !== null && (reach > 0 || this.game.ctx.wet.at(c.x, c.z) >= WET_RULES.holds);
+      if (this.wet) this.wet[k] = watered ? 1 : 0;
+      const grown = watered ? WATERED_SIZE + (EDGE_SIZE - WATERED_SIZE) * Math.min(1, reach / VINE_REACH) : 1;
+      if (this.look.turns) _s.set(size, size, size).multiplyScalar(grown);
+      else _s.set(size, hard ? HARD_THICK : 1, size * (2 / Math.sqrt(3)));
       this.put(q, x, z, yaw, _s, shade);
       q++;
+      if (hard) spikes = this.spike(k, x, z, size, Math.min(1, amount / FULL), spikes);
+      if (watered && this.extras && extras < MOST) {
+        this.extras.setMatrixAt(extras, _m);
+        this.extras.setColorAt(extras++, shade);
+      }
       if (amount >= FROZEN) {
         at[k * 3] = _p.x;
         at[k * 3 + 1] = _p.y;
@@ -354,6 +443,14 @@ export class FrostGround {
     this.live = next;
     this.plates.count = q;
     uploadInstances(this.plates);
+    if (this.spikes) {
+      this.spikes.count = spikes;
+      uploadInstances(this.spikes);
+    }
+    if (this.extras) {
+      this.extras.count = extras;
+      uploadInstances(this.extras);
+    }
     if (this.links) this.link(next, cols);
   }
 
@@ -370,6 +467,46 @@ export class FrostGround {
     _m.compose(_p, _q, scale);
     this.plates.setMatrixAt(q, _m);
     this.plates.setColorAt(q, shade);
+  }
+
+  /**
+   * A hard ice plate's spikes, from `q` on: two or three, scattered over
+   * the plate (round its middle `px, pz`, kept apart and well inside its
+   * edge), each leaning its own way and the later ones shorter, all picked
+   * from the cell's index so they stay put frame to frame, growing with
+   * the ice. `size` is the plate's (see FILL). Returns the next free one.
+   */
+  private spike(k: number, px: number, pz: number, size: number, grown: number, q: number): number {
+    const field = this.game.field;
+    // The plate's inner radius (middle to a flat side), less a spike's foot.
+    const room = Math.max(0, (FROST_CELL / 2) * size - 0.16 * grown);
+    const h = (n: number, i: number) => mix(k, n * 8 + i + 1);
+    const count = h(0, 7) < 0.5 ? 2 : 3;
+    const placed: number[] = [];
+    for (let n = 0; n < count && q < MOST_SPIKES; n++) {
+      // A spot anywhere on the plate, tried a few times for one clear of the others.
+      let x = px;
+      let z = pz;
+      for (let t = 0; t < 6; t++) {
+        const a = h(n, t) * Math.PI * 2;
+        const out = room * Math.sqrt(h(n + 3, t));
+        x = px + Math.cos(a) * out;
+        z = pz + Math.sin(a) * out;
+        let clear = true;
+        for (let m = 0; m < placed.length; m += 2) if (Math.hypot(placed[m] - x, placed[m + 1] - z) < 0.32) clear = false;
+        if (clear) break;
+      }
+      placed.push(x, z);
+      _p.set(x, Math.max(field.surfaceAt(x, z), field.seaLevel) + LIFT + THICK * HARD_THICK * 0.8, z);
+      // Each leans 0.2 to 0.5 radians, toward a direction of its own.
+      _e.set(0.2 + h(n, 6) * 0.3, h(n + 6, 6) * Math.PI * 2, 0, 'YXZ');
+      _q.setFromEuler(_e);
+      const tall = n === 0 ? 1 + h(n, 5) * 0.25 : 0.65 + h(n, 5) * 0.2;
+      _s.set(grown, grown * tall, grown);
+      _m.compose(_p, _q, _s);
+      this.spikes!.setMatrixAt(q++, _m);
+    }
+    return q;
   }
 
   /**
@@ -395,7 +532,9 @@ export class FrostGround {
       ]) {
         if (q >= MOST_LINKS) break;
         if (i + di < 0 || i + di >= cols || nb * 3 >= at.length || Number.isNaN(at[nb * 3])) continue;
-        if (((k * 7 + nb) * 2654435761) >>> 0 > 0x60000000) continue;
+        // Lush watered vines link every watered pair; otherwise about a third.
+        const lush = this.wet !== null && this.wet[k] === 1 && this.wet[nb] === 1;
+        if (!lush && ((k * 7 + nb) * 2654435761) >>> 0 > 0x60000000) continue;
         const ax = at[k * 3], ay = at[k * 3 + 1], az = at[k * 3 + 2];
         const bx = at[nb * 3], by = at[nb * 3 + 1], bz = at[nb * 3 + 2];
         const run = Math.hypot(bx - ax, bz - az);
@@ -414,6 +553,15 @@ export class FrostGround {
   }
 
   dispose(): void {
+    if (this.extras) {
+      this.extras.dispose();
+      this.extras.geometry.dispose();
+    }
+    if (this.spikes) {
+      this.spikes.dispose();
+      this.spikes.geometry.dispose();
+      (this.spikes.material as THREE.Material).dispose();
+    }
     if (this.links) {
       this.links.dispose();
       this.links.geometry.dispose();

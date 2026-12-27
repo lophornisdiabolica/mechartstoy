@@ -31,6 +31,8 @@ or --maps; for those, use the link the sims results give).
                    the F key does), director (the director camera, V)
                    or unit (the unit camera, U). Default: the opening view
   --zoom Z         camera zoom (1 is the default view; up to 4)
+  --extra QUERY    add these to the page's link as they are, for page-only
+                   options that aren't settings (render options)
   --size WxH       picture size in pixels (default 1280x800)
   --every TIME     take a series, this far apart in battle time
   --count N        how many pictures in the series (default 1, or 6 with
@@ -52,6 +54,7 @@ function parseArgs(argv) {
     else if (a === '--at') opts.at = argv[++i];
     else if (a === '--look') opts.look = argv[++i];
     else if (a === '--zoom') opts.zoom = Number(argv[++i]);
+    else if (a === '--extra') opts.extra = argv[++i];
     else if (a === '--size') {
       const m = argv[++i].match(/^(\d+)x(\d+)$/);
       if (!m) throw new Error('--size is written WxH, e.g. 1600x900');
@@ -93,7 +96,7 @@ async function main() {
   const every = opts.every === null ? null : url.parseAt(opts.every);
   if (opts.every !== null && every === null) throw new Error(`--every ${opts.every}: write it as 30s, 2m or 1:30`);
   const count = opts.count ?? (every ? 6 : 1);
-  const query = `${url.settingsToParams(settings).toString()}&at=${at}s`;
+  const query = `${url.settingsToParams(settings).toString()}&at=${at}s${opts.extra ? `&${opts.extra}` : ''}`;
 
   const server = await createServer({ root, logLevel: 'error', server: { port: 0, strictPort: false } });
   await server.listen();

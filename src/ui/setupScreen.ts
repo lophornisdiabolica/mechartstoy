@@ -906,6 +906,15 @@ export class SetupScreen {
     bfallLabel.append(bfall, document.createTextNode(' Bridges come down under heavy fire'));
     row(map, 'Bridges fall', bfallLabel);
     this.sync.push(() => (bfall.checked = this.settings.map.bridgesFall ?? false));
+    const react = el('input', { type: 'checkbox', 'aria-label': 'Ground reactions' });
+    react.addEventListener('change', () => {
+      this.settings.map.reactions = react.checked;
+      this.changed();
+    });
+    const reactLabel = el('label', { class: 'check' });
+    reactLabel.append(react, document.createTextNode(' Fire, water, frost and vines react: steam, burning vines, thick watered vines, hard ice'));
+    row(map, 'Ground reactions', reactLabel);
+    this.sync.push(() => (react.checked = this.settings.map.reactions !== false));
     map.append(
       el(
         'p',
