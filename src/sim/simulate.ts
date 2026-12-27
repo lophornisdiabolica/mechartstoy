@@ -7,7 +7,7 @@ import type { StrengthReport } from '../game/pools';
 import { hashSeed } from '../core/rng';
 import { Game, SIM_HZ } from '../game/game';
 import { BattleSettings, defaultFaction, defaultSettings, factionDefs } from '../game/settings';
-import { ALL_DOCTRINE_IDS, DOCTRINE_IDS, DoctrineId } from '../game/doctrines';
+import { ALL_DOCTRINE_IDS, DOCTRINE_IDS, DOCTRINES, DoctrineId, doctrineUnits } from '../game/doctrines';
 export { DOCTRINE_IDS };
 import { TypeStats } from '../game/stats';
 import { Armed, Building, Faction, Magazine, Producer, Unit } from '../game/components';
@@ -145,6 +145,13 @@ export interface SideResult {
    * that added and the plain length of those routes. Missing for other sides.
    */
   mines?: { laid: number; blasts: number; damage: number; kills: number; dealt: number; dealtHeavy: number; plans: number; rerouted: number; extra: number; plain: number };
+  /**
+   * For a side whose doctrine fields units that lead (UnitDef.aura; see
+   * game/auras.ts): its damage to enemies and how much of it auras added
+   * (`boosted`), and the damage its units took and how much more auras kept
+   * off (`guarded`). Missing for other sides.
+   */
+  auras?: { dealt: number; boosted: number; taken: number; guarded: number };
   /**
    * For a side that sets works down at the front (Bulwark's bunkers, which
    * have a crew, and its Keep forts, which anchor the line; see
@@ -417,6 +424,22 @@ export function runBattle(scenario: Scenario, battle: number, now: () => number 
       if (e.killer?.source === 'mine') at(e.killer.faction) && at(e.killer.faction)!.kills++;
     });
   }
+  // What auras did (see SideResult.auras): only for sides whose doctrine fields a unit that leads.
+  const leading = settings.factions.map((f) => doctrineUnits(DOCTRINES[f.doctrine]).some((u) => (UNIT_DEFS[u] as UnitDef).aura));
+  const auraTally = settings.factions.map(() => ({ dealt: 0, boosted: 0, taken: 0, guarded: 0 }));
+  if (leading.some(Boolean)) {
+    game.events.on('damaged', (e) => {
+      const by = e.by?.faction ?? -1;
+      if (by >= 0 && by < auraTally.length && leading[by] && game.ctx.sides.hostile(by, e.faction)) {
+        auraTally[by].dealt += e.amount;
+        auraTally[by].boosted += e.boosted ?? 0;
+      }
+      if (e.faction >= 0 && e.faction < auraTally.length && leading[e.faction] && e.category !== 'building') {
+        auraTally[e.faction].taken += e.amount;
+        auraTally[e.faction].guarded += e.guarded ?? 0;
+      }
+    });
+  }
   // Works set down at the front: how many, how far out, how long they stood (see SideResult.works).
   const workTally = settings.factions.map(() => ({}) as NonNullable<SideResult['works']>);
   const workBorn = new Map<number, { f: number; id: string; t: number }>();
@@ -545,6 +568,7 @@ export function runBattle(scenario: Scenario, battle: number, now: () => number 
       ...(Object.keys(switches[i]).length ? { switches: switches[i] } : {}),
       ...(layers[i] ? { mines: { ...mineTally[i], ...enemyDetours(game, i) } } : {}),
       ...(Object.keys(workTally[i]).length ? { works: workTally[i] } : {}),
+      ...(leading[i] ? { auras: auraTally[i] } : {}),
     })),
     msPerTick: (now() - start) / Math.max(1, ticks),
     worstMs,
@@ -1027,6 +1051,29 @@ function enemyDetours(game: Game, side: number): { plans: number; rerouted: numb
  * all enemy units and to the vehicles and supers mines can hurt), and how
  * the enemy's vehicles went round the fields they knew of.
  */
+/**
+ * What auras did for each doctrine that has them (niche report): damage they
+ * added a battle and its share of the side's damage to enemies, and damage
+ * they kept off its units and the share of what would have landed.
+ * Range and reload pace show only through the damage done.
+ */
+function aurasReport(results: BattleResult[]): string[] {
+  const rows: string[][] = [];
+  for (const d of ALL_DOCTRINE_IDS) {
+    const sides = results.flatMap((r) => r.sides.filter((x) => x.doctrine === d && x.auras)).map((x) => x.auras!);
+    if (!sides.length) continue;
+    const sum = (f: (a: NonNullable<SideResult['auras']>) => number) => sides.reduce((s, a) => s + f(a), 0);
+    const share = (a: number, b: number) => (b > 0 ? pct(a / b) : '-');
+    rows.push([d, String(sides.length), (sum((a) => a.boosted) / sides.length).toFixed(0), share(sum((a) => a.boosted), sum((a) => a.dealt)), (sum((a) => a.guarded) / sides.length).toFixed(0), share(sum((a) => a.guarded), sum((a) => a.taken + a.guarded))]);
+  }
+  if (!rows.length) return [];
+  return [
+    '',
+    'Auras (per battle): damage they added to its hits on enemies, and damage they kept off its units (range and reload show only through damage done):',
+    formatGrid(['Doctrine', 'Battles', 'Added', 'Share of its damage', 'Kept off', 'Share of hits on it'], rows),
+  ];
+}
+
 function minesReport(results: BattleResult[]): string[] {
   const rows: string[][] = [];
   const detours: string[][] = [];
@@ -1764,6 +1811,7 @@ export function formatNiche(results: BattleResult[]): string {
   out.push(...takeoverReport(results));
   out.push(...supplyReport(results));
   out.push(...minesReport(results));
+  out.push(...aurasReport(results));
   out.push(...worksReport(results));
   out.push(...switchReport(results));
   out.push(...spottingReport(results));

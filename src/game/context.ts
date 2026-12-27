@@ -79,7 +79,8 @@ export type GameEvents = {
    * building type and `category` its unit category, or 'building'. For balance
    * stats; nothing in the sim listens.
    */
-  damaged: { victim: string; category: string; faction: number; amount: number; by: Hit | null };
+  /** `boosted`: how much of `amount` an aura on the attacker added; `guarded`: how much an aura on the victim kept off (see auras.ts). */
+  damaged: { victim: string; category: string; faction: number; amount: number; by: Hit | null; boosted?: number; guarded?: number };
   /** A building dropped below half health (fires once per building). */
   buildingDamaged: { entity: Entity; x: number; y: number; z: number; def: BuildingDef };
   buildingDestroyed: { entity: Entity; x: number; y: number; z: number; def: BuildingDef; faction: number; killer: Hit | null };
@@ -164,8 +165,8 @@ export type GameEvents = {
   blocked: { x: number; y: number; z: number };
   /** A breakable front shield giving way (see breacher.ts). */
   shieldBroke: { x: number; y: number; z: number };
-  /** A leader's aura ring going out along the ground (see auras.ts). */
-  auraPulse: { x: number; y: number; z: number; radius: number; color: number };
+  /** A shot glancing off sloped plates (see triumvirate.ts), skipping away along (dx, dz). */
+  glanced: { x: number; y: number; z: number; dx: number; dz: number };
   /** A dart landing on an ally (see serum.ts). */
   dosed: { entity: Entity; x: number; y: number; z: number };
   /** A vehicle shoved by a sonic hit (see howl.ts), `distance` at most. */

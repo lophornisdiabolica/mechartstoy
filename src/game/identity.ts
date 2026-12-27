@@ -87,6 +87,7 @@ export const DOCTRINE_WORDS: Record<Exclude<DoctrineId, 'bastionSpider'>, readon
   minefield: ['Corps', 'Sappers', 'Pioneers', 'Directorate'],
   bulwark: ['Charter', 'Works', 'Redoubt', 'Line'],
   overwatch: ['Vigil', 'Watch', 'Lookout', 'Sentinel'],
+  triumvirate: ['Triumvirate', 'Concord', 'Three Seats', 'High Command'],
 };
 
 /** Generic political and military organisation words, for when a doctrine's own pool runs out (or for variety). */

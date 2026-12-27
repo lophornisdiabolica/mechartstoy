@@ -16,6 +16,21 @@ history, not a baseline.
 
 ---
 
+### 2026-12-27 · Triumvirate round 2: seat works, stacking auras (branch `claude/project-thread-c5l4cz`) · cloud · 78 battles
+
+`npm run sims -- --latin --involving triumvirate --only 1v1 --quick --niche --name tri-r2<a|b>`, 39 battles a run, same seeds:
+
+- r2a (three seat works at 36/44/46 s, stacking auras: shield guard 0.88, gun damage 1.12, banner 1.06 damage/pace, 0.94 guard): **90% ±10**, strength 1.79x. Three works built far faster than one 18 s factory.
+- r2b (works at 50/58/60 s, together about one factory): **56% ±16**, strength 1.13x. Auras add 1,720 damage a battle (3% of its damage) and keep 2,408 off its units (8% of the hits on it). Shield titan 632 dmg/slot-min, gun titan 499, banner titan 59 (it spots and leads).
+- Still a cloud smoke check: the PC pass over the five terrains is owed.
+
+### 2026-12-25 · Triumvirate first draft smoke probe (branch `claude/project-thread-c5l4cz`) · cloud · 72 battles
+
+`npm run sims -- --latin --involving triumvirate --only 1v1 --quick`, 36 battles a run, same seeds:
+
+- First version (shield titan 1100 hp, gun titan 720, mech bay 45 s): **31% ±15**, strength 0.92x. Command cars and drone relays traded badly.
+- Shipped in the draft (shield titan 1300 hp, gun titan 860, mech bay 40 s, command cars and relays built less): **50% ±16**, strength 1.02x. Shield titan does the most (722 dmg/slot-min, mostly buildings), gun titan trade 1.08, banner titan rarely dies (19 of 43 lost), so the bay mostly rebuilds the other two.
+- A draft smoke check only: the confirming PC pass over the five terrains is owed when the doctrine is developed.
 ### 2026-12-26 · Bulwark round 2: two bunkers, leapfrogging Keeps (branch `claude/project-thread-yddgyy`) · PC · 570 battles
 
 `npm run sims -- --latin --involving bulwark --only 1v1 --maps medium,wet,dry,hilly,rugged --niche --name bw-pc<N>`, 190 battles each, same seeds:

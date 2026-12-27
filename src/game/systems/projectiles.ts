@@ -8,6 +8,7 @@ import { Building, Shield, Collider, Faction, Health, Hit, Projectile, Targetabl
 import { SimContext } from '../context';
 import { entityHeight, inTrench, UNIT_HIT_SLACK } from '../lineOfFire';
 import { boosted, inspiredGuard } from '../auras';
+import { glances } from '../triumvirate';
 import * as D from '../../core/dmath';
 import { heatPerShot } from '../fire';
 import { hitDome } from '../shields';
@@ -46,6 +47,7 @@ export function applyDamage(world: World, ctx: SimContext, e: Entity, amount: nu
   if (building) amount *= 1 + ctx.escalation.siege;
   // A unit an aura guards takes a share of each hit (see auras.ts).
   const guard = inspiredGuard(world, e);
+  const unguarded = guard !== 1 ? damageThrough(amount, h.armor, pierce) : 0;
   if (guard !== 1) amount *= guard;
   const through = damageThrough(amount, h.armor, pierce);
   h.hp -= through;
@@ -58,6 +60,9 @@ export function applyDamage(world: World, ctx: SimContext, e: Entity, amount: nu
       faction: world.get(e, Faction)?.id ?? -1,
       amount: Math.min(through, before),
       by,
+      // What auras did to this hit, for the sims' aura report (see auras.ts).
+      ...(by?.boost !== undefined ? { boosted: Math.max(0, Math.min(through, before) - damageThrough(amount / by.boost, h.armor, pierce)) } : {}),
+      ...(guard !== 1 ? { guarded: Math.max(0, unguarded - through) } : {}),
     });
   }
   // Only the blow that lands while it's still standing counts.
@@ -75,6 +80,8 @@ export function applyDamage(world: World, ctx: SimContext, e: Entity, amount: nu
  */
 function frontBlock(world: World, ctx: SimContext, target: Entity, p: Projectile, damage: number): number {
   if (p.weapon.arc) return 1;
+  // Sloped plates may turn it aside altogether (see triumvirate.ts).
+  if (glances(world, ctx, target, p.sx - p.ex, p.sz - p.ez, damage, p.ey)) return 0;
   return shieldShare(world, ctx, target, p.sx - p.ex, p.sz - p.ez, damage, p.ey);
 }
 
@@ -110,7 +117,7 @@ export function projectileSystem(ctx: SimContext): System {
 
         const hit = new Set<Entity>();
         const w = p.weapon;
-        const by: Hit = { source: p.source, faction: p.faction, weapon: p.weapon.name };
+        const by: Hit = { source: p.source, faction: p.faction, weapon: p.weapon.name, ...(p.boost !== undefined ? { boost: p.boost } : {}) };
         // Bursting on an enemy dome that's still up: the dome takes it all (see shields.ts).
         if (p.dome !== undefined && world.get(p.dome, Shield)?.downUntil === -Infinity) {
           hitDome(world, ctx, p.dome, w.damage * (w.breaker ?? 1), p.ex, p.ey, p.ez, by);

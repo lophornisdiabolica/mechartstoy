@@ -113,15 +113,17 @@ replays, the page's view of the worker's battle, and who fights whom.
   bearer and a campaign unit all use it; don't build another. Every half
   second each living leader marks its allies (`ctx.sides.allied`, itself
   too) within `radius` as `Inspired` (copied to the page). A unit in
-  several auras takes the best of each multiplier, never the product.
+  several auras takes the best of each multiplier, never the product,
+  unless the aura is tagged `stacks`: those multiply onto the rest, once
+  per kind of leader (two of the same unit count once).
   `damage` goes on a shot when it's fired (`Projectile.boost`; melee blows
   and shotgun pellets read it directly), `range` in `effectiveRange`,
   `pace` in the weapons system's reload, `guard` in `applyDamage`. An
   `element` limits it to units that fight in that element (`elementOf`,
   read from their weapons, so borrowed units count), `'any'` to every unit
-  with one. The look is shared too: a ring of the aura's `color` goes out
-  from the leader every few seconds (`auraPulse`), and each unit it leads
-  has turning arcs of that colour under it (`render/auraMarks.ts`). Give
+  with one. The look is shared too (`render/auraMarks.ts`): a faint outline of
+  the aura's `color` on the ground round each leader, and turning arcs of
+  that colour under each unit it leads. Give
   an aura one or two effects big enough to see in a fight; a new effect
   goes in `AuraDef`, `Inspired`, the best-of merge, and the system that
   reads it.
@@ -160,6 +162,12 @@ replays, the page's view of the worker's battle, and who fights whom.
   them off and so does a lightning arc landing on them. `mineSystem` is
   registered only when a side plays Minefield, so other battles don't
   change.
+- **Sloped plates** (`UnitDef.glance`, `game/triumvirate.ts`): checked
+  with the front shield in `frontBlock` (`systems/projectiles.ts`); a
+  glance spends the whole shot. It draws randomness only for units that
+  have plates, so battles without them don't change. A production entry
+  with `alone` is never picked while the side has one of that unit alive
+  (the Triumvirate's three titans from one mech bay).
 - **Shots for your own side** (`WeaponDef.heals`, `game/serum.ts`):
   targeting picks the ally in range with the most health missing
   (`patient`), and the projectile system mends it where the shot lands

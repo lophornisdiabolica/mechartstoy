@@ -79,6 +79,21 @@ describe('Auras: units that lead the allies round them', () => {
     expect(w.req(both, Inspired).color).toBe(0x0000ff);
   });
 
+  it('auras tagged to stack multiply onto the rest, once per kind of leader', () => {
+    const game = emptyGame();
+    const base = game.field.baseSites[0];
+    const kind = (id: string, aura: AuraDef): UnitDef => ({ ...leader(aura), id });
+    still(game, leader({ radius: 10, damage: 1.2, color: 0x00ff00 }), 0, base.x, base.z);
+    still(game, kind('a', { radius: 10, damage: 1.1, guard: 0.9, stacks: true, color: 0x0000ff }), 0, base.x + 8, base.z);
+    still(game, kind('a', { radius: 10, damage: 1.1, guard: 0.9, stacks: true, color: 0x0000ff }), 0, base.x + 9, base.z + 2);
+    still(game, kind('b', { radius: 10, guard: 0.8, stacks: true, color: 0xff00ff }), 0, base.x + 4, base.z + 3);
+    const all = still(game, TANK, 0, base.x + 6, base.z);
+    run(game, 1.2);
+    const w = game.world;
+    expect(inspiredDamage(w, all)).toBeCloseTo(1.2 * 1.1, 9);
+    expect(inspiredGuard(w, all)).toBeCloseTo(0.9 * 0.8, 9);
+  });
+
   it('a shot fired under an aura carries the boost', () => {
     const game = emptyGame();
     const base = game.field.baseSites[0];
@@ -116,15 +131,12 @@ describe('Auras: units that lead the allies round them', () => {
     expect(w.has(plain, Inspired)).toBe(false);
   });
 
-  it('the lead ends when the leader dies, and its ring goes out every few seconds while it lives', () => {
+  it('the lead ends when the leader dies', () => {
     const game = emptyGame();
     const base = game.field.baseSites[0];
     const lead = still(game, leader({ radius: 8, damage: 1.2, color: 0xffffff }), 0, base.x, base.z);
     const tank = still(game, TANK, 0, base.x + 4, base.z);
-    let rings = 0;
-    game.events.on('auraPulse', () => rings++);
-    run(game, 11);
-    expect(rings).toBeGreaterThanOrEqual(2);
+    run(game, 1.2);
     expect(game.world.has(tank, Inspired)).toBe(true);
     game.world.destroy(lead);
     run(game, 1.2);

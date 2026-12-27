@@ -12,8 +12,12 @@ import { AuraDef, Element, UnitDef, WeaponDef } from './units';
  * Every AURA_TICK seconds each living leader marks the allies within its
  * radius (ctx.sides.allied, its own side and team-mates) as Inspired, the
  * leader itself included. A unit in several auras takes the best of each
- * multiplier, so they never stack: two banners side by side lead no better
- * than one. It keeps the colour of the nearest leader, for its mark.
+ * multiplier, so by default they don't stack: two banners side by side lead
+ * no better than one. An aura tagged `stacks` (the Triumvirate's titans and
+ * command cars) multiplies on top of that instead, once per kind of
+ * leader: a shield titan's guard and a banner titan's guard both count,
+ * but two command cars count as one. It keeps the colour of the nearest
+ * leader, for its mark.
  * Damage is taken on when a shot is fired (Projectile.boost, so a shell
  * already flying keeps what it left with), range where targeting asks for
  * it (effectiveRange), reload pace in the weapons system, and guard in
@@ -24,18 +28,15 @@ import { AuraDef, Element, UnitDef, WeaponDef } from './units';
  * element comes from what it fires (elementOf), so it works on any unit,
  * whichever doctrine it was borrowed from.
  *
- * What a watcher sees: each leader sends a faint ring of its colour out
- * along the ground every PULSE seconds (the `auraPulse` event; see
- * render/effects.ts), and each unit it leads has a mark in that colour
- * under it while it's led (render/auraMarks.ts).
+ * What a watcher sees (render/auraMarks.ts): a faint outline of each
+ * leader's reach on the ground round it, in its colour, and a mark in that
+ * colour under each unit it leads while it's led.
  *
  * With no leader on the field the system does nothing but look for one.
  */
 
 /** Seconds between aura updates. */
 export const AURA_TICK = 0.5;
-/** Seconds between a leader's rings. */
-const PULSE = 5;
 
 function weaponElement(w: WeaponDef): Element | null {
   if (w.projectile === 'flame') return 'fire';
@@ -99,8 +100,8 @@ export function boosted(p: Projectile, damage: number): number {
 /** Marks the allies round each leader as Inspired, and sends out the leaders' rings (see the header). */
 export function auraSystem(ctx: SimContext): System {
   let acc = 0;
-  /** When each leader last sent out its ring. */
-  const rang = new Map<Entity, number>();
+  /** Whether there were leaders last tick, so their marks are cleared once the last one goes. */
+  let had = false;
   /** How far each led unit is from the leader whose colour it has, squared. */
   const nearest = new Map<Entity, number>();
   return {
@@ -110,6 +111,8 @@ export function auraSystem(ctx: SimContext): System {
       if (acc < AURA_TICK) return;
       acc = 0;
       const best = new Map<Entity, Inspired>();
+      /** Each unit's stacking auras, by the kind of leader (a kind counts once). */
+      const stacked = new Map<Entity, Map<string, AuraDef>>();
       nearest.clear();
       for (const e of world.query(Unit, Transform, Faction)) {
         const aura = world.req(e, Unit).def.aura;
@@ -124,28 +127,40 @@ export function auraSystem(ctx: SimContext): System {
           if (!def || of === undefined || !ctx.sides.allied(of, f) || !leads(aura, def)) return;
           let b = best.get(other);
           if (!b) best.set(other, (b = { damage: 1, range: 1, pace: 1, guard: 1, color: aura.color }));
-          if (aura.damage) b.damage = Math.max(b.damage, aura.damage);
-          if (aura.range) b.range = Math.max(b.range, aura.range);
-          if (aura.pace) b.pace = Math.max(b.pace, aura.pace);
-          if (aura.guard) b.guard = Math.min(b.guard, aura.guard);
           if (d2 < (nearest.get(other) ?? Infinity)) {
             nearest.set(other, d2);
             b.color = aura.color;
           }
+          if (aura.stacks) {
+            let kinds = stacked.get(other);
+            if (!kinds) stacked.set(other, (kinds = new Map()));
+            kinds.set(world.req(e, Unit).def.id, aura);
+            return;
+          }
+          if (aura.damage) b.damage = Math.max(b.damage, aura.damage);
+          if (aura.range) b.range = Math.max(b.range, aura.range);
+          if (aura.pace) b.pace = Math.max(b.pace, aura.pace);
+          if (aura.guard) b.guard = Math.min(b.guard, aura.guard);
         });
-        if (world.time - (rang.get(e) ?? -Infinity) >= PULSE) {
-          rang.set(e, world.time);
-          ctx.events.emit('auraPulse', { x: t.x, y: t.y, z: t.z, radius: aura.radius, color: aura.color });
+      }
+      // Stacking auras multiply onto the best of the rest, one of each kind of leader.
+      for (const [other, kinds] of stacked) {
+        const b = best.get(other)!;
+        for (const aura of kinds.values()) {
+          if (aura.damage) b.damage *= aura.damage;
+          if (aura.range) b.range *= aura.range;
+          if (aura.pace) b.pace *= aura.pace;
+          if (aura.guard) b.guard *= aura.guard;
         }
       }
-      if (best.size === 0 && rang.size === 0) return;
+      if (best.size === 0 && !had) return;
+      had = best.size > 0;
       for (const e of [...world.query(Inspired)]) if (!best.has(e)) world.remove(e, Inspired);
       for (const [e, b] of best) {
         const had = world.get(e, Inspired);
         if (had) Object.assign(had, b);
         else world.add(e, Inspired, b);
       }
-      for (const e of [...rang.keys()]) if (!world.has(e, Unit)) rang.delete(e);
     },
   };
 }

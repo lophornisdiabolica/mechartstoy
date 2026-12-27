@@ -746,6 +746,39 @@ A map style re-roll gives most maps a trait or two (the link key is
     sets out from the line the last one left. Bunkers and forts never go
     up near a bridge or in a narrow neck or pass (water or cliffs close on
     both sides), so a crossing always stays open for its own army.
+  - *Triumvirate* (a boss's sandbox doctrine, first draft): three titans
+    at once (`game/triumvirate.ts`), in Field-Grey Triumvirate colours
+    (olive and grey), each with a stripe in its seat's colour (cobalt,
+    gold, violet). Instead of a factory it has one works per seat, each
+    making that seat's units: the **Shield Seat Works** (battle tanks,
+    wedge tanks, Breacher's shield walkers), the **Gun Seat Works**
+    (howitzers, railgun walkers, flak tanks) and the **Banner Seat Works**
+    (its signature building: striders, command cars, drone relays and
+    scouts). Its mech bay is a normal one, but its super cap is three and
+    it builds one of each titan, never two of one: the **shield titan**
+    (defence) behind a planted tower shield that soaks up direct fire from
+    in front until it breaks (like Breacher's shield walkers), with sloped
+    plates, a light autocannon, and an aura that has its own units within
+    9 take 12% less; the **gun titan** (firepower), which hangs back with
+    a long railgun down its spine (range 30), a weaker shield, and an aura
+    of 12% more damage within 9; and the long-legged **banner titan** (the
+    army), which walks behind the line under a standard, spots for every
+    gun out to 20, has a weaker sloped front and only a heavy machine gun,
+    and a wider aura (12) of a little of everything: 6% more damage, 6%
+    faster reloads and 6% less damage taken. Its auras stack: a unit near
+    all three titans and a command car gets every bonus multiplied
+    together (two command cars still count once). **Sloped plates** (the
+    titans and **wedge tanks**, a battle tank with a steep wedge of a
+    front) can turn a direct shot from in front aside altogether, with a
+    spark and a streak skipping off: likelier the shallower it strikes,
+    less likely the heavier the shot (a railgun slug glances half as often
+    as a rifle round). Lobbed shots and splash land as usual. **Command
+    cars** tag along behind the line and have the units round them reload
+    15% faster; **drone relays** hang back and send pairs of **spotter
+    drones** up over the front to spot for every gun. Big Legion squads
+    (two AT troopers each) with mortar teams come from its barracks, and
+    its engineers put up **rail batteries** (a field tower variant: a
+    fixed railgun, range 32, very slow) instead of field towers.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:
@@ -1130,11 +1163,12 @@ stealth, jamming pulses, holograms and a fabricator's salvage where a
 unit has them. Hover a circle for its percentage.
 
 Some units lead the allies round them with an **aura** (a boss's titans,
-banner bearers): a faint ring in the aura's colour runs out along the
-ground from the leader every few seconds to show how far it reaches, and
-every unit it's helping has short turning arcs of that colour on the
-ground under it. A unit in two auras gets the better of each bonus, not
-both added up. Kill the leader and the arcs fade.
+banner bearers): a faint outline in the aura's colour on the ground round
+the leader shows how far it reaches, and every unit it's helping has short
+turning arcs of that colour on the ground under it. A unit in two auras
+usually gets the better of each bonus, not both added up; some auras (the
+Triumvirate's) are made to stack, and each kind of leader adds its own
+bonus on top. Kill the leader and the arcs fade.
 
 ### God powers
 

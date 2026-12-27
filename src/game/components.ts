@@ -257,6 +257,8 @@ export interface Hit {
   faction: number;
   /** The weapon's name (WeaponDef.name), for damage by weapon in the stats; left out for burning ground, crushes and the like. */
   weapon?: string;
+  /** The damage multiplier an aura gave the shot (Projectile.boost; see auras.ts), for the sims' aura report. */
+  boost?: number;
 }
 
 export interface Health {

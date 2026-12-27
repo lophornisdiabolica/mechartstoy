@@ -291,6 +291,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Guns on that {unit}.', 'Bring the line up on the {unit}.'],
     lost: ['We lost the {unit}.', 'The {unit} is down. Cast another.'],
   },
+  triumvirate: {
+    attack: ['All three seats agree. Advance on {enemy}.', 'Shield first, gun behind, banner over all. Take {enemy}.'],
+    regroup: ['Fall back on the titans.', 'Close up round the banner. Regroup.'],
+    defend: ['They are at the seat! Plant the shield!', 'Every gun to the base. The banner spots.'],
+    took: ['{where} is ours.', 'The banner flies over {where}.'],
+    hunt: ['Railgun on that {unit}.', 'The banner has the {unit}. Fire.'],
+    lost: ['We lost the {unit}.', 'The {unit} is down. Build another titan.'],
+  },
   howl: {
     attack: ['Turn it up. Advance on {enemy}.', 'All horns forward. Drown out {enemy}.'],
     regroup: ['Quiet down and fall back.', 'Pull the horns back to the line.'],

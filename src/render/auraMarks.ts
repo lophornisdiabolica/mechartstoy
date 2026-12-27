@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { uploadInstances } from './upload';
-import { Collider, Inspired, Transform } from '../game/components';
+import { Collider, Inspired, Transform, Unit, Wreck } from '../game/components';
 import { Game } from '../game/game';
 
 /** Most led units marked at once. */
@@ -11,6 +11,12 @@ const FADE = 3;
 const OPACITY = 0.45;
 /** How fast the marks turn, radians per second of battle. */
 const TURN = 0.6;
+/** Most leaders outlined at once. */
+const LEADERS = 64;
+/** How faint a leader's outline is: a thin line at the edge of its reach, not a pulse. */
+const OUTLINE = 0.22;
+/** Points round the rim sampled for the highest ground, so the outline stays above slopes. */
+const RIM = 12;
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -26,10 +32,15 @@ const _up = new THREE.Vector3(0, 1, 0);
  * and out as it leaves, so a watcher sees how far a leader's reach goes and
  * that killing it takes the marks away. The arcs and the slow turn keep it
  * apart from Cipher's still hexagonal jam rings (jamMarks.ts).
+ *
+ * Each leader also has a faint thin outline on the ground at the edge of its
+ * reach, in its colour, laid at the highest ground under the rim so it
+ * shows on slopes.
  */
 export class AuraMarks {
   readonly root = new THREE.Group();
   private readonly rings: THREE.InstancedMesh;
+  private readonly outlines: THREE.InstancedMesh;
   /** How strongly each marked unit's ring is drawn, 0 to 1, and its colour. */
   private readonly shown = new Map<number, { k: number; color: number }>();
 
@@ -46,9 +57,46 @@ export class AuraMarks {
     this.rings.renderOrder = 1;
     this.rings.userData.noShadow = true;
     this.root.add(this.rings);
+    const line = new THREE.MeshBasicMaterial({ transparent: true, opacity: OUTLINE, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    this.outlines = new THREE.InstancedMesh(new THREE.RingGeometry(0.985, 1, 96, 1).rotateX(-Math.PI / 2), line, LEADERS);
+    this.outlines.count = 0;
+    this.outlines.frustumCulled = false;
+    this.outlines.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.outlines.renderOrder = 1;
+    this.outlines.userData.noShadow = true;
+    this.root.add(this.outlines);
+  }
+
+  /** The faint outline of each living leader's reach. */
+  private outline(): void {
+    const world = this.game.world;
+    const field = this.game.field;
+    let n = 0;
+    for (const e of world.query(Unit, Transform)) {
+      const aura = world.req(e, Unit).def.aura;
+      if (!aura || world.has(e, Wreck) || n >= LEADERS) continue;
+      const t = world.req(e, Transform);
+      let y = Math.max(field.surfaceAt(t.x, t.z), field.seaLevel);
+      for (let i = 0; i < RIM; i++) {
+        const a = (i / RIM) * Math.PI * 2;
+        const x = t.x + Math.cos(a) * aura.radius;
+        const z = t.z + Math.sin(a) * aura.radius;
+        y = Math.max(y, field.surfaceAt(x, z));
+      }
+      _p.set(t.x, y + 0.12, t.z);
+      _s.set(aura.radius, 1, aura.radius);
+      _m.compose(_p, _q.identity(), _s);
+      this.outlines.setMatrixAt(n, _m);
+      this.outlines.setColorAt(n, _c.set(aura.color));
+      n++;
+    }
+    if (n === 0 && this.outlines.count === 0) return;
+    this.outlines.count = n;
+    uploadInstances(this.outlines);
   }
 
   update(seconds: number): void {
+    this.outline();
     const world = this.game.world;
     const want = new Map<number, number>();
     for (const e of world.query(Inspired, Transform)) want.set(e, world.req(e, Inspired).color);
@@ -84,6 +132,9 @@ export class AuraMarks {
   }
 
   dispose(): void {
+    this.outlines.dispose();
+    this.outlines.geometry.dispose();
+    (this.outlines.material as THREE.Material).dispose();
     this.rings.dispose();
     this.rings.geometry.dispose();
     (this.rings.material as THREE.Material).dispose();

@@ -13,7 +13,7 @@ import type { BuildingDef } from './buildings';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark' | 'triumvirate';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -35,6 +35,10 @@ export interface DoctrineDef {
   inland?: BuildingId;
   /** Guard towers on top of the usual three. */
   extraTowers?: number;
+  /** Built in the vehicle factory's place, and for every extra factory (the Triumvirate's shield seat). */
+  factory?: BuildingId;
+  /** More production buildings, placed with the signature (the Triumvirate's gun seat). */
+  extra?: BuildingId[];
   /** Eternal-mode reinforcement waves for a side with no production left. */
   waves: ProductionEntry[];
   /**
@@ -970,6 +974,58 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     waves: [rifleSquad(4, 3), { unit: 'tank', weight: 2, count: 1 }, { unit: 'assaultGun', weight: 1.5, count: 1 }, { unit: 'flakTank', weight: 1, count: 1 }],
   },
 
+  // A boss's sandbox doctrine (the campaign tech tree's Triumvirate): the modern army under three titans at once.
+  triumvirate: {
+    id: 'triumvirate',
+    name: 'Triumvirate',
+    blurb: 'Three titans at once, and a works for each seat instead of a factory. Its mech bay builds one of each titan, and only one of each: the shield titan, which leads the defence with a planted tower shield and sloped plates that turn shots aside, and has the units round it take less; the gun titan, with a long railgun down its spine, whose aura adds damage; and the long-legged banner titan under its standard, which spots for every gun and adds a little damage, reload speed and defence over a wider ring. Its auras stack, so a unit in all three gets them all. The Shield Seat Works makes battle tanks, wedge tanks with sloped fronts and shield walkers; the Gun Seat Works howitzers, railgun walkers and flak; the Banner Seat Works striders, scouts, command cars that make the units round them fire faster and drone relays that send spotter drones up over the front. Its engineers put up rail batteries, fixed railguns that fire very far and very slowly.',
+    caps: { infantry: 1, vehicle: 1.2, super: 3 },
+    production: {
+      barracks: { table: [rifleSquad(4, 3, 2), { unit: 'mortar', weight: 0.8, count: 2 }] },
+      hq: { table: [rifleSquad(4, 1)] },
+      barracksBlock: { table: [rifleSquad(5, 1, 2)] },
+      // Each seat has its own works: the shield seat Armour's and Legion's heavy armour and Breacher's and Glacis' shield
+      // units, the gun seat Bastion's guns, the banner seat Talon's walkers and its own command cars and drone relays.
+      // Each works builds about a third as often as one factory (18 s), so the three together match one.
+      shieldSeat: {
+        table: [
+          { unit: 'tank', weight: 2, count: 1 },
+          { unit: 'wedgeTank', weight: 2, count: 1 },
+          { unit: 'shieldWalker', weight: 1.2, count: 1 },
+        ],
+        interval: 50,
+      },
+      gunSeat: {
+        table: [
+          { unit: 'howitzer', weight: 2, count: 1 },
+          { unit: 'railgun', weight: 1, count: 1 },
+          { unit: 'flakTank', weight: 1, count: 1 },
+        ],
+        interval: 58,
+      },
+      bannerSeat: {
+        table: [
+          { unit: 'strider', weight: 2, count: 2 },
+          { unit: 'commandCar', weight: 1, count: 1 },
+          { unit: 'droneRelay', weight: 0.7, count: 1 },
+          { unit: 'scout', weight: 0.6, count: 1 },
+        ],
+        interval: 60,
+      },
+      mechbay: {
+        table: [
+          { unit: 'shieldTitan', weight: 1, count: 1, alone: true },
+          { unit: 'gunTitan', weight: 1, count: 1, alone: true },
+          { unit: 'bannerTitan', weight: 1, count: 1, alone: true },
+        ],
+        interval: 40,
+      },
+    },
+    signature: 'bannerSeat',
+    factory: 'shieldSeat',
+    extra: ['gunSeat'],
+    waves: [rifleSquad(4, 3, 2), { unit: 'tank', weight: 2, count: 1 }, { unit: 'wedgeTank', weight: 2, count: 1 }, { unit: 'howitzer', weight: 1, count: 1 }, { unit: 'strider', weight: 1, count: 2 }],
+  },
 };
 
 /**
@@ -987,7 +1043,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark', 'triumvirate'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

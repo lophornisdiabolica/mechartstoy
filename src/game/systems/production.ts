@@ -119,6 +119,12 @@ export function airShare(ctx: SimContext, building: string, table: readonly { un
   return all > 0 ? air / all : 0;
 }
 
+/** Whether a side has one of this unit alive (for ProductionEntry.alone). */
+function fielding(world: World, faction: number, unit: UnitId): boolean {
+  for (const e of world.query(Unit, Faction)) if (world.req(e, Faction).id === faction && world.req(e, Unit).def.id === unit) return true;
+  return false;
+}
+
 /** The Commander's factor on a unit's production weight for a side. */
 function advice(ctx: SimContext, faction: number, unit: UnitId): number {
   const side = ctx.commander.sides[faction];
@@ -180,7 +186,10 @@ export function productionSystem(ctx: SimContext): System {
 
         // The Commander leans the doctrine's table toward what the battle needs (see commander/advice.ts).
         const weights = producer.table.map((p) => p.weight * advice(ctx, faction, p.unit) * (share > 0 && share < 1 && ctx.units[p.unit].category === 'air' ? 1 + air : 1));
+        // One of each at a time (ProductionEntry.alone): what's already out isn't picked again.
+        if (producer.table.some((p) => p.alone)) producer.table.forEach((p, i) => p.alone && fielding(world, faction, p.unit) && (weights[i] = 0));
         const total = weights.reduce((s, w) => s + w, 0);
+        if (total <= 0) continue;
         let roll = ctx.rng.range(0, total);
         const entry = producer.table.find((_, i) => (roll -= weights[i]) <= 0) ?? producer.table[0];
         // A side's techs can speed up the next batch after one of a kind (see overrides.ts).
