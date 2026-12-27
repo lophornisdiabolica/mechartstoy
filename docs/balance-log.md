@@ -16,6 +16,15 @@ history, not a baseline.
 
 ---
 
+### 2026-12-27 · Ground reactions: what each rule does (branch `claude/project-thread-ooq8g6`, `9d8064f`) · PC · 432 battles
+
+`npm run sims -- --only 1v1,2v2,1v3,ffa3,ffa4 --battles 16 --doctrine-pool firestorm,tempest,verdant,rime --sweep "react=0,1,fwi,swi,sfi,sfw" --workers 5 --name react-impact`, 72 battles per variant, same seeds, every battle with 2+ of the four doctrines:
+
+- Off vs all on: Firestorm 41 -> 41%, Rime 41 -> 42%, Verdant 39 -> 45%, Tempest 32 -> 30% (±11-14); lengths 12.1 -> 12.2 min. Nothing past the noise.
+- Leaving one out moves nothing past the noise either; the biggest is Verdant 45% -> 36% without vines as fuel, 38% without watered vines.
+- Per battle, all on: 656 boils and 11,700 frost melts, but steam does only **449 damage** a battle; vines burn 684 cell-seconds, fire runs on 606 times; watered vines grow 58,700 and creep 17,300 cells; 5,300 water frozen. Rules eat each other's ground: with steam off, vines grow 20% more (less water boiled away).
+- Reading: at these numbers the reactions are mostly something to watch, not a balance factor, for these four doctrines.
+
 ### 2026-12-26 · Bulwark round 2: two bunkers, leapfrogging Keeps (branch `claude/project-thread-yddgyy`) · PC · 570 battles
 
 `npm run sims -- --latin --involving bulwark --only 1v1 --maps medium,wet,dry,hilly,rugged --niche --name bw-pc<N>`, 190 battles each, same seeds:
