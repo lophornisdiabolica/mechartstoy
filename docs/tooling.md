@@ -409,7 +409,7 @@ playwright install chromium`), to `shots-out/`. `--at 12m` fast-forwards
 first, `--look x,z,zoom` (or `base2`, `fight` to follow the fighting, `director` or `unit`)
 points the camera, `--every 30s --count 6` takes a series, `--clean` hides
 the HUD and panel, `--plans` shows the Commanders' plans, and `--size`
-sets the picture size. `npm run shot -- --help` lists the rest.
+sets the picture size. `--extra QUERY` adds page-only options to the link (such as a look's mock-up switch). `npm run shot -- --help` lists the rest.
 
 **Model viewer:** **Model viewer** on the main menu, or the page with `?models`, shows every unit of a
 doctrine (or every building) standing on a slope, drawn by the battle's own

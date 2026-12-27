@@ -382,7 +382,7 @@ A map style re-roll gives most maps a trait or two (the link key is
   runs on along the vines beside them. Vines on wet ground don't wither
   while it stays wet: they grow thick, creep out over the wet ground next
   to them, and won't burn. Frost on wet ground draws the water in and
-  freezes into hard ice, a thicker plate with ice spikes standing up out of it: it slows
+  freezes into hard ice, a thicker plate with two or three ice spikes standing up out of it: it slows
   the frost side's enemies as much as vines do and thaws at half the rate.
   **Scrap** (on by default): where enough vehicles are wrecked, the ground
   turns to scrap, a slog for tracks and hovers and easy for long legs,
