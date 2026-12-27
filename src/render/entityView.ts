@@ -405,7 +405,7 @@ export class EntityView {
       }
       if (rig?.animate) {
         const moved = Math.hypot(x - entry.lastX, z - entry.lastZ);
-        rig.animate({ dt, speed: dt > 0 ? moved / dt : 0 });
+        rig.animate({ dt, speed: dt > 0 ? moved / dt : 0, above: this.surface ? y - this.surface(x, z) : 0 });
       }
       // Clockwork that keeps its side's beat (Horologe; see game/horologe.ts): the beat is a function of the time
       // drawn, so the hands and rings turn as smoothly as the units move.

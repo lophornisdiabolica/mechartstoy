@@ -90,6 +90,8 @@ export interface BuildingDef {
   yard?: UnitId;
   /** A Railhead rail yard (see railhead.ts): it plans a line of track toward the enemy and keeps track layers laying it. */
   railYard?: boolean;
+  /** Holds the Halo's cables (see halo.ts): its anchor fort, the mech bay it's built in, and the sky anchors its crews stake out. */
+  holdsCable?: boolean;
   /** A Mirage projector (see mirage.ts). */
   projects?: ProjectsDef;
   /** Its crew, drawn at its slits, who bolt out when it's destroyed (Bulwark's bunkers; see bulwark.ts). */
@@ -305,6 +307,8 @@ export const BUILDING_DEFS = {
     height: 4,
     // Slow on purpose: super units are rare (see caps.ts).
     production: { table: [{ unit: 'titan', weight: 1, count: 1 }], interval: 60 },
+    // It holds a cable for its side's Halo (see halo.ts), so a Halo just built has two and rides high.
+    holdsCable: true,
     rebuildDelay: 50,
     buildTime: 12,
   },
@@ -600,6 +604,37 @@ export const BUILDING_DEFS = {
     production: { table: [{ unit: 'wolf', weight: 1, count: 4 }], interval: 17 },
     rebuildDelay: 40,
     buildTime: 10,
+  },
+  // The Halo: its anchor fort, a squat keep under a tall winch mast that holds the ring's first cable; its jump
+  // planes and interceptor drones go up from its deck.
+  anchorFort: {
+    id: 'anchorFort',
+    name: 'Anchor Fort',
+    model: 'bld:anchorFort',
+    hp: 1100,
+    armor: 9,
+    radius: 2.6,
+    height: 6,
+    production: { table: [{ unit: 'jumpPlane', weight: 2, count: 1 }, { unit: 'interceptor', weight: 0.6, count: 2 }], interval: 22 },
+    holdsCable: true,
+    // Its jump planes set down here to take the next squad aboard (see UnitDef.carries.home).
+    rearms: true,
+    rebuildDelay: 45,
+    buildTime: 12,
+  },
+  // A sky anchor: a winch on a staked base, put up by anchor crews out toward the front to hold the Halo's cables.
+  skyAnchor: {
+    id: 'skyAnchor',
+    name: 'Sky Anchor',
+    model: 'bld:skyAnchor',
+    hp: 520,
+    armor: 7,
+    radius: 1.4,
+    height: 2.4,
+    holdsCable: true,
+    field: true,
+    rebuildDelay: 0,
+    buildTime: 12,
   },
   // Tempest: a works under a tall arc pylon that throws bolts at what comes near; it turns out arc tanks, hose trucks and capacitor spiders.
   pylonWorks: {

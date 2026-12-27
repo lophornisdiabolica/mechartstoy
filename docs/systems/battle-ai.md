@@ -188,7 +188,12 @@ reads the battle, so its decisions take effect next tick.
   the next Keep drives out past it and the forts leapfrog. A side with
   forts masses 8 behind the furthest one instead of in front of its base
   (`Lanes.advances`, set in `bulwark.ts`, mirrored with the Commander's
-  state), so every push sets out from its works and the bunker line follows. Everyone else throws timber bridges across an
+  state), so every push sets out from its works and the bunker line follows. The Halo's anchor crews (its
+  own engineers, `DoctrineDef.engineer`) leapfrog a chain of sky anchors
+  the same way, five at most: each one `ANCHOR_STEP` beyond the side's
+  furthest cable-holding building toward its rally point (or its army's
+  middle on a push), until the chain reaches it. The ring moves up the
+  chain, and back down it when the army falls back (see `game/halo.ts`). Everyone else throws timber bridges across an
   enemy Tidewater's canals where one cuts the land way to the enemy to
   80% or less (two at most per side): a bridge comes down after ten
   minutes, or when enemy shells landing on it have done 600 damage, and

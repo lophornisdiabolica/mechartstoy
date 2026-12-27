@@ -20,6 +20,8 @@ export interface AnimState {
   dt: number;
   /** Ground speed this frame, world units per second. */
   speed: number;
+  /** How high it is above the ground under it (a glider coming down; see game/halo.ts), where the view knows the ground. */
+  above?: number;
 }
 
 /**

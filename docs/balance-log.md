@@ -91,6 +91,13 @@ PC, at `b492d13` (same tuning plus the volleys-together setting, off), `--latin 
 - **Horologe 52% ±8** (medium 43, wet 43, dry 64, hilly 59, rugged 50), strength 1.03x, 8% undecided. In band.
 - Grand Orrery trade 4.5 (644 dmg/slot-min); clockwork walkers trade 1.09, mortar walkers 1.83; clockwork troopers trade 0.37, firing only 6% of the time.
 - Fresh-seed confirmation is owed before merge, after the review revisions (Jbt).
+### 2026-12-27 · The Halo round 2, cloud probe (branch `claude/project-thread-kc9qxx`) · cloud · 39 battles
+
+After the round-2 rework (sky fortress with deck mortars instead of ring beams, anchor chain, jump planes, AT-rocket glider troopers, gunships for scouts, fixed-wing interceptors, mech bay holding a cable): `npm run sims -- --latin --involving halo --only 1v1 --workers 4 --niche` (medium maps only), 39 battles: **61% ±16**, strength 1.04x, median 15.8 min, 1 undecided. The Halo trades 8.3 and does 27% of its side's damage (still its side's top damage dealer); glider troopers are about a quarter of the army. A PC pass on all five grounds, then fresh seeds, is owed before merge.
+
+### 2026-12-25 · The Halo first draft, cloud probes (branch `claude/project-thread-kc9qxx`) · cloud · 108 battles
+
+`npm run sims -- --latin --involving halo --only 1v1 --workers 4` (medium maps only), 36 battles each. Probe 1 (ring 1400 hp, beams 24 damage, three interceptors every 40 s off the ring): **58% ±16**, strength 1.17x, but the ring did about 18k damage a battle, roughly twice what other supers do, and interceptors (3,061 built) did almost nothing against armies with few aircraft. Probe 2 (ring 1150 hp, beams 18, two interceptors every 60 s, fewer from the anchor fort): **29% ±15** (6% in the shorter half of battles). Probe 3 (ring 1300 hp, beams 21): **39% ±16**, strength 0.78x; the ring still leads its damage table (about 15k a battle). The swings are mostly noise at 36 battles. A draft only: the five-ground PC pass is owed when the doctrine is worked on.
 
 ### 2026-12-22 · Howl and Serum final PC passes, then a Serum trim and fresh-seed checks (branches `-4nmxd2-howl`, `-4nmxd2-serum`) · PC + cloud · 875 + 70 battles
 

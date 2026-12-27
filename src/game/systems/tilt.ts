@@ -1,5 +1,5 @@
 import { System } from '../../core/ecs';
-import { Collider, GroundFollow, Tilt, Transform, Unit, Wreck } from '../components';
+import { Collider, GroundFollow, Tether, Tilt, Transform, Unit, Wreck } from '../components';
 import { SimContext } from '../context';
 import * as D from '../../core/dmath';
 
@@ -40,8 +40,8 @@ export function tiltSystem(ctx: SimContext): System {
         const tilt = world.req(e, Tilt);
         tilt.ppitch = tilt.pitch;
         tilt.proll = tilt.roll;
-        // Wrecks lie where they fell, what isn't a unit (laid track, see railhead.ts) was laid along the ground once, and missiles pitch along their own flight (salvo.ts).
-        if (world.has(e, Wreck) || !world.has(e, Unit) || world.req(e, Unit).def.warhead) continue;
+        // The Halo leans on its cables (halo.ts). Wrecks lie where they fell, what isn't a unit (laid track, see railhead.ts) was laid along the ground once, and missiles pitch along their own flight (salvo.ts).
+        if (world.has(e, Wreck) || !world.has(e, Unit) || world.req(e, Unit).def.warhead || world.has(e, Tether)) continue;
         const fresh = tilt.sx !== tilt.sx;
         const moved = fresh || tilt.sx !== t.x || tilt.sz !== t.z || tilt.sheading !== t.heading || (world.tick + e) % RECHECK === 0;
         if (moved) {

@@ -746,6 +746,37 @@ A map style re-roll gives most maps a trait or two (the link key is
     sets out from the line the last one left. Bunkers and forts never go
     up near a bridge or in a narrow neck or pass (water or cliffs close on
     both sides), so a crossing always stays open for its own army.
+  - *The Halo:* a sky fortress on cables (`game/halo.ts`), in the
+    colours of the Dawn Firmament (dusky rose with cloud white). A boss
+    doctrine in the campaign; in a skirmish it is an ordinary doctrine.
+    Its rifle squads come down by drop pod at its **beacon runners**, as
+    Zenith's do. Its **anchor fort** holds a cable and turns out **jump
+    planes**, little twin-prop transports (two at most) that fly a squad
+    of four **glider troopers** out to the front, where they jump from
+    the side doors and glide down, sinking 1.3 a second and covering
+    ground 2.4 times as fast as they walk; then the plane flies home to
+    the fort for the next squad. Glider troopers carry rocket tubes, like
+    AT troopers. The fort also sends up pairs of **interceptor drones**,
+    little drone planes that never stop and make runs at aircraft, the
+    only thing they shoot. The factory makes battle tanks, **rotor
+    walkers** (light three-legged walkers that hop up cliffs and across
+    rivers and lakes on their rotors) and gunships. Its engineers are
+    **anchor crews**, who stake a chain of up to five **sky anchors**
+    toward the front, each one 26 beyond the furthest it has, up to its
+    rally point or, on a push, its army's middle. Super unit: **the
+    Halo**, an armoured sky fortress with a cable ring round it, held by
+    cables (drawn as dark dotted lines) to every anchor of its side within
+    46, the nearest four; its mech bay holds a cable too. It can only go
+    where an anchor holds it, so it moves up the chain as it grows and
+    comes back down it, letting go of the anchors it leaves. On two cables
+    or more it rides high (14 up), where only anti-air reaches it; on
+    fewer it sags low (5 up) and leans, the side without cables lowest,
+    and anything can shoot it. With no anchor left anywhere it is cut
+    loose: it stops fighting and drifts off the nearest edge of the map,
+    climbing as it goes. It lobs mortar shells from its gun deck (range
+    22), and while it fights it drops a squad of four glider troopers
+    every 30 seconds, lowers a battle tank on a cable every 48 seconds and
+    sends up interceptor drones. So break its anchors to bring it down.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:
