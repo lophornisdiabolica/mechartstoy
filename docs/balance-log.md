@@ -41,6 +41,10 @@ Same command and seeds as the entry below, `--sweep "react=1,fwi,sfw" --name rea
 - Per battle, all on: 656 boils and 11,700 frost melts, but steam does only **449 damage** a battle; vines burn 684 cell-seconds, fire runs on 606 times; watered vines grow 58,700 and creep 17,300 cells; 5,300 water frozen. Rules eat each other's ground: with steam off, vines grow 20% more (less water boiled away).
 - Reading: at these numbers the reactions are mostly something to watch, not a balance factor, for these four doctrines.
 
+### 2026-12-27 · Maelstrom with ground reactions, fresh seeds (branch `claude/project-thread-ymicb2`, 2c4388b) · PC · 195 battles
+
+`npm run sims -- --only 1v1 --latin --involving maelstrom --maps medium,wet,dry,hilly,rugged --niche --offset 48595000 --workers 5 --name maelstrom-fresh1`, after main's ground reactions (steam, burning vines, watered thickets, hard ice) and Bulwark joined the roster. **48% ±7** over 184 decided (11 undecided), strength 1.06x, median 17.7 min. Medium 54, wet 26 ±14, dry 45, hilly 67 ±15, rugged 50. In band overall; wet low and hilly high. Damage per slot-minute: Storm Walker 553, cinder walker 332, shard tank 310, vane mortar 117 (fires 49% of the time).
+
 ### 2026-12-26 · Maelstrom trim, same-seed PC pass (branch `claude/project-thread-ymicb2`, 9661bdc) · PC · 190 battles
 
 Same command and seeds as the pass below, `--name maelstrom-pc2`. Arc trooper squads of 3 (4), vane shells 11/13 damage (13/15), plain vane shell 22 (26), Storm cannon 50 (60); vehicle cap kept at 0.85 so the element teams stay many. **45% ±7** over 183 decided of 190 (65% before); medium 47, wet 47, dry 45, hilly 42, rugged 43, so even across grounds. Damage per slot-minute: Storm Walker 546, shard tank 324, vane mortar 113. In band at its low edge; a fresh-seed pass is owed before merging.
