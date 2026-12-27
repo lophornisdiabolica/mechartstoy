@@ -15,10 +15,11 @@ import { applyDamage } from './systems/projectiles';
  *
  * - Heat and water make steam. Fire on wet ground (Tempest's soak, Maelstrom's
  *   storm shells) boils it: the fire goes out, the water is used up, and a
- *   puff of scalding steam stands there for a few seconds. Fire on frost
- *   does the same to the frost, and keeps burning. The steam is the fire's
- *   side's: it scalds that side's enemies on the ground in it, straight
- *   through armour, but not hard.
+ *   cloud of scalding steam stands there and in the cells round it for
+ *   about five seconds. Fire on frost does the same to the frost, and keeps
+ *   burning. The steam is the fire's side's: it scalds that side's enemies
+ *   on the ground in it, straight through armour, about as hard as a
+ *   flamer's fire.
  * - Vines are fuel. Fire on tangle doesn't wipe it out at once: the vines
  *   burn down over a couple of seconds, keeping the fire alight, and the
  *   fire runs on along the tangle beside it, as the fire's side's fire. So
@@ -28,22 +29,24 @@ import { applyDamage } from './systems/projectiles';
  *   the wet ground next to it. Wet vines don't burn (wet ground puts fire
  *   out, into steam).
  * - Cold freezes water. Frost on wet ground draws the water into it and
- *   freezes hard: deep ice that lasts several times as long as frost on
- *   dry ground.
+ *   freezes into hard ice (FrostField.hard): deep ice that slows enemies
+ *   much more than frost does (as much as tangle) and thaws at half the
+ *   rate, drawn with ice spikes standing up out of it.
  *
  * What a watcher sees: white steam billowing where flame meets puddles or
  * ice, fire racing along vine patches, vines spreading across puddles,
- * puddles turning white.
+ * puddles freezing into spiky white ice.
  *
  * The fields share one grid (cells of FROST_CELL, the same as fire's), so a
  * cell of one is the same ground as a cell of another. Steam is kept on its
  * own patch field here; the page only sees it through `steam` events.
  */
 
-/** Steam: counts from `holds`, a boiled patch holds about three seconds of it, slows nobody. */
-export const STEAM_RULES: PatchRules = { holds: 0.3, most: 4, fades: 1, pace: 1, deep: 1 };
-/** Steam a boiled wet patch gives off. */
-const BOIL_STEAM = 3;
+/** Steam: counts from `holds`, a boiled patch holds about five seconds of it, slows nobody. */
+export const STEAM_RULES: PatchRules = { holds: 0.3, most: 6, fades: 0.8, pace: 1, deep: 1 };
+/** Steam a boiled wet patch gives off, and the share of it that billows into each cell beside it. */
+const BOIL_STEAM = 4;
+const BILLOW = 0.5;
 /** Water a boil uses up. */
 const BOIL_WATER = 2;
 /** Steam per unit of frost melted, and the most one melt gives. */
@@ -51,7 +54,7 @@ const MELT_STEAM = 0.8;
 /** Seconds between scalds. */
 const SCALD_EVERY = 0.5;
 /** Damage per second to an enemy in steam (straight through armour). */
-const SCALD = 4;
+const SCALD = 12;
 /** Tangle a burning cell uses up per second. */
 const FUEL_BURN = 2;
 /** Heat burning vines add to their cell per second, keeping it alight. */
@@ -63,7 +66,7 @@ const GROW = 1.2;
 const CREEP = 0.4;
 /** Water per second frost draws in from wet ground, and frost it makes of each unit of water. */
 const FREEZE = 2;
-const ICE_PER_WATER = 1.5;
+const ICE_PER_WATER = 2;
 
 if (FIRE_CELL !== FROST_CELL) throw new Error('reactions.ts needs fire and frost on the same grid');
 
@@ -114,6 +117,15 @@ export class Steam {
     const before = this.field.frost[k];
     this.field.grow(k, amount, by.faction);
     this.hits.set(k, by);
+    // It billows out into the cells round it, a little thinner.
+    const { cols, rows } = this.field;
+    const i = k % cols;
+    const j = (k - i) / cols;
+    for (const n of [i > 0 ? k - 1 : -1, i < cols - 1 ? k + 1 : -1, j > 0 ? k - cols : -1, j < rows - 1 ? k + cols : -1]) {
+      if (n < 0) continue;
+      if (this.field.frost[n] <= 0) this.hits.set(n, by);
+      this.field.grow(n, amount * BILLOW, this.field.frost[n] > 0 ? this.field.owners(n) : by.faction);
+    }
     if (before < 1) {
       const c = this.field.center(k);
       ctx.events.emit('steam', { x: c.x, y: ctx.field.heightAt(c.x, c.z), z: c.z, size: Math.min(1.5, amount / BOIL_STEAM + 0.3) });
@@ -150,6 +162,7 @@ export function reactionSystem(ctx: SimContext): System & { steam: Steam } {
             const drawn = Math.min(w, FREEZE * dt);
             wet.take(k, drawn);
             frost.grow(k, drawn * ICE_PER_WATER, frost.owners(k));
+            frost.harden(k);
             stats.frozen += drawn;
           }
           const t = tangle.frost[k];

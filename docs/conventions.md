@@ -196,7 +196,9 @@ replays, the page's view of the worker's battle, and who fights whom.
   never by which doctrine laid it, and a product (steam, fire running
   along vines, hard ice) belongs to the side whose effect did the acting
   (the fire's, the frost's, the vines'). Fire, frost, tangle and wet share
-  one grid, so a cell index means the same ground in each.
+  one grid, so a cell index means the same ground in each. Hard ice is
+  frost with `FrostField.hard` set; the snapshot sends it to the page as
+  a negative amount.
 - **Adding a building.** Add an entry to `BUILDING_DEFS` in
   `game/buildings.ts` (give it `production` to make units, or `weapon` to
   defend), register a model, and place it in `world/settlements.ts`.

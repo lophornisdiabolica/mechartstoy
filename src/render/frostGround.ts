@@ -49,6 +49,18 @@ export interface PatchLook {
   fine?: boolean;
   /** A small arch drawn between neighbouring cells that are both fully grown over, one cell long along x. */
   link?: () => THREE.BufferGeometry;
+  /** Ice spikes standing up out of hard ice (FrostField.hard, see game/reactions.ts). */
+  spikes?: boolean;
+}
+
+/** Ice spikes on a hard ice cell, their colour, and the most drawn at once. */
+const SPIKES_PER_CELL = 4;
+const SPIKE_COLOUR = new THREE.Color(0xf2fbff);
+const MOST_SPIKES = 6000;
+
+/** A snub six-sided pyramid of ice: wide at its foot, cut off short of a point. */
+function spike(): THREE.BufferGeometry {
+  return new THREE.CylinderGeometry(0.05, 0.21, 0.5, 6).translate(0, 0.23, 0);
 }
 
 /** A flat six-sided slab, flat sides across the rows (along x), points along them (z): one cell wide, as tall as the lattice needs. */
@@ -196,7 +208,7 @@ function brambleLink(): THREE.BufferGeometry {
   ]);
 }
 
-export const FROST_LOOK: PatchLook = { name: 'frost-ground', field: (g) => g.ctx.frost, shades: FROST_SHADES, opacity: OPACITY };
+export const FROST_LOOK: PatchLook = { name: 'frost-ground', field: (g) => g.ctx.frost, shades: FROST_SHADES, opacity: OPACITY, spikes: true };
 /** Tempest's wet ground (see game/tempest.ts): dark, glassy puddles, deeper blue as they fill. */
 export const WET_LOOK: PatchLook = {
   name: 'wet-ground',
@@ -229,7 +241,8 @@ const _p = new THREE.Vector3();
  *
  * What's drawn eases toward the sim's frost rather than jumping with it,
  * so an aura's edge, freezing and thawing a little every tick, doesn't
- * flicker. Verdant's tangle is drawn the same way, as brambles of root
+ * flicker. Hard ice (frost that froze wet ground) gets a few snub
+ * six-sided ice spikes standing up out of each cell. Verdant's tangle is drawn the same way, as brambles of root
  * with arches between them (TANGLE_LOOK), and without the plates.
  */
 export class FrostGround {
@@ -237,6 +250,8 @@ export class FrostGround {
   private readonly plates: THREE.InstancedMesh;
   /** The arches between neighbouring cells, for a look that has them. */
   private readonly links: THREE.InstancedMesh | null = null;
+  /** Ice spikes on hard ice, for a look that has them. */
+  private readonly spikes: THREE.InstancedMesh | null = null;
   /** Where each fully grown cell's piece stands this frame (x, y, z), for the links; NaN where none does. */
   private at: Float32Array | null = null;
   /** The frost as drawn, per cell, easing toward the sim's. */
@@ -278,6 +293,15 @@ export class FrostGround {
       this.links.userData.noShadow = true;
       this.root.add(this.links);
     }
+    if (look.spikes) {
+      const ice = new THREE.MeshLambertMaterial({ flatShading: true, color: SPIKE_COLOUR });
+      this.spikes = new THREE.InstancedMesh(spike(), ice, MOST_SPIKES);
+      this.spikes.count = 0;
+      this.spikes.frustumCulled = false;
+      this.spikes.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      this.spikes.userData.noShadow = true;
+      this.root.add(this.spikes);
+    }
   }
 
   update(seconds: number): void {
@@ -303,6 +327,7 @@ export class FrostGround {
     const at = this.at!;
     const most = this.plates.instanceMatrix.count;
     let q = 0;
+    let spikes = 0;
     for (const k of this.live) {
       at[k * 3] = NaN;
       const want = frost.frost[k];
@@ -345,6 +370,7 @@ export class FrostGround {
       else _s.set(size, 1, size * (2 / Math.sqrt(3)));
       this.put(q, x, z, yaw, _s, shade);
       q++;
+      if (this.spikes && frost.hard[k] && amount >= FROZEN) spikes = this.spike(k, c.x, c.z, Math.min(1, amount / FULL), spikes);
       if (amount >= FROZEN) {
         at[k * 3] = _p.x;
         at[k * 3 + 1] = _p.y;
@@ -354,6 +380,10 @@ export class FrostGround {
     this.live = next;
     this.plates.count = q;
     uploadInstances(this.plates);
+    if (this.spikes) {
+      this.spikes.count = spikes;
+      uploadInstances(this.spikes);
+    }
     if (this.links) this.link(next, cols);
   }
 
@@ -370,6 +400,28 @@ export class FrostGround {
     _m.compose(_p, _q, scale);
     this.plates.setMatrixAt(q, _m);
     this.plates.setColorAt(q, shade);
+  }
+
+  /**
+   * A hard ice cell's spikes, from `q` on: a few, each at its own spot in
+   * the cell, height and lean (picked from the cell's index, so they stay
+   * put frame to frame), growing with the ice. Returns the next free one.
+   */
+  private spike(k: number, cx: number, cz: number, grown: number, q: number): number {
+    const field = this.game.field;
+    for (let n = 0; n < SPIKES_PER_CELL && q < MOST_SPIKES; n++) {
+      const h = (i: number) => (((k * 2654435761) ^ ((n * 4 + i + 1) * 40503)) >>> 0) / 4294967296;
+      const x = cx + (h(0) - 0.5) * FROST_CELL * 0.75;
+      const z = cz + (h(1) - 0.5) * FROST_CELL * 0.75;
+      _p.set(x, Math.max(field.surfaceAt(x, z), field.seaLevel) + LIFT + THICK * 0.5, z);
+      _e.set((h(2) - 0.5) * 0.5, h(3) * Math.PI * 2, (h(4) - 0.5) * 0.5, 'YXZ');
+      _q.setFromEuler(_e);
+      const tall = 0.7 + h(5) * 0.7;
+      _s.set(grown, grown * tall, grown);
+      _m.compose(_p, _q, _s);
+      this.spikes!.setMatrixAt(q++, _m);
+    }
+    return q;
   }
 
   /**
@@ -414,6 +466,11 @@ export class FrostGround {
   }
 
   dispose(): void {
+    if (this.spikes) {
+      this.spikes.dispose();
+      this.spikes.geometry.dispose();
+      (this.spikes.material as THREE.Material).dispose();
+    }
     if (this.links) {
       this.links.dispose();
       this.links.geometry.dispose();

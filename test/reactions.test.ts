@@ -96,4 +96,20 @@ describe('Ground reactions', () => {
     run(all.game, 1);
     expect(all.game.ctx.reactionStats.boiled).toBeGreaterThan(0);
   });
+
+  it('hard ice slows more than frost, and the page learns which cells are hard', () => {
+    const { game, x } = setup();
+    game.ctx.wet.add(x, 0, 1, 8, 1);
+    game.ctx.frost.add(x, 0, 1, 6, 1);
+    game.ctx.frost.add(x + 6, 0, 1, 6, 1);
+    run(game, 1);
+    const hard = game.ctx.frost.paceAt(game.ctx, x, 0, 0);
+    const soft = game.ctx.frost.paceAt(game.ctx, x + 6, 0, 0);
+    expect(hard).toBeLessThan(soft);
+    const page = setup().game.ctx.frost;
+    page.apply(game.ctx.frost.snapshot());
+    expect(page.hard[page.cellAt(x, 0)]).toBe(1);
+    expect(page.hard[page.cellAt(x + 6, 0)]).toBe(0);
+    expect(page.at(x, 0)).toBeGreaterThan(FROZEN);
+  });
 });
