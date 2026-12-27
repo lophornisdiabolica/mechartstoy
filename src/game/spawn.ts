@@ -27,6 +27,8 @@ import {
   Renderable,
   Shield,
   Veiled,
+  Diver,
+  Pump,
   Targetable,
   Tilt,
   Transform,
@@ -196,6 +198,8 @@ export function spawnUnit(world: World, ctx: SimContext, def: UnitDef, faction: 
   if (def.shield) world.add(e, Shield, makeShield(def.shield));
   if (def.frontShield?.hp) world.add(e, Plate, { hp: def.frontShield.hp, max: def.frontShield.hp, broken: false });
   if (def.stealth) world.add(e, Veiled, { hidden: false });
+  if (def.dives !== undefined) world.add(e, Diver, { under: false, sink: 0 });
+  if (def.pumps) world.add(e, Pump, { pumping: false, x: 0, z: 0, until: 0, readyAt: 0 });
   if (def.ammo) world.add(e, Ammo, { left: def.ammo, max: def.ammo, rearming: false, readyAt: null });
   if (def.magazine) world.add(e, Magazine, { left: def.magazine.rounds, max: def.magazine.rounds, resupplying: false });
   if (def.boards || def.carries?.boarding) world.add(e, Boarder, { prey: null, aboard: 0, lookAt: 0 });

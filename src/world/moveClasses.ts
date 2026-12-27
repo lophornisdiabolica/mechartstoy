@@ -3,7 +3,7 @@
  * nav grid for a class (see NavGrid) and the movement system read these
  * rules, so a new kind of mover is a new entry here.
  */
-export type MoveClass = 'foot' | 'tracked' | 'wheeled' | 'walker' | 'climber' | 'hover' | 'amphibious' | 'naval' | 'air';
+export type MoveClass = 'foot' | 'tracked' | 'wheeled' | 'walker' | 'climber' | 'hover' | 'amphibious' | 'naval' | 'air' | 'deep';
 
 export interface MoveRules {
   /** Deepest water (below sea level) it can enter: 0 keeps it on dry land, Infinity lets it go anywhere wet. */
@@ -38,6 +38,12 @@ export interface MoveRules {
   flies: boolean;
   /** Height above the ground or water surface it moves at. */
   altitude: number;
+  /**
+   * Walks along the bottom of the water instead of on its surface (the
+   * Tidal Throne's deep walkers and the Throne itself; see throne.ts): its
+   * feet stay on the seabed, so out in deep water it's under the surface.
+   */
+  seabed?: boolean;
   /**
    * Which buildings it goes over rather than round: none, low ones (walls,
    * which long legs step over), or all of them (spiders climb up one side and
@@ -131,6 +137,12 @@ export const MOVE_RULES: Record<MoveClass, MoveRules> = {
   hover: { ...land, maxDepth: Infinity, steep: 6, town: 1.5, rail: 1, waterSpeed: 1.1, climb: 0.95, climbHeight: 2 },
   /** Amphibious vehicles: drive on land, swim slowly. */
   amphibious: { ...land, maxDepth: Infinity, town: 1.8, rail: 1, waterCost: 2, waterSpeed: 0.5 },
+  /**
+   * Deep walkers (the Tidal Throne): walkers whose feet keep to the bottom,
+   * so they go into water of any depth, slowly, and walk across under it
+   * (see throne.ts). On land they're walkers.
+   */
+  deep: { ...land, maxDepth: Infinity, steep: 1.4, town: 1.8, bridge: 3, rail: 3, waterCost: 1.6, waterSpeed: 0.6, over: 'low', climb: 1.5, climbHeight: 4, seabed: true },
   /** Boats: water only, and not the shallowest of it. */
   naval: { ...land, maxDepth: Infinity, minDepth: 0.2, steep: 1, town: 1, rail: 1, queues: false, climb: Infinity, climbHeight: Infinity },
   /** Aircraft: fly straight over everything. */

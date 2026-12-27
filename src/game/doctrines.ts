@@ -13,7 +13,7 @@ import type { BuildingDef } from './buildings';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark' | 'throne' | 'throneNaval';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -83,7 +83,10 @@ const sapperTeam = (weight = 1): ProductionEntry => ({ unit: 'sapper', weight, c
 /** Pivot's squads: mantis troopers and a shoulder rocketeer. */
 const mantisSquad = (troopers: number, weight = 1): ProductionEntry => ({ unit: 'mantisTrooper', weight, count: troopers, with: { unit: 'shoulderTrooper', count: 1 } });
 
-const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
+/** The Tidal Throne's squads: four marines and an AT trooper. */
+const marineSquad = (weight = 1): ProductionEntry => ({ unit: 'marine', weight, count: 4, with: { unit: 'atTrooper', count: 1 } });
+
+const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider' | 'throneNaval'>, DoctrineDef> = {
   armour: {
     id: 'armour',
     name: 'Armour',
@@ -969,6 +972,37 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     signature: 'precastYard',
     waves: [rifleSquad(4, 3), { unit: 'tank', weight: 2, count: 1 }, { unit: 'assaultGun', weight: 1.5, count: 1 }, { unit: 'flakTank', weight: 1, count: 1 }],
   },
+  // A boss's sandbox doctrine (the campaign tech tree's boss sheets): balanced to the same band as everyone in the
+  // sandbox; its boss strength comes from campaign techs and the boss battles.
+  throne: {
+    id: 'throne',
+    name: 'Tidal Throne',
+    blurb: 'Works the water. Marines from the barracks and from landing launches that run them in over water or land, battle tanks and Skimmer hover tanks, and deep walkers: squat walkers that walk into any river or sea and across along the bottom, out of sight and out of reach (and unable to fire) until they come up dripping on the far bank. Tide engines, pump trucks, stop by a hollow where enemies on foot or wheels stand and pump it full: white water first, so everyone gets out, then a pond that drowns whoever didn\'t and lets the boats and hovers in, until it drains again. Gunboats from a dock on the coast (a hover pad if its base has none). Super unit: the Tidal Throne, a harbour city of linked hulls on six stilt legs, which wades through water of any depth, shells from a lighthouse gun and puts marines over the side.',
+    caps: { infantry: 1, vehicle: 1.2 },
+    production: {
+      barracks: { table: [marineSquad(1)] },
+      factory: {
+        table: [
+          { unit: 'tank', weight: 3, count: 1 },
+          { unit: 'skimmer', weight: 1.5, count: 1 },
+          { unit: 'deepWalker', weight: 2, count: 1 },
+          { unit: 'marineLaunch', weight: 0.8, count: 1 },
+          { unit: 'tideEngine', weight: 0.6, count: 1 },
+          { unit: 'flakTank', weight: 1, count: 1 },
+          { unit: 'scout', weight: 0.8, count: 1 },
+        ],
+        // One vehicle at a time, like Tidewater's, so the factory works a little faster.
+        interval: 14,
+      },
+      // Gunboats (Corsair's) and launches put out from the dock; a base with no coast gets a hover pad instead.
+      dock: { table: [{ unit: 'gunboat', weight: 2, count: 2 }, { unit: 'marineLaunch', weight: 1, count: 1 }], interval: 26 },
+      hoverPad: { table: [{ unit: 'skimmer', weight: 1, count: 1 }, { unit: 'marineLaunch', weight: 1, count: 1 }], interval: 28 },
+      mechbay: { table: [{ unit: 'tidalThrone', weight: 1, count: 1 }] },
+    },
+    signature: 'dock',
+    inland: 'hoverPad',
+    waves: [marineSquad(3), { unit: 'skimmer', weight: 2, count: 1 }, { unit: 'deepWalker', weight: 2, count: 1 }, { unit: 'marineLaunch', weight: 1, count: 1 }],
+  },
 
 };
 
@@ -984,13 +1018,26 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
   blurb: 'Bastion with a different super unit, to try out: the Siege Spider, a giant eight-legged howitzer that spots for itself and climbs over buildings, instead of the Fortress Walker.',
   production: { ...CANONICAL.bastion.production, mechbay: { table: [{ unit: 'siegeSpider', weight: 1, count: 1 }] } },
   testOf: 'bastion',
+}, throneNaval: {
+  ...CANONICAL.throne,
+  id: 'throneNaval',
+  name: 'Tidal Throne (naval launches test)',
+  blurb: 'The Tidal Throne with its marine launches as boats, to try out: they come only from the dock, by water, and put their marines ashore on the bank nearest the fight, round the flanks, instead of driving in over land.',
+  production: {
+    ...CANONICAL.throne.production,
+    factory: { ...CANONICAL.throne.production.factory!, table: CANONICAL.throne.production.factory!.table.filter((x) => x.unit !== 'marineLaunch') },
+    dock: { table: [{ unit: 'gunboat', weight: 2, count: 2 }, { unit: 'marineBoat', weight: 1.5, count: 1 }], interval: 26 },
+    hoverPad: { table: [{ unit: 'skimmer', weight: 1, count: 1 }], interval: 28 },
+  },
+  waves: CANONICAL.throne.waves?.filter((x) => x.unit !== 'marineLaunch'),
+  testOf: 'throne',
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark', 'throne'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
-export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];
+export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider', 'throneNaval'];
 
 /** Every doctrine, test variants last: for reports that list whatever was played. */
 export const ALL_DOCTRINE_IDS: DoctrineId[] = [...DOCTRINE_IDS, ...TEST_DOCTRINE_IDS];
@@ -1024,8 +1071,8 @@ export function doctrineUnits(d: DoctrineDef): UnitId[] {
     if (e.ifDry) out.add(e.ifDry);
   }
   for (const p of Object.values(d.production)) if (p!.flagship) out.add(p!.flagship.unit);
-  // And what its own building turns out (the Quartermaster depot's supply trucks).
-  const own: BuildingDef | undefined = d.signature ? BUILDING_DEFS[d.signature] : undefined;
+  // And what its own building turns out (the Quartermaster depot's supply trucks), unless the doctrine has a table for it.
+  const own: BuildingDef | undefined = d.signature && !d.production[d.signature] ? BUILDING_DEFS[d.signature] : undefined;
   for (const e of own?.production?.table ?? []) out.add(e.unit);
   // And what its carriers let out that nothing builds (Serum's tigers, from the pen trucks).
   for (const id of [...out]) for (const q of (UNIT_DEFS[id] as UnitDef).carries?.squad ?? []) out.add(q.unit as UnitId);

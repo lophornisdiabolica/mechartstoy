@@ -282,6 +282,20 @@ const CANAL_RETRY = 60;
 const CANAL_REPLANS = 4;
 const CANAL_DETOUR = 3;
 /**
+ * The Tidal Throne's two canals round the flanks: each keeps FLANK_OFF (or
+ * FLANK_SHARE of the way between the bases, if more) out to its own side of
+ * the straight line from its base to the enemy's, from FLANK_FROM to
+ * FLANK_TO of the way there, cutting across only to get out from its water
+ * (by its own base it can cross over to the far flank freely), and ends out
+ * on its flank. Its boats come in from the sides, not down the middle.
+ */
+const FLANK_OFF = 14;
+const FLANK_SHARE = 0.12;
+const FLANK_FROM = 0.15;
+const FLANK_TO = 0.95;
+/** What a metre of dry ground there costs over any other when planning the way (see canalRoute). */
+const FLANK_DIG = 8;
+/**
  * Tidewater knocks down town buildings in the way of its harbour basin or
  * canal (a city round its base leaves nowhere else): what a stretch through
  * a town lot costs over dry ground when planning the way (per cell), and a
@@ -596,6 +610,8 @@ export class Engineers {
   /** New route searches left this refresh (see ROUTE_SEARCHES). */
   private routeSearches = 0;
   /** Per side: the canal bridge it chose, or none, and when to look again. */
+  /** Per side: which flank the Tidal Throne digs its next canal stretch on (see planCanal). */
+  private flankNext: (1 | -1 | undefined)[] = [];
   private canalSpans: ({ job: BridgeJob | null; until: number } | undefined)[] = [];
   /** Choke points found, per side and enemy, for the land grid's passable version. */
   private chokes = new Map<string, { version: number; site: Site | null }>();
@@ -786,8 +802,9 @@ export class Engineers {
     const out: EngineerJob[] = [];
     // A way across for the big units, if craters have cut it.
     out.push(...this.crossingJobs(world, ctx, side));
-    // Tidewater: the base's missing hover pad or dock first, then the canal.
-    if (doctrine === 'tidewater') {
+    // Tidewater: the base's missing hover pad or dock first, then the canal. The Tidal Throne the same, but its
+    // canal toward the enemy is two, one round each flank (see planCanal).
+    if (doctrine === 'tidewater' || doctrine === 'throne') {
       const harbour = this.harbourJobs(world, ctx, side);
       out.push(...harbour);
       const canal = this.canalJob(world, ctx, side);
@@ -1451,7 +1468,6 @@ export class Engineers {
 
   /** The next canal stretch for a side, planning the canal's route when it has none (or the old one no longer works). */
   private planCanal(world: World, ctx: SimContext, side: number): Earthwork | null {
-    const { field } = ctx;
     const harbour = this.harbour(world, ctx, side);
     // With no dock, dig toward home (unless a dock is going up anyway); with one, toward the nearest enemy.
     let goal: number | 'home';
@@ -1472,7 +1488,25 @@ export class Engineers {
       if (this.harbourJobs(world, ctx, side).some((j) => j.def.id === 'dock')) return null;
       goal = 'home';
     }
-    const key = `${side}:${goal}`;
+    // The Tidal Throne digs two canals toward the enemy, round its flanks, a stretch on each in turn.
+    if (goal !== 'home' && canonicalDoctrine(doctrineOf(ctx, side).id) === 'throne') {
+      const first: 1 | -1 = this.flankNext[side] ?? 1;
+      for (const flank of [first, first === 1 ? -1 : 1] as const) {
+        const work = this.planCanalTo(world, ctx, side, harbour, goal, flank);
+        if (work) {
+          this.flankNext[side] = flank === 1 ? -1 : 1;
+          return work;
+        }
+      }
+      return null;
+    }
+    return this.planCanalTo(world, ctx, side, harbour, goal, 0);
+  }
+
+  /** The next stretch of one canal: toward `goal`, round the given flank of the way there (1 or -1), or by the cheapest way (0). */
+  private planCanalTo(world: World, ctx: SimContext, side: number, harbour: Point | null, goal: number | 'home', flank: 1 | -1 | 0): Earthwork | null {
+    const { field } = ctx;
+    const key = flank === 0 ? `${side}:${goal}` : `${side}:${goal}:${flank}`;
     if (world.time < (this.canalDone.get(key) ?? -Infinity)) return null;
     // Blocked toward an enemy: try again after a while (walls crumble, the fighting moves on).
     const blocked = () => this.canalDone.set(key, goal === 'home' ? Infinity : world.time + CANAL_RETRY);
@@ -1483,7 +1517,8 @@ export class Engineers {
         const target = goal === 'home' ? field.baseSites[side] : field.baseSites[goal];
         const reach = goal === 'home' ? target.radius + HARBOUR_REACH : canalReach(ctx, target, world.time);
         // Through a town only where there's no other way (its people take up arms over it).
-        const found = canalRoute(ctx, harbour, target, reach, avoid) ?? canalRoute(ctx, harbour, target, reach, avoid, this.lots);
+        const lean = flank === 0 ? undefined : { from: field.baseSites[side], to: target, sign: flank };
+        const found = canalRoute(ctx, harbour, target, reach, avoid, [], lean) ?? canalRoute(ctx, harbour, target, reach, avoid, this.lots, lean);
         const points = found && found !== 'reached' ? found.points : null;
         if (!points) {
           // There already (for now: the siege closes in later, see canalReach).
@@ -2482,7 +2517,15 @@ export function dig(world: World, ctx: SimContext, w: Earthwork): boolean {
  * enough for a dock (see HARBOUR_WATER). With the metres of dry ground on
  * it; 'reached' if the water reaches already, null if there's no way.
  */
-function canalRoute(ctx: SimContext, harbour: Point | null, target: Point, reach: number, avoid: Point[] = [], lots: Lot[] = []): { points: Point[]; dry: number } | 'reached' | null {
+function canalRoute(
+  ctx: SimContext,
+  harbour: Point | null,
+  target: Point,
+  reach: number,
+  avoid: Point[] = [],
+  lots: Lot[] = [],
+  lean?: { from: Point; to: Point; sign: 1 | -1 },
+): { points: Point[]; dry: number } | 'reached' | null {
   const { field } = ctx;
   const naval = ctx.navs.for('naval');
   const { cols, rows, cellSize } = field.config;
@@ -2510,6 +2553,23 @@ function canalRoute(ctx: SimContext, harbour: Point | null, target: Point, reach
   for (const site of field.baseSites) markRound(field, out, site.x, site.z, site.radius + 2);
   for (const o of field.outpostSites) markRound(field, out, o.x, o.z, 8);
   for (const p of avoid) markRound(field, out, p.x, p.z, CANAL_DETOUR);
+  // Round a flank: digging through the middle of the way between the bases, or on the far side of it, costs a lot
+  // more (it only cuts across where it has to, by its own water), and the canal isn't there till it's out on its
+  // flank (water near the middle doesn't count).
+  const central = new Uint8Array(n);
+  if (lean) {
+    const len = Math.max(1, D.hypot(lean.to.x - lean.from.x, lean.to.z - lean.from.z));
+    const ux = (lean.to.x - lean.from.x) / len;
+    const uz = (lean.to.z - lean.from.z) / len;
+    const off = Math.max(FLANK_OFF, len * FLANK_SHARE);
+    for (let k = 0; k < n; k++) {
+      const x = cx(k) - lean.from.x;
+      const z = cz(k) - lean.from.z;
+      const t = (x * ux + z * uz) / len;
+      if (t < FLANK_FROM || t > FLANK_TO || (x * -uz + z * ux) * lean.sign >= off) continue;
+      central[k] = 1;
+    }
+  }
   // The water it starts from.
   for (let k = 0; k < n; k++) {
     if (out[k]) continue;
@@ -2517,7 +2577,7 @@ function canalRoute(ctx: SimContext, harbour: Point | null, target: Point, reach
     const z = cz(k);
     if (field.heightAt(x, z) > field.seaLevel - DOCK_DEPTH || !naval.terrainAllowsAt(x, z)) continue;
     if (harbour ? !naval.connected({ x, z }, harbour) : deepWaterArea(field, x, z, HARBOUR_WATER, sizes) < HARBOUR_WATER) continue;
-    if (D.hypot(target.x - x, target.z - z) <= reach) return 'reached';
+    if (!central[k] && D.hypot(target.x - x, target.z - z) <= reach) return 'reached';
     cost[k] = 0;
     heap.push(k);
   }
@@ -2526,7 +2586,7 @@ function canalRoute(ctx: SimContext, harbour: Point | null, target: Point, reach
     const k = heap.pop();
     const x = cx(k);
     const z = cz(k);
-    if (D.hypot(target.x - x, target.z - z) <= reach) {
+    if (!central[k] && D.hypot(target.x - x, target.z - z) <= reach) {
       end = k;
       break;
     }
@@ -2541,7 +2601,7 @@ function canalRoute(ctx: SimContext, harbour: Point | null, target: Point, reach
       const nx = cx(nk);
       const nz = cz(nk);
       const wet = field.isWater(nx, nz);
-      const dig = wet ? 0.15 : 1 + Math.max(0, field.heightAt(nx, nz) - field.seaLevel) * 0.8 + town[nk] * TOWN_DIG;
+      const dig = wet ? 0.15 : 1 + Math.max(0, field.heightAt(nx, nz) - field.seaLevel) * 0.8 + town[nk] * TOWN_DIG + central[nk] * FLANK_DIG;
       const c = cost[k] + dig * step;
       if (c >= cost[nk]) continue;
       cost[nk] = c;

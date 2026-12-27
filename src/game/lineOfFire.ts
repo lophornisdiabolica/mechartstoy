@@ -1,4 +1,5 @@
 import { woodland } from './doctrines';
+import { submerged } from './throne';
 import { Entity, World } from '../core/ecs';
 import { Armed, Building, Collider, Faction, Renderable, Targetable, Tilt, Transform, Unit } from './components';
 import { HullPose, Mount, mountOf, muzzleWorld, pivotHeight, ridden, scaledMount, toHull, hullMatrix, turretYaw } from './mounts';
@@ -86,7 +87,8 @@ export function traceShot(world: World, ctx: SimContext, from: Point3, to: Point
   const midX = from.x + ux * end * 0.5;
   const midZ = from.z + uz * end * 0.5;
   ctx.grid.forEachNear(midX, midZ, end * 0.5 + 4, (other) => {
-    if (other === shooter || !world.has(other, Targetable)) return;
+    // Shots pass over what's under the water (see throne.ts).
+    if (other === shooter || !world.has(other, Targetable) || submerged(world, other)) return;
     const isBuilding = world.has(other, Building);
     if (!isBuilding && ctx.sides.allied(world.req(other, Faction).id, faction)) return;
     const ot = world.req(other, Transform);

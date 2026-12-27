@@ -13,6 +13,8 @@ import * as D from '../../core/dmath';
 export const DROP_RANGE = 16;
 /** ...or once it's this close to the point it's pushing for. */
 const DROP_AT_OBJECTIVE = 10;
+/** How much further from its fight than a land carrier a boat lands its squad (the water may not come nearer). */
+const LAND_SLACK = 12;
 /** A boarding buggy drops its crew this far (edge to edge) from the vehicle they're after. */
 const BOARD_DROP = 1;
 /** Seconds between checks. */
@@ -87,7 +89,15 @@ export function carrierSystem(ctx: SimContext): System {
             drop = D.sq(tt.x - t.x) + D.sq(tt.z - t.z) <= D.sq(reach);
           }
           const ai = world.get(e, Ai);
-          if (!drop && ai && ai.target >= 0) drop = D.sq(ai.objectiveX - t.x) + D.sq(ai.objectiveZ - t.z) <= D.sq(DROP_AT_OBJECTIVE);
+          const naval = world.req(e, Unit).def.move === 'naval';
+          // A boat can only put its squad ashore at a shore: it lands them on the nearest bank once it's about as near
+          // its fight as the water lets it come.
+          if (naval && armed?.target != null && world.has(armed.target, Transform)) {
+            const tt = world.req(armed.target, Transform);
+            drop = D.sq(tt.x - t.x) + D.sq(tt.z - t.z) <= D.sq(DROP_RANGE + LAND_SLACK);
+          }
+          if (!drop && ai && ai.target >= 0) drop = D.sq(ai.objectiveX - t.x) + D.sq(ai.objectiveZ - t.z) <= D.sq(naval ? DROP_AT_OBJECTIVE + LAND_SLACK : DROP_AT_OBJECTIVE);
+          if (drop && naval) drop = spawnSpot(ctx, t.x, t.z, 0.3) !== null;
         }
         if (!drop) continue;
         counts ??= countByCategory(world, ctx.sides.count);

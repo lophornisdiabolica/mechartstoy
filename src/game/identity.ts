@@ -47,7 +47,7 @@ export const IDENTITY_COLORS: readonly { word: string; color: number }[] = [
 ];
 
 /** Organisation words that suit each doctrine, besides the canonical faction's own. */
-export const DOCTRINE_WORDS: Record<Exclude<DoctrineId, 'bastionSpider'>, readonly string[]> = {
+export const DOCTRINE_WORDS: Record<Exclude<DoctrineId, 'bastionSpider' | 'throneNaval'>, readonly string[]> = {
   armour: ['Combine', 'Consortium', 'Union', 'Bulwark', 'Concern'],
   raiders: ['Brigade', 'Outriders', 'Rovers', 'Marauders', 'Band', 'Clans', 'Freebooters'],
   legion: ['Cohort', 'Levy', 'Phalanx', 'Horde', 'Muster', 'Multitude'],
@@ -86,6 +86,7 @@ export const DOCTRINE_WORDS: Record<Exclude<DoctrineId, 'bastionSpider'>, readon
   horologe: ['Chronarchy', 'Escapement', 'Horometry', 'Movement'],
   minefield: ['Corps', 'Sappers', 'Pioneers', 'Directorate'],
   bulwark: ['Charter', 'Works', 'Redoubt', 'Line'],
+  throne: ['Throne', 'Harbour', 'Tide', 'Admiralty'],
   overwatch: ['Vigil', 'Watch', 'Lookout', 'Sentinel'],
 };
 

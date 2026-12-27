@@ -57,6 +57,7 @@ export const FACTIONS: readonly FactionDef[] = [
   { id: 36, name: 'Sterling Chronarchy', primary: 0xaab0b8, secondary: 0x24346e },
   { id: 37, name: 'Ochre Corps', primary: 0xc49a3a, secondary: 0x3e4230 },
   { id: 38, name: 'Granite Charter', primary: 0x76736f, secondary: 0x9a3024 },
+  { id: 39, name: 'Tidal Throne', primary: 0x24506e, secondary: 0xd8c9a0 },
 ];
 
 /** Most sides a battle can have. */
