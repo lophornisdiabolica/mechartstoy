@@ -51,6 +51,13 @@ each frame: the unit camera's goal, and the inspect panel's progress
 circles (`game/readiness.ts`, `Frame.readiness`). `?worker=0` plays the
 battle on the page instead, as before.
 
+The campaign screen has background battle workers too
+(`src/sim/battlePool.ts` and `fightWorker.ts`): each plays one campaign
+battle headless to its end and sends back only its `BattleReport`, so a
+turn's battles are fought side by side while you watch one. A watched
+campaign battle that counts asks the sim worker for its report when it
+ends (`report` on the start message).
+
 A battle starts from `BattleSettings` (`game/settings.ts`: everything the
 setup screen or the campaign's battle generator sets) and a seed.
 `new Game(seed, { settings })` (`game/game.ts`; the seed is hashed from
@@ -76,7 +83,9 @@ them, and the order matters:
    point defence (after weapons, so a shell fired this tick can be shot
    down before projectiles move it), god powers, projectiles, then the map's
    live features (traits, rail, drawbridges, tides, floods, ice, sinking,
-   wildfire) and lingering effects (fire, frost, smoke, hacking, Corsair's
+   wildfire), ground reactions (a setting: steam, burning vines, watered
+   vines, hard ice; before fire and frost so they see the fields first)
+   and lingering effects (fire, frost, smoke, hacking, Corsair's
    harpoons and boarding, Patchwork's salvage and welding, Myriad's body
    bridges and death throes (a tech), Railhead's track and trains, Tempest's wet ground
    and rain, Salvo's missiles in flight).
@@ -95,7 +104,10 @@ The campaign never runs a battle itself. It builds a `BattleRequest` (a
 province, its armies and nations), `generateBattle` turns that into
 ordinary `BattleSettings`, and the battle runs like any other. What comes
 back is a `BattleReport`, which `aftermath` applies to the campaign.
-Quick-resolve produces the same report without playing the battle. See
+Quick-resolve produces the same report without playing the battle. A turn
+asks for all its battles at once (`beginTurn`), they're settled in any
+order and anywhere (quick-resolve, background workers, the battle you
+watch), and `endTurn` applies the reports in map order. See
 [systems/campaign.md](systems/campaign.md).
 
 ## Where things are
@@ -128,12 +140,14 @@ src/
     tide.ts, offensive.ts, lanes.ts        when and where teams attack
     outposts.ts, hill.ts, territory.ts, caps.ts, towns.ts, traffic.ts, lineOfFire.ts, retreat.ts
     scrap.ts, wreckage.ts, craters.ts, bridges.ts   things that change the map in battle
-    fire.ts, frost.ts, smoke.ts, shields.ts, hacking.ts, windup.ts, alternate.ts   doctrine mechanics
+    fire.ts, frost.ts, reactions.ts (ground effects meeting), smoke.ts, shields.ts, hacking.ts, windup.ts, alternate.ts   doctrine mechanics
     pointDefence.ts, magazines.ts   shared wave 4 mechanics: shooting down shells; ground ammo and resupply
     segments.ts      segmented units: a front and a line of segments that hang behind it (Myriad) or keep to its path (Railhead)
+    mines.ts         Minefield's mines and the red flags on fields a side has found, from ctx.mines (mirrored)
     beams.ts         Lumen's beams that build up on one target
-    hive.ts, nomad.ts, zenith.ts, mirage.ts, lodestar.ts, leviathan.ts, verdant.ts, corsair.ts, salvage.ts (Patchwork), myriad.ts, railhead.ts, tempest.ts, salvo.ts, breacher.ts, pivot.ts, howl.ts, serum.ts, ironclad.ts (the Ironclad boss's sandbox doctrine)  one doctrine each
+    hive.ts, nomad.ts, zenith.ts, mirage.ts, lodestar.ts, leviathan.ts, verdant.ts, corsair.ts, salvage.ts (Patchwork), myriad.ts, railhead.ts, tempest.ts, salvo.ts, breacher.ts, pivot.ts, howl.ts, serum.ts, horologe.ts, minefield.ts, bulwark.ts, maelstrom.ts, ironclad.ts (the Ironclad boss's sandbox doctrine)  one doctrine each
     moods.ts         timed states on units with a cooldown after (Howl's intimidation, Serum's enrage)
+    auras.ts         units that lead the allies round them (UnitDef.aura): best-of multipliers, element filter, rings; marks in render/auraMarks.ts
     tides.ts, flood.ts, ice.ts, rail.ts, wildfire.ts, traits.ts   map traits in battle
     baseTiers.ts, pools.ts, overrides.ts, techs.ts, scars.ts   campaign levers (see systems/campaign.md)
     god.ts           god powers (airstrikes, quakes, land brush, drops, blessings)
@@ -148,6 +162,7 @@ src/
     maps/            the Strait, the Marches, the Long Coast, and the map generator
   sim/
     simWorker.ts, remoteSim.ts, mirror.ts   the battle in a worker, and the page's copy of it
+    battlePool.ts, fightWorker.ts           the campaign's background battles, headless, reports only
     simulate.ts      balance scenarios and stats (npm run sims) · duel.ts · trace.ts
     bench.ts · leaks.ts · mapTool.ts   tools behind npm run bench / leaks / map
   render/    three.js view
@@ -157,7 +172,7 @@ src/
     effects.ts, wrecks.ts, wreckageGround.ts, and one file per ground effect (fire, frost, smoke, ice...)
     beams.ts         Lumen's steady beams, drawn from what Armed says a beam weapon is held on
     bolts.ts         Tempest's electric bolts, held lit for a moment from the 'arc' events
-    pelletTrails.ts  streaks held lit for a moment: Breacher's shotgun pellets ('pellet' events) and Overwatch's spotting lines ('spotted' events)
+    pelletTrails.ts  streaks held lit for a moment: Breacher's shotgun pellets ('pellet' events), railgun and coilgun slugs ('slug' events) and Overwatch's spotting lines ('spotted' events)
     cameraRig.ts, fightWatch.ts, director.ts, tiltShift.ts   cameras and the tilt-shift look
     commanderOverlay.ts, frontLines.ts, debugOverlay.ts, markers.ts, outpostRings.ts   overlays
     renderProfile.ts, upload.ts, dispose.ts   frame timing, GPU uploads, freeing a battle

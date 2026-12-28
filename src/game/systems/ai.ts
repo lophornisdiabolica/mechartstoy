@@ -24,11 +24,14 @@ import { supplyPoint } from '../magazines';
 import { presenting } from '../alternate';
 import { steeringArm } from '../arsenal';
 import { REARM_TIME } from '../readiness';
+import { ELEMENT_ORDER, teamOf } from '../maelstrom';
 
 /** How far an outpost's guards chase from the post before going back. */
 const GUARD_LEASH = CAPTURE_RADIUS + 12;
 /** A melee unit in reach but turned further than this off its target stops pressing in to square up (the weapons system's melee tolerance). */
 const MELEE_SQUARE = 0.6;
+/** A melee unit in reach and turned less than this off its target stands and strikes rather than pressing in. */
+const MELEE_HOLD = 0.2;
 /** Radians per second squads walk round an outpost they're holding. */
 const PATROL_SPEED = 0.09;
 /** Distance from the post that squads holding an outpost patrol at. */
@@ -378,9 +381,11 @@ export function aiSystem(ctx: SimContext): System {
             mover.faceX = tt.x;
             mover.faceZ = tt.z;
             // In reach but not facing it (its path bent round something, or the press-in is blocked): it stops
-            // and squares up (the weapons system turns it), or it could stand there pressing at nothing.
+            // and squares up (the weapons system turns it), or it could stand there pressing at nothing. In reach and
+            // facing it, it stops too and lets the weapons system hold it square: pressing on into the target only
+            // shoved its nose to and fro as the steering slid it along the target's side.
             const off = Math.abs(wrapAngle(D.atan2(-(tt.z - t.z), tt.x - t.x) - t.heading));
-            if (!closing && off > MELEE_SQUARE && !def?.turret) {
+            if (!closing && (off > MELEE_SQUARE || off < MELEE_HOLD) && !def?.turret) {
               mover.targetX = mover.targetZ = null;
               continue;
             }
@@ -442,7 +447,7 @@ export function aiSystem(ctx: SimContext): System {
         if (role === 'support' && !post) {
           const escorts = def?.escorts;
           // A supply truck goes where the guns need it most, whichever lane they're on (see neediestGun).
-          if (lookAround) ai.escort = (def?.resupplies && world.has(e, Cargo) ? neediestGun(world, e, faction) : null) ?? nearestFrontline(world, ctx, e, faction, escorts?.alone ?? false, escorts?.follows);
+          if (lookAround) ai.escort = (def?.resupplies && world.has(e, Cargo) ? neediestGun(world, e, faction) : null) ?? (escorts?.squad ? squadLead(world, ctx, e, ai.squad) : null) ?? nearestFrontline(world, ctx, e, faction, escorts?.alone ?? false, escorts?.follows);
           const lead = ai.escort !== null && world.isAlive(ai.escort) ? ai.escort : null;
           if (lead !== null) {
             const lt = world.req(lead, Transform);
@@ -467,7 +472,9 @@ export function aiSystem(ctx: SimContext): System {
         const attack = ctx.offensive.attack(faction, world.time);
         const target = ctx.sides.target(faction, attack) ?? -1;
         if (ai.laneAttack !== attack || ai.target !== target) {
-          ai.lane = target >= 0 ? ctx.lanes.laneFor(faction, target, attack, ai.squad, armies.flanking) : 0;
+          // Maelstrom's element teams of one element go down the same lane (see maelstrom.ts).
+          const team = teamOf(ctx, ai.squad);
+          ai.lane = target >= 0 ? ctx.lanes.laneFor(faction, target, attack, ai.squad, armies.flanking, team !== undefined ? ELEMENT_ORDER.indexOf(team) : undefined) : 0;
           // The Commander may move it to a lane less dangerous to its kind of unit (see commander/threats.ts).
           if (target >= 0 && def && orders.stance === 'auto' && !orders.rally) ai.lane = ctx.commander.avoidance.lane(ctx, faction, target, ai.lane, threatKindOf(def, mover.move));
           ai.laneAttack = attack;
@@ -882,6 +889,19 @@ function neediestGun(world: World, e: Entity, faction: number): Entity | null {
       bestScore = score;
     }
   }
+  return best;
+}
+
+/** The closest living frontline unit of `e`'s own squad within ESCORT_RANGE (a banner bearer's squad; see UnitDef.escorts). */
+function squadLead(world: World, ctx: SimContext, e: Entity, squad: number): Entity | null {
+  const t = world.req(e, Transform);
+  let best: Entity | null = null;
+  let bestD2 = ESCORT_RANGE * ESCORT_RANGE;
+  ctx.grid.forEachNear(t.x, t.z, ESCORT_RANGE, (other, d2) => {
+    if (other === e || d2 >= bestD2 || world.get(other, Ai)?.squad !== squad || !isFrontline(world, other)) return;
+    best = other;
+    bestD2 = d2;
+  });
   return best;
 }
 

@@ -66,6 +66,8 @@ export interface ModelRig {
    * the end of a switch starts where the old one left off.
    */
   morph?(k: number): void;
+  /** Clockwork on its side's beat (Horologe; see game/horologe.ts): seconds since the beat struck and the beat's count, every frame (the Orrery's rings, clock hands). */
+  beat?(since: number, index: number): void;
   /**
    * The Ironclad Sovereign's factory decks (see game/ironclad.ts): what each
    * is doing, one letter a deck (deckLook), and the battle's time for the
@@ -123,7 +125,21 @@ export function modelKeys(): string[] {
   return [...factories.keys()];
 }
 
+/**
+ * Models drawn in place of others, for trying a variant up for a pick in a real battle: the page's `variants=` link
+ * option (`?variants=gorilla~a,sower~b`) swaps each base model for that variant. Only the drawing changes; the
+ * battle (and where shots leave from) is the same.
+ */
+const swaps = new Map<string, string>();
+export function swapModels(spec: string): void {
+  for (const key of spec.split(',')) {
+    const base = key.slice(0, key.indexOf('~'));
+    if (base && factoryFor(key)) swaps.set(base, key);
+  }
+}
+
 export function createModel(key: string, faction: number): THREE.Object3D {
+  key = swaps.get(key) ?? key;
   const factory = factoryFor(key);
   if (!factory) throw new Error(`No model registered for "${key}"`);
   const obj = factory(faction);

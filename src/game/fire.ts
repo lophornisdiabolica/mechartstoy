@@ -134,6 +134,20 @@ export class FireField {
     this.version++;
   }
 
+  /** Add heat to one cell only (vines burning as fuel, see reactions.ts). */
+  heatCell(k: number, amount: number, faction: number, source: string): void {
+    let s = this.sources.indexOf(source);
+    if (s < 0) s = this.sources.push(source) - 1;
+    this.heat[k] = Math.min(MAX_HEAT, this.heat[k] + amount);
+    this.owner[k] = faction;
+    this.source[k] = s;
+    if (!this.listed[k]) {
+      this.listed[k] = 1;
+      this.active.push(k);
+    }
+    this.version++;
+  }
+
   /** Cool every patch, and let cold scorch marks go. */
   cool(dt: number): void {
     if (this.active.length === 0) return;

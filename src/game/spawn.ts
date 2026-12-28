@@ -42,6 +42,7 @@ import { makeShield } from './shields';
 import { leaveAtOnce } from './pools';
 import { UnitDef, UnitId, WeaponDef, WeaponMountDef } from './units';
 import * as D from '../core/dmath';
+import { teamOf } from './maelstrom';
 
 export function armed(
   ctx: SimContext,
@@ -116,6 +117,8 @@ export function objectiveIn(ctx: SimContext, faction: number): { x: number; z: n
 /** How far round a rally point units spread, and how far an infantry soldier stands from the rest of the squad. */
 const RALLY_SPREAD = 6;
 const SQUAD_HUDDLE = 1.2;
+/** How close a Maelstrom element team's vehicles keep round their team's spot. */
+const TEAM_HUDDLE = 2.6;
 
 /**
  * A unit's spot relative to its rally point (and the waypoints it marches
@@ -126,14 +129,16 @@ const SQUAD_HUDDLE = 1.2;
  */
 function rallyOffset(ctx: SimContext, def: UnitDef, squad: number): { x: number; z: number } {
   const a = ctx.rng.range(0, Math.PI * 2);
-  if (def.class !== 'infantry') {
+  // A Maelstrom element team (see maelstrom.ts) keeps together like a squad of foot, a little looser.
+  const team = teamOf(ctx, squad) !== undefined;
+  if (def.class !== 'infantry' && !team) {
     const r = Math.sqrt(ctx.rng.next()) * RALLY_SPREAD;
     return { x: D.cos(a) * r, z: D.sin(a) * r };
   }
   // The squad's spot: spread by the golden angle so squads don't pile onto each other.
   const sa = squad * 2.399963;
   const sr = Math.sqrt((squad * 0.618034) % 1) * RALLY_SPREAD;
-  const r = Math.sqrt(ctx.rng.next()) * SQUAD_HUDDLE;
+  const r = Math.sqrt(ctx.rng.next()) * (team ? TEAM_HUDDLE : SQUAD_HUDDLE);
   return { x: D.cos(sa) * sr + D.cos(a) * r, z: D.sin(sa) * sr + D.sin(a) * r };
 }
 

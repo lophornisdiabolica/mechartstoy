@@ -83,6 +83,10 @@ export const DOCTRINE_WORDS: Record<Exclude<DoctrineId, 'bastionSpider'>, readon
   pivot: ['Republic', 'Hinge', 'Works', 'Assembly'],
   howl: ['Assembly', 'Chorus', 'Clamour', 'Commons'],
   serum: ['Menagerie', 'Kennel', 'Pack', 'Clinic'],
+  horologe: ['Chronarchy', 'Escapement', 'Horometry', 'Movement'],
+  minefield: ['Corps', 'Sappers', 'Pioneers', 'Directorate'],
+  bulwark: ['Charter', 'Works', 'Redoubt', 'Line'],
+  maelstrom: ['Unbound', 'Squall', 'Gyre', 'Eye'],
   ironclad: ['Sovereignty', 'Foundry', 'Works', 'Admiralty'],
   overwatch: ['Vigil', 'Watch', 'Lookout', 'Sentinel'],
 };

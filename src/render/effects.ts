@@ -154,6 +154,8 @@ const rand = (min: number, max: number) => min + Math.random() * (max - min);
 const BIG_SPLASH = 1.8;
 /** Size from which a unit going up gets the full blast too (heavy tanks, walkers, super units). */
 const BIG_WRECK = 1.6;
+/** How bright an aura's pulse ring is drawn, against its colour: faint, so a field of banners doesn't flicker. */
+const PULSE_DIM = 0.3;
 
 export class Effects {
   readonly root = new THREE.Group();
@@ -200,6 +202,7 @@ export class Effects {
     events.on('impact', (e) => this.impact(e.x, e.y, e.z, e.kind, e.splash));
     events.on('struck', (e) => this.blow(e));
     events.on('shatter', (e) => this.shatter(e.x, e.y, e.z));
+    events.on('steam', (e) => this.steam(e.x, e.y, e.z, e.size));
     events.on('cable', (e) => this.cable(e.fx, e.fy, e.fz, e.x, e.y, e.z));
     events.on('arc', (e) => this.arc(e.x, e.y, e.z));
     events.on('boarded', (e) => this.hacked(e.x, e.y, e.z, false));
@@ -216,6 +219,13 @@ export class Effects {
     events.on('camp', (e) => this.dust(e.x, e.y, e.z, 3, 12));
     // A shot glancing off a shield wall: a spark of struck bronze.
     events.on('blocked', (e) => this.flashes.spawn({ x: e.x, y: e.y, z: e.z, life: 0.18, size: 0.25, endSize: 0.6, color: 0xffd890, endColor: 0x000000 }));
+    // A leader's aura (game/auras.ts): a faint ring in its colour running out along the ground to the aura's edge.
+    // Kept dim: the marks under led units (auraMarks.ts) carry the aura, the pulse only hints at its reach.
+    events.on('auraPulse', (e) => {
+      const g = this.groundAt(e.x, e.z, e.y);
+      const color = new THREE.Color(e.color).multiplyScalar(PULSE_DIM).getHex();
+      this.shocks.spawn({ x: e.x, y: g + 0.12, z: e.z, life: 0.9, size: 1, endSize: e.radius, color, endColor: 0x000000 });
+    });
     events.on('pellet', (e) => this.pellet(e.x, e.y, e.z));
     events.on('shieldBroke', (e) => this.shieldBroke(e.x, e.y, e.z));
     // A toy tipped over: a little puff of dust where it lands.
@@ -659,6 +669,27 @@ export class Effects {
   }
 
   /** Billowing pale dust ring, for collapses and construction starting. */
+  /** Fire boiling a puddle or melting frost (see game/reactions.ts): white steam billowing up and drifting off. */
+  private steam(x: number, y: number, z: number, size: number): void {
+    const puffs = Math.max(2, Math.round(4 * size));
+    for (let i = 0; i < puffs; i++) {
+      this.smoke.spawn({
+        x: x + rand(-0.6, 0.6),
+        y: y + 0.2,
+        z: z + rand(-0.6, 0.6),
+        vx: rand(-0.3, 0.3),
+        vy: rand(1.2, 2.2),
+        vz: rand(-0.3, 0.3),
+        life: rand(1.6, 2.6),
+        size: 0.5 * size,
+        endSize: 1.8 * size,
+        color: 0xf4f8fa,
+        endColor: 0xdfe6ea,
+        drag: 0.6,
+      });
+    }
+  }
+
   private dust(x: number, y: number, z: number, radius: number, puffs: number): void {
     for (let i = 0; i < puffs; i++) {
       const a = (i / puffs) * Math.PI * 2;
