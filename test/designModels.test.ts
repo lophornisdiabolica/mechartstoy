@@ -60,6 +60,12 @@ function swapDesigns(): Design[] {
       const p = weaponParts().find((q) => q.mode === mode && fits(q, d.hull, 0) && fitting(q, d.hull, 0) === 'barrels');
       if (p) out.push({ ...d, weapons: [p.id, ...d.weapons.slice(1)] });
     }
+    // On a walker, a vehicle's turret and a scrap gun standing on its torso.
+    if (unitHull(d.hull)!.unit.class === 'mech') {
+      for (const p of [weaponParts().find((q) => q.mode === 'turret' && q.lifted && fits(q, d.hull, 0) && fitting(q, d.hull, 0) === 'atop'), weaponPart('kit.cannon')]) {
+        if (p) out.push({ ...d, weapons: [p.id, ...d.weapons.slice(1)] });
+      }
+    }
   }
   // And every weapon that swaps into the plain Battle Tank's turret (gun shields and all).
   for (const p of weaponParts()) if (fits(p, 'tank', 0) && fitting(p, 'tank', 0) === 'barrels' && !out.some((d) => d.hull === 'tank' && d.weapons[0] === p.id)) out.push({ name: '', hull: 'tank', weapons: [p.id], systems: [] });

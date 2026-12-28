@@ -263,10 +263,13 @@ replays, the page's view of the worker's battle, and who fights whom.
   test fails until you do); `test/designModels.test.ts` then checks every
   lifted weapon stays bolted on and fires from its barrels. A weapon that
   looks wrong lifted off its unit goes in `NOT_PARTS` in `parts.ts`.
-  A design's hull is a scrap hull or a real ground vehicle (`unitHull`
-  in `parts.ts`: the unit's model with its turrets taken off, its
-  hardpoints at its mounts); a new vehicle joins on its own if its guns
-  turn on mounts of their own. `partShapes.ts` also holds each such
+  A design's hull is a scrap hull or a real ground vehicle or walker
+  (`unitHull` in `parts.ts`: the unit's model with its turrets taken off,
+  its hardpoints at its mounts); a new vehicle or walker joins on its own
+  if its guns turn on mounts of their own (creature walkers are listed
+  out in `CREATURE_HULLS`). A walker's torso always stays (`fitting`
+  'atop': a weapon stands on it at `HULL_SEATS`, the top of the torso's
+  biggest piece, with the walker's own gun taken off by `stripOwnGun`). `partShapes.ts` also holds each such
   hull's deck height under each hardpoint (`HULL_FLOORS`), from the same
   test, and the clearance profiles that size spacers: how low each lifted
   weapon reaches over its aims, all round (`under`) and straight ahead

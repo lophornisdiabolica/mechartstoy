@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import '../src/render/models/units';
-import { HULL_FLOORS, HULL_TOPS, HULL_TURRETS, PART_SHAPES, PartShape } from '../src/game/partShapes';
-import { hardpointsOf, liftMode, partSlot, sourceParts, unitHull, unitHullIds } from '../src/game/parts';
+import { HULL_FLOORS, HULL_SEATS, HULL_TOPS, HULL_TURRETS, PART_SHAPES, PartShape } from '../src/game/partShapes';
+import { hardpointsOf, isWalkerHull, liftMode, partSlot, sourceParts, unitHull, unitHullIds } from '../src/game/parts';
 import { hardpointAt } from '../src/game/garage';
 import { HULLS, HullId } from '../src/game/kits';
 import { hull as drawScrapHull } from '../src/render/models/kits';
 import { factionColors } from '../src/render/models';
-import { hullTopsOf, isRealTurret, liftUnitTurret, turretBody, liftWeapon, strippedHull, undersideOf } from '../src/render/models/designs';
+import { hullTopsOf, isRealTurret, liftUnitTurret, stripOwnGun, turretBody, unitHullModel, liftWeapon, strippedHull, undersideOf } from '../src/render/models/designs';
 import { mountOf } from '../src/game/mounts';
 
 /*
@@ -96,6 +96,24 @@ describe('garage part shapes', () => {
     // Every hull's top round each hardpoint, above the deck there (decks from the floors just measured).
     const tops: Record<string, number[][][]> = {};
     const turrets: Record<string, boolean[]> = {};
+    // Where a weapon stands on each walker's torso: the middle of the top of its biggest piece (not a head or an aerial), its own gun taken off.
+    const seats: Record<string, number[]> = {};
+    for (const h of unitHullIds().filter(isWalkerHull)) {
+      const u = unitHull(h)!.unit;
+      const kept = unitHullModel(h, 0, [true]).kept[0]!;
+      stripOwnGun(kept, mountOf(u.model)!.muzzles);
+      kept.turret.updateMatrixWorld(true);
+      const inv = new THREE.Matrix4().copy(kept.turret.matrixWorld).invert();
+      let body = new THREE.Box3();
+      let most = 0;
+      kept.turret.traverse((o) => {
+        if (!(o as THREE.Mesh).isMesh) return;
+        const b = new THREE.Box3().setFromObject(o).applyMatrix4(inv);
+        const s = b.getSize(new THREE.Vector3());
+        if (s.x * s.y * s.z > most) [most, body] = [s.x * s.y * s.z, b];
+      });
+      seats[h] = [r((body.min.x + body.max.x) / 2), r(body.max.y), 0];
+    }
     const c = factionColors(0);
     for (const h of [...(Object.keys(HULLS) as HullId[]), ...unitHullIds()]) {
       const scrap = h in HULLS;
@@ -169,6 +187,11 @@ ${topLines.join('\n')}
 export const HULL_TURRETS: Record<string, readonly boolean[]> = {
 ${Object.entries(turrets).map(([id, t]) => `  ${id}: [${t.join(', ')}],`).join('\n')}
 };
+
+/** Each walker's hull: where a weapon stands on top of its torso, from the torso's pivot (garage.ts atopOffset). Generated with the tables above. */
+export const HULL_SEATS: Record<string, V3> = {
+${Object.entries(seats).map(([id, t]) => `  ${id}: ${v3(t)},`).join('\n')}
+};
 `);
       return;
     }
@@ -176,5 +199,6 @@ ${Object.entries(turrets).map(([id, t]) => `  ${id}: [${t.join(', ')}],`).join('
     expect(HULL_FLOORS, 'a model changed size: run UPDATE_PART_SHAPES=1 npx vitest run test/partShapes.test.ts').toEqual(hulls);
     expect(HULL_TOPS, 'a model changed size: run UPDATE_PART_SHAPES=1 npx vitest run test/partShapes.test.ts').toEqual(tops);
     expect(HULL_TURRETS, 'a model changed size: run UPDATE_PART_SHAPES=1 npx vitest run test/partShapes.test.ts').toEqual(turrets);
+    expect(HULL_SEATS, 'a model changed size: run UPDATE_PART_SHAPES=1 npx vitest run test/partShapes.test.ts').toEqual(seats);
   });
 });

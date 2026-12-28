@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { deckAt, fitting, hardpointAt, isScrapHull, lookOf, parseDesignKey, seat, spacerFor } from '../../game/garage';
+import { atopOffset, deckAt, fitting, hardpointAt, isScrapHull, lookOf, parseDesignKey, seat, spacerFor } from '../../game/garage';
 import { PART_SHAPES } from '../../game/partShapes';
 import type { UnitDef } from '../../game/units';
 import { GARAGE_TURRETS, liftMode, MountClass, partSlot, unitHull, weaponPart, WeaponPart } from '../../game/parts';
@@ -133,43 +133,8 @@ function barrelsOnTurret(part: WeaponPart, faction: number, src: THREE.Object3D,
  */
 function gunsOnTurret(part: WeaponPart, faction: number, src: THREE.Object3D, muzzles: readonly (readonly number[])[]): LiftedWeapon {
   const { turret, size } = garageTurret(part, faction);
-  src.updateMatrixWorld(true);
-  const side = (z: number): number => (z > 0.15 ? 1 : z < -0.15 ? -1 : 0);
-  const groups = new Map<number, { pieces: THREE.Mesh[]; muzzles: number[] }>();
-  muzzles.forEach((m, i) => {
-    const g = groups.get(side(m[2])) ?? { pieces: [], muzzles: [] };
-    g.muzzles.push(i);
-    groups.set(side(m[2]), g);
-  });
-  // The pieces in line behind each muzzle, small enough to be a gun and not the torso.
-  const meshes: THREE.Mesh[] = [];
-  src.traverse((o) => {
-    if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh);
-  });
-  const boxes = meshes.map((mesh) => new THREE.Box3().setFromObject(mesh));
-  const volume = (b: THREE.Box3): number => {
-    const v = b.getSize(new THREE.Vector3());
-    return v.x * v.y * v.z;
-  };
-  const biggest = Math.max(...boxes.map(volume));
-  meshes.forEach((mesh, k) => {
-    const b = boxes[k];
-    const c = b.getCenter(new THREE.Vector3());
-    const s = b.getSize(new THREE.Vector3());
-    // A thin piece in line behind a muzzle (a barrel), or a bigger one the muzzle sits in (a rack, a pod), but never the torso itself.
-    const inLine = (m: readonly number[]) => Math.max(s.y, s.z) <= 0.7 && c.x <= m[0] + 0.1 && c.x >= m[0] - 1.8 && Math.abs(c.y - m[1]) <= 0.3 && Math.abs(c.z - m[2]) <= 0.3;
-    const holds = (m: readonly number[]) => Math.max(s.y, s.z) <= 1.3 && volume(b) < biggest && b.distanceToPoint(new THREE.Vector3(m[0] - 0.05, m[1], m[2])) < 0.08;
-    const near = muzzles.findIndex((m) => inLine(m) || holds(m));
-    if (near >= 0) groups.get(side(muzzles[near][2]))!.pieces.push(mesh);
-  });
+  const groups = gunPieces(src, muzzles);
   const out: THREE.Object3D[] = new Array(muzzles.length);
-  // A piece inside another picked piece comes along with it (a clone copies its children), so it isn't copied twice.
-  const picked = new Set([...groups.values()].flatMap((g) => g.pieces));
-  const under = (o: THREE.Object3D): boolean => {
-    for (let p = o.parent; p; p = p.parent) if (picked.has(p as THREE.Mesh)) return true;
-    return false;
-  };
-  for (const g of groups.values()) g.pieces = g.pieces.filter((m) => !under(m));
   for (const [s, g] of groups) {
     const gun = new THREE.Group();
     const at = new THREE.Box3();
@@ -217,6 +182,55 @@ function gunsOnTurret(part: WeaponPart, faction: number, src: THREE.Object3D, mu
     }
   }
   return { turret, barrels: [], muzzles: out };
+}
+
+/** The side of a turret a gun at `z` sits on: 1, -1, or 0 in the middle. */
+const side = (z: number): number => (z > 0.15 ? 1 : z < -0.15 ? -1 : 0);
+
+/**
+ * The pieces of a mech's torso that make up its guns fixed to it, by side
+ * (see gunsOnTurret), with `muzzles` in the torso's own space: the pieces
+ * in line behind each muzzle, small enough to be a gun and not the torso,
+ * and those the muzzles sit in.
+ */
+function gunPieces(src: THREE.Object3D, muzzles: readonly (readonly number[])[]): Map<number, { pieces: THREE.Mesh[]; muzzles: number[] }> {
+  src.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(src.matrixWorld).invert();
+  const groups = new Map<number, { pieces: THREE.Mesh[]; muzzles: number[] }>();
+  muzzles.forEach((m, i) => {
+    const g = groups.get(side(m[2])) ?? { pieces: [], muzzles: [] };
+    g.muzzles.push(i);
+    groups.set(side(m[2]), g);
+  });
+  const meshes: THREE.Mesh[] = [];
+  src.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh);
+  });
+  const boxes = meshes.map((mesh) => new THREE.Box3().setFromObject(mesh).applyMatrix4(inv));
+  const volume = (b: THREE.Box3): number => {
+    const v = b.getSize(new THREE.Vector3());
+    return v.x * v.y * v.z;
+  };
+  const biggest = Math.max(...boxes.map(volume));
+  meshes.forEach((mesh, k) => {
+    if (mesh === src) return;
+    const b = boxes[k];
+    const c = b.getCenter(new THREE.Vector3());
+    const s = b.getSize(new THREE.Vector3());
+    // A thin piece in line behind a muzzle (a barrel), or a bigger one the muzzle sits in (a rack, a pod), but never the torso itself.
+    const inLine = (m: readonly number[]) => Math.max(s.y, s.z) <= 0.7 && c.x <= m[0] + 0.1 && c.x >= m[0] - 1.8 && Math.abs(c.y - m[1]) <= 0.3 && Math.abs(c.z - m[2]) <= 0.3;
+    const holds = (m: readonly number[]) => Math.max(s.y, s.z) <= 1.3 && volume(b) < biggest && b.distanceToPoint(new THREE.Vector3(m[0] - 0.05, m[1], m[2])) < 0.08;
+    const near = muzzles.findIndex((m) => inLine(m) || holds(m));
+    if (near >= 0) groups.get(side(muzzles[near][2]))!.pieces.push(mesh);
+  });
+  // A piece inside another picked piece comes along with it (a clone copies its children), so it isn't taken twice.
+  const picked = new Set([...groups.values()].flatMap((g) => g.pieces));
+  const under = (o: THREE.Object3D): boolean => {
+    for (let p = o.parent; p && p !== src; p = p.parent) if (picked.has(p as THREE.Mesh)) return true;
+    return false;
+  };
+  for (const g of groups.values()) g.pieces = g.pieces.filter((m) => !under(m));
+  return groups;
 }
 
 /**
@@ -483,11 +497,36 @@ function mountOfPart(part: WeaponPart) {
 
 /** A weapon put on hardpoint `slot` of a real unit's hull whose own turret was kept: its own gun as it was, or another's barrels swapped in. */
 function onKept(kept: KeptTurret, part: WeaponPart, hull: string, slot: number, faction: number): LiftedWeapon | null {
-  if (fitting(part, hull, slot) === 'own') return kept;
+  const how = fitting(part, hull, slot);
+  if (how === 'own') return kept;
   const u = unitHull(hull)!;
   const hp = u.hardpoints[slot];
-  const pivot = mountOf(hp.mount === null ? u.unit.model : u.unit.mounts![hp.mount].mount!)?.pivot ?? [0, 0, 0];
-  return barrelsInto(kept, part, pivot, faction);
+  const own = mountOf(hp.mount === null ? u.unit.model : u.unit.mounts![hp.mount].mount!);
+  if (how === 'barrels') return barrelsInto(kept, part, own?.pivot ?? [0, 0, 0], faction);
+  // On top of a walker's torso, its own gun taken off.
+  stripOwnGun(kept, own?.muzzles ?? []);
+  const at = atopOffset(part, hull);
+  let gun: LiftedWeapon | null = part.lifted ? liftWeapon(part, faction) : null;
+  if (!gun) {
+    // A scrap gun, built where kits.ts builds it, then moved onto the torso.
+    const look = { hull: 'tracks' as const, main: part.look.main, sides: ['mg' as const] };
+    const tmp = new THREE.Group();
+    const made = mainGun(tmp, kitKey(look), look, factionColors(faction));
+    const rigged = mounted(kitKey(look), tmp, made.turret, made.barrels);
+    gun = { turret: made.turret, barrels: rigged.barrels ?? made.barrels, muzzles: rigged.muzzles ?? [] };
+  }
+  gun.turret.removeFromParent();
+  gun.turret.position.set(at[0], at[1], at[2]);
+  gun.turret.rotation.set(0, 0, 0);
+  kept.turret.add(gun.turret);
+  return { ...gun, turret: kept.turret };
+}
+
+/** Take a walker's own main gun off its torso: its barrels, or the pieces of its guns fixed to it (see gunPieces). */
+export function stripOwnGun(kept: { turret: THREE.Object3D; barrels: THREE.Object3D[] }, muzzles: readonly (readonly number[])[]): void {
+  for (const b of kept.barrels) b.removeFromParent();
+  if (kept.barrels.length > 0) return;
+  for (const g of gunPieces(kept.turret, muzzles).values()) for (const m of g.pieces) m.removeFromParent();
 }
 
 registerModelFamily('gd:', (faction, key) => {

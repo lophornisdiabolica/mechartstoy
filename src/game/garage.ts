@@ -6,8 +6,8 @@ import { weaponDps } from './offensive';
 import { BUILDING_DEFS, ProductionEntry } from './buildings';
 import { DOCTRINES, DoctrineId } from './doctrines';
 import type { SideOverrides } from './overrides';
-import { HULL_FLOORS, HULL_TOPS, HULL_TURRETS, PART_SHAPES } from './partShapes';
-import { fits, GARAGE_TURRETS, hardpointsOf, partSlot, unitHull, weaponPart, WeaponPart } from './parts';
+import { HULL_FLOORS, HULL_SEATS, HULL_TOPS, HULL_TURRETS, PART_SHAPES } from './partShapes';
+import { fits, GARAGE_TURRETS, hardpointsOf, isWalkerHull, partSlot, unitHull, weaponPart, WeaponPart } from './parts';
 
 /*
  * The garage (campaign-tech-tree.md, "The garage"; the "Full garage plan"
@@ -181,7 +181,7 @@ export function designUnit(d: Design): UnitDef {
 function onUnitHull(d: Design, parts: WeaponPart[]): UnitDef {
   const u = unitHull(d.hull)!.unit;
   const base = UNIT_DEFS.scrapTank as UnitDef;
-  const { id: _id, name: _name, class: _class, category: _cat, role: _role, siege: _siege, model: _model, weapon: _weapon, mounts: _mounts, kit: _kit, capCost: _cap, magazine: _mag, ...own } = u;
+  const { id: _id, name: _name, category: _cat, role: _role, siege: _siege, model: _model, weapon: _weapon, mounts: _mounts, kit: _kit, capCost: _cap, magazine: _mag, ...own } = u;
   const def: UnitDef = { ...base, ...own, name: defaultName(d), model: designKey(d) };
   delete def.kit;
   const mounts = parts.slice(1).map((p, i) => ({ weapon: p.weapon, mount: sideKey(d.hull, i + 1, p.id), turnRate: 3.5 }));
@@ -326,6 +326,7 @@ export function hardpointAt(hull: string, slot: number): V3 {
 /** A scrap gun's mount moved onto a real unit's hardpoint. */
 function scrapMount(p: WeaponPart, hull: string, slot: number): Mount | undefined {
   const m = slot === 0 ? kitMount(kitKey({ hull: 'tracks', main: p.look.main, sides: ['mg'] })) : kitMount(sideMountKey('tracks', 0, p.look.side));
+  if (m && fitting(p, hull, slot) === 'atop') return shifted(m, hardpointAt(hull, slot), atopOffset(p, hull));
   return m ? { ...m, turret: seat(p, hull, slot) } : undefined;
 }
 
@@ -414,14 +415,36 @@ function partMount(p: WeaponPart): Mount | undefined {
  * post, a weapon with no barrels of its own) the weapon brings its whole
  * turret (`whole`).
  */
-export function fitting(p: WeaponPart, hull: string, slot: number): 'own' | 'barrels' | 'whole' {
+export function fitting(p: WeaponPart, hull: string, slot: number): 'own' | 'barrels' | 'atop' | 'whole' {
   const hp = unitHull(hull)?.hardpoints[slot];
-  if (!hp || !p.lifted) return 'whole';
+  if (!hp) return 'whole';
+  // A walker's torso is its body: it always stays, and a weapon that can't swap its barrels in stands on top of it.
+  const torso = slot === 0 && isWalkerHull(hull);
+  if (!p.lifted) return torso ? 'atop' : 'whole';
   if (p.id === `${hull}.${hp.mount === null ? 'main' : `m${hp.mount}`}`) return 'own';
   // (A mech's head lifted whole, the Tin Robot's, comes whole: its eyes alone mean nothing.)
   const fromMech = (UNIT_DEFS[p.source as UnitId] as UnitDef | undefined)?.class === 'mech';
-  if (!HULL_TURRETS[hull]?.[slot] || !(p.mode === 'barrels' || (p.mode === 'turret' && !fromMech)) || !partMount(p)?.pivot) return 'whole';
-  return 'barrels';
+  const swaps = (p.mode === 'barrels' || (p.mode === 'turret' && !fromMech)) && !!partMount(p)?.pivot;
+  if (torso) return swaps && hullMount(hull, slot)?.pivot ? 'barrels' : 'atop';
+  return swaps && HULL_TURRETS[hull]?.[slot] ? 'barrels' : 'whole';
+}
+
+/**
+ * Where a weapon stands on top of a walker's torso (`fitting` 'atop'), from
+ * the torso's pivot: the middle of its top with the walker's own gun taken
+ * off (partShapes.ts HULL_SEATS), less the weapon's own floor.
+ */
+export function atopOffset(p: WeaponPart, hull: string): V3 {
+  const s = HULL_SEATS[hull] ?? [0, 0, 0];
+  const floor = p.lifted ? (PART_SHAPES[p.id]?.box[3] ?? 0) : 0;
+  // (Nudged a hair, so its faces don't happen to sit flush with the torso's and flicker.)
+  return [s[0] + 0.0037, s[1] - floor + 0.0061, s[2] + 0.0043];
+}
+
+/** A mount for a weapon set `by` into a walker's torso: its pivot moved by that much, or its fixed muzzles. */
+function shifted(m: Mount, turret: V3, by: V3): Mount {
+  const add = (v: V3): V3 => [v[0] + by[0], v[1] + by[1], v[2] + by[2]];
+  return m.pivot ? { ...m, turret, pivot: add(m.pivot) } : { ...m, turret, muzzles: m.muzzles.map(add) };
 }
 
 /** A lifted weapon's own mount, moved onto a hardpoint. */
@@ -434,7 +457,15 @@ function liftedMount(p: WeaponPart, hull: string, slot: number): Mount | undefin
   if (how === 'own') return hullMount(hull, slot);
   // Its barrels in the hull's own turret: they pitch round that turret's pivot, the muzzles where they were from their own.
   if (how === 'barrels') return { ...own, turret: hardpointAt(hull, slot), pivot: hullMount(hull, slot)!.pivot ?? [0, 0, 0] };
-  const turret = seat(p, hull, slot);
+  if (how === 'atop') {
+    const whole = liftedWhole(p, m, own, [0, 0, 0]);
+    return whole && shifted(whole, hardpointAt(hull, slot), atopOffset(p, hull));
+  }
+  return liftedWhole(p, m, own, seat(p, hull, slot));
+}
+
+/** A lifted weapon's mount with its own turret (or a garage turret) at `turret`. */
+function liftedWhole(p: WeaponPart, m: Mount, own: Omit<Mount, 'turret'>, turret: V3): Mount | undefined {
   if (p.mode === 'turret') return { ...own, turret };
   // A mech's gun on a garage turret: its barrels pitch round that turret's pivot, the muzzles where they were from it.
   if (p.mode === 'barrels') return { ...own, turret, pivot: GARAGE_TURRETS[p.class].pivot };

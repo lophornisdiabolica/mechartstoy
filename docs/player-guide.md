@@ -39,12 +39,15 @@ back to it, and Esc leaves the settings menu or the encyclopedia.
 - **Garage** (its own page, `?garage`): design units from parts. Pick a
   hull: one of the four scrap hulls (Buggy and Skimmer are light, one
   hardpoint; Tank is medium, two; Crawler is heavy, three), or a real
-  ground vehicle's hull from the *A unit's hull* list, grouped by
-  doctrine (about 50: its own model with its guns taken off, its moves,
-  size, health and armour, and a hardpoint wherever it had a turning gun,
-  sized so its own guns fit back on; supers, boats, trains and units that
-  change shape aren't in it yet, and systems don't show on these hulls
-  yet). Then click each hardpoint under *Weapons* to
+  ground vehicle's or walker's hull from the *A unit's hull* list,
+  grouped by doctrine (about 65: its own model with its guns taken off,
+  its moves, size, health and armour, and a hardpoint wherever it had a
+  turning gun, sized so its own guns fit back on; supers, boats, trains,
+  units that change shape and creature walkers (the War Elephant, the
+  Strangler...) aren't in it yet, and systems don't show on these hulls
+  yet). A walker keeps its torso: a gun with barrels swaps them into it,
+  and anything else stands on top of it and turns with it, the walker's
+  own guns taken off. Then click each hardpoint under *Weapons* to
   open the parts browser: every weapon in the game that fits that
   hardpoint, with a
   search box (part or unit name), filters for doctrine and targets, a sort

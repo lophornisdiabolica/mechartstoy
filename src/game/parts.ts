@@ -261,7 +261,10 @@ export interface UnitHull {
   hardpoints: { at: V3; class: MountClass; mount: number | null }[];
 }
 
-const HULL_MOVES: ReadonlySet<string> = new Set(['wheeled', 'tracked', 'hover', 'amphibious']);
+const HULL_MOVES: ReadonlySet<string> = new Set(['wheeled', 'tracked', 'hover', 'amphibious', 'walker', 'climber']);
+
+/** Walkers that are animals, plants or grown bodies, not machines: not hulls (for now). */
+const CREATURE_HULLS: ReadonlySet<string> = new Set(['warElephant', 'ravager', 'acidSpitter', 'graftWalker', 'strangler']);
 let unitHulls: Map<string, UnitHull> | null = null;
 
 /** The class a unit's own gun needs from a hardpoint (see above). */
@@ -277,7 +280,7 @@ function buildUnitHulls(): Map<string, UnitHull> {
   const cars = new Set<string>();
   for (const def of Object.values(UNIT_DEFS) as UnitDef[]) for (const c of def.chain?.cars ?? []) cars.add(c);
   for (const def of Object.values(UNIT_DEFS) as UnitDef[]) {
-    if (def.class !== 'vehicle' || def.category === 'super' || def.kit || !HULL_MOVES.has(def.move)) continue;
+    if ((def.class !== 'vehicle' && def.class !== 'mech') || def.category === 'super' || def.kit || !HULL_MOVES.has(def.move) || CREATURE_HULLS.has(def.id)) continue;
     // (Nor a hologram's: it's not real.)
     if (def.chain || def.modes || def.decoy || cars.has(def.id) || NOT_PARTS.has(def.id) || def.id in HULLS) continue;
     const main = mountOf(def.model);
@@ -294,6 +297,11 @@ function buildUnitHulls(): Map<string, UnitHull> {
     out.set(def.id, { unit: def, hardpoints: [{ at: main.turret, class: ownClass(def, 'main', def.weapon), mount: null }, ...sides] });
   }
   return out;
+}
+
+/** Whether a hull is a walker's (or a climber's): its torso is its turret, and stays on it (see garage.ts fitting). */
+export function isWalkerHull(id: string): boolean {
+  return unitHull(id)?.unit.class === 'mech';
 }
 
 /** A real unit's hull by its unit id, or undefined if that unit isn't one. */
