@@ -6059,13 +6059,20 @@ const ELEMENT_GLOW = { fire: 0xff9a3a, frost: 0x9fe3ff, vine: 0xbfe86a, storm: 0
 const CLOUD = 0xb8bec8;
 const CLOUD_DARK = 0x7c8490;
 
+/** How a banner's cloth moves in the wind: radians of swing, and how fast it waves (radians of phase per second). */
+const BILLOW = 0.16;
+const BILLOW_PACE = 2.6;
+
 /**
  * A banner on its pole, standing on (x, y, z) of `parent`, `height` tall. Styles: 'standard' (a square cloth
  * hung from a crossbar, a small glowing emblem on it), 'pennant' (a long swallow-tailed pennant streaming back
  * from the top of the pole), 'lantern' (no cloth: the element itself in a cage at the top, a brazier, a crystal,
- * a seed bulb or a coil). Returns the part that sways, for the walk.
+ * a seed bulb or a coil). The pole stays still; the cloth billows, as an outpost's flag does: each piece turns
+ * about a pivot a little way into the cloth, and the pennant's pieces (body, narrower middle, each tail) each
+ * follow the one before a beat behind, so a wave runs down it. Returns the wind step: call it each frame with
+ * the frame's seconds and how fast the bearer is going.
  */
-function bannerPole(parent: THREE.Object3D, el: ElementName, style: 'standard' | 'pennant' | 'lantern', x: number, y: number, z: number, height: number, k = 1): THREE.Group {
+function bannerPole(parent: THREE.Object3D, el: ElementName, style: 'standard' | 'pennant' | 'lantern', x: number, y: number, z: number, height: number, k = 1): (dt: number, speed: number) => void {
   const colour = ELEMENT_COLOUR[el];
   const pole = new THREE.Group();
   pole.position.set(x, y, z);
@@ -6073,22 +6080,43 @@ function bannerPole(parent: THREE.Object3D, el: ElementName, style: 'standard' |
   pole.add(box(0.12 * k, 0.16 * k, 0.12 * k, DARK, 0, 0.08 * k, 0)); // socket
   pole.add(box(0.06 * k, height, 0.06 * k, METAL, 0, height / 2, 0));
   pole.add(box(0.1 * k, 0.1 * k, 0.1 * k, BRONZE, 0, height + 0.04 * k, 0)); // finial
+  /** A piece of cloth that billows: placed at (px, py) in `on`, with its parts built round that pivot. */
+  const piece = (on: THREE.Object3D, px: number, py: number): THREE.Group => {
+    const g = new THREE.Group();
+    g.position.set(px, py, 0);
+    on.add(g);
+    return g;
+  };
+  // Each part: its group, how much of the swing it takes, and how far behind the wave it runs.
+  const waving: { g: THREE.Group; swing: number; lag: number; tilt: number }[] = [];
   if (style === 'standard') {
     pole.add(box(0.075 * k, 0.05 * k, 0.7 * k, DARK, 0, height - 0.06 * k, 0)); // crossbar
-    pole.add(box(0.03 * k, 0.62 * k, 0.64 * k, colour, -0.03 * k, height - 0.4 * k, 0)); // the cloth
-    pole.add(box(0.035 * k, 0.08 * k, 0.68 * k, DARK, -0.03 * k, height - 0.7 * k, 0)); // its weighted hem
+    // The cloth turns about its middle, the hem a beat behind it.
+    const cloth = piece(pole, -0.03 * k, height - 0.4 * k);
+    cloth.add(box(0.03 * k, 0.62 * k, 0.64 * k, colour, 0, 0, 0));
     const emblem = glowBox(0.04 * k, 0.16 * k, 0.16 * k, ELEMENT_GLOW[el]);
-    emblem.position.set(-0.04 * k, height - 0.38 * k, 0);
-    pole.add(emblem);
+    emblem.position.set(-0.01 * k, 0.02 * k, 0);
+    cloth.add(emblem);
+    const hem = piece(cloth, 0, -0.3 * k);
+    hem.add(box(0.035 * k, 0.08 * k, 0.68 * k, DARK, 0, 0, 0)); // its weighted hem
+    waving.push({ g: cloth, swing: 0.6, lag: 0, tilt: 0.25 }, { g: hem, swing: 0.4, lag: 0.9, tilt: 0.4 });
   } else if (style === 'pennant') {
-    // Streaming back (-x) from the top of the pole, narrowing, with a forked tail.
-    pole.add(box(0.5 * k, 0.32 * k, 0.034 * k, colour, -0.25 * k, height - 0.2 * k, 0));
-    pole.add(box(0.4 * k, 0.24 * k, 0.028 * k, colour, -0.68 * k, height - 0.2 * k, 0));
-    pole.add(box(0.3 * k, 0.07 * k, 0.022 * k, colour, -1.0 * k, height - 0.125 * k, 0));
-    pole.add(box(0.3 * k, 0.07 * k, 0.022 * k, colour, -1.0 * k, height - 0.275 * k, 0));
+    // Streaming back (-x) from the top of the pole, narrowing, with a forked tail; each piece hangs off the one
+    // before it, pivoting a little way into its own cloth.
+    const top = height - 0.2 * k;
+    const body = piece(pole, -0.06 * k, top);
+    body.add(box(0.5 * k, 0.32 * k, 0.034 * k, colour, -0.19 * k, 0, 0));
     const emblem = glowBox(0.12 * k, 0.12 * k, 0.04 * k, ELEMENT_GLOW[el]);
-    emblem.position.set(-0.24 * k, height - 0.2 * k, 0);
-    pole.add(emblem);
+    emblem.position.set(-0.18 * k, 0, 0);
+    body.add(emblem);
+    const middle = piece(body, -0.42 * k, 0);
+    middle.add(box(0.4 * k, 0.24 * k, 0.028 * k, colour, -0.2 * k, 0, 0));
+    waving.push({ g: body, swing: 0.5, lag: 0, tilt: 0 }, { g: middle, swing: 0.8, lag: 0.8, tilt: 0 });
+    for (const [i, dy] of [0.075, -0.075].entries()) {
+      const tail = piece(middle, -0.37 * k, dy * k);
+      tail.add(box(0.3 * k, 0.07 * k, 0.022 * k, colour, -0.15 * k, 0, 0));
+      waving.push({ g: tail, swing: 1, lag: 1.6 + i * 0.5, tilt: 0 });
+    }
   } else {
     // A cage of four bars round the element, under a cap.
     const top = height - 0.2 * k;
@@ -6101,7 +6129,15 @@ function bannerPole(parent: THREE.Object3D, el: ElementName, style: 'standard' |
     pole.add(core);
     pole.add(box(0.06 * k, 0.12 * k, 0.06 * k, BRONZE, 0, top + 0.3 * k, 0));
   }
-  return pole;
+  let t = Math.random() * 10;
+  return (dt, speed) => {
+    t += dt * BILLOW_PACE * (1 + speed * 0.3);
+    for (const w of waving) {
+      w.g.rotation.y = Math.sin(t - w.lag) * BILLOW * w.swing;
+      w.g.rotation.z = Math.sin(t * 0.7 - w.lag) * BILLOW * w.swing * 0.3;
+      if (w.tilt) w.g.rotation.x = Math.sin(t * 0.8 - w.lag) * BILLOW * w.tilt;
+    }
+  };
 }
 
 /** A banner bearer: a light two-legged walker, a machine gun turret at its chest, its banner up from its back. */
@@ -6120,7 +6156,7 @@ function bannerBearerModel(faction: number, el: ElementName, style: 'standard' |
   turret.add(box(0.36, 0.22, 0.34, secondary, 0, 0.05, 0));
   turret.add(box(0.36, 0.05, 0.05, DARK, 0.36, 0.05, 0)); // the machine gun
   body.add(turret);
-  const sway = bannerPole(body, el, style, -0.48, 0.3, 0, 1.9);
+  const wind = bannerPole(body, el, style, -0.48, 0.3, 0, 1.9);
   const legs = [-1, 1].map((side) => {
     const leg = makeLeg(0.55, 0.6, 0.15, METAL, DARK);
     leg.hip.position.set(0, -0.1, side * 0.24);
@@ -6128,11 +6164,9 @@ function bannerBearerModel(faction: number, el: ElementName, style: 'standard' |
     return leg;
   });
   const gait = walker(legs, body, 0.7 * sized.k, 0.45);
-  let phase = 0;
   const animate = (s: AnimState) => {
     gait.animate(s);
-    phase += s.dt * (1.6 + s.speed);
-    sway.rotation.x = Math.sin(phase) * 0.05;
+    wind(s.dt, s.speed);
   };
   return setRig(root, { turret, ...gait, animate, ...mountedSized(model.split('~')[0], turret, sized.k) });
 }
@@ -6257,11 +6291,11 @@ function stormWalkerModel(faction: number, four: boolean, flags: 'standard' | 'p
   body.add(box(1.4, 0.18, 1.56, secondary, -0.1, 0.5, 0));
   body.add(box(0.5, 0.7, 1.2, METAL, -1.0, 0.25, 0)); // the banner frame on its back
   // The banners, one per element, two each side of the frame.
-  const poles: THREE.Group[] = [];
+  const winds: ((dt: number, speed: number) => void)[] = [];
   (['fire', 'frost', 'vine', 'storm'] as const).forEach((el, i) => {
     // Staggered high and low, so no two flags hang across each other.
     const z = [-0.66, -0.22, 0.22, 0.66][i];
-    poles.push(bannerPole(body, el, flags, -1.05 - (i % 2) * 0.06, 0.6, z, 2.0 + (i % 2) * 0.8));
+    winds.push(bannerPole(body, el, flags, -1.05 - (i % 2) * 0.06, 0.6, z, 2.0 + (i % 2) * 0.8));
   });
   const turret = new THREE.Group();
   turret.position.set(0.6, 0.6, 0);
@@ -6296,6 +6330,7 @@ function stormWalkerModel(faction: number, four: boolean, flags: 'standard' | 'p
   const animate = (s: AnimState) => {
     gait.animate(s);
     ring.rotation.y += s.dt * 0.35;
+    for (const wind of winds) wind(s.dt, s.speed);
     for (const [i, puff] of puffs.entries()) {
       puff.rotation.x += s.dt * PUFF_TURN * (i % 2 ? 1 : -1);
       puff.rotation.y += s.dt * PUFF_TURN * 0.7;
