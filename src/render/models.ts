@@ -138,8 +138,16 @@ export function swapModels(spec: string): void {
   }
 }
 
+/** Per side, the models its doctrine draws in place of shared ones (Doctrine.looks). */
+let looks: readonly (Readonly<Record<string, string>> | undefined)[] = [];
+
+/** Set each side's own looks (from the battle settings), like the palette: affects models built afterwards. */
+export function setSideLooks(perSide: readonly (Readonly<Record<string, string>> | undefined)[]): void {
+  looks = perSide;
+}
+
 export function createModel(key: string, faction: number): THREE.Object3D {
-  key = swaps.get(key) ?? key;
+  key = (faction >= 0 ? looks[faction]?.[key] : undefined) ?? swaps.get(key) ?? key;
   const factory = factoryFor(key);
   if (!factory) throw new Error(`No model registered for "${key}"`);
   const obj = factory(faction);

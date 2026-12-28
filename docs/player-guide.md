@@ -813,15 +813,18 @@ A map style re-roll gives most maps a trait or two (the link key is
     0.6 of a vehicle slot, weaker than a battle tank, with a short cannon,
     and the same hull with twin flak (**stamped flak**) or a rocket rack
     (**stamped rocket racks**, from the camps). Its factory also makes
-    **land cruisers** (Behemoth's, shared): land battleships with three
+    pairs of **stamped fighters** (stubby propeller planes, slow and soon
+    out of rounds, which fly back to rearm over the Sovereign, or the base
+    while there's none, and out again) and **land cruisers** (Behemoth's, shared): land battleships with three
     turrets that each pick their own target, two vehicle slots each, that
     pull up side on to the fight so all three bear; the aft turret faces
     astern and can't swing round through the funnels. Its barracks makes
     rifle squads and pairs of **deckhands**, who follow the tanks and weld
     up their own side's hurt machines (never soldiers or aircraft) with a
     torch, 4 health a second each, and barely fight. No battle tanks, no
-    flak tanks. Super unit: the **Ironclad Sovereign** itself, a land
-    dreadnought on rows of road wheels with bow guns, two deck guns (one
+    flak tanks. Super unit: the **Ironclad Sovereign** itself, an amphibious land
+    dreadnought on rows of road wheels (it can cross water, but its decks
+    stamp only when there's dry ground by their doors) with bow guns, two deck guns (one
     on the bridge, one astern) and three **factory decks**. Each deck
     stamps out one unit every 30 seconds out of the doors on its sides
     (if the vehicle cap has room): tank hulls against armour, flak against
@@ -834,7 +837,9 @@ A map style re-roll gives most maps a trait or two (the link key is
     deck has 450 health of its own on top of the hull's: a hit takes its
     damage off the hull and off the deck nearest where it came from, so
     fire from one end knocks out the deck at that end first. A knocked-out
-    deck is drawn as a burnt shell and builds nothing more.
+    deck is drawn as a burnt shell and builds nothing more. Its own side's
+    aircraft rearm over it as over an airpad, and on an attack no
+    vehicles are kept back round it as escorts.
   - *Tempest:* arcs and wet ground (`game/tempest.ts`), in Electrum League
     colours. Its arc troopers, arc tanks, pylon and the Thunderhead fire
     bolts that, after a direct hit, jump on to the nearest enemy unit close

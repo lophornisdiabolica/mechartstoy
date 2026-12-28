@@ -275,6 +275,7 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   stampedTank: 'A cheap pressed-steel tank with a short cannon, made in numbers. Weaker than a battle tank.',
   stampedFlak: 'The stamped hull with twin flak guns, for aircraft (and infantry in a pinch).',
   stampedRocket: 'The stamped hull with a rocket rack, which lobs rockets into infantry from a little way back.',
+  stampedPlane: 'A stubby propeller fighter pressed out of the same steel. Slow for a plane and soon out of rounds, it loops back to rearm over the Sovereign, or over its base when there\'s no Sovereign, and out again.',
   deckhand: 'A deckhand with a welding torch. Deckhands follow the tanks and weld up their own side\'s hurt machines; they barely fight.',
   sovereign: 'The Ironclad\'s super unit: a land dreadnought with bow guns, two deck turrets and three factory decks that stamp out tanks while it lives, each choosing tanks, flak or rocket racks for the enemy round it (the lights over its doors change colour as the crane swaps the dies). Fire from one side knocks out the deck on that side first.',
   mineLayer: 'A tracked minelayer with a hopper and a rear chute. It tags along behind its army and drops a mine every couple of seconds near the front, never on roads or bridges.',

@@ -71,6 +71,16 @@ replays, the page's view of the worker's battle, and who fights whom.
   Railhead's track lengths are plain entities (a Transform, a model and a
   faction, no Building or Health), so nothing targets or routes round them;
   their wear lives in `ctx.tracks` and only blasts reach it.
+- **Moving pads** (`UnitDef.rearms`): its side's aircraft rearm over the
+  unit as over an airpad, wherever it is (`rearm` in `systems/ai.ts` takes
+  the nearest pad of either kind). The Ironclad Sovereign is one.
+- **A doctrine's own look** (`Doctrine.looks`): model keys its sides draw
+  in place of shared ones, for units and buildings it borrows (the
+  Ironclad's `crawler@ironclad` and its camp and yard). Only the drawing
+  changes: footprints and mounts stay the shared model's, so a look keeps
+  the turret where the original has it. The stage sets them per side with
+  `setSideLooks` (`render/models.ts`), and the model viewer shows a
+  doctrine's looks in its list.
 - **Dropships** (`UnitDef.carries.home`, `systems/carriers.ts`): an
   aircraft carrier with `home` drops its squad, then goes home to rearm
   like any aircraft out of ammunition (it needs `UnitDef.ammo`), and is

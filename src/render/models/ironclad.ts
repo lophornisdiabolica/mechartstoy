@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { AnimState } from '../models';
 import { barrelPivot, box, cylinder, factionColors, gableRoof, glowBox, mounted, registerModel, setRig } from '../models';
 import { ownMount, tracks } from './units';
 
@@ -296,3 +297,127 @@ function sovereign(key: string, faction: number, style: SovereignStyle): THREE.O
 registerModel('sovereign', (f) => sovereign('sovereign', f, { roof: 'flat', stacks: 1, tall: 1.4, sponsons: false }));
 registerModel('sovereign~a', (f) => sovereign('sovereign~a', f, { roof: 'gable', stacks: 2, tall: 1.9, sponsons: false }));
 registerModel('sovereign~b', (f) => sovereign('sovereign~b', f, { roof: 'flat', stacks: 2, tall: 1.1, sponsons: true }));
+
+// The stamped fighter: a stubby propeller monoplane pressed out of the same steel, with straight wings, a gun in each,
+// a round engine cowl in the side's trim and a spinning propeller.
+registerModel('stampedPlane', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(box(1.5, 0.3, 0.36, primary, -0.05, 0.3, 0)); // fuselage
+  root.add(box(0.28, 0.34, 0.42, secondary, 0.78, 0.3, 0)); // engine cowl
+  root.add(box(0.36, 0.16, 0.26, GLASS, 0.2, 0.5, 0)); // canopy
+  root.add(box(0.5, 0.05, 2.3, primary, 0.15, 0.2, 0)); // wing, under the fuselage
+  root.add(box(0.12, 0.06, 0.6, secondary, 0.15, 0.23, 0.82)); // wing-tip stripes
+  root.add(box(0.12, 0.06, 0.6, secondary, 0.15, 0.23, -0.82));
+  root.add(box(0.36, 0.04, 0.9, primary, -0.72, 0.33, 0)); // tailplane
+  root.add(box(0.34, 0.36, 0.05, secondary, -0.72, 0.6, 0)); // fin
+  for (const side of [-1, 1]) root.add(box(0.36, 0.05, 0.05, DARK, 0.42, 0.22, side * 0.55)); // wing guns
+  const prop = new THREE.Group();
+  prop.position.set(0.95, 0.3, 0);
+  prop.add(box(0.06, 0.7, 0.07, DARK, 0, 0, 0));
+  prop.add(box(0.06, 0.07, 0.7, DARK, 0.005, 0, 0));
+  root.add(prop);
+  const animate = (st: AnimState) => {
+    prop.rotation.x += 40 * st.dt;
+  };
+  return setRig(root, { ...mounted('stampedPlane', root, null), bank: 0.6, flies: true, animate });
+});
+
+// The Ironclad's own look for the crawlers, camps and yard it borrows from Nomad (Doctrine.looks): the same rigs and
+// footprints, the turret where Nomad's is, but built like the Sovereign: a planked deck, a gabled press shed with a
+// funnel and a die lamp over its doors, and a jib crane.
+const LAMP = 0xffa630;
+
+/** A crawler's press shed, sitting on a deck whose top is at `deckY`: hall, roof, doors, lamp and funnel. */
+function pressShed(root: THREE.Group, primary: number, secondary: number, deckY: number): void {
+  root.add(box(2.6, 1.1, 2.5, primary, -0.6, deckY + 0.55, 0)); // the press shed
+  root.add(box(2.64, 0.1, 2.54, secondary, -0.6, deckY + 0.2, 0)); // riveted band
+  root.add(gableRoof(2.72, 2.62, 0.55, METAL, deckY + 1.1));
+  root.add(box(0.06, 0.8, 1.3, DARK, -1.93, deckY + 0.42, 0)); // its doors at the back
+  root.add(box(0.06, 0.16, 0.34, METAL, -1.93, deckY + 0.96, 0)); // the lamp's socket over them
+  const lamp = glowBox(0.06, 0.08, 0.1, LAMP);
+  lamp.position.set(-1.98, deckY + 0.96, 0);
+  root.add(lamp);
+  root.add(cylinder(0.2, 0.24, 1.2, 8, DARK, -0.1, deckY + 1.4, 0.7)); // funnel through the roof
+}
+
+registerModel('crawler@ironclad', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...tracks(4.2, 0.8, 0.8, 1.5));
+  root.add(box(4.0, 0.6, 2.8, METAL, 0, 1.0, 0)); // chassis
+  root.add(box(4.06, 0.12, 2.86, secondary, 0, 0.86, 0)); // boot-topping stripe
+  root.add(box(3.9, 0.05, 2.7, DECK, 0, 1.325, 0)); // planked deck
+  pressShed(root, primary, secondary, 1.35);
+  root.add(box(0.14, 1.55, 0.14, METAL, 0.85, 2.12, -1.05)); // crane post
+  root.add(box(2.66, 0.12, 0.12, METAL, -0.43, 2.95, -1.05)); // the jib, laid back along the shed
+  root.add(box(1.1, 0.8, 2.4, primary, 1.45, 1.7, 0)); // cab
+  root.add(box(0.06, 0.3, 1.8, GLASS, 2.01, 1.85, 0));
+  const turret = new THREE.Group();
+  turret.position.set(1.45, 2.1, 0);
+  turret.add(box(0.6, 0.3, 0.6, DARK, 0, 0.15, 0));
+  const guns = barrelPivot('crawler', turret);
+  for (const side of [-1, 1]) guns.add(box(0.6, 0.07, 0.07, DARK, 0.3, 0, side * 0.12));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('crawler', root, turret, [guns]) });
+});
+
+// Set up as a camp: the rig on its jacks, the shed's sides swung out as loading ramps, the jib raised over a stack of
+// fresh hull plates, and lamp posts in the side's trim round its ground.
+registerModel('bld:crawlerCamp@ironclad', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(4.0, 0.6, 2.8, METAL, 0, 0.75, 0)); // chassis, lowered
+  g.add(box(4.06, 0.12, 2.86, secondary, 0, 0.6, 0));
+  for (const x of [-1.7, 1.7]) for (const z of [-1.45, 1.45]) g.add(box(0.3, 0.6, 0.3, DARK, x, 0.3, z)); // jacks
+  g.add(box(3.9, 0.05, 2.7, DECK, 0, 1.075, 0));
+  pressShed(g, primary, secondary, 1.1);
+  // Ramps swung down from the shed's sides to the ground.
+  for (const side of [-1, 1]) {
+    const ramp = box(2.2, 0.07, 1.5, DECK, -0.6, 0.62, side * 1.95);
+    ramp.rotation.x = side * 0.62;
+    g.add(ramp);
+  }
+  // The jib raised, and a stack of hull plates by the cab waiting for the press.
+  g.add(box(0.14, 1.55, 0.14, METAL, 0.85, 1.87, -1.05));
+  const jib = box(2.4, 0.12, 0.12, METAL, 0.2, 3.05, -1.05);
+  jib.rotation.z = 0.55;
+  g.add(jib);
+  for (let i = 0; i < 3; i++) g.add(box(0.9 - i * 0.08, 0.1, 0.7 - i * 0.06, i % 2 ? METAL : 0x4a4d52, 2.7, 0.05 + i * 0.1, 1.9));
+  g.add(box(1.1, 0.8, 2.4, primary, 1.45, 1.45, 0)); // cab
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + 0.3;
+    g.add(box(0.07, 1.1, 0.07, DARK, Math.cos(a) * 3.6, 0.55, Math.sin(a) * 3.6)); // lamp posts marking its ground
+    g.add(box(0.14, 0.1, 0.14, secondary, Math.cos(a) * 3.6, 1.15, Math.sin(a) * 3.6));
+  }
+  const turret = new THREE.Group();
+  turret.position.set(1.45, 1.85, 0);
+  turret.add(box(0.6, 0.3, 0.6, DARK, 0, 0.15, 0));
+  const guns = barrelPivot('bld:crawlerCamp', turret);
+  for (const side of [-1, 1]) guns.add(box(0.6, 0.07, 0.07, DARK, 0.3, 0, side * 0.12));
+  g.add(turret);
+  return setRig(g, { turret, ...mounted('bld:crawlerCamp', g, turret, [guns]) });
+});
+
+// The yard: a slipway with a crawler hull half built on it, under a travelling gantry crane, and the sheds behind.
+registerModel('bld:crawlerYard@ironclad', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(6.4, 0.25, 5.6, 0x77736c, 0, 0.12, 0)); // yard floor
+  g.add(box(5.6, 0.1, 2.4, DECK, 0.2, 0.3, 0)); // the slipway
+  g.add(box(3.4, 0.6, 2.0, METAL, 0.6, 0.65, 0)); // a hull on the slip, plates still going on
+  g.add(box(1.4, 0.6, 2.04, secondary, -0.4, 1.25, 0));
+  g.add(box(4.6, 2.2, 1.3, primary, -0.6, 1.35, 2.05)); // sheds either side
+  g.add(box(4.6, 2.2, 1.3, primary, -0.6, 1.35, -2.05));
+  g.add(gableRoof(4.7, 1.4, 0.5, METAL, 2.45).translateZ(2.05));
+  g.add(gableRoof(4.7, 1.4, 0.5, METAL, 2.45).translateZ(-2.05));
+  g.add(cylinder(0.25, 0.3, 1.8, 8, DARK, -2.3, 3.2, 2.05)); // a funnel on one shed
+  // The gantry: legs on the shed roofs' ends, a girder across with the crab in the side's trim.
+  for (const z of [-2.05, 2.05]) g.add(box(0.3, 1.6, 0.3, METAL, 1.9, 3.25, z));
+  g.add(box(0.4, 0.4, 4.5, DARK, 1.9, 4.2, 0));
+  g.add(box(0.6, 0.36, 0.6, secondary, 1.9, 3.82, 0.4));
+  const lamp = glowBox(0.1, 0.08, 0.1, LAMP);
+  lamp.position.set(1.9, 3.6, 0.4);
+  g.add(lamp);
+  return g;
+});

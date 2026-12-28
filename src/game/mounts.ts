@@ -126,6 +126,7 @@ export const MOUNTS: Record<string, Mount> = {
   stampedTank: { turret: [-0.1, 0.74, 0], pivot: [0.3, 0.15, 0], muzzles: [[0.75, 0, 0]], elev: GUN },
   'stampedTank~a': { turret: [-0.1, 0.74, 0], pivot: [0.3, 0.15, 0], muzzles: [[0.75, 0, 0]], elev: GUN },
   'stampedTank~b': { turret: [-0.1, 0.74, 0], pivot: [0.3, 0.15, 0], muzzles: [[0.75, 0, 0]], elev: GUN },
+  stampedPlane: { turret: [0, 0, 0], muzzles: pair(0.62, 0.22, 0.55), hull: true },
   stampedFlak: { turret: [-0.1, 0.74, 0], pivot: [0.05, 0.28, 0], muzzles: pair(0.8, 0, 0.13), elev: [-0.12, 1.35], rest: 0.45 },
   stampedRocket: { turret: [-0.2, 0.74, 0], pivot: [0, 0.35, 0], muzzles: [...pair(0.74, 0.09, 0.13), ...pair(0.74, -0.09, 0.13)], elev: [0, 0.9], rest: 0.45 },
   // The Ironclad Sovereign: bow guns that can't swing back through the bridge, a deck gun on the bridge, another astern.

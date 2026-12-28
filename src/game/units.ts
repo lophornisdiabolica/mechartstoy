@@ -613,6 +613,8 @@ export interface UnitDef {
    * shooter; a deck whose own health runs out is knocked out for good.
    */
   decks?: DecksDef;
+  /** Its side's aircraft rearm on it, like an airpad, wherever it is (the Ironclad Sovereign; see rearm in systems/ai.ts). */
+  rearms?: boolean;
   /** Leads the allies round it (see auras.ts): they fight better while they're within its radius. */
   aura?: AuraDef;
 }
@@ -5570,7 +5572,31 @@ export const UNIT_DEFS = {
     weapon: weapon({ name: 'Rocket rack', range: 16, minRange: 4, damage: 15, cooldown: 5.5, burst: 4, burstGap: 0.18, projectile: 'missile', speed: 24, splash: 1.5, spread: 0.08, arc: true, muzzleHeight: 1.2 }),
     wreckTime: 20,
     siege: false,
+  },  // A stamped-steel propeller fighter: slow for a plane, lightly armed, and quickly out of rounds, so it loops back
+  // to rearm over the Sovereign (UnitDef.rearms) or its base, and out again.
+  stampedPlane: {
+    id: 'stampedPlane',
+    name: 'Stamped Fighter',
+    class: 'aircraft',
+    category: 'air',
+    move: 'air',
+    role: 'frontline',
+    model: 'stampedPlane',
+    hp: 110,
+    armor: 1,
+    speed: 6,
+    turnRate: 1.2,
+    radius: 0.85,
+    sight: 20,
+    turret: false,
+    turretTurnRate: 1.2,
+    weapon: weapon({ name: 'Wing guns', range: 10, damage: 7, cooldown: 1.4, burst: 5, burstGap: 0.07, projectile: 'bullet', speed: 65, splash: 0.3, spread: 0.07, muzzleHeight: 0, targets: 'both' }),
+    wreckTime: 8,
+    siege: false,
+    fixedWing: true,
+    ammo: 6,
   },
+
   // Deckhands: the Ironclad's job infantry. They follow the tanks and weld up the hurt ones (any machine on the ground,
   // its own side's), and carry nothing to fight with but a sidearm. The torch's sparks are lobbed (arc), so the line of fire
   // never counts the very hull it's mending as in the way.
@@ -5604,7 +5630,7 @@ export const UNIT_DEFS = {
     name: 'Ironclad Sovereign',
     class: 'vehicle',
     category: 'super',
-    move: 'tracked',
+    move: 'amphibious',
     role: 'frontline',
     model: 'sovereign',
     hp: 2000,
@@ -5621,6 +5647,7 @@ export const UNIT_DEFS = {
       { weapon: weapon({ name: 'Deck turret', range: 15, damage: 8, cooldown: 1.2, burst: 5, burstGap: 0.08, projectile: 'bullet', speed: 60, spread: 0.07, muzzleHeight: 3.2, targets: 'both' }), mount: 'sovereign#aft', turnRate: 3 },
     ],
     decks: { count: 3, hp: 450, every: 30, retool: 6, dies: { armour: 'stampedTank', air: 'stampedFlak', foot: 'stampedRocket' }, at: [0.55, -1.1, -2.75], doors: 1.6 },
+    rearms: true,
     wreckTime: 50,
     siege: true,
   },
