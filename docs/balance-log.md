@@ -16,6 +16,12 @@ history, not a baseline.
 
 ---
 
+### 2026-12-27 · Breacher once its strength counts every pellet (branch `claude/project-thread-5a6hxc-shotgun-dps`) · PC · 950 battles
+
+`npm run sims -- --latin --involving breacher --only 1v1 --maps medium,wet,dry,hilly,rugged --niche --workers 5`, 190 battles a run (PC reports `breacher-*`).
+- Same battles (`--offset 10000`): main `a3e1a14` 54% ±7, strength 0.86x; with `weaponDps` counting landed pellets (`3b47639`) 61% ±7, 1.03x (74 battles flipped). With the fix, `--set` damage ×0.9 on all five Breacher units: 46% ±7; ×0.8: 28% ±6.
+- Shipped shotgun damage ×0.95 (`3345814`), fresh seeds `--offset 20000`: 56% ±7, strength 1.01x; medium 47, wet 45, dry 55, hilly 68, rugged 67; 5 undecided, median 12.8 min. Hilly and rugged were already high on main (63, 59).
+
 ### 2026-12-27 · How far watered vines creep (branch `claude/project-thread-ooq8g6`, `775e49a`) · PC · 330 battles
 
 `npm run sims -- --only 1v1,2v2,1v3,ffa3,ffa4 --battles 32 --doctrine-pool firestorm,tempest,verdant,rime --with tempest,verdant --sweep "vreach=0,2,4,8,99" --workers 5 --name vine-reach1`, 66 battles per variant, same seeds, every battle with both Tempest and Verdant:
