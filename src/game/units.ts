@@ -730,7 +730,7 @@ function bannerBearer(id: string, name: string, element: Element): UnitDef {
     armor: 3,
     speed: 2.6,
     turnRate: 2.4,
-    radius: 0.8,
+    radius: 0.95,
     sight: 16,
     turret: true,
     turretTurnRate: 3,

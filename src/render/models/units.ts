@@ -6111,6 +6111,7 @@ function bannerBearerModel(faction: number, el: ElementName, style: 'standard' |
   const body = new THREE.Group();
   body.position.y = 1.2;
   root.add(body);
+  const sized = sizeBody(model.split('~')[0], body); // drawn a little larger than built (MODEL_SIZE)
   body.add(box(0.8, 0.5, 0.7, primary, 0, 0.1, 0));
   body.add(box(0.5, 0.1, 0.72, secondary, -0.05, 0.4, 0));
   body.add(box(0.24, 0.3, 0.4, DARK, -0.48, 0.15, 0)); // the pole's back plate
@@ -6126,20 +6127,20 @@ function bannerBearerModel(faction: number, el: ElementName, style: 'standard' |
     body.add(leg.hip);
     return leg;
   });
-  const gait = walker(legs, body, 0.7, 0.45);
+  const gait = walker(legs, body, 0.7 * sized.k, 0.45);
   let phase = 0;
   const animate = (s: AnimState) => {
     gait.animate(s);
     phase += s.dt * (1.6 + s.speed);
     sway.rotation.x = Math.sin(phase) * 0.05;
   };
-  return setRig(root, { turret, ...gait, animate, ...mounted(model.split('~')[0], root, turret) });
+  return setRig(root, { turret, ...gait, animate, ...mountedSized(model.split('~')[0], turret, sized.k) });
 }
 
 for (const [el, id] of [['fire', 'fireBanner'], ['frost', 'frostBanner'], ['vine', 'vineBanner'], ['storm', 'stormBanner']] as const) {
-  registerModel(id, (faction) => bannerBearerModel(faction, el, 'standard', id));
-  // Variants: B a swallow-tailed pennant streaming back, C the element itself in a cage on the pole.
-  registerModel(`${id}~b`, (faction) => bannerBearerModel(faction, el, 'pennant', id));
+  registerModel(id, (faction) => bannerBearerModel(faction, el, 'pennant', id));
+  // Variants: B the square flag on a crossbar (the default before the pennant), C the element itself in a cage on the pole.
+  registerModel(`${id}~b`, (faction) => bannerBearerModel(faction, el, 'standard', id));
   registerModel(`${id}~c`, (faction) => bannerBearerModel(faction, el, 'lantern', id));
 }
 
@@ -6213,6 +6214,9 @@ registerModel('vaneMortar', (faction) => vaneMortarModel(faction, 'a'));
 registerModel('vaneMortar~b', (faction) => vaneMortarModel(faction, 'b'));
 registerModel('vaneMortar~c', (faction) => vaneMortarModel(faction, 'c'));
 
+/** How fast each of the Storm Walker's cloud puffs tumbles, radians per second. */
+const PUFF_TURN = 0.4;
+
 /** A ring of cloud puffs `r` out round the y axis at height y, each puff touching the next, on four spokes back to the middle. */
 function cloudRing(r: number, y: number, puff: number): THREE.Group {
   const ring = new THREE.Group();
@@ -6224,6 +6228,7 @@ function cloudRing(r: number, y: number, puff: number): THREE.Group {
     const m = new THREE.Mesh(markShared(new THREE.IcosahedronGeometry(s, 0)), flatMaterial(i % 3 === 0 ? CLOUD_DARK : CLOUD));
     m.position.set(Math.cos(a) * r, ((i * 3) % 4) * 0.04, -Math.sin(a) * r);
     m.rotation.set(i, i * 2, 0);
+    m.userData.puff = true;
     ring.add(m);
   }
   for (let i = 0; i < 4; i++) {
@@ -6238,10 +6243,11 @@ function cloudRing(r: number, y: number, puff: number): THREE.Group {
 
 /**
  * The Storm Walker: a tall walker, a lightning cannon on its upper body, the four element banners up from a
- * frame on its back, and a ring of storm cloud turning slowly round it. Base: two legs, the ring round its
- * waist. Variant B: four legs, the ring higher, round its shoulders, and pennants.
+ * frame on its back, and a ring of storm cloud turning slowly round it, each puff in it tumbling slowly too.
+ * Base: two legs, the ring round its waist, swallow-tailed pennants. Variant B: four legs, the ring higher,
+ * round its shoulders. Variant C: the base with square flags on crossbars.
  */
-function stormWalkerModel(faction: number, four: boolean): THREE.Object3D {
+function stormWalkerModel(faction: number, four: boolean, flags: 'standard' | 'pennant' = 'pennant'): THREE.Object3D {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
   const body = new THREE.Group();
@@ -6255,7 +6261,7 @@ function stormWalkerModel(faction: number, four: boolean): THREE.Object3D {
   (['fire', 'frost', 'vine', 'storm'] as const).forEach((el, i) => {
     // Staggered high and low, so no two flags hang across each other.
     const z = [-0.66, -0.22, 0.22, 0.66][i];
-    poles.push(bannerPole(body, el, four ? 'pennant' : 'standard', -1.05 - (i % 2) * 0.06, 0.6, z, 2.0 + (i % 2) * 0.8));
+    poles.push(bannerPole(body, el, flags, -1.05 - (i % 2) * 0.06, 0.6, z, 2.0 + (i % 2) * 0.8));
   });
   const turret = new THREE.Group();
   turret.position.set(0.6, 0.6, 0);
@@ -6272,6 +6278,7 @@ function stormWalkerModel(faction: number, four: boolean): THREE.Object3D {
   body.add(turret);
   const ring = cloudRing(four ? 2.2 : 2.0, four ? 0.6 : -0.4, 0.42);
   body.add(ring);
+  const puffs = ring.children.filter((c) => c.userData.puff === true);
   const legs = four
     ? [[0.6, -0.6], [0.6, 0.6], [-0.6, 0.6], [-0.6, -0.6]].map(([x, z]) => {
         const leg = makeLeg(1.4, 1.35, 0.3, METAL, DARK);
@@ -6289,8 +6296,13 @@ function stormWalkerModel(faction: number, four: boolean): THREE.Object3D {
   const animate = (s: AnimState) => {
     gait.animate(s);
     ring.rotation.y += s.dt * 0.35;
+    for (const [i, puff] of puffs.entries()) {
+      puff.rotation.x += s.dt * PUFF_TURN * (i % 2 ? 1 : -1);
+      puff.rotation.y += s.dt * PUFF_TURN * 0.7;
+    }
   };
   return setRig(root, { turret, ...gait, animate, ...mounted('stormWalker', root, turret, [gun]) });
 }
 registerModel('stormWalker', (faction) => stormWalkerModel(faction, false));
 registerModel('stormWalker~b', (faction) => stormWalkerModel(faction, true));
+registerModel('stormWalker~c', (faction) => stormWalkerModel(faction, false, 'standard'));
