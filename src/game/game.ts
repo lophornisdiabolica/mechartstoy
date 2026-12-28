@@ -53,6 +53,7 @@ import { productionSystem } from './systems/production';
 import { territorySystem } from './territory';
 import { carrierSystem } from './systems/carriers';
 import { doctrineOf, navyReach } from './doctrines';
+import { maelstromSystem } from './maelstrom';
 import { projectileSystem } from './systems/projectiles';
 import { reinforcementSystem, spawnWave } from './systems/reinforcements';
 import { snapshotSystem } from './systems/snapshot';
@@ -285,6 +286,8 @@ export class Game {
       // Minefield's mines: laid, set off, found (see minefield.ts); only in battles with a side that lays them.
       ...(settings.factions.some((f) => f.doctrine === 'minefield') ? [mineSystem(ctx)] : []),
       salvoSystem(ctx),
+      // Maelstrom's banners and weathervane mortars, only in a battle with a side that marches under them.
+      ...(settings.factions.some((_, f) => doctrineOf(ctx, f).banners) ? [maelstromSystem(ctx)] : []),
       deathSystem(ctx),
       wreckSystem(ctx),
       scrapSystem(ctx),

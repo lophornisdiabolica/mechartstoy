@@ -24,6 +24,7 @@ import { supplyPoint } from '../magazines';
 import { presenting } from '../alternate';
 import { steeringArm } from '../arsenal';
 import { REARM_TIME } from '../readiness';
+import { ELEMENT_ORDER, teamOf } from '../maelstrom';
 
 /** How far an outpost's guards chase from the post before going back. */
 const GUARD_LEASH = CAPTURE_RADIUS + 12;
@@ -446,7 +447,7 @@ export function aiSystem(ctx: SimContext): System {
         if (role === 'support' && !post) {
           const escorts = def?.escorts;
           // A supply truck goes where the guns need it most, whichever lane they're on (see neediestGun).
-          if (lookAround) ai.escort = (def?.resupplies && world.has(e, Cargo) ? neediestGun(world, e, faction) : null) ?? nearestFrontline(world, ctx, e, faction, escorts?.alone ?? false, escorts?.follows);
+          if (lookAround) ai.escort = (def?.resupplies && world.has(e, Cargo) ? neediestGun(world, e, faction) : null) ?? (escorts?.squad ? squadLead(world, ctx, e, ai.squad) : null) ?? nearestFrontline(world, ctx, e, faction, escorts?.alone ?? false, escorts?.follows);
           const lead = ai.escort !== null && world.isAlive(ai.escort) ? ai.escort : null;
           if (lead !== null) {
             const lt = world.req(lead, Transform);
@@ -471,7 +472,9 @@ export function aiSystem(ctx: SimContext): System {
         const attack = ctx.offensive.attack(faction, world.time);
         const target = ctx.sides.target(faction, attack) ?? -1;
         if (ai.laneAttack !== attack || ai.target !== target) {
-          ai.lane = target >= 0 ? ctx.lanes.laneFor(faction, target, attack, ai.squad, armies.flanking) : 0;
+          // Maelstrom's element teams of one element go down the same lane (see maelstrom.ts).
+          const team = teamOf(ctx, ai.squad);
+          ai.lane = target >= 0 ? ctx.lanes.laneFor(faction, target, attack, ai.squad, armies.flanking, team !== undefined ? ELEMENT_ORDER.indexOf(team) : undefined) : 0;
           // The Commander may move it to a lane less dangerous to its kind of unit (see commander/threats.ts).
           if (target >= 0 && def && orders.stance === 'auto' && !orders.rally) ai.lane = ctx.commander.avoidance.lane(ctx, faction, target, ai.lane, threatKindOf(def, mover.move));
           ai.laneAttack = attack;
@@ -886,6 +889,19 @@ function neediestGun(world: World, e: Entity, faction: number): Entity | null {
       bestScore = score;
     }
   }
+  return best;
+}
+
+/** The closest living frontline unit of `e`'s own squad within ESCORT_RANGE (a banner bearer's squad; see UnitDef.escorts). */
+function squadLead(world: World, ctx: SimContext, e: Entity, squad: number): Entity | null {
+  const t = world.req(e, Transform);
+  let best: Entity | null = null;
+  let bestD2 = ESCORT_RANGE * ESCORT_RANGE;
+  ctx.grid.forEachNear(t.x, t.z, ESCORT_RANGE, (other, d2) => {
+    if (other === e || d2 >= bestD2 || world.get(other, Ai)?.squad !== squad || !isFrontline(world, other)) return;
+    best = other;
+    bestD2 = d2;
+  });
   return best;
 }
 

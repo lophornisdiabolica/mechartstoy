@@ -119,7 +119,7 @@ replays, the page's view of the worker's battle, and who fights whom.
   `pace` in the weapons system's reload, `guard` in `applyDamage`. An
   `element` limits it to units that fight in that element (`elementOf`,
   read from their weapons, so borrowed units count), `'any'` to every unit
-  with one. The look is shared too: a ring of the aura's `color` goes out
+  with one. The look is shared too: a dim ring of the aura's `color` goes out
   from the leader every few seconds (`auraPulse`), and each unit it leads
   has turning arcs of that colour under it (`render/auraMarks.ts`). Give
   an aura one or two effects big enough to see in a fight; a new effect
@@ -160,6 +160,15 @@ replays, the page's view of the worker's battle, and who fights whom.
   them off and so does a lightning arc landing on them. `mineSystem` is
   registered only when a side plays Minefield, so other battles don't
   change.
+- **Squads that grow into teams** (Maelstrom; `game/maelstrom.ts`):
+  with a doctrine's `banners`, `squadLineUp` (`systems/production.ts`)
+  adds a banner bearer (and, every other team, a weathervane mortar) to every vehicle batch
+  whose main unit has an element (`teamFor`), and production and waves
+  note the squad as an element team (`noteTeam`). A team huddles at the
+  rally point like a squad of foot (`rallyOffset` in `spawn.ts`), and
+  `Lanes.laneFor` deals each element's teams onto one lane. A support
+  unit with `escorts.squad` follows a frontline unit of its own squad
+  before any other.
 - **Shots for your own side** (`WeaponDef.heals`, `game/serum.ts`):
   targeting picks the ally in range with the most health missing
   (`patient`), and the projectile system mends it where the shot lands

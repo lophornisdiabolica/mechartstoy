@@ -154,6 +154,8 @@ const rand = (min: number, max: number) => min + Math.random() * (max - min);
 const BIG_SPLASH = 1.8;
 /** Size from which a unit going up gets the full blast too (heavy tanks, walkers, super units). */
 const BIG_WRECK = 1.6;
+/** How bright an aura's pulse ring is drawn, against its colour: faint, so a field of banners doesn't flicker. */
+const PULSE_DIM = 0.3;
 
 export class Effects {
   readonly root = new THREE.Group();
@@ -218,9 +220,11 @@ export class Effects {
     // A shot glancing off a shield wall: a spark of struck bronze.
     events.on('blocked', (e) => this.flashes.spawn({ x: e.x, y: e.y, z: e.z, life: 0.18, size: 0.25, endSize: 0.6, color: 0xffd890, endColor: 0x000000 }));
     // A leader's aura (game/auras.ts): a faint ring in its colour running out along the ground to the aura's edge.
+    // Kept dim: the marks under led units (auraMarks.ts) carry the aura, the pulse only hints at its reach.
     events.on('auraPulse', (e) => {
       const g = this.groundAt(e.x, e.z, e.y);
-      this.shocks.spawn({ x: e.x, y: g + 0.12, z: e.z, life: 1.1, size: 1, endSize: e.radius, color: e.color, endColor: 0x000000 });
+      const color = new THREE.Color(e.color).multiplyScalar(PULSE_DIM).getHex();
+      this.shocks.spawn({ x: e.x, y: g + 0.12, z: e.z, life: 0.9, size: 1, endSize: e.radius, color, endColor: 0x000000 });
     });
     events.on('pellet', (e) => this.pellet(e.x, e.y, e.z));
     events.on('shieldBroke', (e) => this.shieldBroke(e.x, e.y, e.z));

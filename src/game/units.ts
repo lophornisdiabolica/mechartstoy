@@ -322,8 +322,15 @@ export interface UnitDef {
    * bunching behind the same one. `trail`: how far behind it keeps (default
    * SUPPORT_TRAIL). `follows`: unit kinds it would rather tag along behind,
    * whatever their role (a boarding buggy behind the harpoon trucks).
+   * `squad`: it tags along behind a frontline unit of its own squad first
+   * (Maelstrom's banner bearers keep with the team they came out with).
    */
-  escorts?: { alone?: boolean; trail?: number; follows?: string[] };
+  escorts?: { alone?: boolean; trail?: number; follows?: string[]; squad?: boolean };
+  /**
+   * A weathervane mortar (Maelstrom): its shells take the element of its
+   * element team, or else of the nearest banner (see maelstrom.ts).
+   */
+  vane?: boolean;
   /**
    * In a fight it doesn't stop at range but circles what it's fighting, like
    * an aircraft (Myriad's long broadside creatures; see systems/ai.ts), so
@@ -656,6 +663,17 @@ function flamer(name: string, range: number, damage: number, burst: number, spla
   return weapon({ name, range, damage, cooldown, burst, burstGap: 0.08, projectile: 'flame', speed: 16, splash, spread: 0.1, muzzleHeight });
 }
 
+/**
+ * A weathervane mortar's shells in each element (see maelstrom.ts): fire leaves burning ground, frost a white
+ * patch, vine a patch of tangle, storm soaks the ground and arcs on from what it hits.
+ */
+export const vaneShells: Record<Element, WeaponDef> = {
+  fire: weapon({ name: 'Fire shell', range: 20, minRange: 6, damage: 11, cooldown: 4.2, projectile: 'flame', speed: 16, splash: 2.2, spread: 0.09, arc: true, muzzleHeight: 1.2 }),
+  frost: weapon({ name: 'Frost shell', range: 20, minRange: 6, damage: 11, cooldown: 4.2, projectile: 'frost', speed: 16, splash: 2.6, spread: 0.09, arc: true, muzzleHeight: 1.2, frost: 5 }),
+  vine: weapon({ name: 'Vine shell', range: 20, minRange: 6, damage: 13, cooldown: 4.2, projectile: 'seed', speed: 16, splash: 2, spread: 0.09, arc: true, muzzleHeight: 1.2, tangle: 5 }),
+  storm: weapon({ name: 'Storm shell', range: 20, minRange: 6, damage: 13, cooldown: 4.2, projectile: 'shell', speed: 16, splash: 2, spread: 0.09, arc: true, muzzleHeight: 1.2, soaks: 2, arcs: { jumps: 2, reach: 4, wet: 8, falloff: 0.7 } }),
+};
+
 const rifle: WeaponDef = {
   name: 'Rifle',
   range: 9,
@@ -692,6 +710,36 @@ const rocketLauncher: WeaponDef = {
   // Missiles are everyone's answer to aircraft (see the notes on air in the README).
   targets: 'both',
 };
+
+/** Each element's colour, for its banner bearers' rings and marks. */
+const BANNER_COLOUR: Record<Element, number> = { fire: 0xff7a3a, frost: 0xbfe8ff, vine: 0x9ad860, storm: 0x6aa8ff };
+
+/** A Maelstrom banner bearer of one element (see UNIT_DEFS and maelstrom.ts): it leads its element's units round it (auras.ts). */
+function bannerBearer(id: string, name: string, element: Element): UnitDef {
+  return {
+    id,
+    name,
+    class: 'mech',
+    category: 'vehicle',
+    capCost: 0.5,
+    move: 'walker',
+    role: 'support',
+    escorts: { squad: true, trail: 2.5 },
+    model: id,
+    hp: 150,
+    armor: 3,
+    speed: 2.6,
+    turnRate: 2.4,
+    radius: 0.95,
+    sight: 16,
+    turret: true,
+    turretTurnRate: 3,
+    weapon: weapon({ name: 'Light machine gun', range: 11, damage: 5, cooldown: 1.2, burst: 3, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.07, muzzleHeight: 1 }),
+    aura: { radius: 10, pace: 1.2, element, color: BANNER_COLOUR[element] },
+    wreckTime: 14,
+    siege: false,
+  };
+}
 
 export const UNIT_DEFS = {
   trooper: {
@@ -5342,6 +5390,61 @@ export const UNIT_DEFS = {
     settles: { into: 'keepFort', time: 8, near: 20, most: 3, apart: 28 },
     wreckTime: 45,
     siege: true,
+  },
+  // Maelstrom (see maelstrom.ts). A banner bearer of each element: a light walker with a tall pole, its flag in the
+  // element's colour, which comes out with every element team and keeps with it. Near it, units of its element
+  // reload faster (its aura); kill it and the team fights on alone.
+  fireBanner: bannerBearer('fireBanner', 'Fire Banner Bearer', 'fire'),
+  frostBanner: bannerBearer('frostBanner', 'Frost Banner Bearer', 'frost'),
+  vineBanner: bannerBearer('vineBanner', 'Vine Banner Bearer', 'vine'),
+  stormBanner: bannerBearer('stormBanner', 'Storm Banner Bearer', 'storm'),
+  // An agrav mortar with a weathervane on its mast: its shells take its team's element (or the nearest banner's).
+  vaneMortar: {
+    id: 'vaneMortar',
+    name: 'Weathervane Mortar',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'hover',
+    role: 'artillery',
+    model: 'vaneMortar',
+    hp: 110,
+    armor: 3,
+    speed: 2.8,
+    turnRate: 2,
+    radius: 0.9,
+    sight: 20,
+    turret: true,
+    turretTurnRate: 1.6,
+    // Plain shells with no element to take (see vaneShells for the four elements' shells).
+    weapon: weapon({ name: 'Vane mortar', range: 20, minRange: 6, damage: 22, cooldown: 4.2, projectile: 'artillery', speed: 16, splash: 2, spread: 0.09, arc: true, muzzleHeight: 1.2 }),
+    vane: true,
+    wreckTime: 14,
+    siege: true,
+  },
+  // Maelstrom's super unit: a tall walker in a slow ring of storm cloud, the four element banners on its back
+  // (it rallies every element round it), with a lightning cannon.
+  stormWalker: {
+    id: 'stormWalker',
+    name: 'Storm Walker',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'frontline',
+    model: 'stormWalker',
+    hp: 1250,
+    armor: 18,
+    speed: 1.3,
+    turnRate: 0.8,
+    radius: 1.9,
+    sight: 20,
+    turret: true,
+    turretTurnRate: 1.2,
+    weapon: weapon({ name: 'Storm cannon', range: 15, damage: 50, cooldown: 3, projectile: 'beam', speed: 120, spread: 0.02, muzzleHeight: 3.2, arcs: { jumps: 4, reach: 5, wet: 11, falloff: 0.75 } }),
+    aura: { radius: 12, pace: 1.2, element: 'any', color: 0xd8e4ff },
+    wreckTime: 35,
+    siege: true,
+    explodes: { damage: 200, radius: 5 },
+    desperate: 0.25,
   },
 } satisfies Record<string, UnitDef>;
 

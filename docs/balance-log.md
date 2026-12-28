@@ -47,6 +47,25 @@ Same command and seeds as the entry below, `--sweep "react=1,fwi,sfw" --name rea
 - Per battle, all on: 656 boils and 11,700 frost melts, but steam does only **449 damage** a battle; vines burn 684 cell-seconds, fire runs on 606 times; watered vines grow 58,700 and creep 17,300 cells; 5,300 water frozen. Rules eat each other's ground: with steam off, vines grow 20% more (less water boiled away).
 - Reading: at these numbers the reactions are mostly something to watch, not a balance factor, for these four doctrines.
 
+### 2026-12-27 · Maelstrom with ground reactions, fresh seeds (branch `claude/project-thread-ymicb2`, 2c4388b) · PC · 195 battles
+
+`npm run sims -- --only 1v1 --latin --involving maelstrom --maps medium,wet,dry,hilly,rugged --niche --offset 48595000 --workers 5 --name maelstrom-fresh1`, after main's ground reactions (steam, burning vines, watered thickets, hard ice) and Bulwark joined the roster. **48% ±7** over 184 decided (11 undecided), strength 1.06x, median 17.7 min. Medium 54, wet 26 ±14, dry 45, hilly 67 ±15, rugged 50. In band overall; wet low and hilly high. Damage per slot-minute: Storm Walker 553, cinder walker 332, shard tank 310, vane mortar 117 (fires 49% of the time).
+
+### 2026-12-26 · Maelstrom trim, same-seed PC pass (branch `claude/project-thread-ymicb2`, 9661bdc) · PC · 190 battles
+
+Same command and seeds as the pass below, `--name maelstrom-pc2`. Arc trooper squads of 3 (4), vane shells 11/13 damage (13/15), plain vane shell 22 (26), Storm cannon 50 (60); vehicle cap kept at 0.85 so the element teams stay many. **45% ±7** over 183 decided of 190 (65% before); medium 47, wet 47, dry 45, hilly 42, rugged 43, so even across grounds. Damage per slot-minute: Storm Walker 546, shard tank 324, vane mortar 113. In band at its low edge; a fresh-seed pass is owed before merging.
+
+### 2026-12-26 · Maelstrom, a mortar with every other team, PC pass (branch `claude/project-thread-ymicb2`, 0162a13) · PC · 190 battles
+
+`npm run sims -- --only 1v1 --latin --involving maelstrom --maps medium,wet,dry,hilly,rugged --niche --workers 5 --name maelstrom-pc1`. Every other element team gets a weathervane mortar (the rest are vehicle + bearer). **65% ±7** over 182 decided of 190; medium 74, wet 68, dry 58, hilly 68, rugged 58. Above band on every ground; the trim above followed.
+
+### 2026-12-26 · Maelstrom element teams, cloud probes (branch `claude/project-thread-ymicb2`) · cloud · 5 × 38 battles
+
+`npm run sims -- --only 1v1 --latin --involving maelstrom --workers 4` (medium maps only). Teams (element vehicle + bearer + weathervane mortar a batch, factory every 26 s, mast every 45 s), no flak/freezer/hose, banners on the shared aura: **89% ±11**. Factory 34 s, mast 60 s, vane shells 13-15 damage: **84% ±12**. Mortar range 20 (24) and 110 hp (130), caps infantry 0.9 vehicle 0.85: **78% ±14** (strength 1.19x). The same without the per-element lanes: **71% ±15**, so the lanes add a little, inside the noise. Mortars, arc troopers and the Storm Walker do the most damage. Still well above band: the next trim, then a PC pass, are owed.
+
+### 2026-12-25 · Maelstrom first draft, cloud probes (branch `claude/project-thread-ymicb2`) · cloud · 72 battles
+
+`npm run sims -- --only 1v1 --latin --involving maelstrom --workers 4` (medium maps only), 36 battles each. Probe 1: **83% ±13** with two-vehicle factory squads (shard tank + freezer truck, arc tank + hose truck, 2 stranglers), vehicle cap 1.1 and banners at 1.25x reload. Probe 2, one unit per factory slot, vehicle cap 0.9, banners 1.2x: **61% ±16**, strength 1.18x. Storm Walker does about a quarter of the super's usual share; arc troopers do the most damage (7,659 built over 36 battles), and storm bearers are built very often (2,620), since every arc squad brings one. A draft only: the five-ground PC pass is owed when the doctrine is worked on.
 ### 2026-12-26 · Bulwark round 2: two bunkers, leapfrogging Keeps (branch `claude/project-thread-yddgyy`) · PC · 570 battles
 
 `npm run sims -- --latin --involving bulwark --only 1v1 --maps medium,wet,dry,hilly,rugged --niche --name bw-pc<N>`, 190 battles each, same seeds:

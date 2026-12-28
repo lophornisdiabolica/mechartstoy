@@ -11,6 +11,8 @@ const FADE = 3;
 const OPACITY = 0.45;
 /** How fast the marks turn, radians per second of battle. */
 const TURN = 0.6;
+/** Where a mark's height is read: its centre and eight points round its rim. */
+const RIM: [number, number][] = [[0, 0], ...[0, 1, 2, 3, 4, 5, 6, 7].map((i): [number, number] => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)])];
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -25,7 +27,9 @@ const _up = new THREE.Vector3(0, 1, 0);
  * leading it, turning slowly. It fades in as the unit comes under the aura
  * and out as it leaves, so a watcher sees how far a leader's reach goes and
  * that killing it takes the marks away. The arcs and the slow turn keep it
- * apart from Cipher's still hexagonal jam rings (jamMarks.ts).
+ * apart from Cipher's still hexagonal jam rings (jamMarks.ts). Like outpost
+ * rings, it is laid at the highest ground under it and drawn over the terrain,
+ * so it shows on slopes.
  */
 export class AuraMarks {
   readonly root = new THREE.Group();
@@ -38,12 +42,12 @@ export class AuraMarks {
     const arcs = [0, 1, 2, 3].map((i) => new THREE.RingGeometry(0.84, 1, 6, 1, (i * Math.PI) / 2 + 0.25, Math.PI / 2 - 0.5));
     const ring = mergeGeometries(arcs)!.rotateX(-Math.PI / 2);
     for (const a of arcs) a.dispose();
-    const material = new THREE.MeshBasicMaterial({ transparent: true, opacity: OPACITY, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const material = new THREE.MeshBasicMaterial({ transparent: true, opacity: OPACITY, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
     this.rings = new THREE.InstancedMesh(ring, material, MOST);
     this.rings.count = 0;
     this.rings.frustumCulled = false;
     this.rings.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    this.rings.renderOrder = 1;
+    this.rings.renderOrder = 2;
     this.rings.userData.noShadow = true;
     this.root.add(this.rings);
   }
@@ -71,7 +75,10 @@ export class AuraMarks {
       if (n >= MOST) continue;
       const t = world.req(e, Transform);
       const r = (world.get(e, Collider)?.radius ?? 0.5) * 1.25 + 0.25;
-      _p.set(t.x, Math.max(field.surfaceAt(t.x, t.z), field.seaLevel) + 0.09, t.z);
+      // Laid flat at the highest ground under its rim (as outpost rings are), so it sits above a slope, not in it.
+      let y = field.seaLevel;
+      for (const [dx, dz] of RIM) y = Math.max(y, field.surfaceAt(t.x + dx * r, t.z + dz * r));
+      _p.set(t.x, y + 0.12, t.z);
       _s.set(r, 1, r);
       _m.compose(_p, _q, _s);
       this.rings.setMatrixAt(n, _m);

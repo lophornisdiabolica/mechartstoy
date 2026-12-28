@@ -759,6 +759,30 @@ A map style re-roll gives most maps a trait or two (the link key is
     sets out from the line the last one left. Bunkers and forts never go
     up near a bridge or in a narrow neck or pass (water or cliffs close on
     both sides), so a crossing always stays open for its own army.
+  - *Maelstrom:* the elements under their banners (`game/maelstrom.ts`),
+    in the colours of The Unbound (storm slate with pale silver). A boss
+    doctrine in the campaign; in a skirmish it is an ordinary doctrine.
+    Its army is borrowed, and a unit's element is whatever it fires. Its
+    factory (and, more slowly, its **weather mast**) sends out **element
+    teams**: a cinder walker (fire), shard tank (frost), strangler (vine)
+    or arc tank (storm), with a **banner bearer** of that element (a light
+    walker with a tall flag in the element's colour, half a vehicle slot)
+    and, with every other team, a **weathervane mortar** (an agrav mortar, range 20) that fires
+    the team's element: fire that leaves the ground burning, frost,
+    vines that tangle, or storm shells that soak the ground and arc to the
+    next enemy. A team keeps together at the rally point, and in an attack
+    each element's teams take a lane of their own where the map has
+    enough (with flanking off, they all take the centre). The bearer
+    keeps with its team and carries an aura: its side's units of that
+    element within 10 reload 20% faster, with a ring of the element's
+    colour and marks under them. Kill the bearer and the team fights on
+    alone; a mortar whose team is all gone fires the element of the
+    nearest banner, or plain shells. Flame, cryo and arc troopers and AT
+    troopers come from the barracks (no bearers with foot squads), and
+    scout copters from the factory; no flak tanks. Super unit: the
+    **Storm Walker**, a tall walker in a slow ring of cloud with all four
+    banners on its back (its aura leads every element), and a lightning
+    cannon whose bolt jumps from enemy to enemy.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:
@@ -1143,10 +1167,10 @@ stealth, jamming pulses, holograms and a fabricator's salvage where a
 unit has them. Hover a circle for its percentage.
 
 Some units lead the allies round them with an **aura** (a boss's titans,
-banner bearers): a faint ring in the aura's colour runs out along the
-ground from the leader every few seconds to show how far it reaches, and
-every unit it's helping has short turning arcs of that colour on the
-ground under it. A unit in two auras gets the better of each bonus, not
+banner bearers): a dim ring in the aura's colour runs out along the
+ground from the leader every few seconds to hint how far it reaches, and
+every unit it's helping has short turning arcs of that colour under it,
+drawn over the ground like an outpost's ring so they show on slopes. A unit in two auras gets the better of each bonus, not
 both added up. Kill the leader and the arcs fade.
 
 ### God powers
