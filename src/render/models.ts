@@ -3,7 +3,7 @@ import { GARRISON } from '../game/components';
 import type { Rng } from '../core/rng';
 import { FACTIONS, FactionDef } from '../game/factions';
 import { mountOf } from '../game/mounts';
-import type { MeleeDef } from '../game/units';
+import type { MeleeDef, PartDef } from '../game/units';
 
 /**
  * Model registry: maps a Renderable.model key to a factory that builds a
@@ -59,8 +59,12 @@ export interface ModelRig {
   animate?(state: AnimState): void;
   /** An Overseer core walker's memory racks (see game/overseer.ts): one character a rack, a lesson's tag letter, '-' empty or 'x' shot out; called when they change. */
   racks?(lit: string): void;
-  /** A breakable front shield (see game/breacher.ts): what's left of it, 0 (broken) to 1, every frame. */
-  plate?(share: number): void;
+  /**
+   * A unit's breakable parts (see game/parts.ts): each part's health, in
+   * UnitDef.parts order (0 broken), and those defs for its full health,
+   * every frame.
+   */
+  parts?(hp: readonly number[], defs: readonly PartDef[]): void;
   /**
    * A unit that changes shape (Pivot; see game/pivot.ts): pose its fold
    * `k` of the way from one mode (0) to the other (1), every frame. Both

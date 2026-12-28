@@ -261,6 +261,22 @@ export interface Hit {
   weapon?: string;
 }
 
+/**
+ * Where a hit came from and where it landed, for hits that have a place
+ * (shells and pellets): which of a unit's parts it lands on (see parts.ts).
+ * `fromX`/`fromZ`: the shooter (the shot's start); x, y, z: where it struck.
+ * `direct`: a straight shot that struck the unit itself, not a lobbed shell
+ * or a burst's splash.
+ */
+export interface HitAt {
+  fromX: number;
+  fromZ: number;
+  x: number;
+  y: number;
+  z: number;
+  direct: boolean;
+}
+
 export interface Health {
   hp: number;
   max: number;
@@ -425,13 +441,19 @@ export interface Shield {
 }
 export const Shield = defineComponent<Shield>('Shield');
 
-/** A breakable front shield (UnitDef.frontShield with hp; see breacher.ts): what it can still soak up, and whether it's broken. */
-export interface Plate {
-  hp: number;
-  max: number;
-  broken: boolean;
+/**
+ * A unit's breakable parts (UnitDef.parts; see parts.ts), in that list's
+ * order. `hp`: each part's own health, 0 when broken (a part with no hp of
+ * its own holds 1 while it stands). It's replaced, not edited, when it
+ * changes, so the page sees it. `wearOrder`: the order its `wears` parts
+ * break in as the hull's health falls, first first; a doctrine may replace
+ * it (Overseer: newest lesson first).
+ */
+export interface Parts {
+  hp: number[];
+  wearOrder: number[];
 }
-export const Plate = defineComponent<Plate>('Plate');
+export const Parts = defineComponent<Parts>('Parts');
 
 /** An Overseer drone printed with plating against one weapon tag (see overseer.ts): it takes less from that tag. */
 export interface Plated {
@@ -442,11 +464,11 @@ export const Plated = defineComponent<Plated>('Plated');
 /**
  * An Overseer core walker's memory racks (see overseer.ts): one character
  * per rack, its lesson's tag letter, '-' empty or 'x' shot out (replaced
- * whole when it changes, so the page sees it), and how many it has lost.
+ * whole when it changes, so the page sees it). The racks themselves are
+ * the walker's wearing parts (see parts.ts).
  */
 export interface Racks {
   lit: string;
-  broken: number;
 }
 export const Racks = defineComponent<Racks>('Racks');
 

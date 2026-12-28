@@ -300,7 +300,7 @@ export class ModelViewer {
       if (u.stealth) w.add(e, Veiled, { hidden: false });
       // An Overseer core walker shows a sample of its racks: a lesson of each tag, one empty, one shot out
       // (fire, blast and kinetic on the side the viewer faces).
-      if (u.racks) w.add(e, Racks, { lit: 'e-xfbk', broken: 1 });
+      if (u.racks) w.add(e, Racks, { lit: 'e-xfbk' });
     } else {
       const b = def as BuildingDef;
       w.add(e, Building, { def: b });

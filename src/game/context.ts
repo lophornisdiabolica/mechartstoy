@@ -164,10 +164,12 @@ export type GameEvents = {
   strikeCalled: { x: number; y: number; z: number; radius: number; delay: number; fromX: number; fromY: number; fromZ: number; faction: number };
   /** A Nomad crawler setting up camp (`up`) or packing up (see nomad.ts). */
   camp: { x: number; y: number; z: number; up: boolean };
-  /** A shot glancing off a front shield (see UnitDef.frontShield). */
+  /** A shot glancing off a shield, a part that soaks hits (see parts.ts). */
   blocked: { x: number; y: number; z: number };
-  /** A breakable front shield giving way (see breacher.ts). */
-  shieldBroke: { x: number; y: number; z: number };
+  /** One of a unit's breakable parts knocked out (see parts.ts): `part` is its place in UnitDef.parts. */
+  partBroke: { entity: number; part: number; x: number; y: number; z: number };
+  /** A broken part come back whole (see parts.ts). */
+  partMended: { entity: number; part: number };
   /** A leader's aura ring going out along the ground (see auras.ts). */
   auraPulse: { x: number; y: number; z: number; radius: number; color: number };
   /** An Overseer archivist (or core walker) scanning a drone's wreck to learn what killed it (see overseer.ts): a beam from its lamp to the wreck. */

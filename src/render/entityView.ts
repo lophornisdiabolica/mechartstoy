@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Entity, World } from '../core/ecs';
 import { beatOf } from '../game/horologe';
-import { Armed, Arsenal, Building, Collider, Construction, Faction, Morph, Nomad, Plate, Racks, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment, Moods } from '../game/components';
+import { Armed, Arsenal, Building, Collider, Construction, Faction, Morph, Nomad, Parts, Racks, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment, Moods } from '../game/components';
 import { UNIT_DEFS, UnitDef } from '../game/units';
 import { hullMatrix, mountOf, turretYaw } from '../game/mounts';
 import { Batcher } from './batcher';
@@ -419,15 +419,15 @@ export class EntityView {
       }
       entry.lastX = x;
       entry.lastZ = z;
-      // A breakable shield shows its cracks, and is gone once broken (see game/breacher.ts).
       // An Overseer core walker's racks light with its lessons, and go dark when shot out (see game/overseer.ts).
       const racks = rig?.racks ? w.get(e, Racks) : undefined;
       if (racks && entry.racks !== racks.lit) {
         rig!.racks!(racks.lit);
         entry.racks = racks.lit;
       }
-      const plate = rig?.plate ? w.get(e, Plate) : undefined;
-      if (plate) rig!.plate!(plate.broken ? 0 : plate.hp / plate.max);
+      // Breakable parts show their damage, and are gone once broken (see game/parts.ts): a shield's cracks.
+      const parts = rig?.parts ? w.get(e, Parts) : undefined;
+      if (parts) rig!.parts!(parts.hp, w.req(e, Unit).def.parts!);
       // A shape-changer's fold (see game/pivot.ts).
       const morph = rig?.morph ? w.get(e, Morph) : undefined;
       if (morph) rig!.morph!(morph.pose);

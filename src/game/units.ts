@@ -294,6 +294,34 @@ export interface WeaponMountDef {
   turnRate?: number;
 }
 
+/**
+ * One breakable part of a unit (UnitDef.parts; see parts.ts for how hits
+ * reach it). A part is placed (`at`) or `wears` with the hull, or neither
+ * (it never takes a hit and never breaks).
+ */
+export interface PartDef {
+  /** Where it sits on the model (x toward the nose, z to the right): placed hits land on the standing part nearest the shooter. */
+  at?: [number, number];
+  /** Only hits from within this many radians of the way it faces reach it (a shield held in front). */
+  arc?: number;
+  /** The way it faces, radians from the nose (positive to the left), for `arc`. Default 0, ahead. */
+  faces?: number;
+  /** Only straight shots reach it: lobbed shells and splash get round it (a shield). */
+  direct?: boolean;
+  /**
+   * Share of a hit on it that it keeps off the hull and takes itself,
+   * before armour (a shield). Without it the hull takes the whole hit and
+   * the part takes what got through the armour on top (a deck inside it).
+   */
+  soak?: number;
+  /** Its own health: it breaks once that's spent. Without it (and without `wears`) it never breaks. */
+  hp?: number;
+  /** Breaks as the hull's health falls instead of by being hit: one of these parts for each 1/n of it gone. */
+  wears?: boolean;
+  /** Broken, it comes back whole once the unit is mended to full and has gone this many seconds without a hit. Without it, gone for good. */
+  mends?: number;
+}
+
 export interface UnitDef {
   id: string;
   name: string;
@@ -565,14 +593,11 @@ export interface UnitDef {
    */
   settles?: { into: string; time: number; near: number; most: number; apart: number };
   /**
-   * A shield held up in front (Antiquity's shield walls): direct fire that
-   * comes at it within `arc` radians of straight ahead loses `block` of its
-   * damage. Lobbed shots, splash and blows land as usual. With `hp`, the
-   * shield soaks up what it blocks and breaks once that's spent, and comes
-   * back only once the unit has mended to full (Breacher's shield walkers;
-   * see breacher.ts).
+   * Parts of it that can be knocked out on their own (see parts.ts): a
+   * shield held up in front, factory decks, memory racks. Kept in this
+   * order, so a doctrine can index its own state by part.
    */
-  frontShield?: { arc: number; block: number; hp?: number };
+  parts?: PartDef[];
   /**
    * A clockwork toy (Tin Soldiers; see windup.ts): after `run` seconds of
    * marching and shooting it stops to wind itself up for `rewind` seconds,
@@ -2874,8 +2899,9 @@ export const UNIT_DEFS = {
     turretTurnRate: 2.4,
     weapon: weapon({ name: 'Shotgun arm', range: 8, damage: 7.1, cooldown: 2, projectile: 'shell', speed: 50, muzzleHeight: 2.1, pierce: 0.5, pellets: { count: 7, cone: 0.26 }, targets: 'both' }),
     mounts: [{ weapon: weapon({ name: 'Long cannon', range: 18, damage: 14, cooldown: 4, projectile: 'shell', speed: 45, splash: 0.4, spread: 0.04, muzzleHeight: 2.75 }), mount: 'shieldWalker#cannon', turnRate: 1.8 }],
-    frontShield: { arc: 1.0, block: 0.65, hp: 240 },
-    // It goes home to mend, and only mended to full does a broken shield come back (see breacher.ts).
+    // Its shield soaks fire from in front until it breaks; it goes home to mend, and only mended to full and rested
+    // does a broken shield come back (see parts.ts).
+    parts: [{ at: [0.3, 0], arc: 1.0, direct: true, soak: 0.65, hp: 240, mends: 8 }],
     retreats: { below: 0.35, until: 1, mends: 0.025 },
     wreckTime: 22,
     siege: false,
@@ -4312,7 +4338,8 @@ export const UNIT_DEFS = {
     turret: false,
     turretTurnRate: 5,
     weapon: weapon({ name: 'Gladius', range: 0.5, damage: 8, cooldown: 1, projectile: 'shell', speed: 1, muzzleHeight: 0.8, melee: { style: 'thrust', lunge: 0.6, knock: 0.2, charge: 1.3 } }),
-    frontShield: { arc: 1.1, block: 0.8 },
+    // A shield wall: straight shots from in front lose most of their damage on the scutum, which never breaks.
+    parts: [{ at: [0.3, 0], arc: 1.1, direct: true, soak: 0.8 }],
     wreckTime: 0,
     siege: false,
   },
@@ -5689,6 +5716,8 @@ export const UNIT_DEFS = {
     weapon: weapon({ name: 'Archive lance', range: 17, damage: 46, cooldown: 3.2, burst: 2, burstGap: 0.3, projectile: 'beam', speed: 90, spread: 0.03, muzzleHeight: 4.2, pierce: 0.5 }),
     studies: 22,
     racks: true,
+    // The six memory racks, which wear away with its health (see overseer.ts).
+    parts: [{ wears: true }, { wears: true }, { wears: true }, { wears: true }, { wears: true }, { wears: true }],
     wreckTime: 35,
     siege: false,
   },

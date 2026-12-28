@@ -1,5 +1,5 @@
 import { Entity, System, World } from '../core/ecs';
-import { Faction, Health, Hit, Plated, Racks, Renderable, Transform, Unit } from './components';
+import { Faction, Health, Hit, Parts, Plated, Racks, Renderable, Transform, Unit } from './components';
 import { SimContext } from './context';
 import { doctrineOf } from './doctrines';
 import type { ProductionEntry } from './buildings';
@@ -23,9 +23,10 @@ import * as D from '../core/dmath';
  * (`PLATING`), and is printed on: a drone keeps what it came out with.
  *
  * The core walker (its super, `UnitDef.racks`) wears the racks on its sides
- * (`Racks.lit`, one character per rack). Every sixth of its health it loses,
- * a rack is shot out and its lesson is forgotten (newest first); while that
- * walker lives the rack stays dark. When it dies, the racks it lost open
+ * (`Racks.lit`, one character per rack): they are its six wearing parts
+ * (see parts.ts), so every sixth of its health it loses, a rack is shot out
+ * and its lesson is forgotten, newest first (`Parts.wearOrder`, kept in
+ * step with the lessons); while that walker lives the rack stays dark. When it dies, the racks it lost open
  * again, empty, for the next one; the lessons in the rest are kept.
  *
  * Its drones are printed "as needed" (`ProductionEntry.pick` 'drone'): lance
@@ -176,7 +177,11 @@ export function archiveSpawned(world: World, ctx: SimContext, e: Entity, def: Un
       r.model = `${def.model}:${tag}`;
     }
   }
-  if (def.racks) world.add(e, Racks, { lit: rackString(ctx, faction), broken: 0 });
+  if (def.racks) {
+    world.add(e, Racks, { lit: rackString(ctx, faction) });
+    const parts = world.get(e, Parts);
+    if (parts) parts.wearOrder = wearOrder(ctx, faction);
+  }
 }
 
 /** Show a side's racks on its core walkers (the string is replaced, so the page sees the change). */
@@ -189,24 +194,30 @@ function showRacks(world: World, ctx: SimContext, faction: number): void {
   }
 }
 
-/** A core walker was hurt (see applyDamage): a rack goes for every sixth of its health gone, its lesson with it, newest first. */
-export function racksHurt(world: World, ctx: SimContext, e: Entity): void {
-  const r = world.get(e, Racks);
-  const h = world.get(e, Health);
-  const faction = world.get(e, Faction)?.id ?? -1;
-  if (!r || !h || faction < 0) return;
-  const broken = Math.min(RACKS, Math.floor((1 - Math.max(0, h.hp) / h.max) * RACKS + 1e-9));
-  if (broken <= r.broken) return;
+/** Racks the core walkers break first as they're hurt (Parts.wearOrder): the newest lesson's, back to the oldest, then empty ones. */
+function wearOrder(ctx: SimContext, faction: number): number[] {
   const a = archiveOf(ctx, faction);
-  for (let n = r.broken; n < broken; n++) {
-    // The newest lesson's rack goes first; with none left, an empty rack.
-    const rack = a.order.length > 0 ? a.order.pop()! : a.closed.findIndex((c, i) => !c && a.lessons[i] === null);
-    if (rack < 0) break;
-    a.lessons[rack] = null;
-    a.closed[rack] = true;
-  }
-  r.broken = broken;
+  const out = [...a.order].reverse();
+  for (let i = 0; i < RACKS; i++) if (!out.includes(i)) out.push(i);
+  return out;
+}
+
+/** Keep a side's core walkers breaking their newest lesson's rack first. */
+function orderWear(world: World, ctx: SimContext, faction: number): void {
+  const order = wearOrder(ctx, faction);
+  for (const e of world.query(Racks, Parts, Faction)) if (world.req(e, Faction).id === faction) world.req(e, Parts).wearOrder = order;
+}
+
+/** A core walker's rack was shot out (a `partBroke`, see parts.ts): its lesson is forgotten and the rack stays dark. */
+function rackBroke(world: World, ctx: SimContext, e: Entity, rack: number): void {
+  const faction = world.get(e, Faction)?.id ?? -1;
+  if (faction < 0 || !world.has(e, Racks)) return;
+  const a = archiveOf(ctx, faction);
+  a.lessons[rack] = null;
+  a.closed[rack] = true;
+  a.order = a.order.filter((r) => r !== rack);
   showRacks(world, ctx, faction);
+  orderWear(world, ctx, faction);
 }
 
 /** Learn a tag: a lesson after LESSON_KILLS marks, in a free rack, or over the oldest lesson. */
@@ -220,8 +231,10 @@ function learn(world: World, ctx: SimContext, faction: number, tag: Tag): void {
     rack = a.order.shift()!;
   }
   a.lessons[rack] = tag;
+  a.order = a.order.filter((r) => r !== rack);
   a.order.push(rack);
   showRacks(world, ctx, faction);
+  orderWear(world, ctx, faction);
 }
 
 /** The archive side's studier nearest a wreck at (x, z), within its reach. */
@@ -333,9 +346,15 @@ export function overseerSystem(ctx: SimContext): System {
     if (archives(ctx, d.faction) && d.by.faction >= 0 && ctx.sides.hostile(d.faction, d.by.faction)) meet(ctx, d.faction, d.by.source);
     else if (d.faction >= 0 && archives(ctx, d.by.faction) && ctx.sides.hostile(d.by.faction, d.faction)) meet(ctx, d.by.faction, d.victim);
   });
+  // A rack shot out is forgotten at once, before its walker can die of the same hit (the world comes with the first update).
+  let live: World | null = null;
+  ctx.events.on('partBroke', (d) => {
+    if (live) rackBroke(live, ctx, d.entity, d.part);
+  });
   return {
     name: 'overseer',
     update(world) {
+      live = world;
       for (const d of deaths) {
         const w = weaponOfHit(ctx, d.killer!);
         if (!w) continue;
