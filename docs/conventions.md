@@ -108,6 +108,29 @@ replays, the page's view of the worker's battle, and who fights whom.
   `moods.ts`): add the next one there, and have the systems it changes
   read it (reload pace in `systems/weapons.ts`, speed in
   `systems/movement.ts`, the look in `render/entityView.ts`).
+- **Breakable parts** (`UnitDef.parts`, `game/parts.ts`): the one way
+  for a piece of a unit to be knocked out on its own (a shield, a factory
+  deck, a memory rack); don't build another. `parts.ts` only keeps each
+  part's health (`Parts.hp`, copied to the page, 0 broken) and emits
+  `partBroke` / `partMended`; what a part is for stays in the doctrine's
+  file, which reads `partStanding(world, e, i)` and listens for the events,
+  indexing its own state by the part's place in the list. A part breaks
+  one of two ways. **Placed** (`at`): shells and pellets pass a `HitAt` to
+  `applyDamage` (shooter and impact point), and the hit lands on the
+  standing part nearest the shooter among those whose `arc` faces it
+  (`direct` parts only take straight shots). Nothing aims at a part: fire
+  from one flank wears down that flank's part. A `soak` part keeps that
+  share of the hit off the hull and takes it before armour (a shield);
+  without `soak` the hull takes the whole hit and the part takes what got
+  through the armour on top, so a part never makes its unit tougher.
+  **Worn** (`wears`): one breaks for each 1/n of the hull's health gone, in
+  `Parts.wearOrder`, which the doctrine may replace (for a rule like
+  "newest lesson first"). `mends` brings a broken part back once the unit
+  is at full health and unhurt that long; without it, it's gone for good.
+  Melee, fire, gas and beams carry no `HitAt`, so they only hurt the hull:
+  give a new damage path a `HitAt` if parts should feel it. Models show
+  parts through `rig.parts(hp, defs)`. Units whose parts can't break
+  (Antiquity's shield walls) get no `Parts` component.
 - **Auras** (`UnitDef.aura`, `game/auras.ts`): the one way for a unit to
   make the allies round it fight better, so a boss's titan, a banner
   bearer and a campaign unit all use it; don't build another. Every half
@@ -466,11 +489,8 @@ that lands in the instant it's fired: `fire()` traces the shot as usual
 but gives the projectile no flight time, so the projectile system lands
 it the same tick, and emits a `slug` event that `render/pelletTrails.ts`
 draws as one thick streak (no shell is ever drawn in flight). Direct fire only.
-A `frontShield` with an `hp` is **breakable**: spawn gives the unit a
-`Plate`, `shieldShare` (used by shells and pellets alike) soaks hits from
-the front into it, and at 0 it breaks (`shieldBroke` event) until
-`plateSystem` restores it after full repair out of combat. Renderers show
-it through `rig.plate(share)`.
+Breacher's shield walkers carry their shield as a breakable unit part (see
+**Breakable parts** above).
 
 ### Changing the map mid-battle
 

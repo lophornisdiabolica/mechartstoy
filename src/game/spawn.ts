@@ -1,4 +1,5 @@
 import { spawnSegments } from './segments';
+import { makeParts } from './parts';
 import { Entity, World } from '../core/ecs';
 import { BuildingDef } from './buildings';
 import { productionFor } from './doctrines';
@@ -31,7 +32,7 @@ import {
   Tilt,
   Transform,
   Unit,
-  Plate,
+  Parts,
 } from './components';
 import { SimContext } from './context';
 import { MoveClass, MOVE_RULES } from '../world/moveClasses';
@@ -199,7 +200,9 @@ export function spawnUnit(world: World, ctx: SimContext, def: UnitDef, faction: 
   if (def.carries) world.add(e, Carrier, { loaded: true, reloadAt: 0 });
   if (def.modes) world.add(e, Morph, { pose: def.modes.pose, to: null, t: 0, time: 0, since: -Infinity });
   if (def.shield) world.add(e, Shield, makeShield(def.shield));
-  if (def.frontShield?.hp) world.add(e, Plate, { hp: def.frontShield.hp, max: def.frontShield.hp, broken: false });
+  // Breakable parts (see parts.ts).
+  const parts = makeParts(def);
+  if (parts) world.add(e, Parts, parts);
   if (def.stealth) world.add(e, Veiled, { hidden: false });
   if (def.ammo) world.add(e, Ammo, { left: def.ammo, max: def.ammo, rearming: false, readyAt: null });
   if (def.magazine) world.add(e, Magazine, { left: def.magazine.rounds, max: def.magazine.rounds, resupplying: false });

@@ -86,7 +86,7 @@ import { Groves, TANGLE_RULES } from './verdant';
 import { lodestarSystem } from './lodestar';
 import { leviathanSystem } from './leviathan';
 import { retreatSystem } from './retreat';
-import { plateSystem } from './breacher';
+import { partsSystem } from './parts';
 import { auraSystem } from './auras';
 import { dashSystem } from './systems/melee';
 
@@ -237,7 +237,7 @@ export class Game {
       ...(autoSpawn ? [productionSystem(ctx), dropPodSystem(ctx), engineerSystem(ctx), reinforcementSystem(ctx), garrisonSystem(ctx), outpostWorksSystem(ctx), territorySystem(ctx), carrierSystem(ctx), hiveSystem(ctx), nomadSystem(ctx), bulwarkSystem(ctx), mirageSystem(ctx), lodestarSystem(ctx), leviathanSystem(ctx)] : []),
       targetingSystem(ctx),
       retreatSystem(ctx),
-      plateSystem(),
+      partsSystem(ctx),
       auraSystem(ctx),
       aiSystem(ctx),
       // Pivot's units changing shape hold still while they do (see pivot.ts).
