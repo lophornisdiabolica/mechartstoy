@@ -6453,6 +6453,29 @@ function ringDrone(faction: number, key: string, style: 'a' | 'b'): THREE.Object
   return setRig(root, { turret, ...mounted('ringDrone', root, turret, [gun]), animate: hoverBob(body, 2.5) });
 }
 
+/** A kite drone: a needle drone's pod on four little rotors, for the air. */
+function kiteDrone(faction: number, style: 'a' | 'b'): THREE.Object3D {
+  const { primary, secondary } = factionColors(faction);
+  const { root, body, turret, pod } = dronePod('kiteDrone', primary, secondary, style);
+  for (const side of [-1, 1]) {
+    pod.add(box(0.12, 0.08, 0.08, METAL, 0.28, -0.1, side * 0.12));
+    pod.add(box(0.34, 0.035, 0.035, DARK, 0.45, -0.1, side * 0.12));
+  }
+  // Two crossed arms over the pod, a rotor disc at each end.
+  for (const a of [Math.PI / 4, -Math.PI / 4]) {
+    const arm = box(1.1, 0.05, 0.07, METAL, 0, a > 0 ? 0.12 : 0.135, 0);
+    arm.rotation.y = a;
+    pod.add(arm);
+  }
+  for (const [x, z] of [[0.39, 0.39], [0.39, -0.39], [-0.39, 0.39], [-0.39, -0.39]]) {
+    pod.add(cylinder(0.05, 0.05, 0.08, 6, DARK, x, 0.16, z)); // the hub
+    pod.add(cylinder(0.2, 0.2, 0.02, 10, secondary, x, 0.21, z)); // the blur of its blades
+  }
+  return setRig(root, { turret, ...mounted('kiteDrone', root, turret), animate: hoverBob(body, 3.1) });
+}
+registerModel('kiteDrone', (faction) => kiteDrone(faction, 'a'));
+registerModel('kiteDrone~b', (faction) => kiteDrone(faction, 'b'));
+
 for (const [model, build] of [['lanceDrone', lanceDrone], ['needleDrone', needleDrone], ['ringDrone', ringDrone]] as const) {
   registerModel(model, (faction) => build(faction, model, 'a'));
   registerModel(`${model}~b`, (faction) => build(faction, model, 'b'));
@@ -6506,6 +6529,136 @@ function archivist(faction: number, style: 'a' | 'b'): THREE.Object3D {
 }
 registerModel('archivist', (faction) => archivist(faction, 'a'));
 registerModel('archivist~b', (faction) => archivist(faction, 'b'));
+
+/** The two defensive systems each curator carries, front then back (see game/overseer.ts GUARDS). */
+type CuratorKit = 'dome' | 'projector' | 'pd' | 'jam' | 'glitter';
+const CURATOR_KITS: Record<string, [CuratorKit, CuratorKit]> = {
+  domeCurator: ['dome', 'projector'],
+  screenCurator: ['pd', 'jam'],
+  glitterCurator: ['glitter', 'projector'],
+};
+/** A dome emitter's pale light, a micro-mirror's glint. */
+const DOME_LIGHT = 0xbfe8ff;
+const MIRROR = 0xd8eef4;
+
+/** One defensive system, built round its foot at the origin (on the deck), for a curator's slot. */
+function curatorKit(kit: CuratorKit, primary: number, secondary: number): THREE.Group {
+  const g = new THREE.Group();
+  if (kit === 'dome') {
+    // A squat post with a collar ring, and the emitter: a small pale orb in a cup.
+    g.add(cylinder(0.12, 0.16, 0.3, 8, METAL, 0, 0.15, 0));
+    g.add(cylinder(0.3, 0.3, 0.06, 10, secondary, 0, 0.32, 0));
+    g.add(cylinder(0.2, 0.12, 0.14, 10, primary, 0, 0.42, 0));
+    const orb = glowBox(0.12, 0.12, 0.12, DOME_LIGHT);
+    orb.position.set(0, 0.55, 0);
+    g.add(orb);
+  } else if (kit === 'projector') {
+    // A short mast and a round dish tipped forward, a small teal lens at its middle.
+    g.add(box(0.08, 0.42, 0.08, METAL, 0, 0.21, 0));
+    const dish = new THREE.Group();
+    dish.position.set(0.05, 0.5, 0);
+    dish.rotation.z = -0.6;
+    dish.add(cylinder(0.26, 0.18, 0.08, 10, primary, 0, 0, 0));
+    dish.add(cylinder(0.04, 0.04, 0.1, 6, DARK, 0, 0.08, 0));
+    const lens = glowBox(0.05, 0.03, 0.05, EYE);
+    lens.position.set(0, 0.14, 0);
+    dish.add(lens);
+    g.add(dish);
+  } else if (kit === 'pd') {
+    // A low drum with two short laser rods side by side, aimed up and forward.
+    g.add(cylinder(0.22, 0.26, 0.2, 10, secondary, 0, 0.1, 0));
+    g.add(cylinder(0.18, 0.22, 0.12, 10, primary, 0, 0.26, 0));
+    for (const z of [-0.07, 0.07]) {
+      const rod = box(0.34, 0.05, 0.05, DARK, 0.12, 0.38, z);
+      rod.rotation.z = 0.5;
+      g.add(rod);
+    }
+  } else if (kit === 'jam') {
+    // A thin mast with three crossbars, shorter going up, and a small light at the top.
+    g.add(box(0.06, 0.9, 0.06, METAL, 0, 0.45, 0));
+    [0.4, 0.3, 0.2].forEach((w, i) => g.add(box(0.04, 0.04, w * 1.6, i === 0 ? secondary : METAL, 0, 0.45 + i * 0.18, 0)));
+    const tip = glowBox(0.06, 0.06, 0.06, EYE);
+    tip.position.set(0, 0.93, 0);
+    g.add(tip);
+  } else {
+    // Two vent stacks, side by side, with little mirror flakes caught round their mouths.
+    for (const z of [-0.12, 0.12]) {
+      g.add(cylinder(0.1, 0.12, 0.38, 8, primary, 0, 0.19, z));
+      g.add(cylinder(0.12, 0.1, 0.06, 8, DARK, 0, 0.41, z));
+    }
+    for (const [x, y, z] of [[0.06, 0.45, -0.14], [-0.05, 0.45, -0.08], [0.04, 0.45, 0.1], [-0.06, 0.45, 0.16]] as const) {
+      const flake = glowBox(0.03, 0.03, 0.03, MIRROR);
+      flake.position.set(x, y, z);
+      g.add(flake);
+    }
+  }
+  return g;
+}
+
+/**
+ * A curator: a low walker on four armoured legs, a sensor head with a point laser at the front, and two
+ * defensive systems on its back (CURATOR_KITS). 'a' a flat deck with a sloped glacis; 'b' a six-sided shell.
+ */
+function curator(faction: number, id: string, style: 'a' | 'b'): THREE.Object3D {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 1.05;
+  root.add(body);
+  let top: number;
+  if (style === 'a') {
+    body.add(box(1.5, 0.36, 1.0, primary, -0.05, 0.1, 0)); // the deck
+    const glacis = box(0.36, 0.3, 0.96, primary, 0.76, 0.06, 0);
+    glacis.rotation.z = -0.5;
+    body.add(glacis);
+    body.add(box(1.52, 0.06, 1.02, secondary, -0.05, -0.05, 0)); // its band
+    top = 0.28;
+  } else {
+    const shell = cylinder(0.74, 0.82, 0.4, 6, primary, 0, 0.1, 0);
+    shell.scale.z = 0.7;
+    body.add(shell);
+    const cap = cylinder(0.6, 0.74, 0.08, 6, secondary, 0, 0.34, 0);
+    cap.scale.z = 0.7;
+    body.add(cap);
+    top = 0.38;
+  }
+  body.add(box(0.6, 0.3, 0.5, METAL, 0, -0.18, 0)); // the belly, where the legs meet
+  const [front, back] = CURATOR_KITS[id];
+  const fk = curatorKit(front, primary, secondary);
+  fk.position.set(0.05, top, 0);
+  body.add(fk);
+  const bk = curatorKit(back, primary, secondary);
+  bk.position.set(-0.5, top, 0);
+  body.add(bk);
+  // The sensor head: a small block on a neck at the front, a teal slit, the point laser under it.
+  const turret = new THREE.Group();
+  turret.position.set(...mountOf(id)!.turret);
+  turret.position.y -= body.position.y;
+  turret.add(box(0.1, 0.2, 0.1, METAL, -0.06, -0.12, 0));
+  turret.add(box(0.32, 0.2, 0.3, primary, 0.04, 0.04, 0));
+  turret.add(box(0.34, 0.04, 0.32, secondary, 0.04, 0.16, 0));
+  const slit = glowBox(0.02, 0.05, 0.18, EYE);
+  slit.position.set(0.21, 0.07, 0);
+  turret.add(slit);
+  const [mx, my] = mountOf(id)!.muzzles[0];
+  turret.add(box(mx - 0.18, 0.05, 0.05, DARK, (mx + 0.18) / 2, my, 0)); // the point laser
+  body.add(turret);
+  const legs: Leg[] = [];
+  for (const x of [-0.5, 0.5])
+    for (const z of [-0.66, 0.66]) {
+      // A shoulder pod on each corner, out past the deck, so the legs stand wide like a crab's.
+      body.add(box(0.36, 0.3, 0.2, METAL, x, 0.02, z * 0.85));
+      const leg = armouredLeg(0.52, 0.52, 0.2, { guard: secondary, footLen: 1.6 });
+      leg.hip.position.set(x, -0.04, z);
+      body.add(leg.hip);
+      legs.push(leg);
+    }
+  return setRig(root, { turret, ...walker(legs, body, 1.0, 0.35), ...mounted(id, root, turret) });
+}
+for (const id of Object.keys(CURATOR_KITS)) {
+  registerModel(id, (faction) => curator(faction, id, 'a'));
+  registerModel(`${id}~b`, (faction) => curator(faction, id, 'b'));
+}
 
 /**
  * The Archive Core: a filing tower on four legs. Its upper tower turns to aim; down each side are three

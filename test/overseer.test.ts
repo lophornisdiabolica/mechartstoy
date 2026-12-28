@@ -5,7 +5,8 @@ import { defaultSettings } from '../src/game/settings';
 import { spawnUnit } from '../src/game/spawn';
 import { UNIT_DEFS } from '../src/game/units';
 import { applyDamage } from '../src/game/systems/projectiles';
-import { LESSON_KILLS, PLATED_SHARE, plating, resolveEntry } from '../src/game/overseer';
+import { GUARDS, LESSON_KILLS, PLATED_SHARE, archiveOf, plating, resolveEntry } from '../src/game/overseer';
+import { canBuild, countByCategory } from '../src/game/caps';
 
 const DT = 1 / 30;
 
@@ -114,5 +115,34 @@ describe('Overseer: an archive that learns', () => {
     const picks = Array.from({ length: 40 }, () => resolveEntry(game.world, game.ctx, 0, entry).unit);
     expect(picks.filter((u) => u === 'lanceDrone').length).toBeGreaterThan(30);
     expect(picks).not.toContain('ringDrone');
+  });
+
+  it('builds every kind of curator, leaning toward the ones that answer its lessons', () => {
+    const game = emptyGame();
+    const entry = { unit: 'domeCurator' as const, weight: 1, count: 1, pick: 'guard' as const };
+    const tally = () => {
+      const picks = Array.from({ length: 300 }, () => resolveEntry(game.world, game.ctx, 0, entry).unit);
+      return GUARDS.map((g) => picks.filter((u) => u === g.unit).length);
+    };
+    // With nothing learned, each kind is about as likely.
+    for (const n of tally()) expect(n).toBeGreaterThan(60);
+    // Four racks of energy lessons: glitter curators lean ahead, but the others still come.
+    const a = archiveOf(game.ctx, 0);
+    for (let i = 0; i < 4; i++) a.lessons[i] = 'energy';
+    const [dome, screen, glitter] = tally();
+    expect(glitter).toBeGreaterThan(dome + screen);
+    expect(dome).toBeGreaterThan(15);
+    expect(screen).toBeGreaterThan(15);
+  });
+
+  it('keeps its archivists to a small cap of their own, outside the vehicle cap', () => {
+    const game = emptyGame();
+    const base = game.field.baseSites[0];
+    const def = game.ctx.units.archivist;
+    for (let i = 0; i < 3; i++) still(game, 'archivist', 0, base.x + i * 2, base.z);
+    const counts = countByCategory(game.world, 2);
+    expect(counts[0].vehicle).toBe(0);
+    expect(canBuild(game.ctx, counts, 0, def)).toBe(false);
+    expect(canBuild(game.ctx, counts, 0, game.ctx.units.domeCurator)).toBe(true);
   });
 });

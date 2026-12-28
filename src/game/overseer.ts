@@ -30,12 +30,22 @@ import * as D from '../core/dmath';
  *
  * Its drones are printed "as needed" (`ProductionEntry.pick` 'drone'): lance
  * drones against armour, needle drones against infantry and ring drones
- * against aircraft, in proportion to what the enemy fields. Everything else
- * in its army is a grey copy (`Renderable.grey`): of Cipher's, Aegis's and
- * Mirage's units in its tables, and (`pick` 'copy') of units it has fought,
- * on either end of a hit: a copy entry turns out an enemy type of the same
- * category it has met, weighted by how often, or its own fallback before it
- * has met any.
+ * against aircraft, in proportion to what the enemy fields.
+ *
+ * Its defences ride on curators, four-legged walkers with two systems each
+ * (`pick` 'guard', see guardFor): a dome curator (dome and hologram
+ * projector) against kinetic fire, a screen curator (point defence and a
+ * jamming mast) against blast and fire, a glitter curator (a haze of
+ * micro-mirrors and a projector) against energy. Each kind starts equally
+ * likely, and every rack holding a lesson it answers adds GUARD_BIAS to its
+ * weight: the archive leans its defences toward what it has learned, without
+ * ever building only one kind, and breaking the Core's racks takes the lean
+ * away again.
+ *
+ * The rest of its army is grey copies (`Renderable.grey`, `pick` 'copy') of
+ * units it has fought, on either end of a hit: a copy entry turns out an
+ * enemy type of the same category it has met, weighted by how often, or its
+ * own fallback before it has met any.
  */
 
 export type Tag = 'kinetic' | 'blast' | 'fire' | 'energy';
@@ -46,7 +56,7 @@ export const RACKS = 6;
 /** Studied kills by one tag that make a lesson. */
 export const LESSON_KILLS = 3;
 /** Share of a hit a drone plated against its tag takes. */
-export const PLATED_SHARE = 0.5;
+export const PLATED_SHARE = 0.7;
 
 /** The plating's colour for each tag: steel against blast, copper against fire, mirror against energy, ceramic against kinetic. */
 export const PLATING: Readonly<Record<Tag, number>> = { kinetic: 0xe6dcc4, blast: 0x8a929c, fire: 0xc06a3a, energy: 0xd8eef4 };
@@ -75,7 +85,7 @@ export interface Archive {
   seen: Map<string, number>;
 }
 
-function archiveOf(ctx: SimContext, faction: number): Archive {
+export function archiveOf(ctx: SimContext, faction: number): Archive {
   const all = (ctx.archives ??= []);
   return (all[faction] ??= {
     lessons: new Array<Tag | null>(RACKS).fill(null),
@@ -154,8 +164,9 @@ export function archiveSpawned(world: World, ctx: SimContext, e: Entity, def: Un
   const own = doctrineOf(ctx, faction).archive?.own ?? [];
   const r = world.get(e, Renderable);
   if (!r) return;
+  // A hologram shows what it mimics, so it isn't grey.
   if (!own.includes(def.id as UnitId)) {
-    r.grey = true;
+    if (def.decoy === undefined) r.grey = true;
     return;
   }
   if (def.plated) {
@@ -255,6 +266,7 @@ function copyable(ctx: SimContext, faction: number, def: UnitDef): boolean {
 export function resolveEntry(world: World, ctx: SimContext, faction: number, entry: ProductionEntry): ProductionEntry {
   if (!entry.pick) return entry;
   if (entry.pick === 'drone') return { ...entry, unit: droneFor(world, ctx, faction) };
+  if (entry.pick === 'guard') return { ...entry, unit: guardFor(ctx, faction) };
   const fallback = ctx.units[entry.unit];
   const seen = ctx.archives?.[faction]?.seen;
   if (!seen || seen.size === 0) return entry;
@@ -290,6 +302,24 @@ function droneFor(world: World, ctx: SimContext, faction: number): UnitId {
   if ((roll -= armour) <= 0) return 'lanceDrone';
   if ((roll -= foot) <= 0) return 'needleDrone';
   return 'ringDrone';
+}
+
+/** Curators, and the lessons each one answers. */
+export const GUARDS: readonly { unit: UnitId; answers: readonly Tag[] }[] = [
+  { unit: 'domeCurator', answers: ['kinetic'] },
+  { unit: 'screenCurator', answers: ['blast', 'fire'] },
+  { unit: 'glitterCurator', answers: ['energy'] },
+];
+/** Weight a curator kind gains for each rack holding a lesson it answers (each starts at 1). */
+export const GUARD_BIAS = 1;
+
+/** The curator to build: any kind, leaning toward the ones that answer what the racks hold. */
+export function guardFor(ctx: SimContext, faction: number): UnitId {
+  const lessons = ctx.archives?.[faction]?.lessons ?? [];
+  const weights = GUARDS.map((g) => 1 + GUARD_BIAS * lessons.filter((l) => l !== null && g.answers.includes(l)).length);
+  let roll = ctx.rng.range(0, weights.reduce((a, b) => a + b, 0));
+  for (let i = 0; i < GUARDS.length; i++) if ((roll -= weights[i]) <= 0) return GUARDS[i].unit;
+  return GUARDS[GUARDS.length - 1].unit;
 }
 
 /** Studies kills and remembers what it fights; registered only when a side plays an archive doctrine. */

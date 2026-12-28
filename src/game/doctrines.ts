@@ -986,10 +986,10 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
   overseer: {
     id: 'overseer',
     name: 'Overseer',
-    blurb: 'A boss: an archive that learns. Clouds of small hovering drones come out of its printers, each shell chosen for what you field: lance drones against armour, needle drones against infantry, ring drones against aircraft. Tall archivist walkers follow them and study every drone that dies near them; once a weapon tag (kinetic, blast, fire or energy) has killed enough of them, a memory rack lights up and the next drones come out plated against it, coloured to show it: ceramic, steel, copper or mirror. The rest of its army is grey copies: of Cipher jammers and drone operators, Aegis dome trucks and Mirage projectors, and of the units it has fought. Super unit: the Archive Core, a walking filing tower that wears the six racks; every sixth of its health shot away breaks a rack, and it forgets that lesson.',
+    blurb: 'A boss: an archive that learns. Clouds of small hovering drones come out of its printers, each shell chosen for what you field: lance drones against armour, needle drones against infantry, ring drones against aircraft. Tall archivist walkers follow them and study every drone that dies near them; once a weapon tag (kinetic, blast, fire or energy) has killed enough of them, a memory rack lights up and the next drones come out plated against it, coloured to show it: ceramic, steel, copper or mirror. Kite drones on little rotors are its aircraft. Its defences walk on curators, low four-legged walkers with two systems each: a dome and a hologram projector, point defence and a jamming mast, or a cloud of glittering micro-mirrors and a projector, leaning toward whichever answers what its racks have learned. The rest of its army is grey copies of the units it has fought. Super unit: the Archive Core, a walking filing tower that wears the six racks; every sixth of its health shot away breaks a rack, and it forgets that lesson.',
     caps: { infantry: 0.8, vehicle: 1.4 },
     production: {
-      barracks: { table: [{ ...rifleSquad(4, 2), pick: 'copy' }, { unit: 'droneOperator', weight: 1, count: 2 }] },
+      barracks: { table: [{ ...rifleSquad(4, 2), pick: 'copy' }] },
       hq: { table: [{ ...rifleSquad(4, 1), pick: 'copy' }] },
       barracksBlock: { table: [{ ...rifleSquad(4, 1), pick: 'copy' }] },
       factory: {
@@ -997,16 +997,15 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
           { unit: 'needleDrone', weight: 3, count: 3, pick: 'drone' },
           { unit: 'archivist', weight: 1.3, count: 1 },
           { unit: 'tank', weight: 1.4, count: 1, pick: 'copy' },
-          { unit: 'jammer', weight: 0.5, count: 1 },
-          { unit: 'domeTruck', weight: 0.6, count: 1 },
-          { unit: 'projectorTruck', weight: 0.5, count: 1 },
+          { unit: 'domeCurator', weight: 1.3, count: 1, pick: 'guard' },
+          { unit: 'kiteDrone', weight: 0.6, count: 2 },
         ],
       },
       mechbay: { table: [{ unit: 'archiveCore', weight: 1, count: 1 }] },
     },
     signature: 'printerTower',
     waves: [{ unit: 'needleDrone', weight: 3, count: 3, pick: 'drone' }, { unit: 'archivist', weight: 1, count: 1 }, { ...rifleSquad(4, 1.5), pick: 'copy' }, { unit: 'tank', weight: 1, count: 1, pick: 'copy' }],
-    archive: { own: ['lanceDrone', 'needleDrone', 'ringDrone', 'archivist', 'archiveCore'] },
+    archive: { own: ['lanceDrone', 'needleDrone', 'ringDrone', 'archivist', 'domeCurator', 'screenCurator', 'glitterCurator', 'kiteDrone', 'archiveCore'] },
   },
 
   maelstrom: {

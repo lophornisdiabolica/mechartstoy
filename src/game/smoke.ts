@@ -139,6 +139,11 @@ export class SmokeField {
     return k >= 0 && this.smoke[k] >= THICK && ctx.sides.allied(this.owner[k], faction);
   }
 
+  /** The side that laid a cell's haze (NEUTRAL for nobody's), for the page. */
+  ownerOf(k: number): number {
+    return this.owner[k];
+  }
+
   /** Whether a point is in nobody's haze: a geyser's steam or an oil fire's smoke (see traits.ts), which hides anyone. */
   nobodysAt(x: number, z: number): boolean {
     if (this.active.length === 0) return false;

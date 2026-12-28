@@ -174,7 +174,7 @@ replays, the page's view of the worker's battle, and who fights whom.
   melee is kinetic), so a new `ProjectileKind` needs a line in `KIND_TAG`.
   Plating changes damage in `applyDamage` through `platedShare`, and the
   copies an Overseer fields go through `resolveEntry` (production and
-  waves; a `ProductionEntry.pick` of 'drone' or 'copy'), so a new way of
+  waves; a `ProductionEntry.pick` of 'drone', 'copy' or 'guard'), so a new way of
   producing units should call it too. Copies can be any unit that isn't a
   super, aircraft, boat, train or segment (`copyable`): a unit whose
   behaviour needs its own doctrine's system has to work, or do nothing

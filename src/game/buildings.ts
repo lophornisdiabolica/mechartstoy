@@ -16,9 +16,10 @@ export interface ProductionEntry {
    * Overseer (see overseer.ts): `drone` prints whichever drone shell the
    * enemy's army calls for (the unit here is a stand-in); `copy` turns out a
    * grey copy of an enemy type of the unit's category it has fought, or the
-   * unit itself before it has met any.
+   * unit itself before it has met any; `guard` a curator leaning toward
+   * what its memory racks hold.
    */
-  pick?: 'drone' | 'copy';
+  pick?: 'drone' | 'copy' | 'guard';
 }
 
 export interface BuildingDef {
