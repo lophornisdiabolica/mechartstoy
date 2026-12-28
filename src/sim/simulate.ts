@@ -136,6 +136,25 @@ export interface SideResult {
    * back to resupply (`dry`). Missing for sides without magazines.
    */
   supply?: { fed: number; dry: number };
+  /**
+   * For a side that lays mines (Minefield; see game/minefield.ts): mines laid
+   * and set off, the damage and kills they did, the side's whole damage to
+   * enemy units and to the vehicles and supers mines can hurt (for shares),
+   * and the enemy's route plans round its known fields (Mines.detours):
+   * plans made knowing of fields, how many went a longer way, the distance
+   * that added and the plain length of those routes. Missing for other sides.
+   */
+  mines?: { laid: number; blasts: number; damage: number; kills: number; dealt: number; dealtHeavy: number; plans: number; rerouted: number; extra: number; plain: number };
+  /**
+   * For a side that sets works down at the front (Bulwark's bunkers, which
+   * have a crew, and its Keep forts, which anchor the line; see
+   * game/bulwark.ts), by building type: how many went up, how far out
+   * each stood (added up: 0 at its base, 1 at the nearest enemy's, along
+   * the lanes), the seconds each stood (to the end of the battle for those
+   * still up) and how many fell. Their damage and kills are in `units`.
+   * Missing for other sides.
+   */
+  works?: Record<string, { set: number; out: number; life: number; fell: number }>;
   /** For a side with units that change shape (Pivot; see game/pivot.ts): switches made, by the type switched into. Missing for sides with none. */
   switches?: Record<string, number>;
   /**
@@ -184,6 +203,8 @@ export interface BattleResult {
   link: string;
   /** For a generated (campaign) battle: what it leaves behind, in the campaign's terms (see campaign/report.ts). */
   report?: BattleReport;
+  /** With ground reactions on: what each rule did (see ReactionStats in game/reactions.ts). */
+  reactions?: Record<string, number>;
 }
 
 /** Seconds between army mix samples. */
@@ -379,6 +400,50 @@ export function runBattle(scenario: Scenario, battle: number, now: () => number 
     if (!e.back && e.faction >= 0 && e.faction < hacked.length) hacked[e.faction]++;
   });
   const supplySamples = settings.factions.map(() => ({ units: 0, dry: 0, fighting: 0, fed: 0 }));
+  // Mines: what they did, and how far round them the enemy went (see SideResult.mines).
+  const layers = settings.factions.map((f) => f.doctrine === 'minefield');
+  const mineTally = settings.factions.map(() => ({ laid: 0, blasts: 0, damage: 0, kills: 0, dealt: 0, dealtHeavy: 0 }));
+  if (layers.some(Boolean)) {
+    game.ctx.mines.detours = new Map();
+    const at = (f: number) => (f >= 0 && f < mineTally.length ? mineTally[f] : null);
+    game.events.on('mineLaid', (e) => at(e.faction) && at(e.faction)!.laid++);
+    game.events.on('mineBlast', (e) => at(e.faction) && at(e.faction)!.blasts++);
+    game.events.on('damaged', (e) => {
+      const t = e.by ? at(e.by.faction) : null;
+      if (!t || !game.ctx.sides.hostile(e.by!.faction, e.faction)) return;
+      t.dealt += e.amount;
+      if (e.category === 'vehicle' || e.category === 'super') t.dealtHeavy += e.amount;
+      if (e.by!.source === 'mine') t.damage += e.amount;
+    });
+    game.events.on('unitDestroyed', (e) => {
+      if (e.killer?.source === 'mine') at(e.killer.faction) && at(e.killer.faction)!.kills++;
+    });
+  }
+  // Works set down at the front: how many, how far out, how long they stood (see SideResult.works).
+  const workTally = settings.factions.map(() => ({}) as NonNullable<SideResult['works']>);
+  const workBorn = new Map<number, { f: number; id: string; t: number }>();
+  if (settings.factions.some((f) => f.doctrine === 'bulwark')) {
+    game.events.on('constructionStarted', (e) => {
+      if (!e.def.crew && !e.def.anchors) return;
+      const f = game.world.get(e.entity, Faction)?.id ?? -1;
+      if (f < 0 || f >= workTally.length) return;
+      const home = game.field.baseSites[f];
+      const foes = game.ctx.sides.enemiesOf(f);
+      if (!foes.length) return;
+      const foe = foes.reduce((a, b) => (D.hypot(game.field.baseSites[b].x - home.x, game.field.baseSites[b].z - home.z) < D.hypot(game.field.baseSites[a].x - home.x, game.field.baseSites[a].z - home.z) ? b : a));
+      const w = (workTally[f][e.def.id] ??= { set: 0, out: 0, life: 0, fell: 0 });
+      w.set++;
+      w.out += game.ctx.lanes.progress(f, foe, e.x, e.z);
+      workBorn.set(e.entity, { f, id: e.def.id, t: game.world.time });
+    });
+    game.events.on('buildingDestroyed', (e) => {
+      const b = workBorn.get(e.entity);
+      if (!b) return;
+      workBorn.delete(e.entity);
+      workTally[b.f][b.id].life += game.world.time - b.t;
+      workTally[b.f][b.id].fell++;
+    });
+  }
   const longShots = settings.factions.map(() => ({ shots: 0, spotted: 0 }));
   game.events.on('fired', (e) => {
     const def = game.world.get(e.entity, Unit)?.def;
@@ -436,6 +501,7 @@ export function runBattle(scenario: Scenario, battle: number, now: () => number 
     }
   }
   const outcome = game.outcome;
+  for (const b of workBorn.values()) workTally[b.f][b.id].life += game.world.time - b.t;
   const pools = game.ctx.pools?.report(game.world);
   if (options.timeline && ticks % (SIM_HZ * TIMELINE_EVERY) !== 0) timeline.push(timelinePoint(game));
   const endStrength = armyStrength(game);
@@ -479,6 +545,8 @@ export function runBattle(scenario: Scenario, battle: number, now: () => number 
       ...(pools ? { pool: poolResult(pools[i]) } : {}),
       ...(longShots[i].shots ? { spotting: longShots[i] } : {}),
       ...(Object.keys(switches[i]).length ? { switches: switches[i] } : {}),
+      ...(layers[i] ? { mines: { ...mineTally[i], ...enemyDetours(game, i) } } : {}),
+      ...(Object.keys(workTally[i]).length ? { works: workTally[i] } : {}),
     })),
     msPerTick: (now() - start) / Math.max(1, ticks),
     worstMs,
@@ -489,6 +557,7 @@ export function runBattle(scenario: Scenario, battle: number, now: () => number 
     moments,
     link: settingsToParams(settings).toString(),
     ...(record ? { report: record() } : {}),
+    ...(settings.map.reactions ? { reactions: { ...game.ctx.reactionStats } } : {}),
   };
 }
 
@@ -755,8 +824,7 @@ export function orthogonalArray(levels: number, factors: number): number[][] {
  * that names a doctrine past the last dropped: each pair of doctrines still
  * meets equally often in any two sides' columns.
  */
-export function doctrineArray(sides: number, extra = 0): number[][] {
-  const n = DOCTRINE_IDS.length;
+export function doctrineArray(sides: number, extra = 0, n = DOCTRINE_IDS.length): number[][] {
   let q = n;
   while (!finiteField(q)) q++;
   const array = orthogonalArray(q, sides + extra);
@@ -794,19 +862,22 @@ export interface BattlePlan {
  *   equally often (exactly, when the number of map types divides the number of
  *   doctrines) at no extra cost; without, the battles take turns.
  */
-export function battlePlans(sides: number, count: number, options: { set?: string; doctrines?: boolean; maps?: string[]; cross?: boolean } = {}): BattlePlan[] {
+export function battlePlans(sides: number, count: number, options: { set?: string; doctrines?: boolean; pool?: DoctrineId[]; maps?: string[]; cross?: boolean } = {}): BattlePlan[] {
   const maps = (options.maps ?? []).map(mapType);
   // The first value of a setting wins (see applyParams), so the array's doctrines and the map type come before `set`.
   const join = (...parts: string[]) => parts.filter(Boolean).join('&');
   const base = options.set ?? '';
   // What each battle number plays before map types: doctrines from the array, or nothing.
   let rows: { set: string; level: number }[];
-  if (options.doctrines) {
-    const array = doctrineArray(sides, 1);
+  if (options.doctrines || options.pool) {
+    // With a pool, the array runs over just those doctrines, and battles with only one of them are left out.
+    const ids = options.pool ?? DOCTRINE_IDS;
+    let array = doctrineArray(sides, 1, ids.length);
+    if (options.pool) array = array.filter((row) => new Set(row.slice(0, sides)).size >= 2);
     const passes = Math.max(1, Math.round(count / array.length));
     rows = Array.from({ length: passes * array.length }, (_, i) => {
       const row = array[i % array.length];
-      return { set: row.slice(0, sides).map((d, f) => `doc${f + 1}=${DOCTRINE_IDS[d]}`).join('&'), level: row[sides] };
+      return { set: row.slice(0, sides).map((d, f) => `doc${f + 1}=${ids[d]}`).join('&'), level: row[sides] };
     });
   } else {
     rows = Array.from({ length: count }, (_, i) => ({ set: '', level: i }));
@@ -940,6 +1011,108 @@ function switchReport(results: BattleResult[]): string[] {
   }
   if (!rows.length) return [];
   return ['', 'Shape changes (switches per battle, by the type switched into):', formatGrid(['Doctrine', 'Battles', 'Into', 'Per battle'], rows)];
+}
+
+/** The route plans of a side's enemies round known minefields, added up (see Mines.detours). */
+function enemyDetours(game: Game, side: number): { plans: number; rerouted: number; extra: number; plain: number } {
+  const out = { plans: 0, rerouted: 0, extra: 0, plain: 0 };
+  for (const [f, row] of game.ctx.mines.detours ?? []) {
+    if (!game.ctx.sides.hostile(f, side)) continue;
+    out.plans += row.plans;
+    out.rerouted += row.rerouted;
+    out.extra += row.extra;
+    out.plain += row.plain;
+  }
+  return out;
+}
+
+/**
+ * Mines for the niche report: per battle, what a minelaying doctrine's mines
+ * did (laid, set off, damage, kills, and their share of the side's damage to
+ * all enemy units and to the vehicles and supers mines can hurt), and how
+ * the enemy's vehicles went round the fields they knew of.
+ */
+function minesReport(results: BattleResult[]): string[] {
+  const rows: string[][] = [];
+  const detours: string[][] = [];
+  for (const d of ALL_DOCTRINE_IDS) {
+    const sides = results.flatMap((r) => r.sides.filter((x) => x.doctrine === d && x.mines)).map((x) => x.mines!);
+    if (!sides.length) continue;
+    const sum = (f: (m: NonNullable<SideResult['mines']>) => number) => sides.reduce((a, m) => a + f(m), 0);
+    const per = (f: (m: NonNullable<SideResult['mines']>) => number) => (sum(f) / sides.length).toFixed(0);
+    const share = (a: number, b: number) => (b > 0 ? pct(a / b) : '-');
+    rows.push([d, String(sides.length), per((m) => m.laid), per((m) => m.blasts), per((m) => m.damage), (sum((m) => m.kills) / sides.length).toFixed(1), share(sum((m) => m.damage), sum((m) => m.dealt)), share(sum((m) => m.damage), sum((m) => m.dealtHeavy))]);
+    const plans = sum((m) => m.plans);
+    const rerouted = sum((m) => m.rerouted);
+    detours.push([d, per((m) => m.plans), share(rerouted, plans), rerouted ? `${(sum((m) => m.extra) / rerouted).toFixed(1)}` : '-', share(sum((m) => m.extra), sum((m) => m.plain))]);
+  }
+  if (!rows.length) return [];
+  // Where a minelaying side's damage comes from, its mines beside its units, to see what carries it.
+  const shares: string[][] = [];
+  for (const d of ALL_DOCTRINE_IDS) {
+    const sides = results.flatMap((r) => r.sides.filter((x) => x.doctrine === d && x.mines));
+    if (!sides.length) continue;
+    const by: Record<string, number> = { mines: 0 };
+    for (const x of sides) {
+      by.mines += x.mines!.damage;
+      for (const [unit, t] of Object.entries(x.units)) if (t.built > 0) by[unit] = (by[unit] ?? 0) + t.dealt;
+    }
+    const total = Object.values(by).reduce((a, v) => a + v, 0);
+    const top = Object.entries(by).sort((a, b) => b[1] - a[1]).filter(([, v]) => v / total >= 0.02);
+    shares.push([d, top.map(([u, v]) => `${u} ${pct(v / total)}`).join(', ')]);
+  }
+  return [
+    '',
+    'Mines (per battle; shares are of the side\'s damage to all enemy units, and to the vehicles and supers mines can hurt):',
+    formatGrid(['Doctrine', 'Battles', 'Laid', 'Set off', 'Damage', 'Kills', 'Share of all dmg', 'Share of heavy dmg'], rows),
+    '',
+    'Detours (the enemy\'s vehicle routes planned knowing of its fields, per battle; how many went a longer way, by how much, and how much longer than the plain route):',
+    formatGrid(['Doctrine', 'Plans', 'Went round', 'Extra (m) each', 'Longer by'], detours),
+    '',
+    'Share of a minelaying side\'s damage (to units and buildings), its mines beside its units (2% and up):',
+    formatGrid(['Doctrine', 'Damage from'], shares),
+  ];
+}
+
+/**
+ * Bulwark's works for the niche report: per doctrine and building type, how
+ * many went up a battle, how far out they stood, how long, the share that
+ * fell, and what each did while it stood (from the units tally): kills,
+ * damage dealt and damage soaked (taken) per one set down.
+ */
+function worksReport(results: BattleResult[]): string[] {
+  const rows: string[][] = [];
+  for (const d of ALL_DOCTRINE_IDS) {
+    const sides = results.flatMap((r) => r.sides.filter((x) => x.doctrine === d && x.works));
+    if (!sides.length) continue;
+    const ids = [...new Set(sides.flatMap((x) => Object.keys(x.works!)))].sort();
+    for (const id of ids) {
+      let set = 0, out = 0, life = 0, fell = 0, kills = 0, dealt = 0, taken = 0;
+      for (const x of sides) {
+        const w = x.works![id];
+        if (!w) continue;
+        set += w.set;
+        out += w.out;
+        life += w.life;
+        fell += w.fell;
+        const t = x.units[id];
+        if (t) {
+          kills += t.kills + t.razed;
+          dealt += t.dealt;
+          taken += t.taken;
+        }
+      }
+      if (!set) continue;
+      const each = (v: number, digits = 0) => (v / set).toFixed(digits);
+      rows.push([d, id, (set / sides.length).toFixed(1), pct(out / set), (life / set / 60).toFixed(1), pct(fell / set), each(kills, 2), each(dealt), each(taken)]);
+    }
+  }
+  if (!rows.length) return [];
+  return [
+    '',
+    'Works set down at the front (per battle; Out is how far toward the nearest enemy base, 0% at home; Stood is minutes each, to the end for those still up; Kills, Dealt and Soaked are per one set down):',
+    formatGrid(['Doctrine', 'Works', 'Set', 'Out', 'Stood', 'Fell', 'Kills', 'Dealt', 'Soaked'], rows),
+  ];
 }
 
 /**
@@ -1424,8 +1597,35 @@ export function formatSweep(results: BattleResult[], variants: SweepVariant[]): 
       ),
     );
   }
+  const reacted = formatReactions(results, variants);
+  if (reacted) lines.push('', reacted);
   lines.push('', 'Every variant plays the same battles (seeds, doctrines and map types), so differences come from the setting, give or take the noise.');
   return lines.join('\n');
+}
+
+/** What the ground reactions did per battle, by variant (see ReactionStats in game/reactions.ts), or '' if none ran with them. */
+export function formatReactions(results: BattleResult[], variants: SweepVariant[]): string {
+  if (!results.some((r) => r.reactions)) return '';
+  const keys: [string, string, number][] = [
+    ['boiled', 'Boils', 0],
+    ['melted', 'Melts', 0],
+    ['steamDamage', 'Steam dmg', 0],
+    ['fuelSeconds', 'Vine fuel s', 0],
+    ['caught', 'Fire ran on', 0],
+    ['grown', 'Vines grown', 0],
+    ['crept', 'Vines crept', 0],
+    ['frozen', 'Water frozen', 1],
+  ];
+  return [
+    'Ground reactions, mean per battle (fuel in cell-seconds, grown and frozen in patch amounts):',
+    formatGrid(
+      ['Variant', ...keys.map((k) => k[1])],
+      variants.map((v) => {
+        const rs = results.filter((r) => r.variant === v.label && r.reactions);
+        return [v.label, ...keys.map(([k, , digits]) => (rs.length ? mean(rs.map((r) => r.reactions![k] ?? 0)).toFixed(digits) : '-'))];
+      }),
+    ),
+  ].join('\n');
 }
 
 /**
@@ -1595,6 +1795,8 @@ export function formatNiche(results: BattleResult[]): string {
   if (idle.length > 0) out.push('', `Weapons doing under ${pct(IDLE_WEAPON)} of their unit's damage (may never be firing; split in the units report): ${idle.join('; ')}.`);
   out.push(...takeoverReport(results));
   out.push(...supplyReport(results));
+  out.push(...minesReport(results));
+  out.push(...worksReport(results));
   out.push(...switchReport(results));
   out.push(...spottingReport(results));
   out.push(...lengthSplit(results));

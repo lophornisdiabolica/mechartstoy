@@ -19,6 +19,8 @@ import { Prop, scatterProps } from '../world/props';
 import { layoutBase, layoutTown } from '../world/settlements';
 import { baseTierOf } from './baseTiers';
 import { sideMods } from './techs';
+import { SideMods } from './overrides';
+import { onTheBeat } from './horologe';
 import { GameEvents, Outcome, SimContext } from './context';
 import { Lanes } from './lanes';
 import { defenceSystem, Sides } from './sides';
@@ -52,6 +54,7 @@ import { productionSystem } from './systems/production';
 import { territorySystem } from './territory';
 import { carrierSystem } from './systems/carriers';
 import { DOCTRINES, doctrineOf, navyReach } from './doctrines';
+import { maelstromSystem } from './maelstrom';
 import { projectileSystem } from './systems/projectiles';
 import { reinforcementSystem, spawnWave } from './systems/reinforcements';
 import { snapshotSystem } from './systems/snapshot';
@@ -67,12 +70,15 @@ import { Divine, godSystem, Power, powerSpot } from './god';
 import { FireField, fireSystem } from './fire';
 import { Domes, shieldSystem } from './shields';
 import { FrostField, frostSystem } from './frost';
+import { ReactionStats, reactionSystem, reactionsOn } from './reactions';
 import { WreckageField } from './wreckage';
 import { SmokeField, smokeSystem } from './smoke';
+import { Mines, mineSystem } from './minefield';
 import { hackSystem } from './hacking';
 import { dropPodSystem, Strikes } from './zenith';
 import { hiveSystem } from './hive';
 import { nomadSystem } from './nomad';
+import { bulwarkSystem } from './bulwark';
 import { pivotSystem } from './pivot';
 import { moodsSystem } from './moods';
 import { toppleSystem, windUpSystem } from './windup';
@@ -82,6 +88,7 @@ import { lodestarSystem } from './lodestar';
 import { leviathanSystem } from './leviathan';
 import { retreatSystem } from './retreat';
 import { plateSystem } from './breacher';
+import { auraSystem } from './auras';
 import { dashSystem } from './systems/melee';
 
 export type { GameEvents, Outcome } from './context';
@@ -188,10 +195,12 @@ export class Game {
       wet: new FrostField(this.field, WET_RULES),
       wreckage: new WreckageField(this.field, settings.map.wreckageLife ?? 1),
       smoke: new SmokeField(this.field),
+      mines: new Mines(this.field, root.fork(47)),
       traits: new TraitState({ field: this.field }, seed),
       strikes: new Strikes(),
       camps: [],
       groves: new Groves(),
+      reactionStats: new ReactionStats(),
       towns: new Towns(this.field.townSites, seed, !!this.field.config.citySprawl),
       bridges: new BridgeWear(!!settings.map.bridgesFall),
       tracks: new Tracks(),
@@ -203,6 +212,10 @@ export class Game {
     };
 
     this.ctx.mods = sideMods(this.ctx.units, settings.factions);
+    // A Horologe side's every gun keeps its beat, whichever doctrine the unit is from (see horologe.ts).
+    this.ctx.mods = this.ctx.mods.map((mods, f) =>
+      settings.factions[f]?.doctrine === 'horologe' ? new SideMods(onTheBeat(mods?.units ?? this.ctx.units), { ...(mods?.overrides ?? {}), units: undefined }) : mods,
+    );
     // Rally points keep out of reach of the enemy's boats (see Lanes.rally), with the Shore guard setting.
     if (settings.armies.shoreGuard) this.ctx.lanes.navyReach = (side) => navyReach(this.ctx, side);
     this.ctx.lanes.crests = settings.armies.highGround;
@@ -222,10 +235,11 @@ export class Game {
       defenceSystem(ctx),
       offensiveSystem(ctx),
       navObstacles,
-      ...(autoSpawn ? [productionSystem(ctx), dropPodSystem(ctx), engineerSystem(ctx), reinforcementSystem(ctx), garrisonSystem(ctx), outpostWorksSystem(ctx), territorySystem(ctx), carrierSystem(ctx), hiveSystem(ctx), nomadSystem(ctx), mirageSystem(ctx), lodestarSystem(ctx), leviathanSystem(ctx)] : []),
+      ...(autoSpawn ? [productionSystem(ctx), dropPodSystem(ctx), engineerSystem(ctx), reinforcementSystem(ctx), garrisonSystem(ctx), outpostWorksSystem(ctx), territorySystem(ctx), carrierSystem(ctx), hiveSystem(ctx), nomadSystem(ctx), bulwarkSystem(ctx), mirageSystem(ctx), lodestarSystem(ctx), leviathanSystem(ctx)] : []),
       targetingSystem(ctx),
       retreatSystem(ctx),
       plateSystem(),
+      auraSystem(ctx),
       aiSystem(ctx),
       // Pivot's units changing shape hold still while they do (see pivot.ts).
       pivotSystem(ctx),
@@ -259,6 +273,8 @@ export class Game {
       ...(ctx.bridges.on || ctx.tidal || ctx.flood || ctx.ice ? [sinkingSystem(ctx)] : []),
       // Nobody's fire: wildfire in the woods, and everyone keeping clear of it and of burning oil.
       ...(wildfireOn(ctx) || ctx.traits.pools.length > 0 ? [wildfireSystem(ctx, seed)] : []),
+      // Fire, water, frost and vines changing each other, before the fire cools and the frost thaws (see reactions.ts).
+      ...(reactionsOn(ctx) ? [reactionSystem(ctx)] : []),
       fireSystem(ctx),
       frostSystem(ctx),
       smokeSystem(ctx),
@@ -268,7 +284,11 @@ export class Game {
       myriadSystem(ctx),
       railheadSystem(ctx),
       tempestSystem(ctx),
+      // Minefield's mines: laid, set off, found (see minefield.ts); only in battles with a side that lays them.
+      ...(settings.factions.some((f) => f.doctrine === 'minefield') ? [mineSystem(ctx)] : []),
       salvoSystem(ctx),
+      // Maelstrom's banners and weathervane mortars, only in a battle with a side that marches under them.
+      ...(settings.factions.some((_, f) => doctrineOf(ctx, f).banners) ? [maelstromSystem(ctx)] : []),
       // Overseer: studying its drones' wrecks and remembering what it fights (see overseer.ts).
       ...(settings.factions.some((f) => DOCTRINES[f.doctrine]?.archive) ? [overseerSystem(ctx)] : []),
       deathSystem(ctx),

@@ -246,11 +246,30 @@ export class Lanes {
    */
   shifts: (Point | null)[] = [];
 
-  /** Where a side's squads on a lane mass before attacking `to` (see spotFor), moved by the side's shift if it has one. */
+  /**
+   * Per side, how far its rally points have been moved forward, or null: Bulwark masses behind its furthest
+   * set-down Keep, so every push starts from the ground the last one took (see bulwark.ts).
+   */
+  advances: (Point | null)[] = [];
+
+  /**
+   * Where a side's squads on a lane mass before attacking `to` (see spotFor), moved forward by the side's advance
+   * where it can stand there, then by its shift if it has one.
+   */
   rally(from: number, to: number, lane: LaneId): Point {
-    const spot = this.spotFor(from, to, lane);
+    let spot = this.spotFor(from, to, lane);
+    const advance = this.advances[from];
+    if (advance) {
+      const moved = { x: spot.x + advance.x, z: spot.z + advance.z };
+      if (this.standable(moved)) spot = moved;
+    }
     const shift = this.shifts[from];
     return shift ? { x: spot.x + shift.x, z: spot.z + shift.z } : spot;
+  }
+
+  /** Where a side's squads on a lane would mass with no advance or shift. */
+  plainRally(from: number, to: number, lane: LaneId): Point {
+    return this.spotFor(from, to, lane);
   }
 
   /** Whether land units can stand at a point (for moving a rally point). */
@@ -396,12 +415,17 @@ export class Lanes {
    * share of squads sent off the centre; each attack favours one of the
    * other lanes, so a side's push changes shape from one attack to the next.
    * Deterministic per (faction, attack, squad), so a squad stays together.
+   * A `group` (0 to 3) puts squads of one group on one lane, and the groups
+   * on different lanes where there are enough.
    */
-  laneFor(faction: number, target: number, attack: number, squad: number, flanking: number): LaneId {
+  laneFor(faction: number, target: number, attack: number, squad: number, flanking: number, group?: number): LaneId {
     const count = this.routes(faction, target).length;
     if (count < 2) return 0;
     const plan = new Rng(hashSeed(`${this.seed}:${faction}:${attack}`));
     const favoured = plan.int(1, count - 1);
+    // Groups (Maelstrom's element teams, 0 to 3 by element) are dealt out over the lanes, one lane each where
+    // there are enough, starting from a lane that changes with each attack; with no flanking, all take the centre.
+    if (group !== undefined) return flanking > 0 ? (group + favoured) % count : 0;
     const roll = new Rng(hashSeed(`${this.seed}:${faction}:${attack}:${squad}`));
     if (!roll.chance(flanking)) return 0;
     if (count === 2 || roll.chance(FAVOURED_FLANK)) return favoured;

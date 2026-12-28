@@ -1,4 +1,5 @@
 import { BUILDING_DEFS, BuildingDef, BuildingId } from '../game/buildings';
+import { teamFor } from '../game/maelstrom';
 import { DOCTRINE_IDS, DOCTRINES, DoctrineDef, DoctrineId } from '../game/doctrines';
 import { FACTIONS } from '../game/factions';
 import { UNIT_DEFS, UnitCategory, UnitDef, UnitId } from '../game/units';
@@ -42,6 +43,8 @@ export function doctrineRoster(d: DoctrineDef): RosterEntry[] {
     if (other && !out.get(other)?.includes(b)) add(other, b);
     // What a carrier lets out (Serum's tigers, Skyline's drones) is listed from the same building.
     for (const q of (UNIT_DEFS[unit] as UnitDef).carries?.squad ?? []) if (!out.get(q.unit as UnitId)?.includes(b)) add(q.unit as UnitId, b);
+    // What goes out with it as an element team (Maelstrom's banner bearers and mortars), from the same building.
+    if (d.banners) for (const t of teamFor(unit)) if (!out.get(t)?.includes(b)) add(t, b);
   };
   for (const b of buildings) {
     const own = d.production[b];

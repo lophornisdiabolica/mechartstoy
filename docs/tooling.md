@@ -190,7 +190,7 @@ battles; `--every-map` plays every battle on every map type instead, for
 tighter numbers per map at that many times the cost. The niche report
 (`--niche`) also splits each doctrine's win rate between the shorter and
 the longer half of the battles, which shows a doctrine that wins early
-and fades, or one that only comes good in long battles. For doctrines that take enemy units over, it lists how many they took per battle (boarded by Corsair, hacked by Cipher) and how many boarders were lost per vehicle boarded. For doctrines with ground ammunition it shows how full their units' magazines were while fighting, and how much of their time they spent dropping back to resupply.
+and fades, or one that only comes good in long battles. For doctrines that take enemy units over, it lists how many they took per battle (boarded by Corsair, hacked by Cipher) and how many boarders were lost per vehicle boarded. For doctrines with ground ammunition it shows how full their units' magazines were while fighting, and how much of their time they spent dropping back to resupply. For doctrines that lay mines (Minefield) it shows, per battle, mines laid and set off, the damage and kills they did and their share of the side's damage; how often the enemy's vehicle routes went round its known fields, by how far; and where the side's damage comes from, its mines beside each of its units. Measuring detours plans each enemy route twice, so these battles run a little slower, but play the same. For doctrines that set works down at the front (Bulwark's two bunkers and its Keep forts) it shows, for each kind, how many went up a battle, how far out toward the enemy base they stood (0% at home), how many minutes each stood, the share that fell, and kills, damage dealt and damage soaked per one set down.
 
 `--mix` (and `--niche`) prints the **army mix over time**: for each
 doctrine, the units it had alive by type in each stretch of the battle
@@ -267,6 +267,23 @@ setting (any setting as written in a battle's link, or a unit's stat
 multiplier written `skimmer.hp=0.9,1,1.1`) and prints lengths, wins,
 margins and doctrine win rates and strength per value side by side, for
 sizing a change before making it.
+
+`--doctrine-pool firestorm,tempest,verdant,rime` is `--doctrines` over
+just those doctrines (a prime-power count), leaving out battles where
+every side has the same one, so every battle has at least two of them; it
+works on any scenario, 1v1, 2v2, 1v3 or free-for-all. With the ground
+reactions (`react=` in a link: `0`, `1`, or the letters of the rules to
+play, `s` steam, `f` vines as fuel, `w` watered vines, `i` hard ice; see
+`game/reactions.ts`) a sweep also prints what each rule did per battle
+(boils, steam damage, vine fuel, fire running on, vines grown and crept,
+water frozen). Measuring each rule leaves one out at a time:
+`--only 1v1,2v2,1v3,ffa3,ffa4 --battles 16 --doctrine-pool
+firestorm,tempest,verdant,rime --sweep "react=0,1,fwi,swi,sfi,sfw"`
+(about 420 battles).
+`--with tempest,verdant` keeps only the planned battles that have every
+one of those doctrines on some side (same battle numbers as the full
+plan); `vreach=N` in a link sets how far watered vines may creep, for
+sizing it with a sweep.
 
 `--latin` (two-sided scenarios, with `--maps`) separates matchups from
 maps: every pairing of two different doctrines meets every map type once,
@@ -396,7 +413,7 @@ playwright install chromium`), to `shots-out/`. `--at 12m` fast-forwards
 first, `--look x,z,zoom` (or `base2`, `fight` to follow the fighting, `director` or `unit`)
 points the camera, `--every 30s --count 6` takes a series, `--clean` hides
 the HUD and panel, `--plans` shows the Commanders' plans, and `--size`
-sets the picture size. `npm run shot -- --help` lists the rest.
+sets the picture size. `--extra QUERY` adds page-only options to the link (render options that aren't settings). `npm run shot -- --help` lists the rest.
 
 **Model viewer:** **Model viewer** on the main menu, or the page with `?models`, shows every unit of a
 doctrine (or every building) standing on a slope, drawn by the battle's own
@@ -406,8 +423,12 @@ strike, wreck them (and give another set of wreck poses), and fade the
 stealthy ones out. Click a model to look closer. `doctrine=kits` shows a
 sample of Patchwork's welded kits (every hull with every part somewhere). `doctrine=variants`
 (**Model variants** in the list) shows model variants up for a pick, each
-unit's in a row led by its current model: a variant is a model registered
-as `<model>~<letter>` in `render/models/units.ts`, deleted once one is picked. Everything is in the link
+unit's or building's in a row led by its current model: a variant is a model registered
+as `<model>~<letter>` in `render/models/units.ts` (or `bld:<model>~<letter>` in
+`render/models/buildings.ts`), deleted once one is picked. To see one in a real battle
+or the arena, add `variants=` to the page's link (`?seed=...&variants=gorilla~a,sower~b`): each listed
+variant is drawn in place of its base model (`swapModels` in `render/models.ts`; only the drawing changes,
+shots still leave from the base model's muzzles). Everything is in the link
 (`?models&doctrine=sabre&slope=20&wreck=1`), so `npm run shot -- --models
 "doctrine=sabre&slope=20&wreck=1"` takes the same picture again, which makes
 checking a changed model a minute's work.

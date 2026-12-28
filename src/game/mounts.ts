@@ -54,15 +54,18 @@ const pair = (x: number, y: number, z: number): V3[] => [
 const GUN: [number, number] = [-0.17, 0.4];
 /** Machine guns and flak on a pintle or a high turret: they can shoot at aircraft. */
 const AA: [number, number] = [-0.35, 1.3];
+/** Maelstrom's banner bearers all share one build. */
+const BEARER: Mount = { turret: [0.25, 1.55, 0], muzzles: [[0.54, 0.05, 0]] };
 
 /**
- * Models drawn smaller than they're built (the Titan-family supers, brought
- * near the Titan's size): the render builds them at full size in a group
- * scaled by this, and their mounts below are scaled to match with `sized`.
+ * Models drawn at another size than they're built (the Titan-family supers
+ * brought down near the Titan's size, Maelstrom's banner bearers drawn a
+ * little larger): the render builds them at full size in a group scaled by
+ * this, and their mounts below are scaled to match with `sized`.
  */
-export const MODEL_SIZE: Readonly<Record<string, number>> = { fortress: 0.88, citadel: 0.88, glacier: 0.85, juggernaut: 0.85 };
+export const MODEL_SIZE: Readonly<Record<string, number>> = { fortress: 0.88, citadel: 0.88, glacier: 0.85, juggernaut: 0.85, fireBanner: 1.2, frostBanner: 1.2, vineBanner: 1.2, stormBanner: 1.2 };
 
-/** A mount as built, scaled down with its model (see MODEL_SIZE). */
+/** A mount as built, scaled with its model (see MODEL_SIZE). */
 function sized(model: string, m: Mount): Mount {
   const k = MODEL_SIZE[model];
   const s = (v: V3): V3 => [v[0] * k, v[1] * k, v[2] * k];
@@ -205,6 +208,18 @@ export const MOUNTS: Record<string, Mount> = {
   walkerJetFlying: { turret: [0.55, -0.05, 0], pivot: [0, 0, 0], muzzles: [[0.45, 0, 0]], elev: [-1.3, 0.4] },
   pivotApc: { turret: [0.25, 1.02, 0], pivot: [0.1, 0.18, 0], muzzles: pair(0.8, 0, 0.12), elev: AA },
   pivotApcLegs: { turret: [0.25, 1.62, 0], pivot: [0.1, 0.18, 0], muzzles: pair(0.8, 0, 0.12), elev: AA },
+  // Minefield: a minelayer's cupola gun, a towed AT gun, the flail tank's blows, and the Sower's head.
+  mineLayer: { turret: [0.45, 0.91, 0], muzzles: [[0.55, 0.12, 0]] },
+  atGun: { turret: [0, 0, 0], muzzles: [[1.02, 0.55, 0]], hull: true },
+  flailTank: { turret: [0, 0, 0], muzzles: [[2.65, 0.64, 0]], hull: true },
+  sower: { turret: [1.0, 2.75, 0], muzzles: pair(1.45, -0.05, 0.28), salvo: 'together' },
+  // Horologe: a walker with a cannon either side of its clock-face chest, a mortar walker, and the Grand Orrery
+  // (its planet guns fire from the barrels on its eight planets, one for each of the nova's directions in turn, its sun
+  // gun from a mount on top).
+  clockWalker: { turret: [0, 1.7, 0], muzzles: pair(1.0, -0.05, 0.62), salvo: 'together' },
+  clockMortar: { turret: [0, 1.45, 0], pivot: [0, 0.15, 0], muzzles: [[0.6, 0, 0]], elev: [0.5, 1.3], rest: 0.9 },
+  orrery: { turret: [0, 0, 0], muzzles: [[1.07, 4.45, 0.03], [1.41, 4.68, -1.38], [-0.0, 4.04, -1.53], [-1.41, 4.68, -1.38], [-1.07, 4.45, 0.03], [-1.41, 4.39, 1.43], [0.0, 4.95, 1.41], [1.41, 4.39, 1.43]], hull: true },
+  'orrery#sun': { turret: [0, 4.82, 0], pivot: [0, 0.1, 0], muzzles: [[1.05, 0, 0]], elev: GUN },
   // Howl: a truck with a cluster of loudspeaker horns, a tank with one great horn, and the Shatterbird.
   loudspeakerTruck: { turret: [-0.45, 1.0, 0], pivot: [0, 0.42, 0], muzzles: [[0.385, 0, 0]], elev: GUN },
   'loudspeakerTruck#gun': { turret: [0.85, 1.25, 0], pivot: [0.05, 0.12, 0], muzzles: [[0.5, 0, 0]], elev: GUN },
@@ -218,6 +233,23 @@ export const MOUNTS: Record<string, Mount> = {
   dartTruck: { turret: [-0.8, 1.67, 0], pivot: [0, 0.28, 0], muzzles: [[0.7, 0, 0]], elev: [-0.1, 0.9], rest: 0.3 },
   'dartTruck#gun': { turret: [0.9, 1.395, 0], pivot: [0.05, 0.16, 0], muzzles: [[1.05, 0, 0]], elev: GUN },
   gorilla: { turret: [0, 0, 0], muzzles: [[1.46, 0.45, -1.1]], hull: true },
+  // Bulwark: the assault gun's casemate gun (fixed in the hull, which turns to lay it), the Keep's cannon on its tower,
+  // the prefab bunker's gun poking through the slit that runs all the way round it, and the Keep set down: its cannon
+  // on the raised tower and a machine gun in a nest on each front corner.
+  assaultGun: { turret: [0, 0, 0], muzzles: [[2.05, 0.92, 0]], hull: true },
+  keep: { turret: [-0.2, 2.1, 0], pivot: [0.5, 0.25, 0], muzzles: [[1.71, 0, 0]], elev: GUN },
+  'bld:prefabBunker': { turret: [0, 0.5, 0], pivot: [0.3, 0.2, 0], muzzles: [[0.95, 0, 0]], elev: [-0.1, 0.2] },
+  'bld:gunBunker': { turret: [-0.2, 0.86, 0], pivot: [0.12, 0.16, 0], muzzles: [[0.7, 0, 0]], elev: [-0.3, 0.4] },
+  'bld:keepFort': { turret: [-0.2, 2.9, 0], pivot: [0.5, 0.25, 0], muzzles: [[1.71, 0, 0]], elev: GUN },
+  'keepFort#mgL': { turret: [2.3, 1.6, 1.75], pivot: [0.08, 0.15, 0], muzzles: [[0.55, 0, 0]], elev: [-0.5, 1.0] },
+  'keepFort#mgR': { turret: [2.3, 1.6, -1.75], pivot: [0.08, 0.15, 0], muzzles: [[0.55, 0, 0]], elev: [-0.5, 1.0] },
+  // Maelstrom: banner bearers with a chest machine gun, the weathervane mortar's lobbing tube, the Storm Walker's cannon.
+  fireBanner: sized('fireBanner', BEARER),
+  frostBanner: sized('frostBanner', BEARER),
+  vineBanner: sized('vineBanner', BEARER),
+  stormBanner: sized('stormBanner', BEARER),
+  vaneMortar: { turret: [0.2, 0.8, 0], pivot: [0.1, 0.22, 0], muzzles: [[0.62, 0, 0]], elev: [0, 1.1], rest: 0.6 },
+  stormWalker: { turret: [0.6, 3.6, 0], pivot: [0.3, 0.3, 0], muzzles: [[1.7, 0, 0]], elev: GUN },
   // Model variants up for a pick (see the end of render/models/units.ts); the losers go when one is picked.
   janus: { turret: [0, 3.0, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },
   janusTank: { turret: [0, 1.3, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },

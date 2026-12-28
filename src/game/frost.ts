@@ -50,9 +50,18 @@ export interface PatchRules {
   /** Speed at its deepest, as a share of the usual, and the amount at which it gets there. */
   pace: number;
   deep: number;
+  /**
+   * Hard ice (frost that froze wet ground, see reactions.ts): speed on it
+   * at its deepest, and the share of `fades` it thaws at. Only frost has it.
+   */
+  hard?: { pace: number; fades: number };
 }
 
-export const FROST_RULES: PatchRules = { holds: FROZEN, most: MAX_FROST, fades: THAW, pace: ICE_PACE, deep: DEEP };
+/** Speed on hard ice at its deepest, and how much slower than frost it thaws. */
+export const HARD_PACE = 0.3;
+const HARD_FADES = 0.5;
+
+export const FROST_RULES: PatchRules = { holds: FROZEN, most: MAX_FROST, fades: THAW, pace: ICE_PACE, deep: DEEP, hard: { pace: HARD_PACE, fades: HARD_FADES } };
 
 export class FrostField {
   readonly cols: number;
@@ -60,6 +69,13 @@ export class FrostField {
   private readonly minX: number;
   private readonly minZ: number;
   readonly frost: Float32Array;
+  /** Cells of hard ice (see PatchRules.hard): 1 from when water froze into them until they thaw. */
+  readonly hard: Uint8Array;
+  /**
+   * How many cells out a patch crept to get here (watered vines, see
+   * reactions.ts): 0 where it was laid, 1 beside that, and so on.
+   */
+  readonly reach: Uint8Array;
   /** The side whose frost it is. */
   private readonly owner: Int16Array;
   private active: number[] = [];
@@ -79,6 +95,8 @@ export class FrostField {
     this.frost = new Float32Array(n);
     this.owner = new Int16Array(n);
     this.listed = new Uint8Array(n);
+    this.hard = new Uint8Array(n);
+    this.reach = new Uint8Array(n);
   }
 
   get count(): number {
@@ -115,8 +133,9 @@ export class FrostField {
   paceAt(ctx: SimContext, x: number, z: number, faction: number): number {
     if (this.active.length === 0) return 1;
     const k = this.cellAt(x, z);
-    const { holds, deep, pace } = this.rules;
+    const { holds, deep } = this.rules;
     if (k < 0 || this.frost[k] < holds || !ctx.sides.hostile(this.owner[k], faction)) return 1;
+    const pace = this.hard[k] && this.rules.hard ? this.rules.hard.pace : this.rules.pace;
     const depth = Math.min(1, (this.frost[k] - holds) / (deep - holds));
     return 1 - (1 - pace) * (0.5 + 0.5 * depth);
   }
@@ -137,11 +156,43 @@ export class FrostField {
         const k = j * this.cols + i;
         this.frost[k] = Math.min(this.rules.most, this.frost[k] + amount * (1 - 0.5 * Math.min(1, d / r)));
         this.owner[k] = faction;
+        this.reach[k] = 0;
         if (!this.listed[k]) {
           this.listed[k] = 1;
           this.active.push(k);
         }
       }
+    }
+    this.version++;
+  }
+
+  /** Mark a cell hard ice (see PatchRules.hard). */
+  harden(k: number): void {
+    if (this.hard[k]) return;
+    this.hard[k] = 1;
+    this.version++;
+  }
+
+  /** Creep into a cell from one `reach` - 1 cells out (see `reach`): grow it, and keep the shorter way it was reached. */
+  creep(k: number, amount: number, faction: number, reach: number): void {
+    this.reach[k] = this.frost[k] <= 0 ? reach : Math.min(this.reach[k], reach);
+    this.grow(k, amount, faction);
+  }
+
+  /** Take up to `amount` off one cell (a reaction using it up, see reactions.ts); it leaves the list at the next thaw. */
+  take(k: number, amount: number): void {
+    if (this.frost[k] <= 0) return;
+    this.frost[k] = Math.max(0, this.frost[k] - amount);
+    this.version++;
+  }
+
+  /** Add `amount` to one cell, up to the most it holds, as `faction`'s if it was empty (see reactions.ts). */
+  grow(k: number, amount: number, faction: number): void {
+    if (this.frost[k] <= 0) this.owner[k] = faction;
+    this.frost[k] = Math.min(this.rules.most, this.frost[k] + amount);
+    if (!this.listed[k]) {
+      this.listed[k] = 1;
+      this.active.push(k);
     }
     this.version++;
   }
@@ -152,11 +203,14 @@ export class FrostField {
     const next: number[] = [];
     for (const k of this.active) {
       const c = this.center(k);
-      this.frost[k] = burning(c.x, c.z) ? 0 : this.frost[k] - this.rules.fades * dt;
+      const fades = this.hard[k] && this.rules.hard ? this.rules.fades * this.rules.hard.fades : this.rules.fades;
+      this.frost[k] = burning(c.x, c.z) ? 0 : this.frost[k] - fades * dt;
       if (this.frost[k] > 0) next.push(k);
       else {
         this.frost[k] = 0;
         this.listed[k] = 0;
+        this.hard[k] = 0;
+        this.reach[k] = 0;
       }
     }
     this.active = next;
@@ -167,10 +221,13 @@ export class FrostField {
     return this.owner[k];
   }
 
-  /** The frosted cells, for the page: cell, frost, owner, in threes. */
+  /** The frosted cells, for the page: cell, frost (negative for hard ice), owner, reach, in fours. */
   snapshot(): number[] {
     const out: number[] = [];
-    for (const k of this.active) out.push(k, Math.round(this.frost[k] * 10) / 10, this.owner[k]);
+    for (const k of this.active) {
+      const f = Math.round(this.frost[k] * 10) / 10;
+      out.push(k, this.hard[k] ? -Math.max(0.1, f) : f, this.owner[k], this.reach[k]);
+    }
     return out;
   }
 
@@ -178,11 +235,15 @@ export class FrostField {
     for (const k of this.active) {
       this.frost[k] = 0;
       this.listed[k] = 0;
+      this.hard[k] = 0;
+      this.reach[k] = 0;
     }
     this.active = [];
-    for (let n = 0; n + 2 < snapshot.length; n += 3) {
+    for (let n = 0; n + 3 < snapshot.length; n += 4) {
       const k = snapshot[n];
-      this.frost[k] = snapshot[n + 1];
+      this.frost[k] = Math.abs(snapshot[n + 1]);
+      this.hard[k] = snapshot[n + 1] < 0 ? 1 : 0;
+      this.reach[k] = snapshot[n + 3];
       this.owner[k] = snapshot[n + 2];
       this.listed[k] = 1;
       this.active.push(k);
@@ -204,11 +265,15 @@ export function frostSystem(ctx: SimContext): System {
   return {
     name: 'frost',
     update(world, dt) {
+      // The reactions' fuel rule (see ruleOn in reactions.ts, not imported here: it imports this file).
+      const only = ctx.settings.map.reactionRules;
+      const vinesAreFuel = ctx.settings.map.reactions !== false && (only === undefined || only.includes('f'));
       const frost = ctx.frost;
       const burning = (x: number, z: number) => ctx.fire.count > 0 && ctx.fire.heatAt(x, z) > 0.25;
       if (frost.count > 0) frost.thaw(dt, burning);
-      // Verdant's tangle withers the same way, and burns away too (see verdant.ts).
-      if (ctx.tangle.count > 0) ctx.tangle.thaw(dt, burning);
+      // Verdant's tangle withers the same way, and burns away too (see verdant.ts); with
+      // ground reactions on it burns as fuel instead, a little at a time (see reactions.ts).
+      if (ctx.tangle.count > 0) ctx.tangle.thaw(dt, vinesAreFuel ? () => false : burning);
       // The cold comes off them steadily, every tick, so the edge of an aura doesn't pulse.
       for (const e of world.query(Unit, Transform, Faction)) {
         const chill = world.req(e, Unit).def.chill;

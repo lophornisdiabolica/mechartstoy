@@ -350,7 +350,6 @@ body {
   font: inherit;
 }
 
-#debug[hidden],
 #perf button {
   margin-top: 4px;
   padding: 2px 8px;
@@ -379,6 +378,7 @@ body {
   border-top: 1px solid rgba(255, 255, 255, 0.2);
 }
 
+#debug[hidden],
 #perf[hidden],
 #hud[hidden] {
   display: none;
@@ -2058,6 +2058,55 @@ body.photo #hillbar { display: none; }
 
 #campaign ul.battles button {
   flex-shrink: 0;
+}
+
+#campaign ul.battles li span:first-child {
+  flex: 1;
+}
+
+/* The turn under way: background battles, how far they've got. */
+#campaign .under-way {
+  border-left: 3px solid #e8d27a;
+  padding-left: 8px;
+}
+
+#campaign .progress {
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  margin: 6px 0;
+}
+
+#campaign .progress .fill {
+  height: 100%;
+  background: #e8d27a;
+  transition: width 0.3s;
+}
+
+#campaign label.real {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+#campaign .resolve-row {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#campaign .resolve {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+#campaign .resolve input.bound {
+  width: 4em;
 }
 
 /* The map itself. */

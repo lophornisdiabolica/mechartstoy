@@ -22,8 +22,10 @@ import type { Divine, Power } from './god';
 import type { FireField } from './fire';
 import type { Domes } from './shields';
 import type { FrostField } from './frost';
+import type { ReactionStats } from './reactions';
 import type { WreckageField } from './wreckage';
 import type { SmokeField } from './smoke';
+import type { Mines } from './minefield';
 import type { Strikes } from './zenith';
 import type { Camp } from './nomad';
 import type { Groves } from './verdant';
@@ -146,6 +148,8 @@ export type GameEvents = {
   shieldHit: { entity: Entity; faction: number; x: number; y: number; z: number; share: number };
   /** A shard gun's shot shattered something frozen (see frost.ts). */
   shatter: { x: number; y: number; z: number };
+  /** Fire boiled wet ground or frost into steam (see reactions.ts): where, and how much (about 1 for one patch). */
+  steam: { x: number; y: number; z: number; size: number };
   /** A vehicle was hacked over to another side, or came back to its own (`back`; see hacking.ts). */
   hacked: { entity: Entity; x: number; y: number; z: number; faction: number; home: number; back: boolean };
   /** An energy dome collapsed (see shields.ts). */
@@ -164,6 +168,8 @@ export type GameEvents = {
   blocked: { x: number; y: number; z: number };
   /** A breakable front shield giving way (see breacher.ts). */
   shieldBroke: { x: number; y: number; z: number };
+  /** A leader's aura ring going out along the ground (see auras.ts). */
+  auraPulse: { x: number; y: number; z: number; radius: number; color: number };
   /** An Overseer archivist (or core walker) scanning a drone's wreck to learn what killed it (see overseer.ts): a beam from its lamp to the wreck. */
   studied: { fx: number; fy: number; fz: number; x: number; y: number; z: number; faction: number };
   /** A dart landing on an ally (see serum.ts). */
@@ -176,6 +182,14 @@ export type GameEvents = {
   spotted: { fx: number; fy: number; fz: number; x: number; y: number; z: number; faction: number };
   /** One shotgun pellet's flight, from the muzzle to what it hit or where it gave out (see breacher.ts). */
   pellet: { fx: number; fy: number; fz: number; x: number; y: number; z: number };
+  /** A railgun's or coilgun's slug (WeaponDef.tracer), from the muzzle to where it landed; `size` thickens the streak. */
+  slug: { fx: number; fy: number; fz: number; x: number; y: number; z: number; size: number };
+  /** A side's beat struck and its first gun fired on it (Horologe; see horologe.ts): one a volley, where that gun is. */
+  volley: { x: number; y: number; z: number; faction: number };
+  /** A mine laid, and one going off (see minefield.ts): `faction` is the side whose mine it is. */
+  /** A mine laid at (x, z), by a layer at (fx, fz): thrown out from it, or dropped beside it. */
+  mineLaid: { x: number; y: number; z: number; faction: number; fx: number; fz: number };
+  mineBlast: { x: number; y: number; z: number; faction: number };
   /** A clockwork toy tipped over by a hit (see windup.ts). */
   toppled: { x: number; y: number; z: number };
   /** A Mirage hologram flickering up or fizzling out (see mirage.ts). */
@@ -282,6 +296,8 @@ export interface SimContext {
   wreckage: WreckageField;
   /** Drifting smoke (see smoke.ts). */
   smoke: SmokeField;
+  /** Minefield's mines and the fields they make, and which side has found which (see minefield.ts). */
+  mines: Mines;
   /** Map traits' oil pools and the like (see traits.ts). */
   traits: TraitState;
   /** Orbital strikes on their way down (see zenith.ts). */
@@ -290,6 +306,8 @@ export interface SimContext {
   camps: Camp[];
   /** Verdant's thickets so far (see verdant.ts). */
   groves: Groves;
+  /** What the ground reactions did, for the sims (see reactions.ts). */
+  reactionStats: ReactionStats;
   /** Energy domes up this tick (see shields.ts). */
   domes: Domes;
   /** The towns' people (see towns.ts). */

@@ -1,6 +1,7 @@
+import type { BattleReport } from '../campaign/report';
 import type { Pools } from '../game/pools';
 import { ComponentType, Entity } from '../core/ecs';
-import { Armed, Arsenal, Cargo, Magazine, Shield, Plate, Racks, Morph, Veiled, Building, Tilt, Collider, Construction, Faction, Guard, Health, Mover, OutpostPart, Producer, Renderable, Rubble, Transform, Unit, Wreck, Segment, Moods } from '../game/components';
+import { Armed, Arsenal, Cargo, Magazine, Shield, Plate, Racks, Morph, Veiled, Building, Tilt, Collider, Construction, Faction, Guard, Health, Mover, OutpostPart, Producer, Renderable, Rubble, Transform, Unit, Wreck, Segment, Moods, Inspired } from '../game/components';
 import { GameEvents } from '../game/context';
 import { Command, Game, SIM_HZ } from '../game/game';
 import { BattleSettings } from '../game/settings';
@@ -36,7 +37,7 @@ import { Readiness, readinessOf } from '../game/readiness';
  * change to show (Health.lastHit is replaced on every hit). Transform is
  * packed separately.
  */
-const COPIED: ComponentType<unknown>[] = [Faction, Renderable, Unit, Building, Collider, Guard, OutpostPart, Armed, Health, Construction, Wreck, Rubble, Producer, Arsenal, Shield, Veiled, Magazine, Cargo, Segment, Plate, Racks, Morph, Moods];
+const COPIED: ComponentType<unknown>[] = [Faction, Renderable, Unit, Building, Collider, Guard, OutpostPart, Armed, Health, Construction, Wreck, Rubble, Producer, Arsenal, Shield, Veiled, Magazine, Cargo, Segment, Plate, Racks, Morph, Moods, Inspired];
 /**
  * Numbers per entity in a Pose: id, x, y, z, heading, Armed.aim and
  * Armed.elev (NaN if unarmed), and Tilt.pitch and Tilt.roll (NaN for what
@@ -68,7 +69,12 @@ const EVENT_TYPES: Record<keyof GameEvents, true> = {
   arc: true,
   starfallSplit: true,
   shieldBroke: true,
+  auraPulse: true,
   pellet: true,
+  slug: true,
+  volley: true,
+  mineLaid: true,
+  mineBlast: true,
   switched: true,
   shoved: true,
   dosed: true,
@@ -110,6 +116,7 @@ const EVENT_TYPES: Record<keyof GameEvents, true> = {
   crater: true,
   shieldHit: true,
   shatter: true,
+  steam: true,
   shieldDown: true,
   repair: true,
   strikeCalled: true,
@@ -127,7 +134,8 @@ const EVENT_TYPES: Record<keyof GameEvents, true> = {
 /** Page to worker. */
 export type ToSim =
   /** `skip`: fast-forward this many seconds before the first frame (the `at` URL option). */
-  | { type: 'start'; battle: number; seed: number; settings: BattleSettings; skip?: number }
+  /** `report`: report on the battle in the campaign's terms when it ends (a watched campaign battle, campaign/report.ts). */
+  | { type: 'start'; battle: number; seed: number; settings: BattleSettings; skip?: number; report?: boolean }
   /** Play `steps` ticks, then send a Frame (`profile`: time each system). */
   | { type: 'step'; battle: number; steps: number; profile: boolean }
   | { type: 'command'; battle: number; command: Command }
@@ -144,6 +152,8 @@ export type FromSim =
   | { type: 'frame'; battle: number; frame: Frame }
   /** While fast-forwarding: how far it's got, in sim seconds. */
   | { type: 'progress'; battle: number; time: number }
+  /** A watched campaign battle has ended: its report (asked for with start's `report`). */
+  | { type: 'report'; battle: number; report: BattleReport }
   | { type: 'error'; message: string };
 
 export interface Frame {
@@ -309,6 +319,8 @@ export class SimHost {
   private wreckageSent = 0;
   /** The smoke last sent (its version). */
   private smokeSent = 0;
+  /** The mines last sent (their version). */
+  private minesSent = 0;
   /** Fast-forwarded since the last frame (see skip). */
   private skipped = false;
   /** The stats need sending (see Frame.stats). */
@@ -530,6 +542,7 @@ export class SimHost {
         wet: ctx.wet.version !== this.wetSent ? ctx.wet.snapshot() : null,
         wreckage: ctx.wreckage.version !== this.wreckageSent ? ctx.wreckage.snapshot() : null,
         smoke: ctx.smoke.version !== this.smokeSent ? ctx.smoke.snapshot() : null,
+        mines: ctx.mines.version !== this.minesSent ? ctx.mines.snapshot(ctx) : null,
       }),
       profile,
       ...(this.statsDue ? { stats: { sides: structuredClone(this.game.stats.sides), townRazed: this.game.stats.townRazed, townFolkLost: this.game.stats.townFolkLost, townAngered: [...this.game.stats.townAngered] } } : {}),
@@ -547,6 +560,7 @@ export class SimHost {
     this.wetSent = ctx.wet.version;
     this.wreckageSent = ctx.wreckage.version;
     this.smokeSent = ctx.smoke.version;
+    this.minesSent = ctx.mines.version;
     this.destroyed = [];
     this.events = [];
     this.areas = [];
@@ -574,6 +588,7 @@ interface CtxState {
   wet: number[] | null;
   wreckage: number[] | null;
   smoke: number[] | null;
+  mines: number[] | null;
 }
 
 /** The page's side: copies Frames into a view Game (see GameOptions.view). */
@@ -682,6 +697,7 @@ export class SimView {
     if (s.commander) {
       ctx.commander.state = s.commander;
       ctx.lanes.shifts = [...ctx.commander.rallyShifts];
+      ctx.lanes.advances = [...ctx.commander.rallyAdvances];
     }
     ctx.god.blessings = s.god;
     if (s.fire) ctx.fire.apply(s.fire);
@@ -690,6 +706,7 @@ export class SimView {
     if (s.wet) ctx.wet.apply(s.wet);
     if (s.wreckage) ctx.wreckage.apply(s.wreckage);
     if (s.smoke) ctx.smoke.apply(s.smoke);
+    if (s.mines) ctx.mines.apply(s.mines);
     if (frame.routes) this.routes = frame.routes;
     if (frame.goal) this.goal = frame.goal;
     if (frame.stats) {
