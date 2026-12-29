@@ -259,6 +259,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Mark that {unit}.', 'Spotters on the {unit}. Drones, take it.'],
     lost: ['The {unit} is down.', 'Lost the {unit}. Find another angle.'],
   },
+  ironclad: {
+    attack: ['All decks, full steam. Roll on {enemy}.', 'Stamp them out. Advance on {enemy}.'],
+    regroup: ['Close up the line. Fall back to the camps.', 'Back to the yards. Regroup.'],
+    defend: ['They are in the yards! Every hull to the base!', 'Hold the yard. Stamp out anything that floats.'],
+    took: ['{where} is ours.', 'Flag up over {where}.'],
+    hunt: ['Broadside on that {unit}.', 'All turrets, the {unit}.'],
+    lost: ['We lost the {unit}.', 'The {unit} is gone. Stamp another.'],
+  },
   serum: {
     attack: ['Open the pens. Loose them on {enemy}.', 'Let the pack run. Take {enemy}.'],
     regroup: ['Call them back. Back to the trucks.', 'Whistle them in. Regroup.'],

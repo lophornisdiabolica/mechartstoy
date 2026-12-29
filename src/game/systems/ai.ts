@@ -719,8 +719,8 @@ function attackRun(ai: Ai, mover: Mover, t: Transform, tt: Transform, time: numb
 const PAD_REACH = 3;
 
 /**
- * Back to the nearest of its side's (finished) airpads or forward helipads to rearm, or to its
- * base if it has none. Helicopters set down on the pad; planes, which can't,
+ * Back to the nearest of its side's (finished) airpads, forward helipads or units that rearm
+ * aircraft (UnitDef.rearms) to rearm, or to its base if it has none. Helicopters set down on the pad; planes, which can't,
  * circle low over it. Once loaded it goes back to the fight.
  */
 function rearm(world: World, ctx: SimContext, e: Entity, ammo: Ammo, mover: Mover, t: Transform, faction: number): void {
@@ -733,6 +733,16 @@ function rearm(world: World, ctx: SimContext, e: Entity, ammo: Ammo, mover: Move
     if (d < best) {
       best = d;
       pad = { x: bt.x, z: bt.z };
+    }
+  }
+  // A unit its side's aircraft rearm on (UnitDef.rearms, the Ironclad Sovereign) counts as a pad wherever it is.
+  for (const u of world.query(Unit, Transform, Faction)) {
+    if (!world.req(u, Unit).def.rearms || world.req(u, Faction).id !== faction || u === e) continue;
+    const ut = world.req(u, Transform);
+    const d = D.hypot(ut.x - t.x, ut.z - t.z);
+    if (d < best) {
+      best = d;
+      pad = { x: ut.x, z: ut.z };
     }
   }
   pad ??= ctx.field.baseSites[faction] ?? { x: t.x, z: t.z };

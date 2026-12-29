@@ -58,6 +58,7 @@ export const FACTIONS: readonly FactionDef[] = [
   { id: 37, name: 'Ochre Corps', primary: 0xc49a3a, secondary: 0x3e4230 },
   { id: 38, name: 'Granite Charter', primary: 0x76736f, secondary: 0x9a3024 },
   { id: 39, name: 'The Unbound', primary: 0x5a6a8a, secondary: 0xc9d2dc },
+  { id: 40, name: 'Iron Sovereignty', primary: 0x4e5a52, secondary: 0x7a2b20 },
 ];
 
 /** Most sides a battle can have. */

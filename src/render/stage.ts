@@ -30,7 +30,8 @@ import { PelletTrails } from './pelletTrails';
 import { JamMarks } from './jamMarks';
 import { AuraMarks } from './auraMarks';
 import { DEBUG_LAYERS, DebugLayer, DebugOverlay } from './debugOverlay';
-import { setFactionPalette } from './models';
+import { setFactionPalette, setSideLooks } from './models';
+import { DOCTRINES } from '../game/doctrines';
 import './models/buildings';
 import './models/projectiles';
 import './models/units';
@@ -310,6 +311,7 @@ export class Stage {
     }
     this.selected = null;
     setFactionPalette(factions);
+    setSideLooks(game.settings.factions.map((f) => DOCTRINES[f.doctrine]?.looks));
     const field = game.field;
     const battle = new THREE.Group();
     battle.name = 'battle';

@@ -11,7 +11,7 @@ import { UNIT_DEFS, UnitDef, UnitId } from '../game/units';
 import { MOVE_RULES, MoveClass } from '../world/moveClasses';
 import { CameraRig } from '../render/cameraRig';
 import { EntityView } from '../render/entityView';
-import { modelKeys, setFactionPalette } from '../render/models';
+import { modelKeys, setFactionPalette, setSideLooks } from '../render/models';
 import '../render/models/buildings';
 import '../render/models/projectiles';
 import '../render/models/units';
@@ -114,7 +114,16 @@ export function viewerList(doctrine: ViewerOptions['doctrine']): ({ kind: 'unit'
   }
   if (doctrine === 'buildings') return Object.values(BUILDING_DEFS as Record<string, BuildingDef>).map((def) => ({ kind: 'building' as const, def }));
   const ids: UnitId[] = doctrine === 'all' ? (Object.keys(UNIT_DEFS) as UnitId[]) : doctrineUnits(DOCTRINES[doctrine]);
-  return ids.map((id) => ({ kind: 'unit' as const, def: UNIT_DEFS[id] as UnitDef }));
+  const list: ({ kind: 'unit'; def: UnitDef } | { kind: 'building'; def: BuildingDef })[] = ids.map((id) => ({ kind: 'unit' as const, def: UNIT_DEFS[id] as UnitDef }));
+  // And what it draws in a look of its own (Doctrine.looks: the Ironclad's crawlers, camps and yard), shown in that look.
+  const looks = doctrine === 'all' ? undefined : DOCTRINES[doctrine].looks;
+  for (const from of Object.keys(looks ?? {})) {
+    const unit = Object.values(UNIT_DEFS as Record<string, UnitDef>).find((d) => d.model === from);
+    if (unit && !ids.includes(unit.id as UnitId)) list.push({ kind: 'unit', def: unit });
+    const building = Object.values(BUILDING_DEFS as Record<string, BuildingDef>).find((d) => d.model === from);
+    if (building) list.push({ kind: 'building', def: building });
+  }
+  return list;
 }
 
 /** Movement classes whose hulls lie along the ground (as in spawn.ts). */
@@ -163,6 +172,7 @@ export class ModelViewer {
   ) {
     document.title = 'Model viewer · Mech Battle Toy';
     setFactionPalette(FACTIONS);
+    setSideLooks([]);
     this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
@@ -239,6 +249,9 @@ export class ModelViewer {
     // Biggest first, so each row holds models of about one size (variants keep their groups).
     if (this.opts.doctrine !== 'variants') list = [...list].sort((a, b) => b.def.radius - a.def.radius);
     const faction = this.opts.doctrine === 'all' || this.opts.doctrine === 'buildings' || this.opts.doctrine === 'variants' ? 0 : this.opts.doctrine === 'kits' ? DOCTRINE_IDS.indexOf('patchwork') : DOCTRINE_IDS.indexOf(this.opts.doctrine);
+    // A doctrine's own look for what it borrows (Doctrine.looks: the Ironclad's crawlers), in its colours.
+    const own = DOCTRINE_IDS.includes(this.opts.doctrine as DoctrineId) ? DOCTRINES[this.opts.doctrine as DoctrineId].looks : undefined;
+    setSideLooks(own && faction >= 0 ? Object.assign([], { [faction]: own }) : []);
     const across = Math.max(1, Math.ceil(Math.sqrt(list.length * 1.6)));
     const size = (def: UnitDef | BuildingDef) => def.radius * 2 + GAP;
     // Rows along z, columns up the slope (x), each as wide as its widest model.

@@ -1,9 +1,11 @@
 import { spawnSegments } from './segments';
+import { makeDecks } from './ironclad';
 import { makeParts } from './parts';
 import { Entity, World } from '../core/ecs';
 import { BuildingDef } from './buildings';
 import { productionFor } from './doctrines';
 import {
+  Decks,
   Ai,
   Ammo,
   Magazine,
@@ -199,6 +201,7 @@ export function spawnUnit(world: World, ctx: SimContext, def: UnitDef, faction: 
     escort: null,
   });
   if (def.carries) world.add(e, Carrier, { loaded: true, reloadAt: 0 });
+  if (def.decks) world.add(e, Decks, makeDecks(def.decks, world.time));
   if (def.modes) world.add(e, Morph, { pose: def.modes.pose, to: null, t: 0, time: 0, since: -Infinity });
   if (def.shield) world.add(e, Shield, makeShield(def.shield));
   // Breakable parts (see parts.ts).

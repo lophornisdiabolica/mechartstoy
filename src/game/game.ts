@@ -78,6 +78,7 @@ import { dropPodSystem, Strikes } from './zenith';
 import { hiveSystem } from './hive';
 import { nomadSystem } from './nomad';
 import { bulwarkSystem } from './bulwark';
+import { ironcladSystem } from './ironclad';
 import { pivotSystem } from './pivot';
 import { moodsSystem } from './moods';
 import { toppleSystem, windUpSystem } from './windup';
@@ -249,7 +250,7 @@ export class Game {
       offensiveSystem(ctx),
       navObstacles,
       ...(autoSpawn ? [productionSystem(ctx), dropPodSystem(ctx), engineerSystem(ctx), reinforcementSystem(ctx), garrisonSystem(ctx), outpostWorksSystem(ctx), territorySystem(ctx)] : []),
-      ...(abilities ? [carrierSystem(ctx), hiveSystem(ctx), nomadSystem(ctx), bulwarkSystem(ctx), mirageSystem(ctx), lodestarSystem(ctx), leviathanSystem(ctx)] : []),
+      ...(abilities ? [carrierSystem(ctx), hiveSystem(ctx), nomadSystem(ctx), bulwarkSystem(ctx), mirageSystem(ctx), lodestarSystem(ctx), leviathanSystem(ctx), ironcladSystem(ctx)] : []),
       targetingSystem(ctx),
       ...(mending ? [retreatSystem(ctx)] : []),
       partsSystem(ctx),

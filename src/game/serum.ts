@@ -29,7 +29,9 @@ export function patient(world: World, ctx: SimContext, e: Entity, armed: Armed):
   let most = WORTH_A_DART;
   ctx.grid.forEachNear(t.x, t.z, armed.weapon.range + 2, (other) => {
     if (other === e || !world.has(other, Unit) || world.has(other, Building) || !world.has(other, Targetable)) return;
-    if (!organic(world.req(other, Unit).def)) return;
+    // Darts dose flesh and blood; a deckhand's torch patches machines on the ground (see ironclad.ts).
+    const def = world.req(other, Unit).def;
+    if (armed.weapon.patches ? organic(def) || def.class === 'aircraft' : !organic(def)) return;
     if (!ctx.sides.allied(faction, world.req(other, Faction).id) || !canHit(world, armed, other)) return;
     const h = world.get(other, Health);
     if (!h || h.hp <= 0) return;

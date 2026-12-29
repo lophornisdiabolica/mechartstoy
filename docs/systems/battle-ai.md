@@ -58,7 +58,7 @@ reads the battle, so its decisions take effect next tick.
   and on gentle ground (rise over run 0.5 at most, under it, where it's
   going round to, and on the way: `sweeps` in `game/systems/ai.ts`).
   Otherwise it stands and fights like anything else. A unit with
-  `UnitDef.broadside` (the Land-train) drives round its target at 60 to
+  `UnitDef.broadside` (the Land-train, land cruisers) drives round its target at 60 to
   85% of its range until its front and last car both lie across the line
   to it, then stops side on so every car's guns bear (`broadside` in
   `game/systems/ai.ts`); its rocket racks lob, so the cars never block
@@ -121,7 +121,9 @@ reads the battle, so its decisions take effect next tick.
   never across water or out along a long neck), four guns on each, the
   nearest first; any more wait at the rally point, so an artillery-heavy
   army doesn't jam itself onto one peak. On an attack, the three
-  nearest vehicles keep round each super unit. Like task forces, the rally
+  nearest vehicles keep round each super unit, except one with factory
+  decks (the Ironclad Sovereign), whose stamped tanks stream out of its
+  doors instead. Like task forces, the rally
   flag and stances override these, and an attack on the base calls
   everyone home except the flak.
 - **Production advice and styles** (`game/commander/advice.ts`). Within
@@ -172,7 +174,9 @@ reads the battle, so its decisions take effect next tick.
   digs a harbour basin (or water in from further off) for it the same way;
   it builds no hover pad and digs no canal toward the enemy. Legion also puts a pair of walls out in front of each trench
   line, and Skyline puts up forward helipads behind outposts it holds,
-  where its aircraft rearm. Quartermaster puts up forward dumps in the
+  where its aircraft rearm. Any side's aircraft also rearm over a unit
+  of theirs that rearms them (`UnitDef.rearms`, the Ironclad Sovereign),
+  whichever pad is nearest. Quartermaster puts up forward dumps in the
   same way (two at most, sharing the count): the first a third of the way
   toward the nearest enemy, then behind outposts it holds, where its supply
   trucks load up and its units resupply. Bulwark sets prefab bunkers down

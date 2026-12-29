@@ -71,6 +71,16 @@ replays, the page's view of the worker's battle, and who fights whom.
   Railhead's track lengths are plain entities (a Transform, a model and a
   faction, no Building or Health), so nothing targets or routes round them;
   their wear lives in `ctx.tracks` and only blasts reach it.
+- **Moving pads** (`UnitDef.rearms`): its side's aircraft rearm over the
+  unit as over an airpad, wherever it is (`rearm` in `systems/ai.ts` takes
+  the nearest pad of either kind). The Ironclad Sovereign is one.
+- **A doctrine's own look** (`Doctrine.looks`): model keys its sides draw
+  in place of shared ones, for units and buildings it borrows (the
+  Ironclad's `crawler@ironclad` and its camp and yard). Only the drawing
+  changes: footprints and mounts stay the shared model's, so a look keeps
+  the turret where the original has it. The stage sets them per side with
+  `setSideLooks` (`render/models.ts`), and the model viewer shows a
+  doctrine's looks in its list.
 - **Dropships** (`UnitDef.carries.home`, `systems/carriers.ts`): an
   aircraft carrier with `home` drops its squad, then goes home to rearm
   like any aircraft out of ammunition (it needs `UnitDef.ammo`), and is
@@ -196,7 +206,10 @@ replays, the page's view of the worker's battle, and who fights whom.
 - **Shots for your own side** (`WeaponDef.heals`, `game/serum.ts`):
   targeting picks the ally in range with the most health missing
   (`patient`), and the projectile system mends it where the shot lands
-  (`dose`) instead of hurting anything. Such a weapon counts in a side's
+  (`dose`) instead of hurting anything. With `patches` (Ironclad's
+  deckhands, `game/ironclad.ts`) it mends machines on the ground instead
+  of flesh and blood; such a short weapon should lob (`arc`), or the line
+  of fire counts the very hull it's aimed at as in the way. Such a weapon counts in a side's
   strength by what it mends (`offensive.ts`), and its truck is hunted like
   a long gun while it's dosing (`commander/hunts.ts`). A weapon that
   hardly hurts but intimidates or rattles counts in a side's strength by
@@ -417,6 +430,9 @@ poses every model and checks its muzzles are where the sim fires from, at
 the end of a barrel). With several barrels, a burst takes turns along them
 (a tower's twin guns go left, right, left) or, with `salvo: 'together'`,
 fires them all at once (the Dreadnought's broadside, flame lances).
+A turret that mustn't swing through the rest of the model gets an arc:
+`yaw` either side of the nose, or of `bearing` (a land cruiser's aft
+turret faces astern, `bearing: Math.PI`, and rests that way).
 
 Tanks, trucks and hovers **lie along the ground** (`systems/tilt.ts`): a
 plane through the ground on a ring round the hull gives its pitch and

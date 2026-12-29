@@ -20,7 +20,8 @@ import * as D from '../../core/dmath';
  *   without a long way round, a few guns on each (the rest wait at the
  *   rally point), so an artillery-heavy army doesn't pile onto one peak;
  * - escort: on an attack, the nearest vehicles stay round the side's super
- *   unit, so it doesn't walk in alone.
+ *   unit, so it doesn't walk in alone (not one with factory decks, whose
+ *   own units stream out round it).
  * Jobs are per unit, refreshed with the Commander's picture. The rally flag,
  * a stance other than auto and an attack on the base override them.
  */
@@ -120,8 +121,9 @@ export class Roles {
       const def = world.req(e, Unit).def;
       const flies = MOVE_RULES[world.req(e, Mover).move].flies;
       if (def.category === 'super') {
-        // Escorts can't follow a Dreadnought out onto the water.
-        if (!flies && world.req(e, Mover).move !== 'naval') supers[side].push(e);
+        // Escorts can't follow a Dreadnought out onto the water. A super with factory decks (the Ironclad
+        // Sovereign) gets none: its own stamped tanks stream out of its doors, and a ring round it only jams them.
+        if (!flies && world.req(e, Mover).move !== 'naval' && !def.decks) supers[side].push(e);
         continue;
       }
       // A crawler on the move is a factory to guard, not a guard; an engineer is the engineers' to direct.

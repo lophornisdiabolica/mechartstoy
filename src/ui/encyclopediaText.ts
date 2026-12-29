@@ -82,6 +82,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'Sound that moves armies. Its sonic cannons throw vehicles back off their line, off bridges and into rivers, and its subwoofer trucks rattle whole formations so their shots go wide, soldiers worst of all. Its guns are short, so it has to get close: spread out, keep away from water and kill the trucks behind the line.',
   serum:
     'Beasts, and the trucks that dose them. Wolves and tigers rush in to fight in melee while dart trucks behind them mend the worst hurt and send them into a rage. Hold the beasts off with massed guns, or hunt down the dart trucks, and the pack burns out.',
+  ironclad:
+    'Mass production on the move. Stamped tanks come out in numbers, from the base and from crawler camps behind the front, and when its super is in the field its army grows wherever that is: the Sovereign\'s three decks stamp out tanks, flak or rocket racks to answer what it\'s fighting. Knock the decks out one at a time from one flank, or catch the crawlers on the move, and the flood dries up. Its land cruisers are slow and costly; swarm them close.',
   minefield:
     'Ground you can\'t trust. Its minelayers and sappers sow fields of little mines wherever the front is, and you only learn where a field is when one goes off under a tank or an aircraft flies over it; after that your vehicles go round. Lead with soldiers, who walk over mines, scout ahead with aircraft, or burn the fields off.',
   horologe:
@@ -269,6 +271,13 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   walkerJetFlying: 'A walker-jet in the air: fast, lightly armoured, with small wing guns, and flak can reach it.',
   pivotApc: 'An APC that rolls fast on wheels with its squad inside, and stands up on short legs near the fight. Its flak gun is Pivot\'s anti-air.',
   pivotApcLegs: 'The APC standing on its legs: slower, steps over low walls and rough ground, and drops its squad where trucks can\'t go.',
+  landCruiser: 'A land battleship with a funnel, a bridge and three turrets, each picking its own target. In a fight it pulls up side on so all three bear. Slow and costly: it takes two slots, but outlasts the two tanks it stands for.',
+  stampedTank: 'A cheap pressed-steel tank with a short cannon, made in numbers. Weaker than a battle tank.',
+  stampedFlak: 'The stamped hull with twin flak guns, for aircraft (and infantry in a pinch).',
+  stampedRocket: 'The stamped hull with a rocket rack, which lobs rockets into infantry from a little way back.',
+  stampedPlane: 'A stubby propeller fighter pressed out of the same steel. Slow for a plane and soon out of rounds, it loops back to rearm over the Sovereign, or over its base when there\'s no Sovereign, and out again.',
+  deckhand: 'A deckhand with a welding torch. Deckhands follow the tanks and weld up their own side\'s hurt machines; they barely fight.',
+  sovereign: 'The Ironclad\'s super unit: a land dreadnought with bow guns, two deck turrets and three factory decks that stamp out tanks while it lives, each choosing tanks, flak or rocket racks for the enemy round it (the lights over its doors change colour as the crane swaps the dies). Fire from one side knocks out the deck on that side first.',
   mineLayer: 'A tracked minelayer with a hopper and a rear chute. It tags along behind its army and drops a mine every couple of seconds near the front, never on roads or bridges.',
   sapper: 'A sapper with a carbine and a spade. Near the front it buries a mine where it stands every so often. Sappers come in pairs with two riflemen.',
   atGun: 'A light anti-tank gun behind a shield, pushed along by its crew. It hits vehicles hard from a long way off, and it covers the fields.',
