@@ -142,8 +142,8 @@ describe('aftermath', () => {
   it('plays a real battle through: report, aftermath, and the province fights again with what it remembers', () => {
     // Doctrines pinned, so a new doctrine joining DOCTRINE_IDS doesn't reroll this into a long battle.
     const rolled = rollProvince('1');
-    const pinned = ['bastion', 'corsair'];
-    const req = { ...rolled, nations: rolled.nations.map((n, i) => ({ ...n, doctrine: pinned[i % pinned.length] })) };
+    const pinned: Nation['doctrine'][] = ['bastion', 'corsair'];
+    const req: BattleRequest = { ...rolled, nations: rolled.nations.map((n, i) => ({ ...n, doctrine: pinned[i % pinned.length] })) };
     const { battle, report: r } = fightBattle(req);
     expect(r.sides).toHaveLength(battle.settings.factions.length);
     expect(r.winner).not.toBeNull();
