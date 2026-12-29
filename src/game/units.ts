@@ -5667,7 +5667,7 @@ export const UNIT_DEFS = {
     sight: 22,
     turret: true,
     turretTurnRate: 0.9,
-    weapon: weapon({ name: 'Bow guns', range: 20, damage: 38, cooldown: 3.4, burst: 2, burstGap: 0.35, projectile: 'shell', speed: 42, splash: 1.6, spread: 0.04, muzzleHeight: 1.9, pierce: 0.4 }),
+    weapon: weapon({ name: 'Bow guns', range: 20, damage: 27, cooldown: 3.4, burst: 2, burstGap: 0.35, projectile: 'shell', speed: 42, splash: 1.6, spread: 0.04, muzzleHeight: 1.9, pierce: 0.4 }),
     mounts: [
       { weapon: weapon({ name: 'Deck turret', range: 15, damage: 8, cooldown: 1.2, burst: 5, burstGap: 0.08, projectile: 'bullet', speed: 60, spread: 0.07, muzzleHeight: 3.4, targets: 'both' }), mount: 'sovereign#fore', turnRate: 3 },
       { weapon: weapon({ name: 'Deck turret', range: 15, damage: 8, cooldown: 1.2, burst: 5, burstGap: 0.08, projectile: 'bullet', speed: 60, spread: 0.07, muzzleHeight: 3.2, targets: 'both' }), mount: 'sovereign#aft', turnRate: 3 },
