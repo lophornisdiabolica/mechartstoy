@@ -62,7 +62,9 @@ A battle starts from `BattleSettings` (`game/settings.ts`: everything the
 setup screen or the campaign's battle generator sets) and a seed.
 `new Game(seed, { settings })` (`game/game.ts`; the seed is hashed from
 the settings' seed string, and tests turn off `populate` and `autoSpawn`
-for controlled scenarios) generates the battlefield
+for controlled scenarios; `abilities` keeps carriers, holograms and the
+like running without production, and `mending: false` stops units falling
+back to mend, which duels use) generates the battlefield
 (`generateBattlefield` in `world/battlefield.ts`), builds the shared
 context (`SimContext`, `game/context.ts`) and registers the systems.
 

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { formatDuels, parseDuel, parseGroup, runDuel } from '../src/sim/duel';
+import { formatDuels, parseDuel, parseGroup, runDuel, setupDuel } from '../src/sim/duel';
+import { FallingBack, Faction, Unit } from '../src/game/components';
+import { SIM_HZ } from '../src/game/game';
 import { arenaLink } from '../src/ui/arenaScreen';
 
 describe('duels', () => {
@@ -24,6 +26,23 @@ describe('duels', () => {
     expect(r.seconds).toBeLessThan(60);
     expect(runDuel(duel, 1)).toEqual(r);
     expect(formatDuels([r, runDuel(duel, 2)])).toContain('tank*4 vs trooper*6');
+  });
+
+  it('lets carriers drop their squads, and keeps beaten units fighting instead of going home to mend', () => {
+    const setup = setupDuel(parseDuel('penTruck+shieldWalker vs tank*3'), 1);
+    const { game } = setup;
+    let tiger = false;
+    let fellBack = false;
+    for (let i = 0; i < 40 * SIM_HZ; i++) {
+      game.step(1 / SIM_HZ);
+      for (const e of game.world.query(Unit, Faction)) {
+        if (game.world.req(e, Faction).id !== 0) continue;
+        if (game.world.req(e, Unit).def.id === 'tiger') tiger = true;
+        if (game.world.has(e, FallingBack)) fellBack = true;
+      }
+    }
+    expect(tiger).toBe(true);
+    expect(fellBack).toBe(false);
   });
 
   it('writes arena links the arena reads back', () => {
