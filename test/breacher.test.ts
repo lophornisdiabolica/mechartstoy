@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Ai, Armed, Building, Faction, Health, Plate, Transform } from '../src/game/components';
-import { REST } from '../src/game/breacher';
+import { Ai, Armed, Building, Faction, Health, Parts, Transform } from '../src/game/components';
 import { Game } from '../src/game/game';
 import { defaultSettings } from '../src/game/settings';
 import { spawnUnit } from '../src/game/spawn';
@@ -92,18 +91,18 @@ describe('Breacher: shield walkers', () => {
     game.events.on('blocked', () => blocked++);
     run(game, 40);
     expect(blocked).toBeGreaterThan(0);
-    const plate = game.world.req(walker, Plate);
-    expect(plate.broken).toBe(true);
+    const shield = UNIT_DEFS.shieldWalker.parts[0];
+    const REST = shield.mends!;
+    expect(game.world.req(walker, Parts).hp[0]).toBe(0);
     // Out of the fight and hurt: still broken.
     game.world.destroy(tank);
     run(game, REST + 2);
-    expect(game.world.req(walker, Plate).broken).toBe(true);
+    expect(game.world.req(walker, Parts).hp[0]).toBe(0);
     // Mended to full and rested: back.
     const h = game.world.req(walker, Health);
     h.hp = h.max;
     run(game, REST + 2);
-    expect(game.world.req(walker, Plate).broken).toBe(false);
-    expect(game.world.req(walker, Plate).hp).toBe(UNIT_DEFS.shieldWalker.frontShield.hp);
+    expect(game.world.req(walker, Parts).hp[0]).toBe(shield.hp);
   });
 
   it('builds a precinct house in its base', () => {

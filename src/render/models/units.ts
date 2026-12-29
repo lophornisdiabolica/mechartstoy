@@ -3132,7 +3132,9 @@ registerModel('shieldWalker', (faction) => {
     ...walker(legs, body, 0.9, 0.45),
     ...mounted('shieldWalker', root, turret, [gun]),
     mounts: [cannon],
-    plate(share) {
+    parts(hp, defs) {
+      // The shield cracks past half spent and is gone once broken.
+      const share = hp[0] / (defs[0].hp ?? 1);
       whole.visible = share >= 0.5;
       battered.visible = share > 0 && share < 0.5;
     },

@@ -1,5 +1,6 @@
 import { Entity, System, World } from '../core/ecs';
-import { Decks, Faction, Health, Hit, Transform, Unit } from './components';
+import { Decks, Faction, Health, Transform, Unit } from './components';
+import { partStanding } from './parts';
 import { SimContext } from './context';
 import { canBuild, capCost, countByCategory } from './caps';
 import { newSquad, spawnUnit } from './spawn';
@@ -21,12 +22,12 @@ import * as D from '../core/dmath';
  * the lights over its doors go out, then come up in the new die's colour
  * (see render/models/ironclad.ts). That's the tell.
  *
- * Each deck has health of its own on top of the hull's (decks.hp). A hit on
- * the Sovereign takes its damage off the hull as usual and also off the
- * deck nearest where it came from (Hit.fromX, fromZ: shells hit the side facing the gun), so
- * fire from one flank knocks out the deck on that flank first. A knocked-out
- * deck burns and builds nothing for the rest of the Sovereign's life; the
- * hull fights on until its own health is gone.
+ * Each deck is a breakable part of the Sovereign (UnitDef.parts, deck i =
+ * part i; see parts.ts): a placed hit takes its damage off the hull as
+ * usual, and what got through the armour also comes off the standing deck
+ * nearest the shooter, so fire from one end knocks out the deck at that end
+ * first. A knocked-out deck burns and builds nothing for the rest of the
+ * Sovereign's life; the hull fights on until its own health is gone.
  *
  * Stamped units count against the vehicle cap like any other: a deck with
  * no room waits with its doors shut.
@@ -49,16 +50,16 @@ const NEEDS: Need[] = ['armour', 'air', 'foot'];
 /** A fresh set of decks for a new Sovereign: all standing, the first die for armour, the first units a full `every` off. */
 export function makeDecks(def: DecksDef, now: number): Decks {
   const n = def.count;
-  const d: Decks = { hp: new Array(n).fill(def.hp), die: new Array(n).fill(def.dies.armour), ready: new Array(n).fill(now + def.every), retooling: new Array(n).fill(false), look: '' };
-  d.look = deckLook(d, def);
+  const d: Decks = { die: new Array(n).fill(def.dies.armour), ready: new Array(n).fill(now + def.every), retooling: new Array(n).fill(false), look: '' };
+  d.look = deckLook(d, def, () => true);
   return d;
 }
 
 /** One letter a deck: x knocked out, ~ retooling, else what it stamps (t tank hulls, f flak, r rocket racks). */
-export function deckLook(d: Decks, def: DecksDef): string {
+export function deckLook(d: Decks, def: DecksDef, standing: (i: number) => boolean): string {
   let out = '';
-  for (let i = 0; i < d.hp.length; i++) {
-    out += d.hp[i] <= 0 ? 'x' : d.retooling[i] ? '~' : d.die[i] === def.dies.air ? 'f' : d.die[i] === def.dies.foot ? 'r' : 't';
+  for (let i = 0; i < d.die.length; i++) {
+    out += !standing(i) ? 'x' : d.retooling[i] ? '~' : d.die[i] === def.dies.air ? 'f' : d.die[i] === def.dies.foot ? 'r' : 't';
   }
   return out;
 }
@@ -68,38 +69,6 @@ export function deckDoor(t: { x: number; z: number; heading: number }, def: Deck
   const at = def.at[i] ?? 0;
   const s = side * def.doors;
   return { x: t.x + D.cos(t.heading) * at - D.sin(t.heading) * s, z: t.z - D.sin(t.heading) * at - D.cos(t.heading) * s };
-}
-
-/**
- * A hit on a unit with decks (see applyDamage): `through` (what got past the
- * armour) also comes off the standing deck nearest where it came from. Hits with no
- * origin to place (fire on the ground) only hurt the hull.
- */
-export function deckHit(world: World, ctx: SimContext, e: Entity, through: number, by: Hit | null): void {
-  const decks = world.get(e, Decks);
-  const def = world.get(e, Unit)?.def.decks;
-  if (!decks || !def || by?.fromX === undefined || by.fromZ === undefined) return;
-  const from = { x: by.fromX, z: by.fromZ };
-  const t = world.req(e, Transform);
-  let best = -1;
-  let bestD2 = Infinity;
-  for (let i = 0; i < decks.hp.length; i++) {
-    if (decks.hp[i] <= 0) continue;
-    const p = deckDoor(t, def, i, 0);
-    const d2 = D.sq(p.x - from.x) + D.sq(p.z - from.z);
-    if (d2 < bestD2) {
-      best = i;
-      bestD2 = d2;
-    }
-  }
-  if (best < 0) return;
-  const hp = decks.hp.slice();
-  hp[best] = Math.max(0, hp[best] - through);
-  decks.hp = hp;
-  if (hp[best] > 0) return;
-  decks.look = deckLook(decks, def);
-  const p = deckDoor(t, def, best, 0);
-  ctx.events.emit('deckLost', { entity: e, x: p.x, y: t.y + 2, z: p.z });
 }
 
 /** How much of each kind of answer the enemy round (x, z) calls for. */
@@ -181,7 +150,7 @@ export function ironcladSystem(ctx: SimContext): System {
           const t = world.req(e, Transform);
           const need = needs(world, ctx, world.req(e, Faction).id, t.x, t.z);
           if (need.armour + need.air + need.foot > 0) {
-            const standing = decks.hp.map((h, i) => (h > 0 ? i : -1)).filter((i) => i >= 0);
+            const standing = decks.die.map((_, i) => i).filter((i) => partStanding(world, e, i));
             const dies = chooseDies(need, standing.length);
             // Keep decks on the die they have where the mix allows it, so a deck only retools when it must.
             const wanted = dies.map((n) => def.dies[n]);
@@ -205,8 +174,8 @@ export function ironcladSystem(ctx: SimContext): System {
             }
           }
         }
-        for (let i = 0; i < decks.hp.length; i++) {
-          if (decks.hp[i] <= 0 || now < decks.ready[i]) continue;
+        for (let i = 0; i < decks.die.length; i++) {
+          if (!partStanding(world, e, i) || now < decks.ready[i]) continue;
           if (decks.retooling[i]) {
             decks.retooling = decks.retooling.slice();
             decks.retooling[i] = false;
@@ -221,7 +190,7 @@ export function ironcladSystem(ctx: SimContext): System {
           decks.ready = decks.ready.slice();
           decks.ready[i] = now + (made ? def.every : WAIT);
         }
-        const look = deckLook(decks, def);
+        const look = deckLook(decks, def, (i) => partStanding(world, e, i));
         if (look !== decks.look) decks.look = look;
       }
       for (const e of decided.keys()) {

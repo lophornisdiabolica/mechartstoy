@@ -227,7 +227,7 @@ export class Effects {
       this.shocks.spawn({ x: e.x, y: g + 0.12, z: e.z, life: 0.9, size: 1, endSize: e.radius, color, endColor: 0x000000 });
     });
     events.on('pellet', (e) => this.pellet(e.x, e.y, e.z));
-    events.on('shieldBroke', (e) => this.shieldBroke(e.x, e.y, e.z));
+    events.on('partBroke', (e) => this.partBroke(e.x, e.y, e.z));
     // A toy tipped over: a little puff of dust where it lands.
     events.on('toppled', (e) => this.dust(e.x, e.y, e.z, 0.5, 4));
     // A seed pod sprouting: leaves and earth thrown up as the thicket springs up.
@@ -427,8 +427,8 @@ export class Effects {
     this.flashes.spawn({ x, y, z, life: 0.12, size: 0.16, endSize: 0.06, color: 0xffe6a0, endColor: 0x000000 });
   }
 
-  /** A breakable shield giving way (see game/breacher.ts): a burst of sparks and grey shards of plate. */
-  private shieldBroke(x: number, y: number, z: number): void {
+  /** A unit's part knocked out (a shield giving way, a deck or rack shot out; see game/parts.ts): a burst of sparks and grey shards of plate. */
+  private partBroke(x: number, y: number, z: number): void {
     this.flashes.spawn({ x, y, z, life: 0.35, size: 0.8, endSize: 1.8, color: 0xffd890, endColor: 0x000000 });
     for (let i = 0; i < 6; i++) this.smoke.spawn({ x: x + (Math.random() - 0.5), y: y + Math.random() * 0.6, z: z + (Math.random() - 0.5), vy: 0.6, life: 0.9, size: 0.25, endSize: 0.5, color: 0x6a7080, drag: 1.5 });
   }

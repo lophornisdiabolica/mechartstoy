@@ -350,7 +350,6 @@ body {
   font: inherit;
 }
 
-#debug[hidden],
 #perf button {
   margin-top: 4px;
   padding: 2px 8px;
@@ -379,6 +378,7 @@ body {
   border-top: 1px solid rgba(255, 255, 255, 0.2);
 }
 
+#debug[hidden],
 #perf[hidden],
 #hud[hidden] {
   display: none;

@@ -1,7 +1,7 @@
 import type { BattleReport } from '../campaign/report';
 import type { Pools } from '../game/pools';
 import { ComponentType, Entity } from '../core/ecs';
-import { Armed, Arsenal, Cargo, Magazine, Shield, Plate, Morph, Veiled, Building, Tilt, Collider, Construction, Faction, Guard, Health, Mover, OutpostPart, Producer, Renderable, Rubble, Transform, Unit, Wreck, Segment, Moods, Inspired, Decks } from '../game/components';
+import { Armed, Arsenal, Cargo, Magazine, Shield, Parts, Morph, Veiled, Building, Tilt, Collider, Construction, Faction, Guard, Health, Mover, OutpostPart, Producer, Renderable, Rubble, Transform, Unit, Wreck, Segment, Moods, Inspired, Decks } from '../game/components';
 import { GameEvents } from '../game/context';
 import { Command, Game, SIM_HZ } from '../game/game';
 import { BattleSettings } from '../game/settings';
@@ -37,7 +37,7 @@ import { Readiness, readinessOf } from '../game/readiness';
  * change to show (Health.lastHit is replaced on every hit). Transform is
  * packed separately.
  */
-const COPIED: ComponentType<unknown>[] = [Faction, Renderable, Unit, Building, Collider, Guard, OutpostPart, Armed, Health, Construction, Wreck, Rubble, Producer, Arsenal, Shield, Veiled, Magazine, Cargo, Segment, Plate, Morph, Moods, Inspired, Decks];
+const COPIED: ComponentType<unknown>[] = [Faction, Renderable, Unit, Building, Collider, Guard, OutpostPart, Armed, Health, Construction, Wreck, Rubble, Producer, Arsenal, Shield, Veiled, Magazine, Cargo, Segment, Parts, Morph, Moods, Inspired, Decks];
 /**
  * Numbers per entity in a Pose: id, x, y, z, heading, Armed.aim and
  * Armed.elev (NaN if unarmed), and Tilt.pitch and Tilt.roll (NaN for what
@@ -68,7 +68,8 @@ const EVENT_TYPES: Record<keyof GameEvents, true> = {
   trackLaid: true,
   arc: true,
   starfallSplit: true,
-  shieldBroke: true,
+  partBroke: true,
+  partMended: true,
   auraPulse: true,
   pellet: true,
   slug: true,
@@ -80,7 +81,6 @@ const EVENT_TYPES: Record<keyof GameEvents, true> = {
   dosed: true,
   stamped: true,
   retooled: true,
-  deckLost: true,
   spotted: true,
   trackBroken: true,
   hooked: true,

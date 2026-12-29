@@ -1,11 +1,10 @@
 import { dose, onPatient } from '../serum';
 import { sonicHit } from '../howl';
 import { hitTaker } from '../segments';
-import { deckHit } from '../ironclad';
 import { chainArcs } from '../tempest';
 import { woodland } from '../doctrines';
 import { Entity, System, World } from '../../core/ecs';
-import { Decks, Building, Shield, Collider, Faction, Health, Hit, Projectile, Targetable, Transform, Unit } from '../components';
+import { Building, Shield, Collider, Faction, Health, Hit, HitAt, Parts, Projectile, Targetable, Transform, Unit } from '../components';
 import { SimContext } from '../context';
 import { entityHeight, inTrench, UNIT_HIT_SLACK } from '../lineOfFire';
 import { boosted, inspiredGuard } from '../auras';
@@ -14,7 +13,7 @@ import { heatPerShot } from '../fire';
 import { hitDome } from '../shields';
 import { hack } from '../hacking';
 import { pin } from '../corsair';
-import { shieldShare } from '../breacher';
+import { partHit, partSoak, hurtPart, wearParts } from '../parts';
 import { plantGrove, TANGLE_RADIUS } from '../verdant';
 
 /** Whether an infantryman is crouched in ancient ruins (paving, see world/traits.ts), and the burst at (x, z) is outside them. */
@@ -35,8 +34,16 @@ export function damageThrough(amount: number, armor: number, pierce = 0): number
   return Math.max(amount * MIN_DAMAGE_SHARE, amount - armor * (1 - pierce));
 }
 
-/** `pierce`: the share of armour the hit goes through (1 for white-hot fire, see fire.ts; guard towers' AP shells, see WeaponDef.pierce). */
-export function applyDamage(world: World, ctx: SimContext, e: Entity, amount: number, by: Hit | null = null, pierce = 0): void {
+/**
+ * `pierce`: the share of armour the hit goes through (1 for white-hot fire, see fire.ts; guard towers' AP shells, see
+ * WeaponDef.pierce). `at`: where a shell or pellet came from and struck, so it can land on one of the unit's parts
+ * (see parts.ts); hits without it only hurt the hull.
+ */
+export function applyDamage(world: World, ctx: SimContext, e: Entity, amount: number, by: Hit | null = null, pierce = 0, at: HitAt | null = null): void {
+  // A placed hit on a unit with parts lands on the one facing the shooter; a shield soaks its share first (see parts.ts).
+  const struck = e;
+  const part = at && world.has(e, Unit) ? partHit(world, struck, at) : -1;
+  if (part >= 0) amount *= partSoak(world, ctx, struck, part, amount, at!);
   // A myriad loses segments, not its life (see segments.ts).
   e = hitTaker(world, e);
   const h = world.get(e, Health);
@@ -51,8 +58,8 @@ export function applyDamage(world: World, ctx: SimContext, e: Entity, amount: nu
   const through = damageThrough(amount, h.armor, pierce);
   h.hp -= through;
   h.hurtAt = world.time;
-  // The Sovereign's decks take the hit on the side it came from too (see ironclad.ts).
-  if (world.has(e, Decks)) deckHit(world, ctx, e, through, by);
+  // A part inside the hull takes what got through on top (see parts.ts).
+  if (part >= 0 && !world.req(struck, Unit).def.parts![part].soak) hurtPart(world, ctx, struck, part, through, at!.y);
   if (before > 0) {
     const unit = world.get(e, Unit);
     ctx.events.emit('damaged', {
@@ -65,20 +72,12 @@ export function applyDamage(world: World, ctx: SimContext, e: Entity, amount: nu
   }
   // Only the blow that lands while it's still standing counts.
   if (by && before > 0) h.lastHit = by;
+  // Parts that wear with the hull break as its health falls (see parts.ts).
+  if (before > 0 && world.has(e, Parts)) wearParts(world, ctx, e);
   if (building && before > h.max / 2 && h.hp <= h.max / 2 && h.hp > 0) {
     const t = world.req(e, Transform);
     ctx.events.emit('buildingDamaged', { entity: e, x: t.x, y: t.y, z: t.z, def: building.def });
   }
-}
-
-/**
- * What's left of a direct shot after the target's front shield (see
- * UnitDef.frontShield): a straight shot coming at it from in front loses
- * the shield's share. Sparks off the shield when it does.
- */
-function frontBlock(world: World, ctx: SimContext, target: Entity, p: Projectile, damage: number): number {
-  if (p.weapon.arc) return 1;
-  return shieldShare(world, ctx, target, p.sx - p.ex, p.sz - p.ez, damage, p.ey);
 }
 
 /** Share of an orbital strike's delay it waits overhead before the beam comes down. */
@@ -113,7 +112,7 @@ export function projectileSystem(ctx: SimContext): System {
 
         const hit = new Set<Entity>();
         const w = p.weapon;
-        const by: Hit = { source: p.source, faction: p.faction, weapon: p.weapon.name, fromX: p.sx, fromZ: p.sz };
+        const by: Hit = { source: p.source, faction: p.faction, weapon: p.weapon.name };
         // Bursting on an enemy dome that's still up: the dome takes it all (see shields.ts).
         if (p.dome !== undefined && world.get(p.dome, Shield)?.downUntil === -Infinity) {
           hitDome(world, ctx, p.dome, w.damage * (w.breaker ?? 1), p.ex, p.ey, p.ez, by);
@@ -147,7 +146,7 @@ export function projectileSystem(ctx: SimContext): System {
             if (w.hack) hack(world, ctx, p.target, p.faction, w.hack);
             else {
               const dealt = boosted(p, shattered ? w.damage * w.shatter! : w.damage);
-              applyDamage(world, ctx, p.target, dealt * frontBlock(world, ctx, p.target, p, dealt), by, w.pierce ?? 0);
+              applyDamage(world, ctx, p.target, dealt, by, w.pierce ?? 0, { fromX: p.sx, fromZ: p.sz, x: p.ex, y: p.ey, z: p.ez, direct: !w.arc });
             }
             hit.add(p.target);
             // An arc leaps on to the next enemy, and the next (see tempest.ts).
@@ -173,7 +172,7 @@ export function projectileSystem(ctx: SimContext): System {
             // Soldiers down in a trench take half a burst outside it (one that lands in the trench gets them all).
             // Likewise soldiers crouched in ancient ruins (see world/traits.ts), against a burst outside them.
             const cover = (inTrench(world, ctx, other) && ctx.field.groundAt(p.ex, p.ez).id !== 'trench') || inRuins(world, ctx, other, p.ex, p.ez) ? TRENCH_SPLASH : 1;
-            applyDamage(world, ctx, other, boosted(p, w.damage) * (1 - 0.6 * (edge / w.splash)) * cover, by);
+            applyDamage(world, ctx, other, boosted(p, w.damage) * (1 - 0.6 * (edge / w.splash)) * cover, by, 0, { fromX: p.sx, fromZ: p.sz, x: p.ex, y: p.ey, z: p.ez, direct: false });
           });
         }
         // Sound shoves vehicles and flattens infantry where it lands (see howl.ts).

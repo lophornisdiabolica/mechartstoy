@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Ai, Armed, Decks, Health, Transform } from '../src/game/components';
+import { Ai, Armed, Decks, Health, Parts, Transform } from '../src/game/components';
 import { Game } from '../src/game/game';
 import { defaultSettings } from '../src/game/settings';
 import { spawnUnit } from '../src/game/spawn';
@@ -74,14 +74,16 @@ describe('Ironclad: the Sovereign\'s factory decks', () => {
     const def = UNIT_DEFS.sovereign.decks;
     // Fire from out past the last deck's end of the hull.
     const aft = deckDoor(t, def, 2, 0);
-    const from = { fromX: aft.x + (aft.x - t.x) * 3, fromZ: aft.z + (aft.z - t.z) * 3 };
-    for (let k = 0; k < 12; k++) applyDamage(game.world, game.ctx, sov, 60, { source: 'test', faction: 1, ...from });
-    const decks = game.world.req(sov, Decks);
-    expect(decks.hp[2]).toBe(0);
-    expect(decks.hp[0]).toBe(def.hp);
+    const from = { fromX: aft.x + (aft.x - t.x) * 3, fromZ: aft.z + (aft.z - t.z) * 3, x: aft.x, y: 1, z: aft.z, direct: true };
+    for (let k = 0; k < 12; k++) applyDamage(game.world, game.ctx, sov, 60, { source: 'test', faction: 1 }, 0, from);
+    const parts = game.world.req(sov, Parts);
+    const hp = UNIT_DEFS.sovereign.parts[0].hp;
+    expect(parts.hp[2]).toBe(0);
+    expect(parts.hp[0]).toBe(hp);
     // Past that, hits from there wear down the next deck along.
-    expect(decks.hp[1]).toBeLessThan(def.hp);
-    expect(decks.look[2]).toBe('x');
+    expect(parts.hp[1]).toBeLessThan(hp);
+    run(game, 1);
+    expect(game.world.req(sov, Decks).look[2]).toBe('x');
     expect(game.world.req(sov, Health).hp).toBeGreaterThan(0);
     let made = 0;
     game.events.on('stamped', () => made++);

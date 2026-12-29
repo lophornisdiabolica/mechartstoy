@@ -257,13 +257,22 @@ export interface Hit {
   faction: number;
   /** The weapon's name (WeaponDef.name), for damage by weapon in the stats; left out for burning ground, crushes and the like. */
   weapon?: string;
-  /**
-   * Where the blow came from (a shot's start, a striker's place), for what
-   * takes a hit on the part of itself facing it (the Sovereign's decks; see
-   * ironclad.ts). Left out where there's nowhere to put it (burning ground).
-   */
-  fromX?: number;
-  fromZ?: number;
+}
+
+/**
+ * Where a hit came from and where it landed, for hits that have a place
+ * (shells and pellets): which of a unit's parts it lands on (see parts.ts).
+ * `fromX`/`fromZ`: the shooter (the shot's start); x, y, z: where it struck.
+ * `direct`: a straight shot that struck the unit itself, not a lobbed shell
+ * or a burst's splash.
+ */
+export interface HitAt {
+  fromX: number;
+  fromZ: number;
+  x: number;
+  y: number;
+  z: number;
+  direct: boolean;
 }
 
 export interface Health {
@@ -430,13 +439,19 @@ export interface Shield {
 }
 export const Shield = defineComponent<Shield>('Shield');
 
-/** A breakable front shield (UnitDef.frontShield with hp; see breacher.ts): what it can still soak up, and whether it's broken. */
-export interface Plate {
-  hp: number;
-  max: number;
-  broken: boolean;
+/**
+ * A unit's breakable parts (UnitDef.parts; see parts.ts), in that list's
+ * order. `hp`: each part's own health, 0 when broken (a part with no hp of
+ * its own holds 1 while it stands). It's replaced, not edited, when it
+ * changes, so the page sees it. `wearOrder`: the order its `wears` parts
+ * break in as the hull's health falls, first first; a doctrine may replace
+ * it (Overseer: newest lesson first).
+ */
+export interface Parts {
+  hp: number[];
+  wearOrder: number[];
 }
-export const Plate = defineComponent<Plate>('Plate');
+export const Parts = defineComponent<Parts>('Parts');
 
 /**
  * A unit that changes shape (UnitDef.modes; see pivot.ts). `pose` is where
@@ -823,7 +838,6 @@ export const Segment = defineComponent<Segment>('Segment');
  * lights over a door change.
  */
 export interface Decks {
-  hp: number[];
   die: string[];
   ready: number[];
   retooling: boolean[];
