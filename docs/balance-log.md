@@ -16,6 +16,14 @@ history, not a baseline.
 
 ---
 
+### 2026-12-29 · Big units stuck at home: heft, lane memory, roomy camps (branch `claude/project-thread-4vb0ed`) · cloud · ~600 battles
+
+A one-off probe (not a sims option): 1v1 against Armour/Legion/Raiders by turns, 10 battle-minutes, sampling every second each own ground unit of radius ≥ 1.5 with an order more than 12 away and not fighting; "stuck" = moved under 1.5 in the last 5 s. Same seeds for each variant, 8 a doctrine and map.
+- Main → this branch, stuck share of big-unit time, medium: Nomad 3.3 → 2.4%, Bulwark 1.7 → 1.0, Bastion 2.3 → 1.6, Tidewater 4.1 → 4.2; rugged: Nomad 8.5 → 10.8 (16 fresh seeds: 1,527 → 1,415 stuck-seconds, no real change), Bulwark 9.2 → 6.4, Bastion 5.1 → 3.1, Tidewater 16.1 → 15.6. Ironclad (#189 with the change applied), two seed sets: 457 + 1,421 → 604 + 651 stuck-seconds.
+- "Vibrating" (stuck but moving over 3 in 5 s) fell everywhere: e.g. Nomad rugged 47 → 21, Tidewater rugged 73 → 17, medium 37 → 2 and 38 → 5.
+- Unbounded heft (a super takes ~0 of an overlap) helped main doctrines but tripled Ironclad's stuck time: a wedged Sovereign was being jostled loose by crowds. Bounded at ±0.4 off an even split.
+- Most of Tidewater's rugged leftover is Dreadnoughts launched into water too narrow for them to sail out (path ends where they are); not a collision problem.
+
 ### 2026-12-27 · Breacher once its strength counts every pellet (branch `claude/project-thread-5a6hxc-shotgun-dps`) · PC · 950 battles
 
 `npm run sims -- --latin --involving breacher --only 1v1 --maps medium,wet,dry,hilly,rugged --niche --workers 5`, 190 battles a run (PC reports `breacher-*`).
