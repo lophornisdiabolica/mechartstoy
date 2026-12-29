@@ -22,6 +22,7 @@ A one-off probe (not a sims option): 1v1 against Armour/Legion/Raiders by turns,
 - Main → this branch, stuck share of big-unit time, medium: Nomad 3.3 → 2.4%, Bulwark 1.7 → 1.0, Bastion 2.3 → 1.6, Tidewater 4.1 → 4.2; rugged: Nomad 8.5 → 10.8 (16 fresh seeds: 1,527 → 1,415 stuck-seconds, no real change), Bulwark 9.2 → 6.4, Bastion 5.1 → 3.1, Tidewater 16.1 → 15.6. Ironclad (#189 with the change applied), two seed sets: 457 + 1,421 → 604 + 651 stuck-seconds.
 - "Vibrating" (stuck but moving over 3 in 5 s) fell everywhere: e.g. Nomad rugged 47 → 21, Tidewater rugged 73 → 17, medium 37 → 2 and 38 → 5.
 - Unbounded heft (a super takes ~0 of an overlap) helped main doctrines but tripled Ironclad's stuck time: a wedged Sovereign was being jostled loose by crowds. Bounded at ±0.4 off an even split.
+- PC win-rate check, `npm run sims -- --latin --only 1v1 --involving nomad,bulwark,bastion,tidewater --maps medium,wet,rugged --niche --workers 5` (450 battles each, main `181cda0` as `stuck-main`, `80f5996` as `stuck-pr`): median 22.5 → 20.0 min, undecided 16 → 14%, 155 battles changed winner. Nomad 55 → 50% ±10, Bulwark 42 → 48, Bastion 58 → 55 (medium 51 → 26, per-map ±14-19), Tidewater 55 → 65 (medium 56 → 74, wet 55 → 68).
 - Most of Tidewater's rugged leftover is Dreadnoughts launched into water too narrow for them to sail out (path ends where they are); not a collision problem.
 
 ### 2026-12-27 · Breacher once its strength counts every pellet (branch `claude/project-thread-5a6hxc-shotgun-dps`) · PC · 950 battles
