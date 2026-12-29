@@ -323,101 +323,147 @@ registerModel('stampedPlane', (faction) => {
   return setRig(root, { ...mounted('stampedPlane', root, null), bank: 0.6, flies: true, animate });
 });
 
-// The Ironclad's own look for the crawlers, camps and yard it borrows from Nomad (Doctrine.looks): the same rigs and
-// footprints, the turret where Nomad's is, but built like the Sovereign: a planked deck, a gabled press shed with a
-// funnel and a die lamp over its doors, and a jib crane.
-const LAMP = 0xffa630;
+// The Ironclad's own look for the crawlers, camps and yard it borrows from Nomad (Doctrine.looks). Same rigs and
+// footprints (the turret where Nomad's is), built like a one-deck Sovereign: road wheels under a skirt, a hull with a
+// metal prow, the trim stripe and a planked deck; one factory hall with doors in its sides, the lamp bar over them, a
+// flat roof with a glass monitor, a smokestack and a roof crane; and a little bridge forward carrying the gun.
+const LAMP = DIE_LIGHT.t[0];
 
-/** A crawler's press shed, sitting on a deck whose top is at `deckY`: hall, roof, doors, lamp and funnel. */
-function pressShed(root: THREE.Group, primary: number, secondary: number, deckY: number): void {
-  root.add(box(2.6, 1.1, 2.5, primary, -0.6, deckY + 0.55, 0)); // the press shed
-  root.add(box(2.64, 0.1, 2.54, secondary, -0.6, deckY + 0.2, 0)); // riveted band
-  root.add(gableRoof(2.72, 2.62, 0.55, METAL, deckY + 1.1));
-  root.add(box(0.06, 0.8, 1.3, DARK, -1.93, deckY + 0.42, 0)); // its doors at the back
-  root.add(box(0.06, 0.16, 0.34, METAL, -1.93, deckY + 0.96, 0)); // the lamp's socket over them
-  const lamp = glowBox(0.06, 0.08, 0.1, LAMP);
-  lamp.position.set(-1.98, deckY + 0.96, 0);
-  root.add(lamp);
-  root.add(cylinder(0.2, 0.24, 1.2, 8, DARK, -0.1, deckY + 1.4, 0.7)); // funnel through the roof
+/** Road wheels under a skirt, each side, for a rig `length` long with its wheels `gap` out and their middles at `y`. */
+function roadWheels(root: THREE.Group, length: number, gap: number, y: number, belt: boolean): void {
+  const n = 6;
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < n; i++) {
+      const w = cylinder(0.3, 0.3, 0.22, 10, DARK, -length / 2 + 0.35 + (i * (length - 0.7)) / (n - 1), y, side * gap);
+      w.rotation.x = Math.PI / 2;
+      root.add(w);
+    }
+    if (belt) root.add(box(length + 0.1, 0.1, 0.28, DARK, 0, 0.05, side * gap));
+    root.add(box(length - 0.1, 0.4, 0.1, METAL, 0, y + 0.32, side * (gap + 0.13))); // skirt
+  }
+}
+
+/** The rig's hull from `bottom` up, with its prow, stern, stripe and deck; returns the deck's top. */
+function ironHull(root: THREE.Group, primary: number, secondary: number, bottom: number): number {
+  root.add(box(4.0, 0.7, 2.6, primary, 0, bottom + 0.35, 0)); // hull
+  root.add(box(0.6, 0.6, 2.0, METAL, 2.25, bottom + 0.3, 0)); // prow
+  root.add(box(0.3, 0.5, 2.4, primary, -2.1, bottom + 0.35, 0)); // stern
+  root.add(box(4.04, 0.12, 2.64, secondary, 0, bottom + 0.65, 0)); // stripe
+  root.add(box(3.9, 0.1, 2.5, DECK, 0, bottom + 0.75, 0)); // deck
+  return bottom + 0.8;
+}
+
+/** The factory hall on a deck whose top is at `d`, centred at x = -0.6; `ramps` drops its doors down as ramps. */
+function rigHall(root: THREE.Group, primary: number, secondary: number, d: number, ramps: boolean): void {
+  const x = -0.6;
+  root.add(box(2.0, 1.0, 2.4, primary, x, d + 0.5, 0));
+  for (const side of [-1, 1]) {
+    if (ramps) {
+      const ramp = box(0.8, 0.05, 1.0, DECK, x, d * 0.5, side * 1.62);
+      ramp.rotation.x = side * Math.atan2(d, 0.9);
+      root.add(ramp);
+      root.add(box(0.8, 0.7, 0.03, DARK, x, d + 0.35, side * 1.215)); // the open doorway
+    } else root.add(box(0.8, 0.7, 0.04, DARK, x, d + 0.35, side * 1.22)); // doors
+    root.add(box(0.84, 0.12, 0.04, DARK, x, d + 0.8, side * 1.22)); // the lamp bar
+    for (const [, along] of Object.values(DIE_LIGHT)) root.add(box(0.2, 0.08, 0.03, METAL, x + along, d + 0.8, side * 1.245));
+    const lamp = glowBox(0.22, 0.1, 0.05, LAMP); // lit for tank hulls
+    lamp.position.set(x + DIE_LIGHT.t[1], d + 0.8, side * 1.245);
+    root.add(lamp);
+  }
+  root.add(box(2.1, 0.1, 2.5, secondary, x, d + 1.05, 0)); // roof
+  root.add(box(0.5, 0.22, 1.0, primary, x, d + 1.2, 0)); // roof monitor
+  root.add(box(0.52, 0.08, 0.8, GLASS, x, d + 1.2, 0));
+  root.add(cylinder(0.15, 0.18, 1.1, 8, METAL, x - 0.65, d + 1.6, 0.75)); // smokestack
+  root.add(cylinder(0.16, 0.16, 0.1, 8, DARK, x - 0.65, d + 2.15, 0.75));
+  root.add(box(0.08, 0.7, 0.08, METAL, x + 0.55, d + 1.4, -0.8)); // crane mast
+}
+
+/** The bridge forward, its top at `d` + 0.7, where the turret sits. */
+function rigBridge(root: THREE.Group, primary: number, secondary: number, d: number): void {
+  root.add(box(1.1, 0.7, 2.2, primary, 1.35, d + 0.35, 0));
+  root.add(box(1.15, 0.06, 2.25, secondary, 1.35, d + 0.68, 0));
+  root.add(box(0.04, 0.18, 1.8, GLASS, 1.92, d + 0.45, 0));
+}
+
+function rigTurret(root: THREE.Group, key: string, y: number): { turret: THREE.Group; guns: THREE.Group } {
+  const turret = new THREE.Group();
+  turret.position.set(1.45, y, 0);
+  turret.add(box(0.6, 0.3, 0.6, DARK, 0, 0.15, 0));
+  const guns = barrelPivot(key, turret);
+  for (const side of [-1, 1]) guns.add(box(0.6, 0.07, 0.07, DARK, 0.3, 0, side * 0.12));
+  root.add(turret);
+  return { turret, guns };
 }
 
 registerModel('crawler@ironclad', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const root = new THREE.Group();
-  root.add(...tracks(4.2, 0.8, 0.8, 1.5));
-  root.add(box(4.0, 0.6, 2.8, METAL, 0, 1.0, 0)); // chassis
-  root.add(box(4.06, 0.12, 2.86, secondary, 0, 0.86, 0)); // boot-topping stripe
-  root.add(box(3.9, 0.05, 2.7, DECK, 0, 1.325, 0)); // planked deck
-  pressShed(root, primary, secondary, 1.35);
-  root.add(box(0.14, 1.55, 0.14, METAL, 0.85, 2.12, -1.05)); // crane post
-  root.add(box(2.66, 0.12, 0.12, METAL, -0.43, 2.95, -1.05)); // the jib, laid back along the shed
-  root.add(box(1.1, 0.8, 2.4, primary, 1.45, 1.7, 0)); // cab
-  root.add(box(0.06, 0.3, 1.8, GLASS, 2.01, 1.85, 0));
-  const turret = new THREE.Group();
-  turret.position.set(1.45, 2.1, 0);
-  turret.add(box(0.6, 0.3, 0.6, DARK, 0, 0.15, 0));
-  const guns = barrelPivot('crawler', turret);
-  for (const side of [-1, 1]) guns.add(box(0.6, 0.07, 0.07, DARK, 0.3, 0, side * 0.12));
-  root.add(turret);
+  roadWheels(root, 4.2, 1.25, 0.3, true);
+  const d = ironHull(root, primary, secondary, 0.6);
+  rigHall(root, primary, secondary, d, false);
+  const jib = box(0.78, 0.06, 0.06, METAL, -0.44, d + 1.75, -0.8); // the jib, laid back over the roof
+  root.add(jib);
+  rigBridge(root, primary, secondary, d);
+  const { turret, guns } = rigTurret(root, 'crawler', 2.1);
   return setRig(root, { turret, ...mounted('crawler', root, turret, [guns]) });
 });
 
-// Set up as a camp: the rig on its jacks, the shed's sides swung out as loading ramps, the jib raised over a stack of
-// fresh hull plates, and lamp posts in the side's trim round its ground.
+// Set up as a camp: the rig let down on its jacks, the hall's doors dropped as ramps, its jib swung out over a stack of
+// fresh hull plates, and bollards capped in the trim round its ground.
 registerModel('bld:crawlerCamp@ironclad', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const g = new THREE.Group();
-  g.add(box(4.0, 0.6, 2.8, METAL, 0, 0.75, 0)); // chassis, lowered
-  g.add(box(4.06, 0.12, 2.86, secondary, 0, 0.6, 0));
-  for (const x of [-1.7, 1.7]) for (const z of [-1.45, 1.45]) g.add(box(0.3, 0.6, 0.3, DARK, x, 0.3, z)); // jacks
-  g.add(box(3.9, 0.05, 2.7, DECK, 0, 1.075, 0));
-  pressShed(g, primary, secondary, 1.1);
-  // Ramps swung down from the shed's sides to the ground.
-  for (const side of [-1, 1]) {
-    const ramp = box(2.2, 0.07, 1.5, DECK, -0.6, 0.62, side * 1.95);
-    ramp.rotation.x = side * 0.62;
-    g.add(ramp);
-  }
-  // The jib raised, and a stack of hull plates by the cab waiting for the press.
-  g.add(box(0.14, 1.55, 0.14, METAL, 0.85, 1.87, -1.05));
-  const jib = box(2.4, 0.12, 0.12, METAL, 0.2, 3.05, -1.05);
-  jib.rotation.z = 0.55;
+  for (const x of [-1.6, 1.6]) for (const z of [-1.0, 1.0]) g.add(box(0.3, 0.4, 0.3, DARK, x, 0.2, z)); // jacks
+  roadWheels(g, 4.2, 1.25, 0.42, false);
+  const d = ironHull(g, primary, secondary, 0.35);
+  rigHall(g, primary, secondary, d, true);
+  const jib = new THREE.Group(); // swung out and up from the mast's head
+  jib.position.set(-0.05, d + 1.72, -0.8);
+  jib.rotation.set(0, 0.6, 0.35);
+  jib.add(box(1.4, 0.06, 0.06, METAL, 0.66, 0, 0));
+  jib.add(box(0.04, 0.4, 0.04, DARK, 1.3, -0.2, 0)); // its hook
   g.add(jib);
-  for (let i = 0; i < 3; i++) g.add(box(0.9 - i * 0.08, 0.1, 0.7 - i * 0.06, i % 2 ? METAL : 0x4a4d52, 2.7, 0.05 + i * 0.1, 1.9));
-  g.add(box(1.1, 0.8, 2.4, primary, 1.45, 1.45, 0)); // cab
+  for (let i = 0; i < 3; i++) g.add(box(0.9 - i * 0.08, 0.1, 0.7 - i * 0.06, i % 2 ? METAL : 0x4a4d52, 2.9, 0.05 + i * 0.1, -1.9)); // hull plates
+  rigBridge(g, primary, secondary, d);
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2 + 0.3;
-    g.add(box(0.07, 1.1, 0.07, DARK, Math.cos(a) * 3.6, 0.55, Math.sin(a) * 3.6)); // lamp posts marking its ground
-    g.add(box(0.14, 0.1, 0.14, secondary, Math.cos(a) * 3.6, 1.15, Math.sin(a) * 3.6));
+    g.add(box(0.16, 0.5, 0.16, METAL, Math.cos(a) * 3.6, 0.25, Math.sin(a) * 3.6)); // bollards marking its ground
+    g.add(box(0.2, 0.08, 0.2, secondary, Math.cos(a) * 3.6, 0.53, Math.sin(a) * 3.6));
   }
-  const turret = new THREE.Group();
-  turret.position.set(1.45, 1.85, 0);
-  turret.add(box(0.6, 0.3, 0.6, DARK, 0, 0.15, 0));
-  const guns = barrelPivot('bld:crawlerCamp', turret);
-  for (const side of [-1, 1]) guns.add(box(0.6, 0.07, 0.07, DARK, 0.3, 0, side * 0.12));
-  g.add(turret);
+  const { turret, guns } = rigTurret(g, 'bld:crawlerCamp', 1.85);
   return setRig(g, { turret, ...mounted('bld:crawlerCamp', g, turret, [guns]) });
 });
 
-// The yard: a slipway with a crawler hull half built on it, under a travelling gantry crane, and the sheds behind.
+// The yard: a slipway with a rig half built on it, its frames still bare at the back, between two factory halls like
+// the Sovereign's (lamp bars over doors facing the slip, monitors and smokestacks on the roofs), and a gantry crane.
 registerModel('bld:crawlerYard@ironclad', (faction) => {
   const { primary, secondary } = factionColors(faction);
   const g = new THREE.Group();
-  g.add(box(6.4, 0.25, 5.6, 0x77736c, 0, 0.12, 0)); // yard floor
-  g.add(box(5.6, 0.1, 2.4, DECK, 0.2, 0.3, 0)); // the slipway
-  g.add(box(3.4, 0.6, 2.0, METAL, 0.6, 0.65, 0)); // a hull on the slip, plates still going on
-  g.add(box(1.4, 0.6, 2.04, secondary, -0.4, 1.25, 0));
-  g.add(box(4.6, 2.2, 1.3, primary, -0.6, 1.35, 2.05)); // sheds either side
-  g.add(box(4.6, 2.2, 1.3, primary, -0.6, 1.35, -2.05));
-  g.add(gableRoof(4.7, 1.4, 0.5, METAL, 2.45).translateZ(2.05));
-  g.add(gableRoof(4.7, 1.4, 0.5, METAL, 2.45).translateZ(-2.05));
-  g.add(cylinder(0.25, 0.3, 1.8, 8, DARK, -2.3, 3.2, 2.05)); // a funnel on one shed
-  // The gantry: legs on the shed roofs' ends, a girder across with the crab in the side's trim.
-  for (const z of [-2.05, 2.05]) g.add(box(0.3, 1.6, 0.3, METAL, 1.9, 3.25, z));
-  g.add(box(0.4, 0.4, 4.5, DARK, 1.9, 4.2, 0));
-  g.add(box(0.6, 0.36, 0.6, secondary, 1.9, 3.82, 0.4));
-  const lamp = glowBox(0.1, 0.08, 0.1, LAMP);
-  lamp.position.set(1.9, 3.6, 0.4);
-  g.add(lamp);
+  g.add(box(6.4, 0.25, 5.6, 0x77736c, 0, 0.125, 0)); // yard floor
+  g.add(box(5.4, 0.08, 2.2, DECK, 0.3, 0.29, 0)); // the slipway
+  g.add(box(3.0, 0.6, 1.8, primary, 0.8, 0.63, 0)); // the rig on the slip
+  g.add(box(3.04, 0.1, 1.84, secondary, 0.8, 0.86, 0));
+  g.add(box(0.5, 0.45, 1.4, METAL, 2.5, 0.56, 0)); // its prow, on already
+  for (const x of [-0.45, -0.05]) g.add(box(0.08, 0.6, 1.9, METAL, x, 1.23, 0)); // bare frames
+  for (const side of [-1, 1]) {
+    const z = side * 2.05;
+    g.add(box(4.6, 2.0, 1.3, primary, -0.4, 1.25, z)); // hall
+    g.add(box(4.7, 0.1, 1.4, secondary, -0.4, 2.3, z)); // roof
+    for (const x of [-1.6, 0.6]) {
+      g.add(box(1.0, 0.25, 0.6, primary, x, 2.45, z)); // roof monitors
+      g.add(box(1.02, 0.08, 0.4, GLASS, x, 2.45, z));
+      g.add(box(0.9, 1.0, 0.04, DARK, x, 0.75, side * 1.38)); // doors onto the slip
+      g.add(box(0.94, 0.14, 0.04, DARK, x, 1.42, side * 1.38)); // lamp bar
+      const lamp = glowBox(0.22, 0.1, 0.05, LAMP);
+      lamp.position.set(x + DIE_LIGHT.t[1], 1.42, side * 1.415);
+      g.add(lamp);
+    }
+    g.add(cylinder(0.2, 0.24, 1.6, 8, METAL, -2.35, 3.1, z)); // smokestack
+    g.add(cylinder(0.21, 0.21, 0.12, 8, DARK, -2.35, 3.92, z));
+    g.add(box(0.25, 2.6, 0.25, METAL, 2.4, 1.55, side * 2.0)); // gantry legs
+  }
+  g.add(box(0.35, 0.35, 4.5, DARK, 2.4, 3.0, 0)); // the gantry's girder
+  g.add(box(0.6, 0.3, 0.6, secondary, 2.4, 2.69, 0.3)); // its crab
+  g.add(box(0.05, 0.8, 0.05, DARK, 2.4, 2.15, 0.3)); // and hook
   return g;
 });
