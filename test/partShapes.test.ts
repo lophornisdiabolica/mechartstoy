@@ -112,7 +112,7 @@ describe('garage part shapes', () => {
         const s = b.getSize(new THREE.Vector3());
         if (s.x * s.y * s.z > most) [most, body] = [s.x * s.y * s.z, b];
       });
-      seats[h] = [r((body.min.x + body.max.x) / 2), r(body.max.y), 0];
+      seats[h] = [r((body.min.x + body.max.x) / 2), r(body.max.y), r(body.max.z), r(body.max.y - 0.2 * (body.max.y - body.min.y))];
     }
     const c = factionColors(0);
     for (const h of [...(Object.keys(HULLS) as HullId[]), ...unitHullIds()]) {
@@ -188,8 +188,8 @@ export const HULL_TURRETS: Record<string, readonly boolean[]> = {
 ${Object.entries(turrets).map(([id, t]) => `  ${id}: [${t.join(', ')}],`).join('\n')}
 };
 
-/** Each walker's hull: where a weapon stands on top of its torso, from the torso's pivot (garage.ts atopOffset). Generated with the tables above. */
-export const HULL_SEATS: Record<string, V3> = {
+/** Each walker's hull, from its torso's pivot: the middle of its main block's top (x, y), its right side (z) and shoulder height, where weapons stand on it (garage.ts atopOffset). Generated with the tables above. */
+export const HULL_SEATS: Record<string, readonly number[]> = {
 ${Object.entries(seats).map(([id, t]) => `  ${id}: ${v3(t)},`).join('\n')}
 };
 `);

@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { atopOffset, deckAt, fitting, hardpointAt, isScrapHull, lookOf, parseDesignKey, seat, spacerFor } from '../../game/garage';
+import { atopOffset, deckAt, fitting, hardpointAt, podOffset, walkerStyle, isScrapHull, lookOf, parseDesignKey, seat, spacerFor } from '../../game/garage';
 import { PART_SHAPES } from '../../game/partShapes';
 import type { UnitDef } from '../../game/units';
-import { GARAGE_TURRETS, liftMode, MountClass, partSlot, unitHull, weaponPart, WeaponPart } from '../../game/parts';
+import { GARAGE_TURRETS, SHOULDER_TURRET, liftMode, MountClass, partSlot, unitHull, weaponPart, WeaponPart } from '../../game/parts';
 import { mountOf } from '../../game/mounts';
 import { box, createModel, factionColors, getRig, ModelRig, mounted, registerModelFamily, setRig } from '../models';
 import { hull, mainGun, sideGun, system } from './kits';
@@ -503,8 +503,19 @@ function onKept(kept: KeptTurret, part: WeaponPart, hull: string, slot: number, 
   const hp = u.hardpoints[slot];
   const own = mountOf(hp.mount === null ? u.unit.model : u.unit.mounts![hp.mount].mount!);
   if (how === 'barrels') return barrelsInto(kept, part, own?.pivot ?? [0, 0, 0], faction);
-  // On top of a walker's torso, its own gun taken off.
+  // On a walker's torso, its own gun taken off.
   stripOwnGun(kept, own?.muzzles ?? []);
+  if (walkerStyle(part) === 'pod') {
+    // A little turret against the shoulder, painted like the design, and the gun's barrels on it.
+    const s = SHOULDER_TURRET;
+    const pod = new THREE.Group();
+    pod.add(box(s.length, s.height, s.width, factionColors(faction).primary, 0, s.height / 2, 0));
+    const o = podOffset(hull);
+    pod.position.set(o[0], o[1], o[2]);
+    kept.turret.add(pod);
+    const gun = barrelsInto({ turret: pod, barrels: [], muzzles: [] }, part, s.pivot, faction);
+    return gun && { ...gun, turret: kept.turret };
+  }
   const at = atopOffset(part, hull);
   let gun: LiftedWeapon | null = part.lifted ? liftWeapon(part, faction) : null;
   if (!gun) {

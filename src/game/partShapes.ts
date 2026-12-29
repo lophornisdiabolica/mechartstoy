@@ -367,22 +367,22 @@ export const HULL_TURRETS: Record<string, readonly boolean[]> = {
   dartTruck: [false, false],
 };
 
-/** Each walker's hull: where a weapon stands on top of its torso, from the torso's pivot (garage.ts atopOffset). Generated with the tables above. */
-export const HULL_SEATS: Record<string, V3> = {
-  strider: [0, 0.35, 0],
-  flakWalker: [0, 0.4, 0],
-  spider: [0, 0.22, 0],
-  warhound: [0.05, 0.85, 0],
-  cinderWalker: [0, 0.5, 0],
-  lanceWalker: [0, 0.45, 0],
-  beamWalker: [-0.05, 0.4, 0],
-  skitterTank: [0, 0.27, 0],
-  payloadWalker: [0, 0.4, 0],
-  capacitorSpider: [0, 0.12, 0],
-  shieldWalker: [-0.05, 0.75, 0],
-  watchStrider: [-0.05, 0.35, 0],
-  duelist: [0, 0.3, 0],
-  jammer: [0, 0.38, 0],
-  gunMite: [0, 0.13, 0],
-  tinRobot: [0, 0.42, 0],
+/** Each walker's hull, from its torso's pivot: the middle of its main block's top (x, y), its right side (z) and shoulder height, where weapons stand on it (garage.ts atopOffset). Generated with the tables above. */
+export const HULL_SEATS: Record<string, readonly number[]> = {
+  strider: [0, 0.35, 0.38, 0.25],
+  flakWalker: [0, 0.4, 0.45, 0.3],
+  spider: [0, 0.22, 0.2, 0.18],
+  warhound: [0.05, 0.85, 0.52, 0.68],
+  cinderWalker: [0, 0.5, 0.5, 0.38],
+  lanceWalker: [0, 0.45, 0.4, 0.33],
+  beamWalker: [-0.05, 0.4, 0.43, 0.29],
+  skitterTank: [0, 0.27, 0.3, 0.22],
+  payloadWalker: [0, 0.4, 0.4, 0.32],
+  capacitorSpider: [0, 0.12, 0.66, 0.1],
+  shieldWalker: [-0.05, 0.75, 0.55, 0.59],
+  watchStrider: [-0.05, 0.35, 0.35, 0.25],
+  duelist: [0, 0.3, 0.3, 0.21],
+  jammer: [0, 0.38, 0.4, 0.27],
+  gunMite: [0, 0.13, 0.12, 0.1],
+  tinRobot: [0, 0.42, 0.25, 0.34],
 };

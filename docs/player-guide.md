@@ -46,8 +46,9 @@ back to it, and Esc leaves the settings menu or the encyclopedia.
   units that change shape and creature walkers (the War Elephant, the
   Strangler...) aren't in it yet, and systems don't show on these hulls
   yet). A walker keeps its torso: a gun with barrels swaps them into it,
-  and anything else stands on top of it and turns with it, the walker's
-  own guns taken off. Then click each hardpoint under *Weapons* to
+  and anything else goes against its right shoulder and turns with it,
+  the walker's own guns taken off: a gun with barrels on a little
+  shoulder turret, one without (or a scrap gun) whole. Then click each hardpoint under *Weapons* to
   open the parts browser: every weapon in the game that fits that
   hardpoint, with a
   search box (part or unit name), filters for doctrine and targets, a sort

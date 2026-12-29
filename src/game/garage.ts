@@ -7,7 +7,7 @@ import { BUILDING_DEFS, ProductionEntry } from './buildings';
 import { DOCTRINES, DoctrineId } from './doctrines';
 import type { SideOverrides } from './overrides';
 import { HULL_FLOORS, HULL_SEATS, HULL_TOPS, HULL_TURRETS, PART_SHAPES } from './partShapes';
-import { fits, GARAGE_TURRETS, hardpointsOf, isWalkerHull, partSlot, unitHull, weaponPart, WeaponPart } from './parts';
+import { fits, GARAGE_TURRETS, hardpointsOf, isWalkerHull, SHOULDER_TURRET, partSlot, unitHull, weaponPart, WeaponPart } from './parts';
 
 /*
  * The garage (campaign-tech-tree.md, "The garage"; the "Full garage plan"
@@ -430,15 +430,41 @@ export function fitting(p: WeaponPart, hull: string, slot: number): 'own' | 'bar
 }
 
 /**
- * Where a weapon stands on top of a walker's torso (`fitting` 'atop'), from
- * the torso's pivot: the middle of its top with the walker's own gun taken
- * off (partShapes.ts HULL_SEATS), less the weapon's own floor.
+ * How a weapon goes on a walker's torso when it can't swap its barrels in
+ * (`fitting` 'atop'): standing on top of it (`top`), against its right
+ * shoulder whole (`side`), or its barrels on a little shoulder turret
+ * (`pod`, SHOULDER_TURRET; a weapon with no barrels goes whole).
+ */
+export const WALKER_MOUNT: 'top' | 'side' | 'pod' = 'pod';
+
+export function walkerStyle(p: WeaponPart): 'top' | 'side' | 'pod' {
+  if (WALKER_MOUNT !== 'pod') return WALKER_MOUNT;
+  const fromMech = (UNIT_DEFS[p.source as UnitId] as UnitDef | undefined)?.class === 'mech';
+  return p.lifted && partMount(p)?.pivot && (p.mode === 'barrels' || (p.mode === 'turret' && !fromMech)) ? 'pod' : 'side';
+}
+
+/** A scrap gun's rough turret size, where partShapes.ts has none: length, height, width, floor. */
+const SCRAP_BOX = [0.8, 0.35, 0.55, 0] as const;
+
+/**
+ * Where a weapon stands on a walker's torso (`fitting` 'atop'), from the
+ * torso's pivot (partShapes.ts HULL_SEATS: the middle of the top of the
+ * torso's main block, its right side and shoulder height, with the
+ * walker's own gun taken off): on top, or against the shoulder.
  */
 export function atopOffset(p: WeaponPart, hull: string): V3 {
-  const s = HULL_SEATS[hull] ?? [0, 0, 0];
-  const floor = p.lifted ? (PART_SHAPES[p.id]?.box[3] ?? 0) : 0;
+  const s = HULL_SEATS[hull] ?? [0, 0, 0, 0];
+  const b = (p.lifted ? PART_SHAPES[p.id]?.box : undefined) ?? SCRAP_BOX;
   // (Nudged a hair, so its faces don't happen to sit flush with the torso's and flicker.)
-  return [s[0] + 0.0037, s[1] - floor + 0.0061, s[2] + 0.0043];
+  if (walkerStyle(p) === 'top') return [s[0] + 0.0037, s[1] - b[3] + 0.0061, s[2] + 0.0043];
+  // Against the shoulder, a little into it so the two are joined.
+  return [s[0] + 0.0037, s[3] - b[3] - b[1] / 2 + 0.0061, s[2] + b[2] / 2 - 0.0257];
+}
+
+/** Where the little shoulder turret stands against a walker's torso (WALKER_MOUNT 'pod'), from the torso's pivot. */
+export function podOffset(hull: string): V3 {
+  const s = HULL_SEATS[hull] ?? [0, 0, 0, 0];
+  return [s[0] + 0.0037, s[3] - SHOULDER_TURRET.height / 2 + 0.0061, s[2] + SHOULDER_TURRET.width / 2 - 0.0257];
 }
 
 /** A mount for a weapon set `by` into a walker's torso: its pivot moved by that much, or its fixed muzzles. */
@@ -457,6 +483,11 @@ function liftedMount(p: WeaponPart, hull: string, slot: number): Mount | undefin
   if (how === 'own') return hullMount(hull, slot);
   // Its barrels in the hull's own turret: they pitch round that turret's pivot, the muzzles where they were from their own.
   if (how === 'barrels') return { ...own, turret: hardpointAt(hull, slot), pivot: hullMount(hull, slot)!.pivot ?? [0, 0, 0] };
+  if (how === 'atop' && walkerStyle(p) === 'pod') {
+    const o = podOffset(hull);
+    const pv = SHOULDER_TURRET.pivot;
+    return { ...own, turret: hardpointAt(hull, slot), pivot: [o[0] + pv[0], o[1] + pv[1], o[2] + pv[2]] };
+  }
   if (how === 'atop') {
     const whole = liftedWhole(p, m, own, [0, 0, 0]);
     return whole && shifted(whole, hardpointAt(hull, slot), atopOffset(p, hull));

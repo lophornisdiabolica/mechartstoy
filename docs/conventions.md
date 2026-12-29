@@ -268,8 +268,10 @@ replays, the page's view of the worker's battle, and who fights whom.
   its hardpoints at its mounts); a new vehicle or walker joins on its own
   if its guns turn on mounts of their own (creature walkers are listed
   out in `CREATURE_HULLS`). A walker's torso always stays (`fitting`
-  'atop': a weapon stands on it at `HULL_SEATS`, the top of the torso's
-  biggest piece, with the walker's own gun taken off by `stripOwnGun`). `partShapes.ts` also holds each such
+  'atop': a weapon goes on it at `HULL_SEATS`, the torso's biggest
+  piece, as `WALKER_MOUNT` says (on top, whole against the shoulder, or
+  its barrels on a `SHOULDER_TURRET`), with the walker's own gun taken off
+  by `stripOwnGun`). `partShapes.ts` also holds each such
   hull's deck height under each hardpoint (`HULL_FLOORS`), from the same
   test, and the clearance profiles that size spacers: how low each lifted
   weapon reaches over its aims, all round (`under`) and straight ahead

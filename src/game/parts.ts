@@ -115,6 +115,9 @@ export function lookOf(w: WeaponDef): { main: MainGun; side: SideGun } {
 export type LookMode = 'turret' | 'barrels' | 'guns' | 'scrap';
 
 /** The plain turret a mech's gun goes on, by the weapon's power class: its size (it stands on y = 0, centred), and the pivot its barrels pitch round. */
+/** The little turret a gun's barrels sit on against a walker's shoulder (garage.ts WALKER_MOUNT 'pod'). */
+export const SHOULDER_TURRET = { length: 0.42, height: 0.24, width: 0.3, pivot: [0.1, 0.13, 0] as V3 };
+
 export const GARAGE_TURRETS: Record<MountClass, { length: number; height: number; width: number; pivot: V3 }> = {
   small: { length: 0.55, height: 0.3, width: 0.45, pivot: [0.12, 0.18, 0] },
   medium: { length: 0.8, height: 0.38, width: 0.65, pivot: [0.18, 0.24, 0] },
