@@ -1834,7 +1834,7 @@ export const UNIT_DEFS = {
     siege: true,
   },
   // Tidewater's second super unit: a battleship from the dock that steams in and shells the coast.
-  // It's too broad in the beam for the canals, so it keeps to open water and leaves those to the missile boats.
+  // Tidewater's engineers dig their canals as wide as it is (see canalHalf in commander/engineers.ts), so it sails them too.
   dreadnought: {
     id: 'dreadnought',
     name: 'Dreadnought',

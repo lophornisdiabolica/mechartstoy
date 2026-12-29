@@ -16,6 +16,14 @@ history, not a baseline.
 
 ---
 
+### 2026-12-29 · Tidewater canals dug Dreadnought-wide (branch `claude/project-thread-pk5t84`) · cloud · 156 battles + probes
+
+`npm run sims -- --latin --only 1v1 --involving tidewater --maps medium,rugged --battles 48 --baseline main --workers 4` (78 battles a version, main `040f99a`).
+- Tidewater 65% ±11 → 71% ±10 (medium 72 → 74%, rugged 51 → 67% by raw wins); 17 of 78 battles changed winner. Dreadnought damage per second alive +13%, firing 22 → 25% of its time.
+- Probe (not a sims option), 12 battles vs Armour/Legion/Raiders, seeds 31000-31011, 25 min: a radius-2 path from the dock door to the canal's end at 2-minute checks 29 of 40 on main, 42 of 43 here. Dreadnought time spent still (moved < 1.5 in 5 s with an order over 12 away) 46 → 40%: most of what's left is the water ending short of a land order, the same for missile boats.
+- On main a 1.6 half-width canal on flat ground left a Dreadnought 2.12 of clearance against the 2.1 it needs; where it failed was the undug shallows where the canal meets its pond.
+- Tidewater was already above band after PR 202; its tuning waits for the all-doctrines sweep.
+
 ### 2026-12-29 · Big units stuck at home: heft, lane memory, roomy camps (branch `claude/project-thread-4vb0ed`) · cloud · ~600 battles
 
 A one-off probe (not a sims option): 1v1 against Armour/Legion/Raiders by turns, 10 battle-minutes, sampling every second each own ground unit of radius ≥ 1.5 with an order more than 12 away and not fighting; "stuck" = moved under 1.5 in the last 5 s. Same seeds for each variant, 8 a doctrine and map.
@@ -24,7 +32,7 @@ A one-off probe (not a sims option): 1v1 against Armour/Legion/Raiders by turns,
 - Unbounded heft (a super takes ~0 of an overlap) helped main doctrines but tripled Ironclad's stuck time: a wedged Sovereign was being jostled loose by crowds. Bounded at ±0.4 off an even split.
 - PC win-rate check, `npm run sims -- --latin --only 1v1 --involving nomad,bulwark,bastion,tidewater --maps medium,wet,rugged --niche --workers 5` (450 battles each, main `181cda0` as `stuck-main`, `80f5996` as `stuck-pr`): median 22.5 → 20.0 min, undecided 16 → 14%, 155 battles changed winner. Nomad 55 → 50% ±10, Bulwark 42 → 48, Bastion 58 → 55 (medium 51 → 26, per-map ±14-19), Tidewater 55 → 65 (medium 56 → 74, wet 55 → 68).
 - Fresh seeds (`--involving bastion,tidewater --maps medium,wet --offset 60000`, 154 each, `stuck-main-fresh` / `stuck-pr-fresh`): median 16.9 → 14.7 min. Bastion 56 → 54% ±11 (medium 51 → 46: the first pass's 26 was seed luck). Tidewater 59 → 68% ±10 (medium 61 → 68, wet 58 → 68): holds. No one unit: its whole army trades a little better (tanks 150 → 175 damage per slot-minute, firing 20 → 23% of the time; Hover Fortress firing 41 → 46%).
-- Most of Tidewater's rugged leftover is Dreadnoughts launched into water too narrow for them to sail out (path ends where they are); not a collision problem.
+- Most of Tidewater's rugged leftover is Dreadnoughts in water too narrow for them to sail out (path ends where they are); not a collision problem. Canals are now dug Dreadnought-wide (see the 2026-12-29 entry).
 
 ### 2026-12-27 · Breacher once its strength counts every pellet (branch `claude/project-thread-5a6hxc-shotgun-dps`) · PC · 950 battles
 
