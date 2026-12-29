@@ -923,7 +923,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     id: 'ironclad',
     name: 'Ironclad',
     blurb: 'Mass-produced steel. Stamped tanks, cheap pressed-steel hulls with short cannon, flak or rocket racks, come out in numbers from its factory and from Nomad\'s crawler camps, which set up behind the army; land cruisers, three-turreted land battleships, wheel side on for broadsides. Stubby stamped fighters loop out and back to rearm over the Sovereign. Deckhands follow the tanks and weld up the hurt ones. Super unit: the Ironclad Sovereign itself, an amphibious land dreadnought with three factory decks that stamp out tanks while it fights, each retooling to answer the enemy round it; the lights over a deck\'s doors say what it\'s making. Each deck can be knocked out on its own.',
-    caps: { infantry: 0.8, vehicle: 1.2 },
+    caps: { infantry: 0.8, vehicle: 1.2, air: 1.25 },
     production: {
       barracks: { table: [rifleSquad(4, 2), { unit: 'deckhand', weight: 1.4, count: 2 }] },
       hq: { table: [rifleSquad(4, 1)] },
@@ -933,8 +933,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
           { unit: 'stampedTank', weight: 4, count: 1 },
           { unit: 'stampedFlak', weight: 1.2, count: 1 },
           { unit: 'landCruiser', weight: 0.9, count: 1 },
-          { unit: 'stampedPlane', weight: 0.8, count: 2 },
-          { unit: 'scout', weight: 0.6, count: 1 },
+          { unit: 'stampedPlane', weight: 1.1, count: 2 },
         ],
       },
       crawlerCamp: {

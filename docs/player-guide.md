@@ -807,7 +807,7 @@ A map style re-roll gives most maps a trait or two (the link key is
     side of its head shoot at aircraft too.
   - *Ironclad:* mass-produced steel (`game/ironclad.ts`), the sandbox
     doctrine of the Ironclad Sovereign boss, in Iron Sovereignty colours
-    (iron green with a red-lead trim; placeholders). Its factory and the
+    (iron green with an oxblood trim). Its factory and the
     **crawler camps** it borrows from Nomad (its signature building is the
     crawler yard) turn out **stamped tanks**: cheap pressed-steel hulls at
     0.6 of a vehicle slot, weaker than a battle tank, with a short cannon,
@@ -822,7 +822,8 @@ A map style re-roll gives most maps a trait or two (the link key is
     rifle squads and pairs of **deckhands**, who follow the tanks and weld
     up their own side's hurt machines (never soldiers or aircraft) with a
     torch, 4 health a second each, and barely fight. No battle tanks, no
-    flak tanks. Super unit: the **Ironclad Sovereign** itself, an amphibious land
+    flak tanks and no scout copters: its only aircraft are the fighters,
+    with a quarter more air cap than usual. Super unit: the **Ironclad Sovereign** itself, an amphibious land
     dreadnought on rows of road wheels (it can cross water, but its decks
     stamp only when there's dry ground by their doors) with bow guns, two deck guns (one
     on the bridge, one astern) and three **factory decks**. Each deck
