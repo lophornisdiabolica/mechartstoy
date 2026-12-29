@@ -159,7 +159,11 @@ reads the battle, so its decisions take effect next tick.
   Tidewater builds a missing dock or hover pad and digs canals of
   boat-deep water a few metres at a time (never one that cuts a base off
   by land; with no boat-deep water anywhere near, they dig a harbour
-  basin by the base for the dock). The base's missing dock or pad, and
+  basin by the base for the dock). Its canals are as wide as its
+  Dreadnought, so the flagship sails them too, and on the way they dig
+  out water already there that's too shallow or narrow for it (a pond's
+  shallows where the canal meets it); see `canalHalf` in
+  `commander/engineers.ts`. The base's missing dock or pad, and
   digging toward it, come before any other job, whichever engineer is
   nearest. A base that starts with a dock gets no hover pad: a coastal
   base with both from the first minute out-produced everyone and won most
