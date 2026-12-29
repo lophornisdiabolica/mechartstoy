@@ -243,7 +243,14 @@ replays, the page's view of the worker's battle, and who fights whom.
 - **Movement.** AI only sets `Mover.targetX/Z` (and `faceX/Z` for where to
   look when idle). The movement system goes straight when the line is clear,
   otherwise plans an A* route on the nav grid, steers around obstacles in
-  the way, and sidesteps if it stops making progress. Routes respect the
+  the way, and sidesteps if it stops making progress. Overlapping units are
+  pushed apart by separation (`separationSystem`): between friends the
+  lighter one gives way more (`heft`: footprint, soldiers count half), up to
+  1.4 times an even split for a soldier against a tank and down to 0.6 for
+  a super, so infantry step aside for big units but a crowd can still
+  jostle a wedged super loose. A unit with four times a soldier's heft
+  doesn't steer round friendly soldiers in its way (`PLOW`); it drives on
+  and they give way. Routes respect the
   unit's radius: the nav grid keeps a clearance map, so a Titan only plans
   through gaps it fits. Routes are shared and kept (Commander step 5): a
   map or building change only re-plans routes whose cells it touched

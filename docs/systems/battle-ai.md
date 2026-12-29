@@ -417,7 +417,12 @@ reads the battle, so its decisions take effect next tick.
   pair of bases that actually fight. Units built together form a squad and
   share a lane. Each attack a side favours one of the side lanes, and the
   Flanking setting decides how many squads leave the centre, so fights
-  break out all over the map rather than along one front line.
+  break out all over the map rather than along one front line. A unit
+  marches to the first lane waypoint ahead of it and never goes back to one
+  it has moved on from that attack (`Ai.lanePassed`, `Lanes.nextIndex`):
+  without that, a unit level with a waypoint flipped between it and the
+  next as it was nudged, and a big unit, which turns slowly, sat turning on
+  the spot between two routes.
 - **Outposts** (`game/outposts.ts`) are small forts in no-man's land:
   a post, two towers and a bunker that keeps four guards about (but can't
   send new ones out while enemies are in the ring). Each starts

@@ -214,6 +214,7 @@ function avoidance(ctx: SimContext, world: World, e: Entity, t: Transform, dirX:
   const over = MOVE_RULES[world.get(e, Mover)?.move ?? 'tracked'].over;
   // Melee units go straight at the enemy rather than round them (see systems/melee.ts).
   const melee = fightsHandToHand(world, e);
+  const myHeft = heft(r, world.get(e, Mover)?.move === 'foot');
   let ax = 0;
   let az = 0;
   ctx.grid.forEachNear(t.x, t.z, lookahead + 3.5, (other, _d2, body) => {
@@ -227,6 +228,9 @@ function avoidance(ctx: SimContext, world: World, e: Entity, t: Transform, dirX:
     // A friend coming the other way: both keep to their right, so they pass instead of mirroring each other's dodges.
     let headOn = false;
     if (!body.building && myFaction !== undefined && ctx.sides.allied(body.faction?.id ?? -1, myFaction)) {
+      // Soldiers step aside when a far heavier friend presses into them (see heft), so a tank or a super
+      // drives on through a squad parked in its path rather than steering round the crowd.
+      if (!flying && body.mover?.move === 'foot' && heft(or, true) * PLOW < myHeft) return;
       // Friendlies on the move sort themselves out via separation; only steer around parked ones
       // (and ones waiting their turn at a bridge, which are as good as parked).
       const om = body.mover;
@@ -577,7 +581,8 @@ export function alert(world: World, e: Entity): boolean {
  * up. Aircraft only bump into other aircraft. Infantry squads march close
  * together, so a horde fits through gaps and onto the rally ground, and open
  * out once either soldier of a pair expects a fight, so one shell doesn't
- * catch the whole squad.
+ * catch the whole squad. Between friends the lighter one gives way more
+ * (see heft and yields), so soldiers step aside for tanks and supers.
  */
 export function separationSystem(ctx: SimContext): System {
   return {
@@ -618,7 +623,8 @@ export function separationSystem(ctx: SimContext): System {
           const ot = body.t;
           // Infantry keep a little apart from each other, more so in a fight.
           const spacing = foot && body.mover?.move === 'foot' ? (braced.has(e) || braced.has(other) ? INFANTRY_SPACING : MARCH_SPACING) : 0;
-          const minDist = r + (body.collider ?? world.req(other, Collider)).radius + spacing;
+          const otherR = (body.collider ?? world.req(other, Collider)).radius;
+          const minDist = r + otherR + spacing;
           const d = Math.sqrt(d2);
           if (d >= minDist) return;
           // Buildings don't budge, so the unit takes the whole overlap. Between units each
@@ -627,7 +633,9 @@ export function separationSystem(ctx: SimContext): System {
           // setting off can work its way out through a crowd parked at the rally point or in a trench.
           // A segment is put in place by its front and never gives way, so a friend takes most of the overlap at once
           // rather than sliding through a passing body a little each tick.
-          const share = body.building ? 1 : ctx.sides.allied((body.faction ?? world.req(other, Faction)).id, myFaction) ? (segs.size > 0 && segs.has(other) ? SEGMENT_SHARE : friendShare(moving, body.mover?.targetX != null)) : 0.35;
+          // And the lighter of two friends gives way more, so infantry step aside for a tank or a super
+          // rather than a squad pressing round it holding it in place (see heft).
+          const share = body.building ? 1 : ctx.sides.allied((body.faction ?? world.req(other, Faction)).id, myFaction) ? (segs.size > 0 && segs.has(other) ? SEGMENT_SHARE : friendShare(moving, body.mover?.targetX != null) * yields(heft(r, foot), heft(otherR, body.mover?.move === 'foot'))) : 0.35;
           const push = ((minDist - d) / d) * share;
           const nx = t.x + (t.x - ot.x) * push;
           const nz = t.z + (t.z - ot.z) * push;
@@ -644,6 +652,32 @@ export function separationSystem(ctx: SimContext): System {
 
 /** How much of an overlap with a friendly segment a unit takes each tick (see segments.ts). */
 const SEGMENT_SHARE = 0.6;
+
+/** How many times a soldier's heft a unit has before it stops steering round friendly soldiers in its way and pushes through (see avoidance). */
+const PLOW = 4;
+
+/**
+ * How hard a unit is to shove: its footprint, and a soldier counts for half
+ * that, since a soldier can step aside and a hull can't.
+ */
+function heft(radius: number, foot: boolean): number {
+  return radius * radius * (foot ? 0.5 : 1);
+}
+
+/**
+ * How much more (or less) of an overlap with a friend a unit takes than an
+ * even split, by the two units' heft: 1 between equals, up to 1 + HEFT_SPAN
+ * for a soldier against a tank, down to 1 - HEFT_SPAN for a super against
+ * anything small. Not all the way to nothing: in a cramped base a crowd
+ * jostling a wedged super is what knocks it loose, and an immovable super
+ * wedges for good (Ironclad's Sovereign between the barracks and factory).
+ */
+function yields(mine: number, theirs: number): number {
+  return Math.min(1 + HEFT_SPAN, Math.max(1 - HEFT_SPAN, (2 * theirs) / (mine + theirs)));
+}
+
+/** How far heft moves a friend's share of an overlap off an even split (see yields). */
+const HEFT_SPAN = 0.4;
 
 /** How much of an overlap with a friend a unit takes: an even split, unless only one of them is on the move. */
 function friendShare(moving: boolean, otherMoving: boolean): number {

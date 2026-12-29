@@ -320,7 +320,7 @@ export class Avoidance {
       let s = squads.get(ai.squad);
       if (!s) {
         if (ai.target < 0) continue;
-        const next = ctx.lanes.nextWaypoint(side, ai.target, ai.lane, t.x, t.z);
+        const next = ctx.lanes.nextWaypoint(side, ai.target, ai.lane, t.x, t.z, ai.lanePassed);
         s = { side, kind: threatKindOf(def, move), move, strength: 0, x: 0, z: 0, units: 0, fighting: false, toX: next?.x ?? ai.objectiveX, toZ: next?.z ?? ai.objectiveZ };
         squads.set(ai.squad, s);
       }

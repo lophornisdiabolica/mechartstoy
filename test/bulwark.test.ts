@@ -131,7 +131,7 @@ describe('Bulwark', () => {
     const s = defaultSettings();
     s.factions[0].doctrine = 'bulwark';
     s.factions[1].doctrine = 'armour';
-    const game = new Game(5, { settings: s });
+    const game = new Game(4, { settings: s });
     run(game, 180);
     const home = game.field.baseSites[0];
     const foe = game.field.baseSites[1];

@@ -234,10 +234,25 @@ export class Lanes {
   }
 
   /** The next lane waypoint ahead of a unit heading from `from`'s base to `to`'s, or null once it's past them all (time to hit the base). */
-  nextWaypoint(from: number, to: number, lane: LaneId, x: number, z: number): Point | null {
+  nextWaypoint(from: number, to: number, lane: LaneId, x: number, z: number, passed = 0): Point | null {
+    return this.lanes(from, to)[lane][this.nextIndex(from, to, lane, x, z, passed)] ?? null;
+  }
+
+  /**
+   * Which of a lane's waypoints is next for a unit at (x, z): the first
+   * ahead of it, or the lane's length once it's past them all. `passed`
+   * is how many it has already moved on from on this march, and it never
+   * goes back to one of those. Without that memory a unit level with a
+   * waypoint flips between it and the next as it's nudged back and forth,
+   * and a big unit, which turns slowly, spends the whole time turning on the
+   * spot between two routes (the Keep circling at home).
+   */
+  nextIndex(from: number, to: number, lane: LaneId, x: number, z: number, passed = 0): number {
     const here = this.progress(from, to, x, z);
+    const points = this.lanes(from, to)[lane];
     // A little slack so a unit that's level with a waypoint moves on rather than circling it.
-    return this.lanes(from, to)[lane].find((p) => this.progress(from, to, p.x, p.z) > here + 0.03) ?? null;
+    const i = points.findIndex((p) => this.progress(from, to, p.x, p.z) > here + 0.03);
+    return Math.min(points.length, Math.max(i < 0 ? points.length : i, passed));
   }
 
   /**

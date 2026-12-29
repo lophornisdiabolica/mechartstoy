@@ -137,3 +137,20 @@ describe('lanes', () => {
     expect(lanes.rally(1, 0, 0)).toEqual(new Game(3, { settings: defaultSettings(), populate: false, autoSpawn: false }).ctx.lanes.rally(1, 0, 0));
   });
 });
+
+describe('Lane waypoints', () => {
+  it('never go back to one a unit has moved on from, however it is nudged', () => {
+    const game = new Game(5, { populate: false, autoSpawn: false });
+    const lanes = game.ctx.lanes;
+    const points = lanes.lanes(0, 1)[0];
+    expect(points.length).toBeGreaterThan(1);
+    const first = points[0];
+    // Level with the first waypoint: it counts as passed, then a nudge back mustn't bring it back.
+    const passed = lanes.nextIndex(0, 1, 0, first.x, first.z);
+    expect(passed).toBeGreaterThan(0);
+    const [a, b] = [game.field.baseSites[0], game.field.baseSites[1]];
+    const back = { x: first.x - (b.x - a.x) * 0.05, z: first.z - (b.z - a.z) * 0.05 };
+    expect(lanes.nextIndex(0, 1, 0, back.x, back.z)).toBe(0);
+    expect(lanes.nextIndex(0, 1, 0, back.x, back.z, passed)).toBe(passed);
+  });
+});
