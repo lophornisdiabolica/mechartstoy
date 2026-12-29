@@ -62,7 +62,11 @@ export interface DuelResult {
   sides: { units: number; left: number; health: number; dealt: number }[];
 }
 
-/** Empty, open ground: a small dry map with gentle hills, no town and no outposts, unless `set` says otherwise. */
+/**
+ * Empty, open ground: a small dry map with gentle hills, no town and no
+ * outposts, unless `set` says otherwise. No production, but unit abilities
+ * run (carriers drop their squads), and nobody falls back to mend.
+ */
 function duelGame(round: number, set: string): Game {
   const s = defaultSettings();
   s.mode = 'eternal';
@@ -74,7 +78,9 @@ function duelGame(round: number, set: string): Game {
   s.factions = [0, 1].map((i) => ({ ...defaultFaction(i), team: i, doctrine: 'armour' }));
   applyParams(s, new URLSearchParams(set));
   s.seed = `duel-${round}`;
-  return new Game(hashSeed(s.seed), { settings: s, populate: false, autoSpawn: false });
+  // No production, but units still use their abilities (a Pen Truck lets its tiger out), and fight to the
+  // end rather than going home to mend: on an empty field that only throws the fight.
+  return new Game(hashSeed(s.seed), { settings: s, populate: false, autoSpawn: false, abilities: true, mending: false });
 }
 
 /** A duel round laid out and ready to play: the game, and units and health per side at the start. */

@@ -478,6 +478,7 @@ export function aiSystem(ctx: SimContext): System {
           // The Commander may move it to a lane less dangerous to its kind of unit (see commander/threats.ts).
           if (target >= 0 && def && orders.stance === 'auto' && !orders.rally) ai.lane = ctx.commander.avoidance.lane(ctx, faction, target, ai.lane, threatKindOf(def, mover.move));
           ai.laneAttack = attack;
+          ai.lanePassed = 0;
           ai.target = target;
           if (target >= 0) {
             const objective = objectiveIn(ctx, target);
@@ -615,7 +616,8 @@ export function aiSystem(ctx: SimContext): System {
         }
 
         // March down the lane, then into the enemy base.
-        const waypoint = naval ? null : ctx.lanes.nextWaypoint(faction, target, ai.lane, t.x, t.z);
+        if (!naval) ai.lanePassed = ctx.lanes.nextIndex(faction, target, ai.lane, t.x, t.z, ai.lanePassed);
+        const waypoint = naval ? null : ctx.lanes.nextWaypoint(faction, target, ai.lane, t.x, t.z, ai.lanePassed);
         if (waypoint) {
           // Squads spread out a little around the waypoint rather than queueing for one spot (on dry ground: see spread).
           const at = naval || MOVE_RULES[mover.move].flies ? { x: waypoint.x + ai.rallyOffsetX * 0.6, z: waypoint.z + ai.rallyOffsetZ * 0.6 } : spread(ctx.navs.for(mover.move), waypoint, ai.rallyOffsetX, ai.rallyOffsetZ, WAYPOINT_SPREAD);

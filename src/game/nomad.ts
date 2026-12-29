@@ -20,7 +20,9 @@ import * as D from '../core/dmath';
  * or back, the camp packs up and drives after it. A crawler never sets up
  * behind the start (nearer home than the base's edge plus a margin), and
  * never on or beside a bridge or in water: it shifts to the nearest dry
- * ground clear of every crossing (see campGround).
+ * ground clear of every crossing (see campGround). It would rather stand
+ * up against another building or well clear of it than a few paces off,
+ * since that leaves a slot the Ark tries to fit through and wedges in.
  *
  * New crawlers come out of the side's crawler yard (its signature building),
  * up to MOST of them at a time, set up or not.
@@ -41,8 +43,8 @@ const YARD_EVERY = 50;
 const BEHIND = 16;
 /** Least distance from home a camp sets up: the base's edge plus this. */
 const PAST_HOME = 10;
-/** How far apart side by side a side's camps set up. */
-const SPACING = 10;
+/** How far apart side by side a side's camps set up: room for the Ark between them (see CAMP_GAP). */
+const SPACING = 12;
 /** How far the place it wants has to have moved on, forward or back, before a camp packs up. */
 const FORWARD_SLACK = 18;
 const BACK_SLACK = 9;
@@ -54,12 +56,15 @@ const ARRIVED = 6;
 const TICK = 0.5;
 /** Clear ground a camp keeps between its edge and a bridge (deck or ramp), so traffic still gets past. */
 const BRIDGE_CLEAR = 4;
+/** A camp keeps at least this much room between its edge and another building's, unless it's up against it (within TOUCHING): room for the Ark. */
+const CAMP_GAP = 6;
+const TOUCHING = 0.5;
 /** How far from the place it wants a camp looks for dry ground off any bridge, and in what steps. */
 const SHIFT_MOST = 18;
 const SHIFT_STEP = 2;
 
 /** Where a side's crawler in this slot should set up. */
-export function campSpot(ctx: SimContext, faction: number, slot: number): { x: number; z: number; dirX: number; dirZ: number } | null {
+export function campSpot(ctx: SimContext, faction: number, slot: number, roomy = true): { x: number; z: number; dirX: number; dirZ: number } | null {
   const home = ctx.field.baseSites[faction];
   if (!home) return null;
   const pic = ctx.commander.sides[faction];
@@ -88,14 +93,24 @@ export function campSpot(ctx: SimContext, faction: number, slot: number): { x: n
   const back = slot === 0 ? 0 : 4;
   const x = home.x + dirX * (d - back) - dirZ * across * SPACING;
   const z = home.z + dirZ * (d - back) + dirX * across * SPACING;
-  const off = campGround(ctx, x, z);
+  const off = campGround(ctx, x, z, roomy);
   return { x: off.x, z: off.z, dirX, dirZ };
 }
 
 /** Whether a camp can stand here: dry, and far enough off every bridge that it doesn't block the crossing. */
-export function campFits(ctx: SimContext, x: number, z: number): boolean {
+export function campFits(ctx: SimContext, x: number, z: number, roomy = false): boolean {
   const r = ctx.buildings.crawlerCamp?.radius ?? 2.4;
-  return !ctx.field.isWater(x, z) && !ctx.field.nearBridge(x, z, r + BRIDGE_CLEAR);
+  if (ctx.field.isWater(x, z) || ctx.field.nearBridge(x, z, r + BRIDGE_CLEAR)) return false;
+  if (!roomy) return true;
+  // Either up against another building or well clear of it: a camp a few paces off a wall or a
+  // factory leaves a slot the side's own big units (the Ark, other crawlers) try to fit through and wedge in.
+  let ok = true;
+  ctx.grid.forEachNear(x, z, r + CAMP_GAP + 8, (_e, d2, body) => {
+    if (!ok || !body.building) return;
+    const gap = Math.sqrt(d2) - r - body.building.def.radius;
+    if (gap > TOUCHING && gap < CAMP_GAP) ok = false;
+  });
+  return ok;
 }
 
 /**
@@ -104,14 +119,16 @@ export function campFits(ctx: SimContext, x: number, z: number): boolean {
  * this a camp could unfold on a bridge, or at a ramp's foot, and shut its
  * own side (and anyone else) in behind it.
  */
-function campGround(ctx: SimContext, x: number, z: number): { x: number; z: number } {
-  if (campFits(ctx, x, z)) return { x, z };
-  for (let d = SHIFT_STEP; d <= SHIFT_MOST; d += SHIFT_STEP) {
-    const n = Math.max(8, Math.round(d * 1.5));
-    for (let a = 0; a < n; a++) {
-      const px = x + D.cos((a / n) * Math.PI * 2) * d;
-      const pz = z + D.sin((a / n) * Math.PI * 2) * d;
-      if (ctx.field.contains(px, pz, 2) && campFits(ctx, px, pz)) return { x: px, z: pz };
+function campGround(ctx: SimContext, x: number, z: number, roomy: boolean): { x: number; z: number } {
+  for (const room of roomy ? [true, false] : [false]) {
+    if (campFits(ctx, x, z, room)) return { x, z };
+    for (let d = SHIFT_STEP; d <= SHIFT_MOST; d += SHIFT_STEP) {
+      const n = Math.max(8, Math.round(d * 1.5));
+      for (let a = 0; a < n; a++) {
+        const px = x + D.cos((a / n) * Math.PI * 2) * d;
+        const pz = z + D.sin((a / n) * Math.PI * 2) * d;
+        if (ctx.field.contains(px, pz, 2) && campFits(ctx, px, pz, room)) return { x: px, z: pz };
+      }
     }
   }
   return { x, z };
@@ -169,7 +186,9 @@ export function nomadSystem(ctx: SimContext): System {
         const t = world.req(e, Transform);
         if (nomad.packAt === null) {
           camps.push({ x: t.x, z: t.z, faction });
-          const spot = campSpot(ctx, faction, nomad.slot);
+          // Where it would go with no other buildings about: a wall going up beside the place it
+          // wants moves that a little (see campGround), and that's no reason to pack up and move.
+          const spot = campSpot(ctx, faction, nomad.slot, false);
           if (!spot) continue;
           const ahead = (spot.x - t.x) * spot.dirX + (spot.z - t.z) * spot.dirZ;
           const hurt = world.get(e, Health);

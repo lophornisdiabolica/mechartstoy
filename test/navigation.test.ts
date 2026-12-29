@@ -119,6 +119,36 @@ describe('unit movement', () => {
     expect(game.world.req(b, Transform).x).toBeLessThan(s.x - 4);
   });
 
+  it('soldiers give way to a tank or a super pressing through them, and barely move it', () => {
+    const game = quietGame();
+    const s = game.field.baseSites[0];
+    const titan = puppet(game, 'titan', s.x - 8, s.z);
+    // A squad parked across the Titan's way.
+    const squad = [-2, -1, 0, 1, 2].map((dz) => puppet(game, 'trooper', s.x, s.z + dz * 0.8));
+    goTo(game, titan, s.x + 8, s.z);
+    run(game, 20);
+    const t = game.world.req(titan, Transform);
+    expect(t.x).toBeGreaterThan(s.x + 6);
+    expect(Math.abs(t.z - s.z)).toBeLessThan(2);
+    // And the squad is out of its way, not under it.
+    for (const e of squad) {
+      const m = game.world.req(e, Transform);
+      const room = game.world.req(titan, Collider).radius + game.world.req(e, Collider).radius;
+      expect(Math.hypot(m.x - t.x, m.z - t.z)).toBeGreaterThan(room - 0.05);
+    }
+  });
+
+  it('a soldier takes more than twice as much of an overlap with a tank as the tank does', () => {
+    const game = quietGame();
+    const s = game.field.baseSites[0];
+    const tank = puppet(game, 'tank', s.x, s.z);
+    const man = puppet(game, 'trooper', s.x + 0.6, s.z);
+    game.step(DT);
+    const tankMoved = Math.abs(game.world.req(tank, Transform).x - s.x);
+    const manMoved = Math.abs(game.world.req(man, Transform).x - (s.x + 0.6));
+    expect(manMoved).toBeGreaterThan(tankMoved * 2);
+  });
+
   it('a squad gets through a gap between buildings', () => {
     const game = quietGame();
     const s = game.field.baseSites[0];

@@ -194,6 +194,7 @@ export function spawnUnit(world: World, ctx: SimContext, def: UnitDef, faction: 
     squad,
     lane: 0,
     laneAttack: -1,
+    lanePassed: 0,
     target: -1,
     roleCheckAt: 0,
     threat: null,

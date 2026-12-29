@@ -385,6 +385,8 @@ export interface Ai {
   /** Lane for the current attack (see lanes.ts), and which attack it was picked for. */
   lane: LaneId;
   laneAttack: number;
+  /** How many of its lane's waypoints the unit has moved on from this march (see Lanes.nextIndex); never counts back down. */
+  lanePassed: number;
   /** The enemy side this unit's current attack goes after, or -1 for none. */
   target: number;
   /**

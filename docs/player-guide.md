@@ -33,7 +33,9 @@ back to it, and Esc leaves the settings menu or the encyclopedia.
   kinds as you like), the gap between them and how hilly the ground is,
   and *Start the arena* plays them against each other on open ground,
   round after round, with a scoreboard at the top (units and health left,
-  damage dealt, rounds won). The scoreboard's *Change line-up* reopens the
+  damage dealt, rounds won). Units use their abilities (carriers drop their
+  squads, projectors throw up holograms) but fight to the end instead of
+  going home to mend. The scoreboard's *Change line-up* reopens the
   picker and *Main menu* leaves. The last line-up is remembered; the
   arena's link (`?arena=...`, see [tooling.md](tooling.md)) has it too.
 - **Model viewer:** every unit of a doctrine, or every building, on a

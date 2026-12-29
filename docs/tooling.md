@@ -237,7 +237,11 @@ other on open ground, with no bases or reinforcements, over `--rounds`
 much health left. Line-ups mix with `+` (`lancer+trooper*6`), several duels
 go in one run separated by `;`, `--gap` sets the starting distance and
 `--set` changes settings as usual (e.g. `tank=1.2,1,1,1` for tanks with
-1.2× health). Duels take seconds and have no tide, AI timing or map
+1.2× health). Units still use their abilities (a Pen Truck lets its
+tiger out, a Mirage projector throws up holograms), but nobody falls back
+home to mend (`UnitDef.retreats`): on an empty field that only throws the
+fight, so a Shield Walker fights to the end. A Leviathan starts at its
+hatching size, as it does in a battle. Duels take seconds and have no tide, AI timing or map
 luck in them, so they answer "does this unit beat that one" much more
 cheaply than battles. The code is in `src/sim/duel.ts`.
 
