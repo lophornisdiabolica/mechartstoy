@@ -178,7 +178,7 @@ export interface BattleSettings {
     wreckageLife: number;
     /** Super units leave a small crater where they blow up, so long battles slowly reshape the ground (see craters.ts). */
     craters: boolean;
-    /** The map's bridges come down under heavy fire, for good (see bridges.ts). Missing in settings saved before it existed. */
+    /** The map's bridges come down under heavy fire, for good, and the map has spare crossings (see bridges.ts). On by default; missing (settings saved before it existed) counts as on. */
     bridgesFall?: boolean;
     /**
      * Ground effects react with each other (see reactions.ts): fire boils
@@ -401,7 +401,7 @@ export function defaultSettings(): BattleSettings {
   return {
     seed: '',
     mode: 'eternal',
-    map: { size: 'medium', water: 0.5, hills: 1, mountains: 0, cliffs: 0, terrain: 'rolling', outline: 'full', townStyle: 'biome', traits: [], shape: 1, biome: 'temperate', layout: 'ring', towns: 1, townSize: 'medium', city: 'off', townLife: true, waterways: true, forest: 0.2, scrap: true, wreckage: 1, wreckageLife: 1, craters: true, reactions: true, outposts: 'auto', outpostKinds: [...DEFAULT_OUTPOST_KINDS], placed: { bases: null, towns: null, outposts: null } },
+    map: { size: 'medium', water: 0.5, hills: 1, mountains: 0, cliffs: 0, terrain: 'rolling', outline: 'full', townStyle: 'biome', traits: [], shape: 1, biome: 'temperate', layout: 'ring', towns: 1, townSize: 'medium', city: 'off', townLife: true, waterways: true, forest: 0.2, scrap: true, wreckage: 1, wreckageLife: 1, craters: true, bridgesFall: true, reactions: true, outposts: 'auto', outpostKinds: [...DEFAULT_OUTPOST_KINDS], placed: { bases: null, towns: null, outposts: null } },
     armies: {
       caps: { infantry: 45, vehicle: 15, air: 4, super: 1 },
       superGrowth: 'tide',
@@ -590,6 +590,7 @@ export function battlefieldConfig(s: BattleSettings): BattlefieldConfig {
     mountains: s.map.mountains,
     cliffs: s.map.cliffs,
     terrain: s.map.terrain,
+    ...(s.map.bridgesFall !== false ? { spareCrossings: true } : {}),
     outline: s.map.outline,
     townStyle: s.map.townStyle,
     traits: [...(s.map.traits ?? [])],

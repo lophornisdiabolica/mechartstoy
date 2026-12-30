@@ -216,7 +216,7 @@ export class Game {
       groves: new Groves(),
       reactionStats: new ReactionStats(),
       towns: new Towns(this.field.townSites, seed, !!this.field.config.citySprawl),
-      bridges: new BridgeWear(!!settings.map.bridgesFall),
+      bridges: new BridgeWear(settings.map.bridgesFall !== false),
       tracks: new Tracks(),
       flights: [],
       tidal: this.field.traits.flats.length > 0 ? new Tide(this.field.traits.flats) : null,

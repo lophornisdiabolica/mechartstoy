@@ -415,6 +415,8 @@ const FILL_RISE = 0.03;
 const FILL_DEEP_RISE = 0.04;
 /** Longest gap a bridge is thrown over while it's filled in. */
 const GAP_SPAN = 12;
+/** Longest water engineers bridge where a map bridge fell (see Gap.wreck): any the map's own bridges span. */
+const WRECK_SPAN = 48;
 /**
  * Grading a ramp through ground too steep to get up (see crossings.ts): one
  * stretch's length, the steepest the ramp runs (rise over run, well inside
@@ -1836,7 +1838,8 @@ export class Engineers {
     const out: EngineerJob[] = [];
     const chasm = gap.dry ? this.chasmBridge(world, ctx, side, gap) : null;
     if (chasm) return [chasm];
-    const fill = gap.dry ? this.planGrade(ctx, side, gap) : this.planFill(ctx, side, gap);
+    // Where a map bridge fell, only a bridge again (filling it would make a causeway there for good).
+    const fill = gap.wreck ? null : gap.dry ? this.planGrade(ctx, side, gap) : this.planFill(ctx, side, gap);
     if (fill) {
       const len = Math.max(1e-3, D.hypot(fill.bx - fill.ax, fill.bz - fill.az));
       const stand = { x: gap.before.x - ((fill.bx - fill.ax) / len) * 1.5, z: gap.before.z - ((fill.bz - fill.az) / len) * 1.5 };
@@ -1865,7 +1868,7 @@ export class Engineers {
     if (was && world.time < was.until && was.land === land && was.naval === naval) return was.gap;
     // Canals and harbour basins are never filled in.
     this.crossings.kept = this.works.filter((w) => w.kind === 'canal').map((w) => ({ ax: w.ax, az: w.az, bx: w.bx, bz: w.bz, half: w.half ?? CANAL_HALF }));
-    const gap = this.crossings.gap(ctx, field.baseSites[side], field.baseSites[enemy], this.dangerFor(world, ctx, side, was?.gap ?? null), world.time >= WIDEN_AFTER);
+    const gap = this.crossings.gap(ctx, field.baseSites[side], field.baseSites[enemy], this.dangerFor(world, ctx, side, was?.gap ?? null), world.time >= WIDEN_AFTER, world.time);
     this.crossingAt[side] = { gap, until: world.time + CROSSING_REPLAN, land, naval };
     return gap;
   }
@@ -2025,7 +2028,7 @@ export class Engineers {
     const b = { x: gap.wetTo.x + ux * 2, z: gap.wetTo.z + uz * 2 };
     const x = (a.x + b.x) / 2;
     const z = (a.z + b.z) / 2;
-    if (wet > GAP_SPAN || field.nearBridge(x, z, SPAN_APART) || ctx.tidal?.noBridging(x, z)) return null;
+    if (wet > (gap.wreck ? WRECK_SPAN : GAP_SPAN) || field.nearBridge(x, z, SPAN_APART) || ctx.tidal?.noBridging(x, z)) return null;
     const stand = { x: a.x - ux * 1.5, z: a.z - uz * 1.5 };
     if (!ctx.navs.for('foot').terrainAllowsAt(stand.x, stand.z) || !this.safe(world, ctx, side, stand.x, stand.z)) return null;
     const job: BridgeJob = { kind: 'bridge', ax: a.x, az: a.z, bx: b.x, bz: b.z, x, z, standX: stand.x, standZ: stand.z, urgent: true, crossing: true };
@@ -2096,7 +2099,10 @@ export class Engineers {
       // Flame melts an ice bridge fast.
       const melt = flame && b.ice ? ICE_FLAME : 1;
       span.hp -= damageThrough(damage * melt * (off <= b.width / 2 ? 1 : 0.5), SPAN_ARMOR);
-      if (span.hp <= 0) this.collapse(world, ctx, span, by);
+      if (span.hp <= 0) {
+        ctx.bridges.shotDown(b);
+        this.collapse(world, ctx, span, by);
+      }
     }
     this.spans = this.spans.filter((s) => s.hp > 0);
   }

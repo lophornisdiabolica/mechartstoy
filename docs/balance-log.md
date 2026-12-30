@@ -16,6 +16,15 @@ history, not a baseline.
 
 ---
 
+### 2026-12-30 · Bridges fall: spare crossings, sturdier bridges (branch `claude/project-thread-hj6i1d-bridges-fall`) · cloud · 60 + 4 × 24 battles
+
+Cloud, a throwaway probe script (1v1 medium, same seeds `1v1-101..118` and `1v1-201..206`, `terrain=islands` or `river`, doctrines from the `--doctrines` array plus six Armour mirrors), counting where bridges fell, where engineers bridged, and which crossing each 3-minute stretch's deaths were at:
+
+- Main (`eadfcdc`), Archipelago, off/on: decided 13/18 vs **4/18**, first fall at minute 2-7. Long Archipelago bridges (about 40% over 18 m) couldn't be rebuilt, so a fall cut the bases apart for good. River: on, every battle's bridges fell and engineers rebuilt them 3-13 m from the old spot, again and again; length 18 to 29 min.
+- Shipped version (spares, 4x bridge health, fall costs, wreck fallback), on: Archipelago bridges per map 2 to 4.6-5.5, falls at minute 10-30, decided **9/18**, median length 38 min (off 30); deaths' busiest crossing changes in about half the 3-minute stretches (off 0.17-0.19), and they spread twice as wide across the lane (11.6 m vs 5.8). River: decided 4/6 (off 6/6), 29 min.
+- PC at `e755f05`, `npm run sims -- --only 1v1 --doctrine-pool armour,raiders,legion,bastion,firestorm,sabre,skyline,tidewater --maps "islands:terrain=islands,islandsL:terrain=islands&size=large,river:terrain=river" --battles 120 --sweep "bfall=0,1"` (112 battles per variant, 69 min): off median 20.7 min, mean 27.3, 21 undecided; **on median 19.4, mean 26.8, 21 undecided**. With the setting on, battles no longer run longer or stall more than without it. No doctrine moved more than 11 points (Armour 65 to 76%).
+- Wider, PC at `6e3238d`, `--only 2v2,ffa3,ffa4,1v1-large --maps "wet,city,islands:terrain=islands" --battles 12 --sweep "bfall=0,1"` (48 per variant, Armour mirrors): undecided 15 off vs 20 on (city 2/2, wet 4/6, Archipelago 9/12 of 16; Archipelago mean 48.0 vs 52.7 min). Within noise, but leaning toward more stalls in big Archipelago battles, which stall a lot either way. `--only province,campaign-longcoast,campaign-marches --battles 16 --sweep "bfall=0,1"` (48 per variant): no difference (0 undecided both, median 5.0 min, same winners).
+
 ### 2026-12-25 · Ironclad first-draft probes (branch `claude/project-thread-a1a9xq`) · cloud · 3 × 36 battles
 
 Cloud, `--latin --only 1v1 --involving ironclad` (medium maps, same seeds each time), a smoke check of the draft, not a balance pass:

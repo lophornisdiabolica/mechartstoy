@@ -49,6 +49,9 @@ const DANGER_REACH = 18;
 const DANGER_PER = 0.12;
 /** No bridging this near an enemy base (past its edge). */
 const BASE_CLEAR = 16;
+/** A bridge that came down this near a place (see BridgeWear.fallsNear) makes the place worth this much less (1: half, two: a third...). */
+const FALLEN_CLEAR = 12;
+const FALL_COST = 1;
 /** Seconds between looks at where to bridge. */
 export const REPLAN = 20;
 /** The place chosen is kept while it's at least this share as good as the best. */
@@ -186,7 +189,8 @@ export class Shortcuts {
       if (gains[k] <= 0) continue;
       const s = places[k];
       if (bases.some((b) => D.hypot(b.x - s.x, b.z - s.z) < b.radius + BASE_CLEAR)) continue;
-      const score = gains[k] / (1 + DANGER_PER * foesNear(s.x, s.z));
+      // Each bridge that came down here makes it worth less (see BridgeWear.fallsNear): the other places get their turn first.
+      const score = gains[k] / (1 + DANGER_PER * foesNear(s.x, s.z)) / (1 + FALL_COST * ctx.bridges.fallsNear(s.x, s.z, FALLEN_CLEAR));
       if (!best || score > best.score) best = { spot: s, score };
       if (current && D.hypot(current.spot.x - s.x, current.spot.z - s.z) < 1) kept = { spot: s, score };
     }
