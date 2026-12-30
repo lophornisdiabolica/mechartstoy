@@ -15,6 +15,8 @@ import { Bleeding } from './bleed';
 import { Watch } from './watch';
 import { Flanks } from './flanks';
 import { Charges } from './charges';
+import { Roster } from './roster';
+import { Tactics } from './tactics';
 import { shootsAir } from '../arsenal';
 
 /*
@@ -114,6 +116,10 @@ export class Commander {
   updatedAt = -Infinity;
   /** The strength map (worker only: the page's copy isn't kept up to date). */
   readonly strength: StrengthMap;
+  /** Every army unit, read once a refresh for the jobs that pick squads (see roster.ts; worker only). */
+  readonly roster = new Roster();
+  /** The sides' tactics sheets, by squad (see tactics.ts; worker only). */
+  readonly tactics = new Tactics();
   /** Squads sent off on jobs of their own between attacks. */
   readonly taskForces = new TaskForces();
   /** Rally points moved out of reach of fire the army can't answer, and sides that go early instead of bleeding (see bleed.ts; worker only). */
@@ -206,6 +212,8 @@ export class Commander {
     this.bleeding.update(world, ctx);
     this.rallyShifts = [...ctx.lanes.shifts];
     this.rallyAdvances = [...ctx.lanes.advances];
+    this.roster.update(world);
+    this.tactics.update(this.roster, ctx.settings.factions.map((f) => f.tactics));
     this.taskForces.update(world, ctx);
     const force = (q: number) => this.taskForces.forSquad(q) !== undefined;
     this.hunts.update(world, ctx, (q) => force(q) || this.watch.forSquad(q) !== undefined || this.flanks.forSquad(q) !== undefined);

@@ -97,6 +97,25 @@ reads the battle, so its decisions take effect next tick.
   above as goals: mass or regroup at the rally point, push an enemy base,
   or defend home. It also knows the map's key places, found once while the
   map loads.
+- **The roster** (`game/commander/roster.ts`). Each refresh the Commander
+  reads every army unit once (side, squad, position, speed, weapon,
+  strength), and the jobs that pick squads (task forces, hunts, the home
+  watch, the reserve, charges) build the squad facts they need from it
+  rather than each walking the world.
+- **The tactics sheet** (`game/commander/tactics.ts`, *Tactics* under each
+  side, URL `tactics1=`...). The player leans each unit type toward or
+  away from seven jobs: raid (task forces), hunt, reserve, guard (the
+  watch's land jobs), shore (its shore jobs), cover and escort. A job
+  still decides for itself whether to go, where and how big; the lean
+  only changes which squads it takes. *Never* leaves a squad out (a
+  squad's lean is its units' average; -1.5 or below counts as Never);
+  *Prefer* (1.5 or above) sorts it ahead of every other squad; *Less* and
+  *More* scale the distance, time or speed the job sorts by (×1.4, ×0.7).
+  Cover and escort are handed out per unit, so they read the unit's own
+  lean: More or Prefer adds any unit that shoots aircraft to the flak, and
+  any land unit to the escorts. An empty sheet leans nothing, and battles
+  play out exactly as without it. `canDo` says which jobs a unit can take
+  at all, for the setup screen.
 - **Task forces** (`game/commander/taskForces.ts`). Between attacks, the
   Commander can send up to 35% of a side's army (the *Task forces* setting
   under Outposts; 0 turns them off) to take an outpost its team doesn't

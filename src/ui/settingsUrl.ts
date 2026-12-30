@@ -1,4 +1,5 @@
 import { cleanScars } from '../world/scars';
+import { decodeSheet, encodeSheet } from '../game/commander/tactics';
 import { isTech } from '../game/techs';
 import { DEFAULT_BASE_TIER, isBaseTier, isMapEdge } from '../game/baseTiers';
 import { MAP_TRAIT_IDS } from '../world/traits';
@@ -136,6 +137,8 @@ export function settingsToParams(s: BattleSettings): URLSearchParams {
     if (f.edge) p.set(`edge${i + 1}`, f.edge);
     if (f.techs?.length) p.set(`tech${i + 1}`, f.techs.join(','));
     if (f.strength !== undefined && f.strength > 0) p.set(`pool${i + 1}`, fmt(f.strength));
+    const tactics = encodeSheet(f.tactics);
+    if (tactics) p.set(`tactics${i + 1}`, tactics);
   });
   // Variety between battles: vary=size,biome,... and its options.
   const v = s.variety;
@@ -298,6 +301,8 @@ export function applyParams(s: BattleSettings, p: URLSearchParams): void {
     if (isMapEdge(edge)) f.edge = edge;
     const techs = [...new Set((p.get(`tech${i + 1}`) ?? '').split(',').map((t) => t.trim()).filter(isTech))];
     if (techs.length) f.techs = techs;
+    const tactics = decodeSheet(p.get(`tactics${i + 1}`));
+    if (tactics) f.tactics = tactics;
     const pool = Number(p.get(`pool${i + 1}`) ?? NaN);
     if (Number.isFinite(pool) && pool > 0) f.strength = clamp(pool, 'strength');
   });

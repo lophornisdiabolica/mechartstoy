@@ -1,6 +1,7 @@
 import { Entity, World } from '../../core/ecs';
-import { Ai, Faction, Guard, Health, Mover, Transform, Unit } from '../components';
+import { Faction } from '../components';
 import { SimContext } from '../context';
+import type { Member } from './roster';
 import { fightingStrength } from '../offensive';
 import { CAPTURE_RADIUS } from '../outposts';
 import { MAP_SIZES } from '../settings';
@@ -71,26 +72,19 @@ interface SquadInfo {
 }
 
 /** Every squad in the battle (outpost guards aside), in a fixed order. */
-function squadsOf(world: World): Map<number, SquadInfo> {
+function squadsOf(members: readonly Member[]): Map<number, SquadInfo> {
   const out = new Map<number, SquadInfo>();
-  for (const e of world.query(Ai, Unit, Faction, Transform, Health)) {
-    if (world.has(e, Guard)) continue;
-    const side = world.req(e, Faction).id;
-    if (side < 0) continue;
-    const squad = world.req(e, Ai).squad;
-    const t = world.req(e, Transform);
-    const def = world.req(e, Unit).def;
+  for (const m of members) {
     // Engineers stay out of task forces (see engineers.ts).
-    if (def.builds) continue;
-    const move = world.get(e, Mover)?.move ?? def.move;
-    let s = out.get(squad);
-    if (!s) out.set(squad, (s = { side, strength: 0, x: 0, z: 0, units: 0, flak: false, free: true }));
-    s.strength += fightingStrength(world, e);
-    s.x += t.x;
-    s.z += t.z;
+    if (!m.health || m.def.builds) continue;
+    let s = out.get(m.squad);
+    if (!s) out.set(m.squad, (s = { side: m.side, strength: 0, x: 0, z: 0, units: 0, flak: false, free: true }));
+    s.strength += m.strength;
+    s.x += m.x;
+    s.z += m.z;
     s.units++;
-    if (move === 'naval' || def.category === 'super') s.free = false;
-    if (ANTI_AIR.has(def.id)) s.flak = true;
+    if (m.move === 'naval' || m.def.category === 'super') s.free = false;
+    if (ANTI_AIR.has(m.def.id)) s.flak = true;
   }
   for (const s of out.values()) {
     s.x /= s.units;
@@ -133,7 +127,7 @@ export class TaskForces {
     const base = ctx.settings.armies.taskForces;
     const time = world.time;
     const scale = Math.max(1, ctx.field.config.cols / MAP_SIZES.medium.cols);
-    const squads = base > 0 ? squadsOf(world) : new Map<number, SquadInfo>();
+    const squads = base > 0 ? squadsOf(ctx.commander.roster.members) : new Map<number, SquadInfo>();
     const kept: TaskForce[] = [];
     // Outposts that changed hands since last time (see RETAKE_WITHIN).
     for (const o of ctx.outposts) {
@@ -207,13 +201,14 @@ export class TaskForces {
     const mine = forces.filter((tf) => tf.side === side);
     if (mine.length >= MOST_FORCES) return;
     const busy = new Set(forces.flatMap((tf) => tf.squads));
+    const tactics = ctx.commander.tactics;
     let army = 0;
     const free: [number, SquadInfo][] = [];
     for (const [q, s] of squads) {
       if (s.side !== side) continue;
       army += s.strength;
       // Squads hunting a gun (see hunts.ts) are busy too.
-      if (s.free && !busy.has(q) && !ctx.commander.hunts.forSquad(q) && !ctx.commander.watch.forSquad(q) && !ctx.commander.flanks.forSquad(q)) free.push([q, s]);
+      if (s.free && !busy.has(q) && !ctx.commander.hunts.forSquad(q) && !ctx.commander.watch.forSquad(q) && !ctx.commander.flanks.forSquad(q) && tactics.allows(q, 'raid')) free.push([q, s]);
     }
     const budget = army * share - mine.reduce((sum, tf) => sum + tf.strength, 0);
     if (budget < LEAST_FORCE) return;
@@ -236,7 +231,9 @@ export class TaskForces {
     const o = ctx.outposts[best.outpost];
     const air = ctx.sides.enemiesOf(side).reduce((sum, g) => sum + ctx.commander.strength.near(ctx.commander.strength.air, g, o.x, o.z, DEFENCE_RADIUS), 0) > 0;
     const first = (s: SquadInfo) => (air && s.flak ? 0 : 1);
-    free.sort((a, b) => first(a[1]) - first(b[1]) || D.hypot(a[1].x - o.x, a[1].z - o.z) - D.hypot(b[1].x - o.x, b[1].z - o.z) || a[0] - b[0]);
+    // The tactics sheet's leans scale how far each squad counts as.
+    const far = (q: number, s: SquadInfo) => D.hypot(s.x - o.x, s.z - o.z) * tactics.factor(q, 'raid');
+    free.sort((a, b) => tactics.tier(a[0], 'raid') - tactics.tier(b[0], 'raid') || first(a[1]) - first(b[1]) || far(a[0], a[1]) - far(b[0], b[1]) || a[0] - b[0]);
     const picked: number[] = [];
     let strength = 0;
     let x = 0;

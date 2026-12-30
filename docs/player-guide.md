@@ -297,6 +297,21 @@ A map style re-roll gives most maps a trait or two (the link key is
   which came out roughly even in 1v3; uneven battles are never quite fair,
   so it's a slider. More sides
   make a bigger map.
+- **Tactics** (under each side): a grid with a row for each unit the side
+  fields and a column for each Commander job: *Raid outposts* (task
+  forces), *Hunt guns*, *Flank reserve*, *Guard the base* (guards, the
+  picket and interceptions on land), *Shore guard*, *Anti-air cover* and
+  *Escort* (round the super unit, mobile factories and engineers). Each
+  cell leans the Commander: *Never* keeps that unit off the job, *Less*
+  and *More* nudge it down or up the order the job picks squads in
+  (nearest or quickest first), and *Prefer* sends it first whenever the
+  job goes out and it can do it. The Commander still decides whether a
+  job is worth doing, where, and how many go, so a lean doesn't make a
+  job happen; a squad of mixed units leans by their average. Greyed cells
+  are jobs that unit can't do. *More* or *Prefer* on Anti-air cover can
+  put any unit that shoots aircraft on cover, and on Escort any land
+  unit (by default only flak covers and only vehicles escort). It's kept
+  in the link as `tactics1=` and so on; the default leans nothing.
 - **Map:** size and **shape** (wider or deeper, keeping the area), a
   **biome** (temperate, desert, snow, forest, jungle, steppe, tundra, ash
   wastes, scrapland or crystal fields: the ground's colours, the trees,

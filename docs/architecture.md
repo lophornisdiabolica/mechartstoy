@@ -158,7 +158,7 @@ src/
     stats.ts         battle stats, from events only
     readiness.ts     how ready each weapon, ability and build is, for the inspect panel (read only)
     systems/         one file per core system (ai, movement, targeting, weapons, projectiles, ...)
-    commander/       each side's AI above the squads (see systems/battle-ai.md)
+    commander/       each side's AI above the squads (see systems/battle-ai.md); roster.ts (its units, read once a refresh), tactics.ts (the player's job leans)
   campaign/  the strategic layer (see systems/campaign.md)
     state.ts, province.ts, orders.ts, turn.ts, ai.ts, generator.ts, borders.ts, report.ts,
     quick.ts, matchups.ts, aftermath.ts, calibrate.ts, sims.ts, session.ts, roll.ts
@@ -181,7 +181,7 @@ src/
     renderProfile.ts, upload.ts, dispose.ts   frame timing, GPU uploads, freeing a battle
   audio/     synth.ts (every sound, made in code) · audioWorker.ts · mixer.ts (testable mixing
              logic) · battleAudio.ts (events to sounds) · prefs.ts
-  ui/        mainMenu.ts (the first screen), setupScreen.ts, campaignScreen.ts, settingsMenu.ts, arenaScreen.ts (duel arena setup),
+  ui/        mainMenu.ts (the first screen), setupScreen.ts (+ tacticsSheet.ts, a side's tactics grid), campaignScreen.ts, settingsMenu.ts, arenaScreen.ts (duel arena setup),
              encyclopedia.ts + encyclopediaText.ts (doctrines and units, read from the game data),
              controls.ts, godPanel.ts, ticker.ts, voices.ts, perfOverlay.ts, photoMode.ts, keybinds.ts (rebindable keys),
              modelViewer.ts, readinessDial.ts, settingsUrl.ts (settings <-> link), ...

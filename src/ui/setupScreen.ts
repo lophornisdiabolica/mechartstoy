@@ -13,6 +13,7 @@ import { rollProvince } from '../campaign/roll';
 import { OUTPOST_KIND_IDS } from '../world/battlefield';
 import { OUTPOST_KINDS } from '../game/outposts';
 import { MapPreview } from './mapPreview';
+import { TacticsSheetControl } from './tacticsSheet';
 import { RAMP_INTERVAL, RAMP_MAX } from '../game/tide';
 import { UNIT_DEFS, UnitDef, UnitId } from '../game/units';
 import { DOCTRINE_IDS, DOCTRINES, doctrineUnits, isDoctrine, TEST_DOCTRINE_IDS } from '../game/doctrines';
@@ -308,6 +309,17 @@ export class SetupScreen {
         return { t, box };
       });
       techs.append(techSummary, techList);
+      // Its tactics sheet (see tacticsSheet.ts): which units its Commander leans toward which jobs.
+      const tactics = new TacticsSheetControl(
+        `Side ${i + 1} tactics`,
+        () => this.settings.factions[i].tactics,
+        (sheet) => {
+          const f = this.settings.factions[i];
+          if (sheet) f.tactics = sheet;
+          else delete f.tactics;
+          this.changed();
+        },
+      );
       const remove = el('button', { type: 'button', class: 'remove', title: 'Remove this side', 'aria-label': `Remove side ${i + 1}` }, '×');
       const lock = el('button', { type: 'button', class: 'lock', 'aria-label': `Lock side ${i + 1} through re-rolls` }, '🔒');
       lock.addEventListener('click', () => {
@@ -340,7 +352,7 @@ export class SetupScreen {
         this.rebuildSides();
         this.changed();
       });
-      row.append(color, name, doctrine, style, team, lock, remove, base, edge, pool, techs);
+      row.append(color, name, doctrine, style, team, lock, remove, base, edge, pool, techs, tactics.root);
       this.sideList.append(row);
       return () => {
         const n = this.settings.factions.length;
@@ -357,6 +369,7 @@ export class SetupScreen {
         if (document.activeElement !== pool) pool.value = f.strength !== undefined ? String(f.strength) : '';
         const has = new Set(f.techs ?? []);
         for (const { t, box } of ticks) box.checked = has.has(t);
+        tactics.sync(f.doctrine);
         techSummary.textContent = has.size ? `Techs: ${[...has].map((t) => TECHS[t].name).join(', ')}` : 'Techs: none';
         style.value = f.style;
         style.title = `${STYLES[f.style].name}: ${STYLES[f.style].blurb}`;
@@ -1252,7 +1265,7 @@ export class SetupScreen {
     factions.append(
       list,
       presets,
-      el('p', { class: 'hint' }, 'Sides on the same team are allies and start next to each other. More sides make a bigger map. Each side picks a doctrine, the kind of army it fields (hover over one for what it brings), and a Commander style, how it plays. Under it, what it starts from: a base, from a frontier post to a capital (developed is the usual), or an attacking forward camp, the map edge it sits at, the strength it brings (in full armies: every unit it builds is charged to it, and a camp withdraws once it is spent), and any campaign techs it brings. A locked side (🔒) keeps its doctrine, name and colour through re-rolls.'),
+      el('p', { class: 'hint' }, 'Sides on the same team are allies and start next to each other. More sides make a bigger map. Each side picks a doctrine, the kind of army it fields (hover over one for what it brings), and a Commander style, how it plays. Under it, what it starts from: a base, from a frontier post to a capital (developed is the usual), or an attacking forward camp, the map edge it sits at, the strength it brings (in full armies: every unit it builds is charged to it, and a camp withdraws once it is spent), and any campaign techs it brings. Its tactics sheet leans its Commander toward or away from giving each kind of unit each job (raiding outposts, hunting guns, the flank reserve, guarding the base or the shore, anti-air cover, escorts); the Commander still decides when, where and how many. A locked side (🔒) keeps its doctrine, name and colour through re-rolls.'),
       sidesHint,
     );
     slider(factions, 'Team boost', 'evenTeams', 0.05, (s) => s.armies.evenTeams, (s, v) => (s.armies.evenTeams = v), (v) =>

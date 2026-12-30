@@ -979,6 +979,78 @@ body {
   align-items: center;
 }
 
+/* A side's tactics sheet: a fold-out grid of units by Commander jobs. */
+#setup .side .tactics {
+  grid-column: 1 / -1;
+  position: relative;
+}
+
+#setup .side .tactics > summary {
+  cursor: pointer;
+  padding: 4px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  list-style: none;
+}
+
+/* The tactics grid itself, opened over the page (see ui/tacticsSheet.ts). */
+.tactics-sheet {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 50;
+  max-width: 94vw;
+  max-height: 84vh;
+  overflow: auto;
+  padding: 12px;
+  background: #1b222c;
+  color: #dfe6ee;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  font-size: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+.tactics-sheet button,
+.tactics-sheet select {
+  font: inherit;
+  color: inherit;
+  background: #262f3b;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  padding: 3px 5px;
+  cursor: pointer;
+}
+
+.tactics-sheet table {
+  border-collapse: collapse;
+}
+
+.tactics-sheet th,
+.tactics-sheet td {
+  padding: 2px 4px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tactics-sheet .actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.tactics-sheet p {
+  margin: 0 0 8px;
+  max-width: 640px;
+  white-space: normal;
+}
+
+.tactics-sheet select:disabled {
+  opacity: 0.3;
+}
+
 #setup .side .lock {
   padding: 4px 0;
   filter: grayscale(1);

@@ -1,4 +1,4 @@
-import { Faction, GARRISON, Guard, NEUTRAL, Transform, Unit } from '../game/components';
+import { Ai, Faction, GARRISON, Guard, NEUTRAL, Transform, Unit } from '../game/components';
 import { Game, SIM_HZ } from '../game/game';
 import { hillOf, hillTimeLeft, teamHeld } from '../game/hill';
 import { fightingStrength } from '../game/offensive';
@@ -15,6 +15,9 @@ import { TIME_LIMIT } from './simulate';
  * its army is), plus the moments in between when a plan changes, an outpost
  * changes hands or the hill's clock moves on. For "why did the AI do that?":
  * a standoff, an army that never left home, an attack that went nowhere.
+ * Before the outcome it adds up, per side, how long each kind of unit spent on
+ * each Commander job a tactics sheet can lean (see commander/tactics.ts),
+ * which is how to check a sheet is being followed.
  */
 
 /** How near a base or the hill an army has to be to count as there. */
@@ -133,6 +136,25 @@ export function traceBattle(link: string, options: TraceOptions = {}): string {
     }
   };
 
+  // Unit-seconds on each job, per side, per unit type (sampled once a second).
+  const jobs: Map<string, Map<string, number>>[] = names.map(() => new Map());
+  const tallyJobs = () => {
+    const c = ctx.commander;
+    for (const e of world.query(Ai, Unit, Faction)) {
+      const f = world.req(e, Faction).id;
+      if (f < 0 || f >= jobs.length || world.has(e, Guard)) continue;
+      const q = world.req(e, Ai).squad;
+      const watch = c.watch.forSquad(q);
+      const role = c.roles.jobFor(e)?.kind;
+      const job = c.taskForces.forSquad(q) ? 'raid' : c.hunts.forSquad(q) ? 'hunt' : watch ? (watch.water ? 'shore' : 'guard') : c.flanks.forSquad(q) ? 'reserve' : role === 'cover' || role === 'escort' ? role : null;
+      if (!job) continue;
+      const byUnit = jobs[f].get(job) ?? new Map<string, number>();
+      jobs[f].set(job, byUnit);
+      const id = world.req(e, Unit).def.id;
+      byUnit.set(id, (byUnit.get(id) ?? 0) + 1);
+    }
+  };
+
   const dt = 1 / SIM_HZ;
   let next = 0;
   let checkPlans = 0;
@@ -140,6 +162,7 @@ export function traceBattle(link: string, options: TraceOptions = {}): string {
     game.step(dt);
     if (world.time >= checkPlans) {
       checkPlans = world.time + 1;
+      tallyJobs();
       for (const team of sides.teamList) {
         // Plan changes as they happen (not the massing percentage creeping up).
         const now = planOf(team).replace(/ \d+%$/, '');
@@ -156,6 +179,12 @@ export function traceBattle(link: string, options: TraceOptions = {}): string {
   snapshot();
   lines.push('');
   const o = game.outcome;
+  lines.push('Unit-seconds on each job, by unit:');
+  jobs.forEach((byJob, f) => {
+    const parts = [...byJob].map(([job, byUnit]) => `${job}: ${[...byUnit].sort((a, b) => b[1] - a[1]).map(([u, n]) => `${u} ${n}`).join(', ')}`);
+    lines.push(`  ${names[f]}: ${parts.length ? parts.join('; ') : 'none'}`);
+  });
+  lines.push('');
   lines.push(o ? (o.team !== null ? `${teamName(o.team)} won after ${clock()}.` : `Nobody won (all out) after ${clock()}.`) : `No winner by ${clock()}.`);
   return lines.join('\n');
 }

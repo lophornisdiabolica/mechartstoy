@@ -1,7 +1,8 @@
 import { Entity, World } from '../../core/ecs';
 import { MOVE_RULES } from '../../world/moveClasses';
-import { Ai, Armed, Faction, Guard, Health, Magazine, Mover, Targetable, Transform, Unit } from '../components';
+import { Armed, Faction, Guard, Magazine, Mover, Targetable, Transform, Unit } from '../components';
 import { SimContext } from '../context';
+import type { Member } from './roster';
 import { fightingStrength } from '../offensive';
 import { MAP_SIZES } from '../settings';
 import * as D from '../../core/dmath';
@@ -85,26 +86,19 @@ interface SquadInfo {
   free: boolean;
 }
 
-function squadsOf(world: World): Map<number, SquadInfo> {
+function squadsOf(members: readonly Member[]): Map<number, SquadInfo> {
   const out = new Map<number, SquadInfo>();
-  for (const e of world.query(Ai, Unit, Faction, Transform, Health, Mover)) {
-    if (world.has(e, Guard)) continue;
-    const side = world.req(e, Faction).id;
-    if (side < 0) continue;
-    const def = world.req(e, Unit).def;
-    if (def.builds) continue;
-    const squad = world.req(e, Ai).squad;
-    const t = world.req(e, Transform);
-    const mover = world.req(e, Mover);
-    let s = out.get(squad);
-    if (!s) out.set(squad, (s = { side, strength: 0, x: 0, z: 0, units: 0, speed: Infinity, free: true }));
-    s.strength += fightingStrength(world, e);
-    s.x += t.x;
-    s.z += t.z;
+  for (const m of members) {
+    if (!m.health || m.speed === null || m.def.builds) continue;
+    let s = out.get(m.squad);
+    if (!s) out.set(m.squad, (s = { side: m.side, strength: 0, x: 0, z: 0, units: 0, speed: Infinity, free: true }));
+    s.strength += m.strength;
+    s.x += m.x;
+    s.z += m.z;
     s.units++;
-    s.speed = Math.min(s.speed, mover.speed);
+    s.speed = Math.min(s.speed, m.speed);
     // Boats can't go overland, aircraft have their own targets, and the super unit and artillery stay with the army.
-    if (mover.move === 'naval' || MOVE_RULES[mover.move].flies || def.category === 'super' || def.role === 'artillery') s.free = false;
+    if (m.move === 'naval' || MOVE_RULES[m.move].flies || m.def.category === 'super' || m.def.role === 'artillery') s.free = false;
   }
   for (const s of out.values()) {
     s.x /= s.units;
@@ -167,7 +161,7 @@ export class Hunts {
       return;
     }
     const scale = Math.max(1, ctx.field.config.cols / MAP_SIZES.medium.cols);
-    const squads = squadsOf(world);
+    const squads = squadsOf(ctx.commander.roster.members);
     for (let side = 0; side < ctx.sides.count; side++) {
       const orders = ctx.orders[side];
       const free = !ctx.sides.eliminated[side] && orders.stance === 'auto' && orders.rally === null && !ctx.sides.recalling[side] && !ctx.sides.underAttack(side);
@@ -223,7 +217,7 @@ export class Hunts {
     for (const [q, s] of squads) {
       if (s.side !== side) continue;
       army += s.strength;
-      if (s.free && !busy(q) && !taken.has(q)) free.push([q, s]);
+      if (s.free && !busy(q) && !taken.has(q) && ctx.commander.tactics.allows(q, 'hunt')) free.push([q, s]);
     }
     const budget = army * BUDGET;
     if (budget < LEAST_FORCE || free.length === 0) return null;
@@ -258,8 +252,10 @@ export class Hunts {
     if (!best) return null;
     const gun = best;
     // The quickest squads to get there first.
-    const eta = (s: SquadInfo) => D.hypot(s.x - gun.x, s.z - gun.z) / Math.max(0.5, s.speed);
-    free.sort((a, b) => eta(a[1]) - eta(b[1]) || a[0] - b[0]);
+    // The tactics sheet's leans scale how long each squad counts as taking.
+    const eta = (q: number, s: SquadInfo) => (D.hypot(s.x - gun.x, s.z - gun.z) / Math.max(0.5, s.speed)) * ctx.commander.tactics.factor(q, 'hunt');
+    const tier = (q: number) => ctx.commander.tactics.tier(q, 'hunt');
+    free.sort((a, b) => tier(a[0]) - tier(b[0]) || eta(a[0], a[1]) - eta(b[0], b[1]) || a[0] - b[0]);
     const picked: number[] = [];
     let strength = 0;
     let x = 0;

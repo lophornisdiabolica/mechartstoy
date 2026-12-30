@@ -1,4 +1,5 @@
 import type { Scars } from '../world/scars';
+import type { TacticsSheet } from './commander/tactics';
 import type { Style } from './commander/advice';
 import { TerrainStyle } from '../world/terrainStyles';
 import { MapOutline } from '../world/outlines';
@@ -108,6 +109,8 @@ export interface FactionSettings {
   overrides?: SideOverrides;
   /** The map edge its base or camp sits at (see world/battlefield.ts edgeSpot). Unset is its usual seat. */
   edge?: MapEdge;
+  /** Its tactics sheet: which units its Commander leans toward which jobs (see commander/tactics.ts). Unset leans nothing. */
+  tactics?: TacticsSheet;
 }
 
 export interface BattleSettings {
