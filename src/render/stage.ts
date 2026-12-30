@@ -122,6 +122,7 @@ export class Stage {
   private pelletTrails!: PelletTrails;
   private spotLines!: PelletTrails;
   private slugTrails!: PelletTrails;
+  private studyBeams!: PelletTrails;
   private jamMarks!: JamMarks;
   private auraMarks!: AuraMarks;
   /** Where a god power will land (see GodPanel). */
@@ -304,6 +305,7 @@ export class Stage {
       this.pelletTrails.dispose();
       this.spotLines.dispose();
       this.slugTrails.dispose();
+      this.studyBeams.dispose();
       this.jamMarks.dispose();
       this.auraMarks.dispose();
       this.debugOverlay.dispose();
@@ -377,6 +379,8 @@ export class Stage {
     battle.add(this.spotLines.root);
     this.slugTrails = new PelletTrails(game.events, 'slug');
     battle.add(this.slugTrails.root);
+    this.studyBeams = new PelletTrails(game.events, 'studied');
+    battle.add(this.studyBeams.root);
     this.jamMarks = new JamMarks(game);
     battle.add(this.jamMarks.root);
     this.auraMarks = new AuraMarks(game);
@@ -600,6 +604,7 @@ export class Stage {
     this.pelletTrails.update(simSeconds);
     this.spotLines.update(simSeconds);
     this.slugTrails.update(simSeconds);
+    this.studyBeams.update(simSeconds);
     this.jamMarks.update(simSeconds);
     this.auraMarks.update(simSeconds);
     p?.lap('fire, frost, smoke, domes');

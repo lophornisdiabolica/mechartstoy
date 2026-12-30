@@ -2,10 +2,11 @@ import * as THREE from 'three';
 import { CSS2DObject, CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { Entity, World } from '../core/ecs';
 import { EventBus } from '../core/events';
-import { Armed, Arsenal, Building, Faction, makeTransform, Renderable, Tilt, Transform, Unit, Veiled, Wreck } from '../game/components';
+import { Armed, Arsenal, Building, Faction, makeTransform, Racks, Renderable, Tilt, Transform, Unit, Veiled, Wreck } from '../game/components';
 import type { GameEvents } from '../game/context';
 import { BUILDING_DEFS, BuildingDef } from '../game/buildings';
 import { DOCTRINE_IDS, DOCTRINES, DoctrineId, doctrineUnits } from '../game/doctrines';
+import { TAGS } from '../game/overseer';
 import { FACTIONS } from '../game/factions';
 import { UNIT_DEFS, UnitDef, UnitId } from '../game/units';
 import { MOVE_RULES, MoveClass } from '../world/moveClasses';
@@ -123,6 +124,10 @@ export function viewerList(doctrine: ViewerOptions['doctrine']): ({ kind: 'unit'
     const building = Object.values(BUILDING_DEFS as Record<string, BuildingDef>).find((d) => d.model === from);
     if (building) list.push({ kind: 'building', def: building });
   }
+  // An Overseer's drones in each plating it can learn (see game/overseer.ts).
+  if (doctrine !== 'all' && DOCTRINES[doctrine].archive)
+    for (const def of list.flatMap((m) => (m.kind === 'unit' && m.def.plated ? [m.def] : [])))
+      for (const tag of TAGS) list.push({ kind: 'unit' as const, def: { ...def, model: `${def.model}:${tag}`, name: `${def.name} (${tag})` } });
   return list;
 }
 
@@ -293,7 +298,10 @@ export class ModelViewer {
     const e = w.create();
     w.add(e, Transform, makeTransform(x, 0, z, 0));
     w.add(e, Faction, { id: faction });
-    w.add(e, Renderable, { model: def.model, scale: 1 });
+    // An Overseer's borrowed units are drawn as its grey copies (see game/overseer.ts).
+    const own = faction >= 0 ? DOCTRINES[DOCTRINE_IDS[faction]]?.archive?.own : undefined;
+    const grey = kind === 'unit' && own !== undefined && !own.includes(def.id as UnitId);
+    w.add(e, Renderable, { model: def.model, scale: 1, ...(grey ? { grey } : {}) });
     const stub = { aim: 0, elev: 0 } as Armed;
     if (kind === 'unit') {
       const u = def as UnitDef;
@@ -302,6 +310,9 @@ export class ModelViewer {
       w.add(e, Armed, stub);
       if (u.mounts?.length) w.add(e, Arsenal, { arms: u.mounts.map(() => ({ aim: 0, elev: 0 }) as Armed) });
       if (u.stealth) w.add(e, Veiled, { hidden: false });
+      // An Overseer core walker shows a sample of its racks: a lesson of each tag, one empty, one shot out
+      // (fire, blast and kinetic on the side the viewer faces).
+      if (u.racks) w.add(e, Racks, { lit: 'e-xfbk' });
     } else {
       const b = def as BuildingDef;
       w.add(e, Building, { def: b });

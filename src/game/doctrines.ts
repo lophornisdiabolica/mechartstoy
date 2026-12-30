@@ -14,7 +14,7 @@ import { teamFor } from './maelstrom';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark' | 'maelstrom' | 'ironclad';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark' | 'maelstrom' | 'ironclad' | 'overseer';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -75,6 +75,12 @@ export interface DoctrineDef {
    * share a lane in an attack.
    */
   banners?: boolean;
+  /**
+   * An archive (Overseer; see overseer.ts): `own` are its own units, drawn
+   * in its colours (drones wear their plating); everything else it fields is
+   * a grey copy of another doctrine's.
+   */
+  archive?: { own: UnitId[] };
 }
 
 const rifleSquad = (riflemen: number, weight = 1, at = 1): ProductionEntry => ({ unit: 'trooper', weight, count: riflemen, with: { unit: 'atTrooper', count: at } });
@@ -1015,6 +1021,30 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     signature: 'precastYard',
     waves: [rifleSquad(4, 3), { unit: 'tank', weight: 2, count: 1 }, { unit: 'assaultGun', weight: 1.5, count: 1 }, { unit: 'flakTank', weight: 1, count: 1 }],
   },
+  overseer: {
+    id: 'overseer',
+    name: 'Overseer',
+    blurb: 'A boss: an archive that learns. Clouds of small hovering drones come out of its printers, each shell chosen for what you field: lance drones against armour, needle drones against infantry, ring drones against aircraft. Tall archivist walkers follow them and study every drone that dies near them; once a weapon tag (kinetic, blast, fire or energy) has killed enough of them, a memory rack lights up and the next drones come out plated against it, coloured to show it: ceramic, steel, copper or mirror. Kite drones on little rotors are its aircraft. Its defences walk on curators, low four-legged walkers with two systems each: a dome and a hologram projector, point defence and a jamming mast, or a cloud of glittering micro-mirrors and a projector, leaning toward whichever answers what its racks have learned. The rest of its army is grey copies of the units it has fought. Super unit: the Archive Core, a walking filing tower that wears the six racks; every sixth of its health shot away breaks a rack, and it forgets that lesson.',
+    caps: { infantry: 0.8, vehicle: 1.4 },
+    production: {
+      barracks: { table: [{ ...rifleSquad(4, 2), pick: 'copy' }] },
+      hq: { table: [{ ...rifleSquad(4, 1), pick: 'copy' }] },
+      barracksBlock: { table: [{ ...rifleSquad(4, 1), pick: 'copy' }] },
+      factory: {
+        table: [
+          { unit: 'needleDrone', weight: 3, count: 3, pick: 'drone' },
+          { unit: 'archivist', weight: 1.3, count: 1 },
+          { unit: 'tank', weight: 1.4, count: 1, pick: 'copy' },
+          { unit: 'domeCurator', weight: 1.3, count: 1, pick: 'guard' },
+          { unit: 'kiteDrone', weight: 0.6, count: 2 },
+        ],
+      },
+      mechbay: { table: [{ unit: 'archiveCore', weight: 1, count: 1 }] },
+    },
+    signature: 'printerTower',
+    waves: [{ unit: 'needleDrone', weight: 3, count: 3, pick: 'drone' }, { unit: 'archivist', weight: 1, count: 1 }, { ...rifleSquad(4, 1.5), pick: 'copy' }, { unit: 'tank', weight: 1, count: 1, pick: 'copy' }],
+    archive: { own: ['lanceDrone', 'needleDrone', 'ringDrone', 'archivist', 'domeCurator', 'screenCurator', 'glitterCurator', 'kiteDrone', 'archiveCore'] },
+  },
 
   maelstrom: {
     id: 'maelstrom',
@@ -1080,7 +1110,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark', 'maelstrom', 'ironclad'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark', 'maelstrom', 'ironclad', 'overseer'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];
@@ -1124,6 +1154,8 @@ export function doctrineUnits(d: DoctrineDef): UnitId[] {
   for (const id of [...out]) for (const q of (UNIT_DEFS[id] as UnitDef).carries?.squad ?? []) out.add(q.unit as UnitId);
   // And what goes out with its batches to make element teams (Maelstrom's bearers and mortars).
   if (d.banners) for (const id of [...out]) for (const t of teamFor(id)) out.add(t);
+  // And its own units it prints as needed (an Overseer's other drone shells).
+  for (const id of d.archive?.own ?? []) out.add(id);
   // And the other shape of anything that changes shape (Pivot's planted siege tanks, flying walker-jets).
   for (const id of [...out]) {
     const to = (UNIT_DEFS[id] as UnitDef).modes?.to;

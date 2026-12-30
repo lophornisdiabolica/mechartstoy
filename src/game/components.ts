@@ -67,6 +67,8 @@ export const Faction = defineComponent<Faction>('Faction');
 export interface Renderable {
   model: string;
   scale: number;
+  /** Drawn in grey with its side's colour as the trim: an Overseer's copy of another doctrine's unit (see overseer.ts). */
+  grey?: boolean;
 }
 export const Renderable = defineComponent<Renderable>('Renderable');
 
@@ -454,6 +456,23 @@ export interface Parts {
   wearOrder: number[];
 }
 export const Parts = defineComponent<Parts>('Parts');
+
+/** An Overseer drone printed with plating against one weapon tag (see overseer.ts): it takes less from that tag. */
+export interface Plated {
+  tag: string;
+}
+export const Plated = defineComponent<Plated>('Plated');
+
+/**
+ * An Overseer core walker's memory racks (see overseer.ts): one character
+ * per rack, its lesson's tag letter, '-' empty or 'x' shot out (replaced
+ * whole when it changes, so the page sees it). The racks themselves are
+ * the walker's wearing parts (see parts.ts).
+ */
+export interface Racks {
+  lit: string;
+}
+export const Racks = defineComponent<Racks>('Racks');
 
 /**
  * A unit that changes shape (UnitDef.modes; see pivot.ts). `pose` is where

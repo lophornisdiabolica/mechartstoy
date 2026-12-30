@@ -2,12 +2,16 @@ import * as THREE from 'three';
 import { uploadInstances } from './upload';
 import { SMOKE_CELL, THICK } from '../game/smoke';
 import { Game } from '../game/game';
+import { doctrineOf } from '../game/doctrines';
 
 /** Most smoke puffs drawn at once. */
 const MOST = 5000;
 
 const DARK = new THREE.Color(0x8a8692);
 const PALE = new THREE.Color(0xc4c0ca);
+/** An archive's glitter (Overseer's glitter curators): a pale silver haze. */
+const GLITTER_PALE = new THREE.Color(0xdde6ea);
+const GLITTER_DEEP = new THREE.Color(0xa9c4cc);
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -27,8 +31,9 @@ const EASE = 2.5;
 /**
  * Veil's haze (see game/smoke.ts): a low, thin, see-through grey bank over
  * each hazy cell, a little taller and darker where it's thick, rolling
- * slowly. What's drawn eases toward the sim's haze, every frame, so it
- * swells and fades smoothly instead of stepping with each sim tick.
+ * slowly. Haze laid by an archive (Overseer) is its glitter instead: a paler,
+ * silver bank, which works the same way. What's drawn eases toward the
+ * sim's haze, every frame, so it swells and fades smoothly instead of stepping with each sim tick.
  */
 export class SmokeClouds {
   readonly root = new THREE.Group();
@@ -39,6 +44,8 @@ export class SmokeClouds {
   /** Cells drawn with some haze. */
   private live: number[] = [];
   private listed: Uint8Array | null = null;
+  /** Whether each side lays glitter rather than smoke, by faction. */
+  private glitter: boolean[] = [];
 
   constructor(private readonly game: Game) {
     this.root.name = 'smoke-clouds';
@@ -51,6 +58,7 @@ export class SmokeClouds {
     this.puffs.renderOrder = 2;
     this.puffs.userData.noShadow = true;
     this.root.add(this.puffs);
+    this.glitter = game.ctx.settings.factions.map((_, f) => !!doctrineOf(game.ctx, f).archive);
   }
 
   update(dt: number): void {
@@ -99,7 +107,9 @@ export class SmokeClouds {
       _s.set(size * 1.35, size * (0.22 + thick * 0.18), size * 1.35);
       _m.compose(_p, _q, _s);
       this.puffs.setMatrixAt(q, _m);
-      _c.copy(PALE).lerp(DARK, thick);
+      const glitter = this.glitter[smoke.ownerOf(k)] ?? false;
+      if (glitter) _c.copy(GLITTER_PALE).lerp(GLITTER_DEEP, thick);
+      else _c.copy(PALE).lerp(DARK, thick);
       this.puffs.setColorAt(q, _c);
       q++;
     }

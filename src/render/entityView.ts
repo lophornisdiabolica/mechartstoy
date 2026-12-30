@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { Entity, World } from '../core/ecs';
 import { beatOf } from '../game/horologe';
-import { Armed, Arsenal, Building, Collider, Construction, Faction, Morph, Nomad, Parts, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment, Moods, Decks } from '../game/components';
+import { Armed, Arsenal, Building, Collider, Construction, Faction, Morph, Nomad, Parts, Racks, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment, Moods, Decks } from '../game/components';
 import { UNIT_DEFS, UnitDef } from '../game/units';
 import { hullMatrix, mountOf, turretYaw } from '../game/mounts';
 import { Batcher } from './batcher';
-import { createModel, getRig, modelKeys } from './models';
+import { createModel, getRig, greyOf, modelKeys } from './models';
 import { breakModel, Collapse, Crumble, startCrumble, stepCollapse, stepCrumble } from './wrecks';
 import { CRUMBLE_TIME } from '../game/systems/death';
 import { SIM_HZ } from '../game/game';
@@ -24,6 +24,8 @@ interface ViewEntry {
   obj: THREE.Object3D;
   /** Faction the model was built for; a captured outpost building is rebuilt in its new colours. */
   faction: number;
+  /** The racks last shown (see ModelRig.racks). */
+  racks?: string;
   /** The model it was built from (a Nomad camp unfolding shows its crawler's; see drawnModel). */
   model: string;
   lastX: number;
@@ -263,7 +265,9 @@ export class EntityView {
       }
       if (entry) entry.obj.visible = true;
       const t = w.req(e, Transform);
-      const faction = w.get(e, Faction)?.id ?? 0;
+      const side = w.get(e, Faction)?.id ?? 0;
+      // An Overseer's copies are built grey (see game/overseer.ts).
+      const faction = w.get(e, Renderable)?.grey ? greyOf(side) : side;
       const model = drawnModel(w, e);
       if (entry && (entry.faction !== faction || entry.model !== model)) {
         this.remove(e);
@@ -415,6 +419,12 @@ export class EntityView {
       }
       entry.lastX = x;
       entry.lastZ = z;
+      // An Overseer core walker's racks light with its lessons, and go dark when shot out (see game/overseer.ts).
+      const racks = rig?.racks ? w.get(e, Racks) : undefined;
+      if (racks && entry.racks !== racks.lit) {
+        rig!.racks!(racks.lit);
+        entry.racks = racks.lit;
+      }
       // Breakable parts show their damage, and are gone once broken (see game/parts.ts): a shield's cracks.
       const parts = rig?.parts ? w.get(e, Parts) : undefined;
       if (parts) rig!.parts!(parts.hp, w.req(e, Unit).def.parts!);

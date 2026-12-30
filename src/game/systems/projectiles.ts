@@ -1,6 +1,7 @@
 import { dose, onPatient } from '../serum';
 import { sonicHit } from '../howl';
 import { hitTaker } from '../segments';
+import { platedShare } from '../overseer';
 import { chainArcs } from '../tempest';
 import { woodland } from '../doctrines';
 import { Entity, System, World } from '../../core/ecs';
@@ -55,6 +56,8 @@ export function applyDamage(world: World, ctx: SimContext, e: Entity, amount: nu
   // A unit an aura guards takes a share of each hit (see auras.ts).
   const guard = inspiredGuard(world, e);
   if (guard !== 1) amount *= guard;
+  // An Overseer drone plated against this weapon's tag takes less of it (see overseer.ts).
+  amount *= platedShare(world, ctx, e, by);
   const through = damageThrough(amount, h.armor, pierce);
   h.hp -= through;
   h.hurtAt = world.time;

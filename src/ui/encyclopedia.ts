@@ -1,5 +1,6 @@
 import { BUILDING_DEFS, BuildingDef, BuildingId } from '../game/buildings';
 import { teamFor } from '../game/maelstrom';
+import { GUARDS } from '../game/overseer';
 import { DOCTRINE_IDS, DOCTRINES, DoctrineDef, DoctrineId } from '../game/doctrines';
 import { FACTIONS } from '../game/factions';
 import { UNIT_DEFS, UnitCategory, UnitDef, UnitId } from '../game/units';
@@ -51,6 +52,9 @@ export function doctrineRoster(d: DoctrineDef): RosterEntry[] {
     const table = own?.table ?? (BUILDING_DEFS[b] as BuildingDef).production?.table ?? [];
     for (const e of table) {
       add(e.unit, b);
+      // A drone entry prints any of an Overseer's drone shells (see game/overseer.ts).
+      if (e.pick === 'drone') for (const id of d.archive?.own ?? []) if ((UNIT_DEFS[id] as UnitDef).plated) add(id, b);
+      if (e.pick === 'guard') for (const g of GUARDS) add(g.unit, b);
       if (e.with) add(e.with.unit, b);
       if (e.ifDry) add(e.ifDry, b);
     }
