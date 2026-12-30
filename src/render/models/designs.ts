@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { atopOffset, deckAt, fitting, hardpointAt, podOffset, walkerStyle, isScrapHull, lookOf, parseDesignKey, seat, spacerFor } from '../../game/garage';
+import { atopOffset, deckAt, fitting, hardpointAt, podOffset, rolled, walkerStyle, isScrapHull, lookOf, parseDesignKey, seat, spacerFor } from '../../game/garage';
 import { PART_SHAPES } from '../../game/partShapes';
 import type { UnitDef } from '../../game/units';
 import { GARAGE_TURRETS, SHOULDER_TURRET, liftMode, MountClass, partSlot, unitHull, weaponPart, WeaponPart } from '../../game/parts';
@@ -530,6 +530,16 @@ function onKept(kept: KeptTurret, part: WeaponPart, hull: string, slot: number, 
   gun.turret.position.set(at[0], at[1], at[2]);
   gun.turret.rotation.set(0, 0, 0);
   kept.turret.add(gun.turret);
+  if (walkerStyle(part) === 'side') {
+    // On its side: the turret rolled a quarter turn (its top facing out), its barrels moved with it but not rolled, so they still pitch up.
+    gun.turret.rotation.x = Math.PI / 2;
+    for (const b of gun.barrels) {
+      const p = rolled([b.position.x, b.position.y, b.position.z]);
+      b.removeFromParent();
+      b.position.set(at[0] + p[0], at[1] + p[1], at[2] + p[2]);
+      kept.turret.add(b);
+    }
+  }
   return { ...gun, turret: kept.turret };
 }
 

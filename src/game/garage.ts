@@ -326,7 +326,7 @@ export function hardpointAt(hull: string, slot: number): V3 {
 /** A scrap gun's mount moved onto a real unit's hardpoint. */
 function scrapMount(p: WeaponPart, hull: string, slot: number): Mount | undefined {
   const m = slot === 0 ? kitMount(kitKey({ hull: 'tracks', main: p.look.main, sides: ['mg'] })) : kitMount(sideMountKey('tracks', 0, p.look.side));
-  if (m && fitting(p, hull, slot) === 'atop') return shifted(m, hardpointAt(hull, slot), atopOffset(p, hull));
+  if (m && fitting(p, hull, slot) === 'atop') return shifted(m, hardpointAt(hull, slot), atopOffset(p, hull), walkerStyle(p) === 'side');
   return m ? { ...m, turret: seat(p, hull, slot) } : undefined;
 }
 
@@ -431,11 +431,12 @@ export function fitting(p: WeaponPart, hull: string, slot: number): 'own' | 'bar
 
 /**
  * How a weapon goes on a walker's torso when it can't swap its barrels in
- * (`fitting` 'atop'): standing on top of it (`top`), against its right
- * shoulder whole (`side`), or its barrels on a little shoulder turret
- * (`pod`, SHOULDER_TURRET; a weapon with no barrels goes whole).
+ * (`fitting` 'atop'): standing on top of it (`top`), turned on its side
+ * against its right shoulder whole (`side`, see `rolled`), or its barrels
+ * on a little shoulder turret (`pod`, SHOULDER_TURRET; a weapon with no
+ * barrels goes on its side).
  */
-export const WALKER_MOUNT: 'top' | 'side' | 'pod' = 'pod';
+export const WALKER_MOUNT: 'top' | 'side' | 'pod' = 'side';
 
 export function walkerStyle(p: WeaponPart): 'top' | 'side' | 'pod' {
   if (WALKER_MOUNT !== 'pod') return WALKER_MOUNT;
@@ -457,9 +458,18 @@ export function atopOffset(p: WeaponPart, hull: string): V3 {
   const b = (p.lifted ? PART_SHAPES[p.id]?.box : undefined) ?? SCRAP_BOX;
   // (Nudged a hair, so its faces don't happen to sit flush with the torso's and flicker.)
   if (walkerStyle(p) === 'top') return [s[0] + 0.0037, s[1] - b[3] + 0.0061, s[2] + 0.0043];
-  // Against the shoulder, a little into it so the two are joined.
-  return [s[0] + 0.0037, s[3] - b[3] - b[1] / 2 + 0.0061, s[2] + b[2] / 2 - 0.0257];
+  // On its side against the shoulder (rolled, see `rolled`), its floor a little into it so the two are joined, centred at shoulder height.
+  return [s[0] + 0.0037, s[3] + 0.0061, s[2] - b[3] - 0.0257];
 }
+
+/**
+ * A point of a weapon turned on its side against a walker's right
+ * shoulder (WALKER_MOUNT 'side'): rolled a quarter turn round its length,
+ * so what was its top faces out and its floor against the shoulder. Its
+ * barrels aren't rolled, so they still pitch up and down; only the point
+ * they pitch round moves.
+ */
+export const rolled = (v: V3): V3 => [v[0], -v[2], v[1]];
 
 /** Where the little shoulder turret stands against a walker's torso (WALKER_MOUNT 'pod'), from the torso's pivot. */
 export function podOffset(hull: string): V3 {
@@ -468,8 +478,11 @@ export function podOffset(hull: string): V3 {
 }
 
 /** A mount for a weapon set `by` into a walker's torso: its pivot moved by that much, or its fixed muzzles. */
-function shifted(m: Mount, turret: V3, by: V3): Mount {
-  const add = (v: V3): V3 => [v[0] + by[0], v[1] + by[1], v[2] + by[2]];
+function shifted(m: Mount, turret: V3, by: V3, roll = false): Mount {
+  const add = (u: V3): V3 => {
+    const v = roll ? rolled(u) : u;
+    return [v[0] + by[0], v[1] + by[1], v[2] + by[2]];
+  };
   return m.pivot ? { ...m, turret, pivot: add(m.pivot) } : { ...m, turret, muzzles: m.muzzles.map(add) };
 }
 
@@ -490,7 +503,7 @@ function liftedMount(p: WeaponPart, hull: string, slot: number): Mount | undefin
   }
   if (how === 'atop') {
     const whole = liftedWhole(p, m, own, [0, 0, 0]);
-    return whole && shifted(whole, hardpointAt(hull, slot), atopOffset(p, hull));
+    return whole && shifted(whole, hardpointAt(hull, slot), atopOffset(p, hull), walkerStyle(p) === 'side');
   }
   return liftedWhole(p, m, own, seat(p, hull, slot));
 }
