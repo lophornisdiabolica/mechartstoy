@@ -16,6 +16,13 @@ history, not a baseline.
 
 ---
 
+### 2026-12-30 · Overseer round 2: curators, Archive Core trim (branch `claude/project-thread-5n4upm`) · PC · 3 × 205 battles
+`npm run sims -- --latin --only 1v1 --involving overseer --maps medium,wet,dry,hilly,rugged --niche --workers 5` (pc3 adds `--offset 10000`).
+- pc1 `bc2db7c` (Archive Core lance 46): **57% ±7**, strength 1.02x (medium 40, wet 59, dry 50, hilly 61, rugged 76), 21 undecided, median 17.3 min. Core 667 dmg per slot-minute, trade 2.45.
+- pc2 `0453f0e` (lance 40), same seeds: **51% ±7**, 0.99x (medium 50, wet 41, dry 44, hilly 51, rugged 69), 21 undecided, median 17.2.
+- pc3 `0453f0e`, fresh seeds: **43% ±7**, 0.97x (medium 43, wet 53, dry 29, hilly 42, rugged 56), 25 undecided, median 20.4.
+- pc2 + pc3 pooled (same commit): 47% ±5, shipped. Dry is its weakest ground on fresh seeds. Earlier cloud probes (40 battles each): curators leaning on the racks 63% vs not 60%, so the lean stays.
+
 ### 2026-12-30 · Bridges fall: spare crossings, sturdier bridges (branch `claude/project-thread-hj6i1d-bridges-fall`) · cloud · 60 + 4 × 24 battles
 
 Cloud, a throwaway probe script (1v1 medium, same seeds `1v1-101..118` and `1v1-201..206`, `terrain=islands` or `river`, doctrines from the `--doctrines` array plus six Armour mirrors), counting where bridges fell, where engineers bridged, and which crossing each 3-minute stretch's deaths were at:
