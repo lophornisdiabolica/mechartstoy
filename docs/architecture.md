@@ -62,7 +62,9 @@ A battle starts from `BattleSettings` (`game/settings.ts`: everything the
 setup screen or the campaign's battle generator sets) and a seed.
 `new Game(seed, { settings })` (`game/game.ts`; the seed is hashed from
 the settings' seed string, and tests turn off `populate` and `autoSpawn`
-for controlled scenarios) generates the battlefield
+for controlled scenarios; `abilities` keeps carriers, holograms and the
+like running without production, and `mending: false` stops units falling
+back to mend, which duels use) generates the battlefield
 (`generateBattlefield` in `world/battlefield.ts`), builds the shared
 context (`SimContext`, `game/context.ts`) and registers the systems.
 
@@ -123,7 +125,7 @@ src/
     battlefield.ts   heightmap, generateBattlefield, base sites; the ground layer, bridges, roads and
                      changing the map mid-battle (paint, setGround, reshape, onChange)
     terrainStyles.ts generation styles (river valley, ridge line, mesas...) · outlines.ts map shapes
-    highground.ts    mountains and mesas · waterways.ts channels and bridges · traits.ts map traits
+    highground.ts    mountains and mesas · waterways.ts channels, bridges and spare crossings · traits.ts map traits
     city.ts, settlements.ts, roads.ts   towns, cities, base layouts and roads between towns
     woods.ts, props.ts, biomes.ts       dense forest, scenery, biomes
     ground.ts, moveClasses.ts, navGrid.ts   ground kinds, movement classes, route grids and A*
@@ -145,7 +147,7 @@ src/
     segments.ts      segmented units: a front and a line of segments that hang behind it (Myriad) or keep to its path (Railhead)
     mines.ts         Minefield's mines and the red flags on fields a side has found, from ctx.mines (mirrored)
     beams.ts         Lumen's beams that build up on one target
-    hive.ts, nomad.ts, zenith.ts, mirage.ts, lodestar.ts, leviathan.ts, verdant.ts, corsair.ts, salvage.ts (Patchwork), myriad.ts, railhead.ts, tempest.ts, salvo.ts, breacher.ts, pivot.ts, howl.ts, serum.ts, horologe.ts, minefield.ts, bulwark.ts, maelstrom.ts, overseer.ts  one doctrine each
+    hive.ts, nomad.ts, zenith.ts, mirage.ts, lodestar.ts, leviathan.ts, verdant.ts, corsair.ts, salvage.ts (Patchwork), myriad.ts, railhead.ts, tempest.ts, salvo.ts, breacher.ts, pivot.ts, howl.ts, serum.ts, horologe.ts, minefield.ts, bulwark.ts, maelstrom.ts, ironclad.ts (the Ironclad boss's sandbox doctrine), overseer.ts  one doctrine each
     moods.ts         timed states on units with a cooldown after (Howl's intimidation, Serum's enrage)
     parts.ts         breakable unit parts (UnitDef.parts): shields, decks, racks; placed hits land on the side facing the shooter, worn parts break as the hull's health falls
     auras.ts         units that lead the allies round them (UnitDef.aura): best-of multipliers, element filter, rings; marks in render/auraMarks.ts
@@ -168,7 +170,7 @@ src/
     bench.ts · leaks.ts · mapTool.ts   tools behind npm run bench / leaks / map
   render/    three.js view
     stage.ts         renderer, scene, lights, post-processing; load(game) swaps battles
-    entityView.ts, batcher.ts, models.ts, models/   ECS entities into posed, instanced models (models/kits.ts draws kits from their keys)
+    entityView.ts, batcher.ts, models.ts, models/   ECS entities into posed, instanced models (models/kits.ts draws kits from their keys; models/ironclad.ts the Ironclad's, and Behemoth's land cruiser)
     terrainMesh.ts, woodsMesh.ts, propsMesh.ts, plantLod.ts, roadTops.ts   the ground and scenery
     effects.ts, wrecks.ts, wreckageGround.ts, and one file per ground effect (fire, frost, smoke, ice...)
     beams.ts         Lumen's steady beams, drawn from what Armed says a beam weapon is held on

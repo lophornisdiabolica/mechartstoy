@@ -87,6 +87,7 @@ export const DOCTRINE_WORDS: Record<Exclude<DoctrineId, 'bastionSpider'>, readon
   minefield: ['Corps', 'Sappers', 'Pioneers', 'Directorate'],
   bulwark: ['Charter', 'Works', 'Redoubt', 'Line'],
   maelstrom: ['Unbound', 'Squall', 'Gyre', 'Eye'],
+  ironclad: ['Sovereignty', 'Foundry', 'Works', 'Admiralty'],
   overseer: ['Archive', 'Index', 'Record', 'Ledger'],
   overwatch: ['Vigil', 'Watch', 'Lookout', 'Sentinel'],
 };

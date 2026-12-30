@@ -33,7 +33,9 @@ back to it, and Esc leaves the settings menu or the encyclopedia.
   kinds as you like), the gap between them and how hilly the ground is,
   and *Start the arena* plays them against each other on open ground,
   round after round, with a scoreboard at the top (units and health left,
-  damage dealt, rounds won). The scoreboard's *Change line-up* reopens the
+  damage dealt, rounds won). Units use their abilities (carriers drop their
+  squads, projectors throw up holograms) but fight to the end instead of
+  going home to mend. The scoreboard's *Change line-up* reopens the
   picker and *Main menu* leaves. The last line-up is remembered; the
   arena's link (`?arena=...`, see [tooling.md](tooling.md)) has it too.
 - **Model viewer:** every unit of a doctrine, or every building, on a
@@ -369,11 +371,17 @@ A map style re-roll gives most maps a trait or two (the link key is
   everyone in it. Ground burning with nobody's fire (a wildfire, a burning
   oil field) costs a lot to route through, so units go round it, and one
   caught in it gets out the shortest way.
-  **Bridges fall** (off by default): a map bridge takes a lot of punishment
-  but wears down under every shot that bursts on it or by it, whoever fired
-  it, and under heavy fire it comes down for good, taking whatever's on it
-  into the water. The crossing is cut, so routes go round, and the sides'
-  engineers bridge it again if the way round is long.
+  **Bridges fall** (on by default; URL `bfall=0` turns it off): a map bridge takes a lot of punishment
+  (it usually stands through the opening fights) but wears down under
+  every shot that bursts on it or by it, whoever fired it, and under heavy
+  fire it comes down for good, taking whatever's on it into the water. The
+  map gets spare crossings for it: wherever one bridge's fall would cut a
+  base off, there's another way over at least 30 m from it, hopping other
+  islands, so an Archipelago is joined by a web of bridges rather than one
+  chain, and a fallen bridge moves the fighting to another crossing. The
+  sides' engineers bridge narrow water too, less keen on each place the
+  more bridges have come down there, so they try the others first; and if
+  every way's cut, they throw a timber bridge over where a map bridge stood.
   **Ground reactions** (on by default): the ground effects change each
   other. Fire on wet ground or frost boils it into a cloud of white steam
   that scalds the fire side's enemies in and around it for about five
@@ -813,7 +821,7 @@ A map style re-roll gives most maps a trait or two (the link key is
     curator** point defence (Lumen's, it burns shells and missiles out of
     the air) and a jamming mast (Cipher's, enemy guns round it reload
     slowly), and the **glitter curator** a cloud of glittering
-    micro-mirrors (Veil's haze, silver with glints: enemy shots through it
+    micro-mirrors (Veil's haze, drawn silver: enemy shots through it
     go wild, the Archive's own don't) and a projector. Each kind is as
     likely as the others until it learns something; then every rack whose
     lesson a kind answers adds to that kind's odds (dome against kinetic,
@@ -851,6 +859,42 @@ A map style re-roll gives most maps a trait or two (the link key is
     a tall walker whose head is one great optic: it sees 30 round, far
     enough for its own heavy rifle (range 29), and twin point guns on the
     side of its head shoot at aircraft too.
+  - *Ironclad:* mass-produced steel (`game/ironclad.ts`), the sandbox
+    doctrine of the Ironclad Sovereign boss, in Iron Sovereignty colours
+    (iron green with an oxblood trim). Its factory and the
+    **crawler camps** it borrows from Nomad (its signature building is the
+    crawler yard) turn out **stamped tanks**: cheap pressed-steel hulls at
+    0.6 of a vehicle slot, weaker than a battle tank, with a short cannon,
+    and the same hull with twin flak (**stamped flak**) or a rocket rack
+    (**stamped rocket racks**, from the camps). Its factory also makes
+    pairs of **stamped fighters** (stubby propeller planes, slow and soon
+    out of rounds, which fly back to rearm over the Sovereign, or the base
+    while there's none, and out again) and **land cruisers** (Behemoth's, shared): land battleships with three
+    turrets that each pick their own target, two vehicle slots each, that
+    pull up side on to the fight so all three bear; the aft turret faces
+    astern and can't swing round through the funnels. Its barracks makes
+    rifle squads and pairs of **deckhands**, who follow the tanks and weld
+    up their own side's hurt machines (never soldiers or aircraft) with a
+    torch, 4 health a second each, and barely fight. No battle tanks, no
+    flak tanks and no scout copters: its only aircraft are the fighters,
+    with a quarter more air cap than usual. Super unit: the **Ironclad Sovereign** itself, an amphibious land
+    dreadnought on rows of road wheels (it can cross water, but its decks
+    stamp only when there's dry ground by their doors) with bow guns, two deck guns (one
+    on the bridge, one astern) and three **factory decks**. Each deck
+    stamps out one unit every 30 seconds out of the doors on its sides
+    (if the vehicle cap has room): tank hulls against armour, flak against
+    aircraft, rocket racks against infantry. Every 10 seconds the decks
+    look at the enemy within 45 of the Sovereign and share the dies out
+    to match, the most needed on most decks; a deck that changes dies
+    stops for 6 seconds while its crane swings round swapping them. The
+    three lamps over each deck's doors show what it's making (amber tank
+    hulls, blue flak, red rockets), and go dark while it retools. Each
+    deck has 450 health of its own on top of the hull's: a hit takes its
+    damage off the hull and off the deck nearest where it came from, so
+    fire from one end knocks out the deck at that end first. A knocked-out
+    deck is drawn as a burnt shell and builds nothing more. Its own side's
+    aircraft rearm over it as over an airpad, and on an attack no
+    vehicles are kept back round it as escorts.
   - *Tempest:* arcs and wet ground (`game/tempest.ts`), in Electrum League
     colours. Its arc troopers, arc tanks, pylon and the Thunderhead fire
     bolts that, after a direct hit, jump on to the nearest enemy unit close

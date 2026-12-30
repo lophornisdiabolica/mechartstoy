@@ -172,6 +172,10 @@ export type GameEvents = {
   partMended: { entity: number; part: number };
   /** A leader's aura ring going out along the ground (see auras.ts). */
   auraPulse: { x: number; y: number; z: number; radius: number; color: number };
+  /** A Sovereign's deck stamping out a unit (see ironclad.ts). */
+  stamped: { entity: Entity; unit: Entity; x: number; y: number; z: number };
+  /** A Sovereign's deck starting to swap its dies for `unit` (see ironclad.ts). */
+  retooled: { entity: Entity; deck: number; unit: string };
   /** An Overseer archivist (or core walker) scanning a drone's wreck to learn what killed it (see overseer.ts): a beam from its lamp to the wreck. */
   studied: { fx: number; fy: number; fz: number; x: number; y: number; z: number; faction: number };
   /** A dart landing on an ally (see serum.ts). */

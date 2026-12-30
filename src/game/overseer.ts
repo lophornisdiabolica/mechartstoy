@@ -68,7 +68,7 @@ const KIND_TAG: Record<ProjectileKind, Tag> = {
   bullet: 'kinetic', arrow: 'kinetic', spine: 'kinetic', dart: 'kinetic', stone: 'kinetic', scrap: 'kinetic', seed: 'kinetic', vine: 'kinetic',
   shell: 'blast', missile: 'blast', artillery: 'blast', orbital: 'blast',
   flame: 'fire', acid: 'fire',
-  beam: 'energy', ray: 'energy', frost: 'energy', hack: 'energy', sonic: 'energy',
+  beam: 'energy', ray: 'energy', frost: 'energy', hack: 'energy', sonic: 'energy', weld: 'fire',
 };
 
 /** A weapon's tag: blows in melee are kinetic, whatever they're drawn as. */

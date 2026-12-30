@@ -79,6 +79,7 @@ import { dropPodSystem, Strikes } from './zenith';
 import { hiveSystem } from './hive';
 import { nomadSystem } from './nomad';
 import { bulwarkSystem } from './bulwark';
+import { ironcladSystem } from './ironclad';
 import { pivotSystem } from './pivot';
 import { moodsSystem } from './moods';
 import { toppleSystem, windUpSystem } from './windup';
@@ -113,6 +114,20 @@ export interface GameOptions {
   populate: boolean;
   /** Run production and fallback reinforcements. */
   autoSpawn: boolean;
+  /**
+   * Run the unit abilities that sit with production: carriers dropping their
+   * squads, Hive mites, Nomad crawlers, Bulwark crews, Mirage holograms,
+   * Lodestar cranes, the Leviathan feeding. Defaults to `autoSpawn`; duels
+   * (sim/duel.ts) turn it on without production, so a Pen Truck still lets
+   * its tiger out.
+   */
+  abilities: boolean;
+  /**
+   * Units with UnitDef.retreats fall back home to mend (retreat.ts). On by
+   * default; duels turn it off, since on an empty field going home only
+   * throws the fight.
+   */
+  mending: boolean;
   /** Map, army and unit tuning. The seed field is ignored here; pass the hashed seed separately. */
   settings: BattleSettings;
   /**
@@ -143,7 +158,7 @@ export class Game {
     readonly seed: number,
     options: Partial<GameOptions> = {},
   ) {
-    const { populate = true, autoSpawn = true, settings = defaultSettings(), view = false } = options;
+    const { populate = true, autoSpawn = true, abilities = autoSpawn, mending = true, settings = defaultSettings(), view = false } = options;
     this.settings = settings;
     // Subscribe before anything spawns, so the opening armies count.
     this.stats = new BattleStats(this.events, settings.factions.length);
@@ -202,7 +217,7 @@ export class Game {
       groves: new Groves(),
       reactionStats: new ReactionStats(),
       towns: new Towns(this.field.townSites, seed, !!this.field.config.citySprawl),
-      bridges: new BridgeWear(!!settings.map.bridgesFall),
+      bridges: new BridgeWear(settings.map.bridgesFall !== false),
       tracks: new Tracks(),
       flights: [],
       tidal: this.field.traits.flats.length > 0 ? new Tide(this.field.traits.flats) : null,
@@ -235,9 +250,10 @@ export class Game {
       defenceSystem(ctx),
       offensiveSystem(ctx),
       navObstacles,
-      ...(autoSpawn ? [productionSystem(ctx), dropPodSystem(ctx), engineerSystem(ctx), reinforcementSystem(ctx), garrisonSystem(ctx), outpostWorksSystem(ctx), territorySystem(ctx), carrierSystem(ctx), hiveSystem(ctx), nomadSystem(ctx), bulwarkSystem(ctx), mirageSystem(ctx), lodestarSystem(ctx), leviathanSystem(ctx)] : []),
+      ...(autoSpawn ? [productionSystem(ctx), dropPodSystem(ctx), engineerSystem(ctx), reinforcementSystem(ctx), garrisonSystem(ctx), outpostWorksSystem(ctx), territorySystem(ctx)] : []),
+      ...(abilities ? [carrierSystem(ctx), hiveSystem(ctx), nomadSystem(ctx), bulwarkSystem(ctx), mirageSystem(ctx), lodestarSystem(ctx), leviathanSystem(ctx), ironcladSystem(ctx)] : []),
       targetingSystem(ctx),
-      retreatSystem(ctx),
+      ...(mending ? [retreatSystem(ctx)] : []),
       partsSystem(ctx),
       auraSystem(ctx),
       aiSystem(ctx),

@@ -237,7 +237,11 @@ other on open ground, with no bases or reinforcements, over `--rounds`
 much health left. Line-ups mix with `+` (`lancer+trooper*6`), several duels
 go in one run separated by `;`, `--gap` sets the starting distance and
 `--set` changes settings as usual (e.g. `tank=1.2,1,1,1` for tanks with
-1.2× health). Duels take seconds and have no tide, AI timing or map
+1.2× health). Units still use their abilities (a Pen Truck lets its
+tiger out, a Mirage projector throws up holograms), but nobody falls back
+home to mend (`UnitDef.retreats`): on an empty field that only throws the
+fight, so a Shield Walker fights to the end. A Leviathan starts at its
+hatching size, as it does in a battle. Duels take seconds and have no tide, AI timing or map
 luck in them, so they answer "does this unit beat that one" much more
 cheaply than battles. The code is in `src/sim/duel.ts`.
 
@@ -424,7 +428,7 @@ stealthy ones out. Click a model to look closer. `doctrine=kits` shows a
 sample of Patchwork's welded kits (every hull with every part somewhere). `doctrine=variants`
 (**Model variants** in the list) shows model variants up for a pick, each
 unit's or building's in a row led by its current model: a variant is a model registered
-as `<model>~<letter>` in `render/models/units.ts` (or `bld:<model>~<letter>` in
+as `<model>~<letter>` in `render/models/units.ts` (or its doctrine's own model file, such as `models/ironclad.ts`; or `bld:<model>~<letter>` in
 `render/models/buildings.ts`), deleted once one is picked. To see one in a real battle
 or the arena, add `variants=` to the page's link (`?seed=...&variants=gorilla~a,sower~b`): each listed
 variant is drawn in place of its base model (`swapModels` in `render/models.ts`; only the drawing changes,

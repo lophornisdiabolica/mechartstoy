@@ -22,7 +22,12 @@ import * as D from '../../core/dmath';
  *
  * Only water that wasn't there when the map was made is filled however
  * deep (and never a Tidewater canal); the map's own sea, lakes and rivers
- * only where they're shallows. Only the terrain counts (buildings and walls
+ * only where they're shallows. The one exception is where a map bridge
+ * fell (the Bridges fall setting, see game/bridges.ts): once its wreck's
+ * been in the water a while, and there's no land way across at all, the
+ * water it spanned is a gap engineers bridge again with timber, however
+ * wide, but never fill (Gap.wreck), so a map cut in two by fallen bridges
+ * is joined again rather than stalled. Only the terrain counts (buildings and walls
  * come and go, and so do engineers' timber bridges, so a gap under one
  * still gets filled in). The way is measured on the land route grid: a
  * cell is comfortable when it's at least COMFORT from any cell tracked
@@ -58,6 +63,8 @@ export interface Gap {
   /** Whether any of it is dry ground too steep to get up (graded, or bridged if it's a chasm), or it's only too narrow there (`narrow`) between steep sides. */
   dry: boolean;
   narrow?: boolean;
+  /** Whether it's water a map bridge spanned before it fell: bridged again, never filled. */
+  wreck?: boolean;
   before: Point;
   after: Point;
   /** The first and last cells of it that are cut (a bridge goes from just before one to just past the other). */
@@ -84,12 +91,16 @@ interface Terrain {
   blocked: Uint8Array;
   /** 1 where a blocked cell is dry ground that grading would open. */
   steep: Uint8Array;
+  /** 1 where a blocked cell is water under a fallen map bridge (see BridgeWear.wrecked). */
+  wreck: Uint8Array;
+  /** Fallen bridges counted in `wreck` (see BridgeWear.cleared). */
+  wrecks: number;
   cost: Float32Array;
 }
 
 export class Crossings {
   /** Whether there was a comfortable way between two points, for the land and boat grids' passable versions. */
-  private known = new Map<string, { land: number; naval: number; gap: Gap | null }>();
+  private known = new Map<string, { land: number; naval: number; wrecks: number; gap: Gap | null }>();
   private terrainNow: Terrain | null = null;
   /** Per route cell, 1 where it's in the map's own boat water that's somewhere deeper than FILL_DEEPEST (a lake, the sea or a river), for a naval grid passable version. */
   private boats: { version: number; deep: Uint8Array } | null = null;
@@ -101,28 +112,32 @@ export class Crossings {
    * null if there's a comfortable way (or no way that filling in would
    * open). Without `danger` it's remembered until the terrain changes; with
    * it, the cut is looked for where filling costs least once the danger at
-   * each cell is added.
+   * each cell is added. `time` is the battle's, for how long fallen bridges
+   * have been down.
    */
-  gap(ctx: SimContext, a: Point, b: Point, danger?: Danger, widen = false): Gap | null {
+  gap(ctx: SimContext, a: Point, b: Point, danger?: Danger, widen = false, time = 0): Gap | null {
     const key = `${Math.round(a.x)},${Math.round(a.z)}>${Math.round(b.x)},${Math.round(b.z)}${widen ? '+' : ''}`;
     const land = ctx.navs.land.passableVersion;
     const naval = ctx.navs.for('naval').passableVersion;
+    // Fallen bridges count only while there's no land way at all: a long way round by the map's other crossings is the battle moving.
+    const wrecks = ctx.navs.land.connected(a, b) ? 0 : ctx.bridges.cleared(time);
     let was = this.known.get(key);
-    if (!was || was.land !== land || was.naval !== naval) {
-      was = { land, naval, gap: findGap(ctx, a, b, this.terrain(ctx), undefined, widen) };
+    if (!was || was.land !== land || was.naval !== naval || was.wrecks !== wrecks) {
+      was = { land, naval, wrecks, gap: findGap(ctx, a, b, this.terrain(ctx, wrecks > 0 ? time : -Infinity), undefined, widen) };
       this.known.set(key, was);
     }
     // Whether there's a gap at all doesn't depend on the danger; where it's best crossed does.
     if (!was.gap || !danger) return was.gap;
-    return findGap(ctx, a, b, this.terrain(ctx), danger, widen) ?? was.gap;
+    return findGap(ctx, a, b, this.terrain(ctx, wrecks > 0 ? time : -Infinity), danger, widen) ?? was.gap;
   }
 
   /** What's blocked for big land units and what filling each cell costs, for the current terrain. */
-  private terrain(ctx: SimContext): Terrain {
+  private terrain(ctx: SimContext, time: number): Terrain {
     const land = ctx.navs.land.passableVersion;
     const naval = ctx.navs.for('naval').passableVersion;
+    const wrecks = ctx.bridges.cleared(time);
     const now = this.terrainNow;
-    if (now && now.land === land && now.naval === naval) return now;
+    if (now && now.land === land && now.naval === naval && now.wrecks === wrecks) return now;
     const boats = this.boatWater(ctx);
     const { field } = ctx;
     const nav = ctx.navs.land;
@@ -144,6 +159,7 @@ export class Crossings {
     // What each cell costs a way through it: Infinity where filling can't help (the map's deep water, canals, map bridges' rivers).
     const cost = new Float32Array(n);
     const steep = new Uint8Array(n);
+    const wreck = new Uint8Array(n);
     for (let k = 0; k < n; k++) {
       if (!blocked[k]) {
         cost[k] = room[k] >= COMFORT ? COST_OPEN : COST_TIGHT;
@@ -164,9 +180,14 @@ export class Crossings {
         (made ? !this.kept.some((w) => distanceToSegment(c.x, c.z, w) <= w.half + 1) : depth <= FILL_DEEPEST && !boats[k]) &&
         field.contains(c.x, c.z, 2) &&
         (field.deckAt(c.x, c.z) === null || field.bridges[field.bridgeAt(c.x, c.z)].builtBy !== undefined);
-      cost[k] = fillable ? COST_FILL + depth * COST_DEPTH : Infinity;
+      if (fillable) cost[k] = COST_FILL + depth * COST_DEPTH;
+      else if (wrecks > 0 && field.contains(c.x, c.z, 2) && field.deckAt(c.x, c.z) === null && ctx.bridges.wrecked(field, c.x, c.z, time)) {
+        // Where a map bridge stood: bridged again, at about what filling shallows costs.
+        wreck[k] = 1;
+        cost[k] = COST_FILL + FILL_DEEPEST * COST_DEPTH;
+      } else cost[k] = Infinity;
     }
-    this.terrainNow = { land, naval, blocked, steep, cost };
+    this.terrainNow = { land, naval, blocked, steep, wreck, wrecks, cost };
     return this.terrainNow;
   }
 
@@ -231,7 +252,7 @@ function findGap(ctx: SimContext, a: Point, b: Point, terrain: Terrain, danger?:
   const { cols, rows } = nav;
   const n = cols * rows;
   const centre = (k: number) => nav.center(k % cols, Math.floor(k / cols));
-  const { blocked, steep } = terrain;
+  const { blocked, steep, wreck } = terrain;
   let cost = terrain.cost;
   if (danger) {
     cost = cost.slice();
@@ -305,6 +326,7 @@ function findGap(ctx: SimContext, a: Point, b: Point, terrain: Terrain, danger?:
         points: run.map(centre),
         water: cut.some((k) => !steep[k]),
         dry: cut.some((k) => steep[k] === 1),
+        ...(cut.some((k) => wreck[k] === 1) ? { wreck: true } : {}),
         wetFrom: centre(cut[0]),
         wetTo: centre(cut[cut.length - 1]),
         ...ends,

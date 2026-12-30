@@ -75,6 +75,12 @@ export interface ModelRig {
   /** Clockwork on its side's beat (Horologe; see game/horologe.ts): seconds since the beat struck and the beat's count, every frame (the Orrery's rings, clock hands). */
   beat?(since: number, index: number): void;
   /**
+   * The Ironclad Sovereign's factory decks (see game/ironclad.ts): what each
+   * is doing, one letter a deck (deckLook), and the battle's time for the
+   * cranes that swing while a deck retools. Every frame.
+   */
+  decks?(look: string, time: number): void;
+  /**
    * Walkers: pose the legs and body broken, for a wreck (buckled, keeled
    * over, toppled), and return the part to drop until the wreck rests on the
    * ground. The entity view eases the parts from where they were.
@@ -138,8 +144,16 @@ export function swapModels(spec: string): void {
   }
 }
 
+/** Per side, the models its doctrine draws in place of shared ones (Doctrine.looks). */
+let looks: readonly (Readonly<Record<string, string>> | undefined)[] = [];
+
+/** Set each side's own looks (from the battle settings), like the palette: affects models built afterwards. */
+export function setSideLooks(perSide: readonly (Readonly<Record<string, string>> | undefined)[]): void {
+  looks = perSide;
+}
+
 export function createModel(key: string, faction: number): THREE.Object3D {
-  key = swaps.get(key) ?? key;
+  key = (faction >= 0 ? looks[faction]?.[key] : undefined) ?? swaps.get(key) ?? key;
   const factory = factoryFor(key);
   if (!factory) throw new Error(`No model registered for "${key}"`);
   const obj = factory(faction);

@@ -8,6 +8,7 @@ import { BattleSettings, defaultFaction, defaultSettings } from '../src/game/set
 import { spawnUnit } from '../src/game/spawn';
 import { UNIT_DEFS } from '../src/game/units';
 import { distanceToSegment } from '../src/world/battlefield';
+import { landReach, vertexAt } from '../src/world/waterways';
 import { settingsFromParams, settingsToParams } from '../src/ui/settingsUrl';
 
 const DT = 1 / 30;
@@ -39,11 +40,12 @@ const middle = (game: Game, k: number) => {
 };
 
 describe('falling bridges', () => {
-  it('are off by default, and the setting goes in the link', () => {
-    expect(defaultSettings().map.bridgesFall ?? false).toBe(false);
+  it('are on by default, turning them off goes in the link, and with them off a bridge never falls', () => {
+    expect(defaultSettings().map.bridgesFall).toBe(true);
     expect(settingsToParams(defaultSettings()).has('bfall')).toBe(false);
-    expect(settingsFromParams(settingsToParams(settings((s) => (s.map.bridgesFall = true)))).map.bridgesFall).toBe(true);
-    const game = new Game(2, { settings: settings(), populate: false, autoSpawn: false });
+    expect(settingsToParams(settings((s) => (s.map.bridgesFall = false))).get('bfall')).toBe('0');
+    expect(settingsFromParams(settingsToParams(settings((s) => (s.map.bridgesFall = false)))).map.bridgesFall).toBe(false);
+    const game = new Game(2, { settings: settings((s) => (s.map.bridgesFall = false)), populate: false, autoSpawn: false });
     const k = mapBridge(game);
     expect(k).toBeGreaterThanOrEqual(0);
     const m = middle(game, k);
@@ -99,15 +101,59 @@ describe('falling bridges', () => {
     expect(game.ctx.bridges.health(k)).toBeLessThan(1);
   });
 
-  it("the sides' engineers bridge the crossing again", () => {
-    const game = new Game(2, { settings: settings((s) => (s.map.bridgesFall = true)) });
-    const k = mapBridge(game);
-    const m = middle(game, k);
-    game.ctx.bridges.collapse(game.world, game.ctx, k, null);
-    // (On this map it's the only way across: without it the way round is a long one, or none.)
+  it('with Bridges fall on, the map gets spare crossings, so no one bridge falling cuts it in two', () => {
+    const off = new Game(2, { settings: settings((s) => (s.map.bridgesFall = false)), populate: false, autoSpawn: false });
+    const on = new Game(2, { settings: settings((s) => (s.map.bridgesFall = true)), populate: false, autoSpawn: false });
+    const count = (g: Game) => g.field.bridges.filter((b) => !b.gone).length;
+    expect(count(on)).toBeGreaterThanOrEqual(count(off));
+    const [a, b] = on.field.baseSites;
+    for (let k = 0; k < on.field.bridges.length; k++) {
+      if (on.field.bridges[k].builtBy !== undefined) continue;
+      on.field.removeBridge(k);
+      const reach = landReach(on.field);
+      expect(reach[vertexAt(on.field, a.x, a.z)] && reach[vertexAt(on.field, b.x, b.z)]).toBe(1);
+      on.field.restoreBridge(k);
+    }
+  });
+
+  it('bridges that came down count against bridging there again, only with the setting on', () => {
+    const on = new Game(2, { settings: settings((s) => (s.map.bridgesFall = true)), populate: false, autoSpawn: false });
+    const k = mapBridge(on);
+    const m = middle(on, k);
+    expect(on.ctx.bridges.fallsNear(m.x, m.z, 12)).toBe(0);
+    on.ctx.bridges.collapse(on.world, on.ctx, k, null);
+    expect(on.ctx.bridges.fallsNear(m.x, m.z, 12)).toBe(1);
+    expect(on.ctx.bridges.fallsNear(m.x + 60, m.z + 60, 12)).toBe(0);
+    on.ctx.bridges.shotDown({ ax: m.x - 4, az: m.z, bx: m.x + 4, bz: m.z, width: 4 });
+    expect(on.ctx.bridges.fallsNear(m.x, m.z, 12)).toBe(2);
+    const off = new Game(2, { settings: settings((s) => (s.map.bridgesFall = false)), populate: false, autoSpawn: false });
+    off.ctx.bridges.shotDown({ ax: m.x - 4, az: m.z, bx: m.x + 4, bz: m.z, width: 4 });
+    expect(off.ctx.bridges.fallsNear(m.x, m.z, 12)).toBe(0);
+  });
+
+  it("with every way across fallen, the sides' engineers bridge where one stood once its wreck has settled", () => {
+    const game = new Game(2, {
+      settings: settings((s) => {
+        s.map.bridgesFall = true;
+        s.map.terrain = 'islands';
+      }),
+    });
+    const fallen: number[] = [];
+    game.field.bridges.forEach((b, k) => {
+      if (b.builtBy === undefined && !b.gone) fallen.push(k);
+    });
+    for (const k of fallen) game.ctx.bridges.collapse(game.world, game.ctx, k, null);
+    const [a, b] = game.field.baseSites;
+    run(game, 1);
+    expect(game.ctx.navs.land.connected(a, b)).toBe(false);
+    const lines = fallen.map((k) => game.field.bridges[k]);
+    const onWreck = () => game.field.bridges.some((nb) => nb.builtBy !== undefined && !nb.gone && lines.some((l) => distanceToSegment((nb.ax + nb.bx) / 2, (nb.az + nb.bz) / 2, l.ax, l.az, l.bx, l.bz) < 6));
+    // Not straight away: the wreck settles first.
+    run(game, 100);
+    expect(onWreck()).toBe(false);
     let rebuilt = false;
     run(game, 120, () => {
-      if (!rebuilt && game.field.bridges.some((b) => b.builtBy !== undefined && !b.gone && distanceToSegment(m.x, m.z, b.ax, b.az, b.bx, b.bz) < 10)) rebuilt = true;
+      if (!rebuilt && onWreck()) rebuilt = true;
     });
     expect(rebuilt).toBe(true);
   }, 120_000);

@@ -14,7 +14,7 @@ import { teamFor } from './maelstrom';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark' | 'maelstrom' | 'overseer';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark' | 'maelstrom' | 'ironclad' | 'overseer';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -34,6 +34,12 @@ export interface DoctrineDef {
   signature: BuildingId;
   /** Built instead of a coastal signature building (see BuildingDef.coastal) when the base has no coast. */
   inland?: BuildingId;
+  /**
+   * Models its sides draw in place of shared ones, a look of its own for
+   * units and buildings it borrows (the Ironclad's crawlers): model key to
+   * model key. Only the drawing changes (see setSideLooks in render/models.ts).
+   */
+  looks?: Record<string, string>;
   /** Guard towers on top of the usual three. */
   extraTowers?: number;
   /** Eternal-mode reinforcement waves for a side with no production left. */
@@ -918,6 +924,38 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     signature: 'kennels',
     waves: [{ unit: 'wolf', weight: 3, count: 4 }, rifleSquad(4, 2), { unit: 'penTruck', weight: 1.5, count: 1 }, { unit: 'dartTruck', weight: 1, count: 1 }],
   },
+  // A boss's sandbox doctrine (see ironclad.ts): balanced like any other; its boss strength comes from campaign techs.
+  ironclad: {
+    id: 'ironclad',
+    name: 'Ironclad',
+    blurb: 'Mass-produced steel. Stamped tanks, cheap pressed-steel hulls with short cannon, flak or rocket racks, come out in numbers from its factory and from Nomad\'s crawler camps, which set up behind the army; land cruisers, three-turreted land battleships, wheel side on for broadsides. Stubby stamped fighters loop out and back to rearm over the Sovereign. Deckhands follow the tanks and weld up the hurt ones. Super unit: the Ironclad Sovereign itself, an amphibious land dreadnought with three factory decks that stamp out tanks while it fights, each retooling to answer the enemy round it; the lights over a deck\'s doors say what it\'s making. Each deck can be knocked out on its own.',
+    caps: { infantry: 0.8, vehicle: 1.2, air: 1.25 },
+    production: {
+      barracks: { table: [rifleSquad(4, 2), { unit: 'deckhand', weight: 1.4, count: 2 }] },
+      hq: { table: [rifleSquad(4, 1)] },
+      barracksBlock: { table: [rifleSquad(4, 1), { unit: 'deckhand', weight: 1, count: 2 }] },
+      factory: {
+        table: [
+          { unit: 'stampedTank', weight: 4, count: 1 },
+          { unit: 'stampedFlak', weight: 1.2, count: 1 },
+          { unit: 'landCruiser', weight: 0.9, count: 1 },
+          { unit: 'stampedPlane', weight: 1.1, count: 2 },
+        ],
+      },
+      crawlerCamp: {
+        table: [
+          { unit: 'stampedTank', weight: 3, count: 1 },
+          { unit: 'stampedRocket', weight: 1.2, count: 1 },
+          { unit: 'deckhand', weight: 0.8, count: 2 },
+        ],
+        interval: 26,
+      },
+      mechbay: { table: [{ unit: 'sovereign', weight: 1, count: 1 }] },
+    },
+    signature: 'crawlerYard',
+    looks: { crawler: 'crawler@ironclad', 'bld:crawlerCamp': 'bld:crawlerCamp@ironclad', 'bld:crawlerYard': 'bld:crawlerYard@ironclad' },
+    waves: [rifleSquad(4, 2), { unit: 'stampedTank', weight: 3, count: 2 }, { unit: 'landCruiser', weight: 0.6, count: 1 }, { unit: 'deckhand', weight: 1, count: 2 }],
+  },
   horologe: {
     id: 'horologe',
     name: 'Horologe',
@@ -1072,7 +1110,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark', 'maelstrom', 'overseer'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark', 'maelstrom', 'ironclad', 'overseer'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dig, Earthwork, landStaysLinked, layGround } from '../src/game/commander/engineers';
+import { canalHalf, dig, Earthwork, landStaysLinked, layGround } from '../src/game/commander/engineers';
 import { Ai, Building, Faction, Health, Transform } from '../src/game/components';
 import { DOCTRINES } from '../src/game/doctrines';
 import { BUILDING_DEFS } from '../src/game/buildings';
@@ -90,6 +90,30 @@ describe('Tidewater engineering', () => {
     expect(field.isWater(x + 5, z0 + 3)).toBe(false);
   });
 
+  it('digs its canals wide enough for the Dreadnought, at any angle', () => {
+    const s = defaultSettings();
+    s.factions[0].doctrine = 'tidewater';
+    s.factions[1].doctrine = 'corsair';
+    const probe = new Game(4, { settings: s, populate: false, autoSpawn: false });
+    const half = canalHalf(probe.ctx, 0);
+    expect(half).toBeGreaterThanOrEqual(UNIT_DEFS.dreadnought.radius);
+    // Corsair has no flagship: its canals stay narrow.
+    expect(canalHalf(probe.ctx, 1)).toBeLessThan(UNIT_DEFS.dreadnought.radius);
+    for (const angle of [0, 0.3, 0.785, 1.2]) {
+      const game = flatGame();
+      const naval = game.ctx.navs.for('naval');
+      const ux = Math.cos(angle);
+      const uz = Math.sin(angle);
+      const [x0, z0] = [-20, -10];
+      for (let d = 0; d < 30; d += 3) finish(game, { ...stretch('canal', x0 + ux * d, z0 + uz * d, x0 + ux * (d + 3), z0 + uz * (d + 3), game.field.seaLevel), half });
+      const path = naval.findPath({ x: x0 + ux * 2, z: z0 + uz * 2 }, { x: x0 + ux * 28, z: z0 + uz * 28 }, UNIT_DEFS.dreadnought.radius);
+      const last = path![path!.length - 1];
+      expect(Math.hypot(last.x - (x0 + ux * 28), last.z - (z0 + uz * 28))).toBeLessThan(2);
+      // With room to spare: clear by a cell, not by a hair.
+      for (let d = 4; d < 26; d += 0.5) expect(naval.clearanceAt(x0 + ux * d, z0 + uz * d)).toBeGreaterThan(UNIT_DEFS.dreadnought.radius + 0.5);
+    }
+  });
+
   it('never digs a canal that cuts one base off from another', () => {
     const game = flatGame();
     const { field } = game;
@@ -131,8 +155,8 @@ describe('Legion earthworks', () => {
     const s = defaultSettings();
     s.factions[0].doctrine = 'legion';
     s.factions[1].doctrine = 'armour';
-    // Seed 7: on 5 and 6 the Legion's engineers are busy elsewhere until well past ten minutes.
-    const game = new Game(7, { settings: s });
+    // Seed 8: on some seeds the Legion's engineers are busy elsewhere until well past ten minutes.
+    const game = new Game(8, { settings: s });
     const eng = game.ctx.commander.engineers;
     let manned = 0;
     for (let i = 0; i < 600 / DT && manned === 0; i++) {

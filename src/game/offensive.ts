@@ -114,7 +114,8 @@ export function fightingStrength(world: World, e: number): number {
   const a = world.get(e, Armed);
   if (!h || !a) return 0;
   const arsenal = world.get(e, Arsenal);
-  return strengthOf(h.hp, h.armor, arsenal ? [a.weapon, ...arsenal.arms.map((x) => x.weapon)] : a.weapon);
+  // A unit killed after the death system's pass this tick (by a dying unit's blast) still has its Health, below 0, till next tick.
+  return strengthOf(Math.max(0, h.hp), h.armor, arsenal ? [a.weapon, ...arsenal.arms.map((x) => x.weapon)] : a.weapon);
 }
 
 /**

@@ -12,12 +12,18 @@ import * as D from '../core/dmath';
  * commander/engineers.ts).
  *
  * Falling bridges (the Bridges fall setting). A bridge is nobody's and
- * takes a lot of punishment, but every shot that bursts on it or by it
- * wears it down, whoever fired it, and under heavy fire it comes down,
- * taking whatever's on it into the water. It stays down: the crossing's
- * cut, and the sides' engineers bridge it again if the way round is long
- * (see commander/engineers.ts), so a fight over a bridge can end with a
- * fight to rebuild it.
+ * takes a lot of punishment (enough to stand through the opening fights,
+ * and come down in the middle of the battle), but every shot that bursts
+ * on it or by it wears it down, whoever fired it, and under heavy fire it
+ * comes down, taking whatever's on it into the water. It stays down, so the
+ * armies go round by the map's other crossings (with the setting on, the
+ * map has spares: see spareCrossings in world/waterways.ts) or bridge
+ * narrow water somewhere else (see commander/shortcuts.ts, which counts
+ * each bridge that came down at a place against bridging there again, so
+ * engineers work through the other places before coming back). Only once the wreck's been in the water a
+ * while (WRECK_CLEARS), and the way across is cut with no other, do the
+ * sides' engineers throw a timber bridge over where it stood (see
+ * commander/crossings.ts), so a cut map can't stall a battle for good.
  *
  * Drawbridges (the drawbridge outpost). Whoever holds one works the bridge
  * by it: up when the holder's enemies come near it and nobody's on it, so
@@ -26,8 +32,11 @@ import * as D from '../core/dmath';
  */
 
 /** How much a map bridge takes before it comes down, and its armour. */
-const BRIDGE_HP = 2500;
+const BRIDGE_HP = 10000;
 const BRIDGE_ARMOR = 10;
+/** Seconds after a bridge falls before engineers will bridge where it stood (see wrecked), and how near its line a place has to be to count as there. */
+export const WRECK_CLEARS = 120;
+const WRECK_REACH = 3;
 /** Seconds between drawbridge checks. */
 const TICK = 1;
 /** Enemies of the holder this near either end of a drawbridge (or on it) get it raised; with none this near, it comes down again. */
@@ -38,6 +47,10 @@ export class BridgeWear {
   private readonly hp = new Map<number, number>();
   /** Bridges that came down for good. */
   readonly fallen = new Set<number>();
+  /** When each fallen bridge came down (battle seconds). */
+  readonly fellAt = new Map<number, number>();
+  /** Every bridge that came down under fire, map or engineers' (see fallsNear). */
+  readonly downs: { ax: number; az: number; bx: number; bz: number; width: number }[] = [];
   /** Units that went into the water with a bridge: their wrecks sink (see bridgeSystem). */
   readonly drowned = new Set<Entity>();
 
@@ -63,11 +76,42 @@ export class BridgeWear {
     return this.fallen.has(k) ? 0 : Math.max(0, this.hp.get(k) ?? BRIDGE_HP) / BRIDGE_HP;
   }
 
+  /** How many fallen bridges have been down at least WRECK_CLEARS by `time` (for keeping searches that use `wrecked` up to date). */
+  cleared(time: number): number {
+    let n = 0;
+    for (const t of this.fellAt.values()) if (time >= t + WRECK_CLEARS) n++;
+    return n;
+  }
+
+  /** Whether a point is on the line of a map bridge that fell at least WRECK_CLEARS before `time`: water engineers may bridge again however wide. */
+  wrecked(field: SimContext['field'], x: number, z: number, time: number): boolean {
+    for (const [k, t] of this.fellAt) {
+      if (time < t + WRECK_CLEARS) continue;
+      const b = field.bridges[k];
+      if (distanceToSegment(x, z, b.ax, b.az, b.bx, b.bz) <= b.width / 2 + WRECK_REACH) return true;
+    }
+    return false;
+  }
+
+  /** How many bridges (the map's, and engineers' shot down) have come down within `reach` of a point: engineers' shortcuts there are worth that much less (see commander/shortcuts.ts). */
+  fallsNear(x: number, z: number, reach: number): number {
+    let n = 0;
+    for (const b of this.downs) if (distanceToSegment(x, z, b.ax, b.az, b.bx, b.bz) <= b.width / 2 + reach) n++;
+    return n;
+  }
+
+  /** An engineers' bridge was shot down (with the setting on): it counts against bridging there again, as a fallen map bridge does. */
+  shotDown(b: { ax: number; az: number; bx: number; bz: number; width: number }): void {
+    if (this.on) this.downs.push({ ax: b.ax, az: b.az, bx: b.bx, bz: b.bz, width: b.width });
+  }
+
   /** A map bridge comes down for good, and whatever's on it goes in the water. */
   collapse(world: World, ctx: SimContext, k: number, by: Hit | null): void {
     const b = ctx.field.bridges[k];
     if (!b || b.gone) return;
     this.fallen.add(k);
+    this.fellAt.set(k, world.time);
+    this.downs.push({ ax: b.ax, az: b.az, bx: b.bx, bz: b.bz, width: b.width });
     for (const e of onDeck(world, ctx, k)) {
       const h = world.get(e, Health);
       if (!h) continue;

@@ -478,6 +478,7 @@ export function aiSystem(ctx: SimContext): System {
           // The Commander may move it to a lane less dangerous to its kind of unit (see commander/threats.ts).
           if (target >= 0 && def && orders.stance === 'auto' && !orders.rally) ai.lane = ctx.commander.avoidance.lane(ctx, faction, target, ai.lane, threatKindOf(def, mover.move));
           ai.laneAttack = attack;
+          ai.lanePassed = 0;
           ai.target = target;
           if (target >= 0) {
             const objective = objectiveIn(ctx, target);
@@ -615,7 +616,8 @@ export function aiSystem(ctx: SimContext): System {
         }
 
         // March down the lane, then into the enemy base.
-        const waypoint = naval ? null : ctx.lanes.nextWaypoint(faction, target, ai.lane, t.x, t.z);
+        if (!naval) ai.lanePassed = ctx.lanes.nextIndex(faction, target, ai.lane, t.x, t.z, ai.lanePassed);
+        const waypoint = naval ? null : ctx.lanes.nextWaypoint(faction, target, ai.lane, t.x, t.z, ai.lanePassed);
         if (waypoint) {
           // Squads spread out a little around the waypoint rather than queueing for one spot (on dry ground: see spread).
           const at = naval || MOVE_RULES[mover.move].flies ? { x: waypoint.x + ai.rallyOffsetX * 0.6, z: waypoint.z + ai.rallyOffsetZ * 0.6 } : spread(ctx.navs.for(mover.move), waypoint, ai.rallyOffsetX, ai.rallyOffsetZ, WAYPOINT_SPREAD);
@@ -717,8 +719,8 @@ function attackRun(ai: Ai, mover: Mover, t: Transform, tt: Transform, time: numb
 const PAD_REACH = 3;
 
 /**
- * Back to the nearest of its side's (finished) airpads or forward helipads to rearm, or to its
- * base if it has none. Helicopters set down on the pad; planes, which can't,
+ * Back to the nearest of its side's (finished) airpads, forward helipads or units that rearm
+ * aircraft (UnitDef.rearms) to rearm, or to its base if it has none. Helicopters set down on the pad; planes, which can't,
  * circle low over it. Once loaded it goes back to the fight.
  */
 function rearm(world: World, ctx: SimContext, e: Entity, ammo: Ammo, mover: Mover, t: Transform, faction: number): void {
@@ -731,6 +733,16 @@ function rearm(world: World, ctx: SimContext, e: Entity, ammo: Ammo, mover: Move
     if (d < best) {
       best = d;
       pad = { x: bt.x, z: bt.z };
+    }
+  }
+  // A unit its side's aircraft rearm on (UnitDef.rearms, the Ironclad Sovereign) counts as a pad wherever it is.
+  for (const u of world.query(Unit, Transform, Faction)) {
+    if (!world.req(u, Unit).def.rearms || world.req(u, Faction).id !== faction || u === e) continue;
+    const ut = world.req(u, Transform);
+    const d = D.hypot(ut.x - t.x, ut.z - t.z);
+    if (d < best) {
+      best = d;
+      pad = { x: ut.x, z: ut.z };
     }
   }
   pad ??= ctx.field.baseSites[faction] ?? { x: t.x, z: t.z };

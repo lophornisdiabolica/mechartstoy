@@ -387,6 +387,8 @@ export interface Ai {
   /** Lane for the current attack (see lanes.ts), and which attack it was picked for. */
   lane: LaneId;
   laneAttack: number;
+  /** How many of its lane's waypoints the unit has moved on from this march (see Lanes.nextIndex); never counts back down. */
+  lanePassed: number;
   /** The enemy side this unit's current attack goes after, or -1 for none. */
   target: number;
   /**
@@ -846,3 +848,20 @@ export interface Segment {
   lift: number;
 }
 export const Segment = defineComponent<Segment>('Segment');
+
+/**
+ * The Ironclad Sovereign's factory decks (see ironclad.ts and UnitDef.decks),
+ * one entry per deck, front to back. `hp`: what's left of each deck's own
+ * health (0 is knocked out for good). `die`: what each is set to stamp out
+ * (a unit id). `ready`: world time each finishes its next unit, or finishes
+ * retooling while `retooling` is set. `look` packs what the page draws, one
+ * letter a deck (see deckLook), so the mirror sends a change only when the
+ * lights over a door change.
+ */
+export interface Decks {
+  die: string[];
+  ready: number[];
+  retooling: boolean[];
+  look: string;
+}
+export const Decks = defineComponent<Decks>('Decks');

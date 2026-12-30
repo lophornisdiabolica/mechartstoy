@@ -43,8 +43,9 @@ import { Shortcuts } from './shortcuts';
  * - Bastion puts up comms arrays: masts at the front that spot for its guns
  *   like a small sensor mast, so howitzers fire at their full range there.
  * - Tidewater builds what its base lacks (a hover pad where it has a dock,
- *   a dock where it hasn't) and digs canals: channels of boat-deep water, a
- *   few metres at a time, out from its water toward the enemy until its
+ *   a dock where it hasn't) and digs canals: channels of boat-deep water as
+ *   wide as its Dreadnought (see canalHalf), a few metres at a time, through
+ *   any shallows on the way, out from its water toward the enemy until its
  *   boats can shell the enemy base, or toward its own base when there's no
  *   shore near enough for a dock. The dock goes where its water leads: on
  *   the nearest shore if a canal from there toward the enemy is short
@@ -361,6 +362,27 @@ function iceBridges(ctx: SimContext, side: number): boolean {
 }
 
 /** Most engineers' bridges a side can have standing, and most of those as shortcuts. */
+/**
+ * Half the width of the canals a side digs: CANAL_HALF, or for a side whose
+ * docks launch a flagship (Tidewater's Dreadnought, see Producer.flagship),
+ * the flagship's radius, which leaves it room to steam down the middle at any
+ * angle on the nav grid. Digging goes a pulse at a time over the whole
+ * stretch, so a wider canal takes no longer to dig; it only needs more room.
+ */
+export function canalHalf(ctx: SimContext, side: number): number {
+  const flagship = doctrineOf(ctx, side).production.dock?.flagship?.unit;
+  return flagship ? Math.max(CANAL_HALF, ctx.units[flagship].radius) : CANAL_HALF;
+}
+
+/** The biggest boat a side's docks launch: canals are dug for it, and water already there counts only where it fits (see canalHalf). */
+function boatRadius(ctx: SimContext, side: number): number {
+  const dock = doctrineOf(ctx, side).production.dock;
+  if (!dock) return 0;
+  let r = dock.flagship ? ctx.units[dock.flagship.unit].radius : 0;
+  for (const entry of dock.table) r = Math.max(r, ctx.units[entry.unit].radius);
+  return r;
+}
+
 /** Metres of canal a side may have dug by now (see CANAL_GROWTH). */
 export function canalBudget(time: number): number {
   return Math.min(CANAL_LONGEST, CANAL_MOST + (CANAL_GROWTH * time) / 60);
@@ -393,6 +415,8 @@ const FILL_RISE = 0.03;
 const FILL_DEEP_RISE = 0.04;
 /** Longest gap a bridge is thrown over while it's filled in. */
 const GAP_SPAN = 12;
+/** Longest water engineers bridge where a map bridge fell (see Gap.wreck): any the map's own bridges span. */
+const WRECK_SPAN = 48;
 /**
  * Grading a ramp through ground too steep to get up (see crossings.ts): one
  * stretch's length, the steepest the ramp runs (rise over run, well inside
@@ -1321,7 +1345,8 @@ export class Engineers {
       const r = def.radius + 2.5;
       const cell = naval.nearestOpen(shore.x + D.cos(shore.heading) * r, shore.z - D.sin(shore.heading) * r, 4);
       const from = cell ? naval.center(cell[0], cell[1]) : null;
-      const route = from ? (canalRoute(ctx, from, target, reach) ?? canalRoute(ctx, from, target, reach, [], this.lots)) : null;
+      const half = canalHalf(ctx, side);
+      const route = from ? (canalRoute(ctx, from, target, reach, [], [], half) ?? canalRoute(ctx, from, target, reach, [], this.lots, half)) : null;
       fromShore = route === 'reached' ? 0 : route ? route.dry : Infinity;
     }
     if (fromShore <= BASIN_WORTH) return choose({ kind: 'shore' });
@@ -1474,6 +1499,10 @@ export class Engineers {
     }
     const key = `${side}:${goal}`;
     if (world.time < (this.canalDone.get(key) ?? -Infinity)) return null;
+    const half = canalHalf(ctx, side);
+    const boat = boatRadius(ctx, side);
+    const naval = ctx.navs.for('naval');
+    const sails = (p: Point) => field.isWater(p.x, p.z) && (boat <= 0 || naval.fitsAt(p.x, p.z, boat));
     // Blocked toward an enemy: try again after a while (walls crumble, the fighting moves on).
     const blocked = () => this.canalDone.set(key, goal === 'home' ? Infinity : world.time + CANAL_RETRY);
     let route = this.routes.get(key);
@@ -1483,7 +1512,7 @@ export class Engineers {
         const target = goal === 'home' ? field.baseSites[side] : field.baseSites[goal];
         const reach = goal === 'home' ? target.radius + HARBOUR_REACH : canalReach(ctx, target, world.time);
         // Through a town only where there's no other way (its people take up arms over it).
-        const found = canalRoute(ctx, harbour, target, reach, avoid) ?? canalRoute(ctx, harbour, target, reach, avoid, this.lots);
+        const found = canalRoute(ctx, harbour, target, reach, avoid, [], half) ?? canalRoute(ctx, harbour, target, reach, avoid, this.lots, half);
         const points = found && found !== 'reached' ? found.points : null;
         if (!points) {
           // There already (for now: the siege closes in later, see canalReach).
@@ -1504,11 +1533,22 @@ export class Engineers {
         route = { points, next: 0 };
         this.routes.set(key, route);
       }
-      // The next stretch: skip what's water already, then take CANAL_STEP of dry ground.
+      // The next stretch: skip what's water its boats fit in already, then take CANAL_STEP of ground
+      // (dry, or water too shallow or narrow for them: a pond's shallows where the canal meets it).
       const pts = route.points;
       let i = route.next;
-      while (i < pts.length - 1 && field.isWater(pts[i + 1].x, pts[i + 1].z)) i++;
-      if (i >= pts.length - 1) {
+      let pick: { j: number; stuck: Point | null } | null = null;
+      while (!pick) {
+        while (i < pts.length - 1 && sails(pts[i + 1])) i++;
+        if (i >= pts.length - 1) break;
+        let j = i + 1;
+        while (j < pts.length - 1 && D.hypot(pts[j].x - pts[i].x, pts[j].z - pts[i].z) < CANAL_STEP) j++;
+        const stuck = this.canDig(ctx, side, pts[i], pts[j]);
+        // Water that can't be dug wider (nowhere to stand, a dock in the way): the boats make do with it, as before.
+        if (stuck && field.isWater(pts[j].x, pts[j].z)) i = j;
+        else pick = { j, stuck };
+      }
+      if (!pick) {
         // Dug all the way: a canal toward home leaves a berth for a dock at its end, facing down it.
         if (goal === 'home' && pts.length >= 2) {
           const end = pts[pts.length - 1];
@@ -1526,14 +1566,14 @@ export class Engineers {
         }
         return null;
       }
-      let j = i + 1;
-      while (j < pts.length - 1 && D.hypot(pts[j].x - pts[i].x, pts[j].z - pts[i].z) < CANAL_STEP) j++;
+      const { j, stuck } = pick;
       const a = pts[i];
       const b = pts[j];
-      const stuck = this.canDig(ctx, side, a, b);
       if (!stuck) {
         route.next = j;
-        return { kind: 'canal', side, ax: a.x, az: a.z, bx: b.x, bz: b.z, level: field.seaLevel, effort: 0, done: false, harbour: goal === 'home' };
+        const work: Earthwork = { kind: 'canal', side, ax: a.x, az: a.z, bx: b.x, bz: b.z, level: field.seaLevel, effort: 0, done: false, harbour: goal === 'home' };
+        if (half !== CANAL_HALF) work.half = half;
+        return work;
       }
       // Something's in the way now (a building, a cut-off): plan again from the water as it is, round where it's stuck.
       avoid.push(stuck);
@@ -1555,15 +1595,16 @@ export class Engineers {
     const len = Math.max(1e-3, D.hypot(b.x - a.x, b.z - a.z));
     const ux = (b.x - a.x) / len;
     const uz = (b.z - a.z) / len;
+    const half = canalHalf(ctx, side);
     for (let s = 0; s <= len; s += 0.75) {
-      for (const off of [-CANAL_HALF, 0, CANAL_HALF]) {
+      for (const off of [-half, 0, half]) {
         const x = a.x + ux * s - uz * off;
         const z = a.z + uz * s + ux * off;
         if (!field.contains(x, z, 2) || field.nearBridge(x, z, 2) || (!field.isWater(x, z) && builtOver(ctx, x, z, 0.8) && lotAt(this.lots, x, z, 0.8) === null)) return { x, z };
       }
     }
-    if (!this.canalStand(ctx, { kind: 'canal', side: -1, ax: a.x, az: a.z, bx: b.x, bz: b.z, level: 0, effort: 0, done: true }, side)) return b;
-    return landStaysLinked(ctx, a, b, CANAL_HALF + 0.7) ? null : b;
+    if (!this.canalStand(ctx, { kind: 'canal', side: -1, ax: a.x, az: a.z, bx: b.x, bz: b.z, level: 0, effort: 0, done: true, half }, side)) return b;
+    return landStaysLinked(ctx, a, b, half + 0.7) ? null : b;
   }
 
   /**
@@ -1797,7 +1838,8 @@ export class Engineers {
     const out: EngineerJob[] = [];
     const chasm = gap.dry ? this.chasmBridge(world, ctx, side, gap) : null;
     if (chasm) return [chasm];
-    const fill = gap.dry ? this.planGrade(ctx, side, gap) : this.planFill(ctx, side, gap);
+    // Where a map bridge fell, only a bridge again (filling it would make a causeway there for good).
+    const fill = gap.wreck ? null : gap.dry ? this.planGrade(ctx, side, gap) : this.planFill(ctx, side, gap);
     if (fill) {
       const len = Math.max(1e-3, D.hypot(fill.bx - fill.ax, fill.bz - fill.az));
       const stand = { x: gap.before.x - ((fill.bx - fill.ax) / len) * 1.5, z: gap.before.z - ((fill.bz - fill.az) / len) * 1.5 };
@@ -1826,7 +1868,7 @@ export class Engineers {
     if (was && world.time < was.until && was.land === land && was.naval === naval) return was.gap;
     // Canals and harbour basins are never filled in.
     this.crossings.kept = this.works.filter((w) => w.kind === 'canal').map((w) => ({ ax: w.ax, az: w.az, bx: w.bx, bz: w.bz, half: w.half ?? CANAL_HALF }));
-    const gap = this.crossings.gap(ctx, field.baseSites[side], field.baseSites[enemy], this.dangerFor(world, ctx, side, was?.gap ?? null), world.time >= WIDEN_AFTER);
+    const gap = this.crossings.gap(ctx, field.baseSites[side], field.baseSites[enemy], this.dangerFor(world, ctx, side, was?.gap ?? null), world.time >= WIDEN_AFTER, world.time);
     this.crossingAt[side] = { gap, until: world.time + CROSSING_REPLAN, land, naval };
     return gap;
   }
@@ -1986,7 +2028,7 @@ export class Engineers {
     const b = { x: gap.wetTo.x + ux * 2, z: gap.wetTo.z + uz * 2 };
     const x = (a.x + b.x) / 2;
     const z = (a.z + b.z) / 2;
-    if (wet > GAP_SPAN || field.nearBridge(x, z, SPAN_APART) || ctx.tidal?.noBridging(x, z)) return null;
+    if (wet > (gap.wreck ? WRECK_SPAN : GAP_SPAN) || field.nearBridge(x, z, SPAN_APART) || ctx.tidal?.noBridging(x, z)) return null;
     const stand = { x: a.x - ux * 1.5, z: a.z - uz * 1.5 };
     if (!ctx.navs.for('foot').terrainAllowsAt(stand.x, stand.z) || !this.safe(world, ctx, side, stand.x, stand.z)) return null;
     const job: BridgeJob = { kind: 'bridge', ax: a.x, az: a.z, bx: b.x, bz: b.z, x, z, standX: stand.x, standZ: stand.z, urgent: true, crossing: true };
@@ -2057,7 +2099,10 @@ export class Engineers {
       // Flame melts an ice bridge fast.
       const melt = flame && b.ice ? ICE_FLAME : 1;
       span.hp -= damageThrough(damage * melt * (off <= b.width / 2 ? 1 : 0.5), SPAN_ARMOR);
-      if (span.hp <= 0) this.collapse(world, ctx, span, by);
+      if (span.hp <= 0) {
+        ctx.bridges.shotDown(b);
+        this.collapse(world, ctx, span, by);
+      }
     }
     this.spans = this.spans.filter((s) => s.hp > 0);
   }
@@ -2482,7 +2527,7 @@ export function dig(world: World, ctx: SimContext, w: Earthwork): boolean {
  * enough for a dock (see HARBOUR_WATER). With the metres of dry ground on
  * it; 'reached' if the water reaches already, null if there's no way.
  */
-function canalRoute(ctx: SimContext, harbour: Point | null, target: Point, reach: number, avoid: Point[] = [], lots: Lot[] = []): { points: Point[]; dry: number } | 'reached' | null {
+function canalRoute(ctx: SimContext, harbour: Point | null, target: Point, reach: number, avoid: Point[] = [], lots: Lot[] = [], half = CANAL_HALF): { points: Point[]; dry: number } | 'reached' | null {
   const { field } = ctx;
   const naval = ctx.navs.for('naval');
   const { cols, rows, cellSize } = field.config;
@@ -2502,8 +2547,8 @@ function canalRoute(ctx: SimContext, harbour: Point | null, target: Point, reach
     const z = cz(k);
     const wet = naval.terrainAllowsAt(x, z);
     if (!field.contains(x, z, 3) || field.nearBridge(x, z, 2) || (!wet && field.heightAt(x, z) > field.seaLevel + CANAL_HIGHEST)) out[k] = 1;
-    else if (!wet && builtOver(ctx, x, z, CANAL_HALF + 0.5)) {
-      if (lotAt(lots, x, z, CANAL_HALF + 0.5) === null) out[k] = 1;
+    else if (!wet && builtOver(ctx, x, z, half + 0.5)) {
+      if (lotAt(lots, x, z, half + 0.5) === null) out[k] = 1;
       else town[k] = 1;
     }
   }

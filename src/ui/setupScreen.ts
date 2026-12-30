@@ -913,7 +913,7 @@ export class SetupScreen {
     const bfallLabel = el('label', { class: 'check' });
     bfallLabel.append(bfall, document.createTextNode(' Bridges come down under heavy fire'));
     row(map, 'Bridges fall', bfallLabel);
-    this.sync.push(() => (bfall.checked = this.settings.map.bridgesFall ?? false));
+    this.sync.push(() => (bfall.checked = this.settings.map.bridgesFall !== false));
     const react = el('input', { type: 'checkbox', 'aria-label': 'Ground reactions' });
     react.addEventListener('change', () => {
       this.settings.map.reactions = react.checked;
