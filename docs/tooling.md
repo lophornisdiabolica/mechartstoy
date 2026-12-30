@@ -275,6 +275,14 @@ multiplier written `skimmer.hp=0.9,1,1.1`) and prints lengths, wins,
 margins and doctrine win rates and strength per value side by side, for
 sizing a change before making it.
 
+`--tactics "raiders=fast:buggy:raidP;slow:buggy:raidN"` plays the same
+battles once with no tactics sheet and once per named sheet (written as
+in the link's `tactics1=`), each given to the first side playing that
+doctrine, and reports them like a sweep. With `--latin --involving
+raiders` that's the doctrine against everyone; with `--only 1v1 --set
+"doc1=raiders&doc2=raiders"` it's the mirror, sheet on side 1 (read the
+wins by team).
+
 `--doctrine-pool firestorm,tempest,verdant,rime` is `--doctrines` over
 just those doctrines (a prime-power count), leaving out battles where
 every side has the same one, so every battle has at least two of them; it
