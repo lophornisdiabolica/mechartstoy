@@ -6,7 +6,7 @@ import { CellArea, GROUND_DEFS, GROUND_IDS, GroundDef, GroundId, groundCode } fr
 import { connectTowns } from './roads';
 import { CITY_CELL, CityPlan, inCityPlan, planCity, snapToCell } from './city';
 import { growWoods, Woods } from './woods';
-import { bridgeChannels, bridgeLand, carveWaterways, cutBanks, landReach, placeBridge, vertexAt } from './waterways';
+import { bridgeChannels, bridgeLand, carveWaterways, cutBanks, landReach, placeBridge, spareCrossings, vertexAt } from './waterways';
 import * as D from '../core/dmath';
 import { CLIFF_SLOPE } from './moveClasses';
 import { raiseHighground } from './highground';
@@ -88,6 +88,8 @@ export interface BattlefieldConfig {
   cliffs: number;
   /** The lie of the land (see terrainStyles.ts): 'rolling' for the usual. */
   terrain: TerrainStyle;
+  /** Bridges fall (see game/bridges.ts): spare crossings, so that no one bridge's fall cuts the map in two (see spareCrossings). */
+  spareCrossings?: boolean;
   /** The outline of the land, sea beyond (see outlines.ts): 'full' for land edge to edge. */
   outline: MapOutline;
   /** How civilian buildings look: the biome's own style, or another (looks only). */
@@ -1223,6 +1225,8 @@ export function generateBattlefield(rng: Rng, config: BattlefieldConfig = DEFAUL
   // The style's own bridges (over a river valley's river), where there's still water to cross.
   for (const c of crossings) if (field.isWater((c.a.x + c.b.x) / 2, (c.a.z + c.b.z) / 2)) placeBridge(field, c.a, c.b);
   bridgeLand(field);
+  // With falling bridges, a spare way over for every bridge whose fall would cut the map in two.
+  if (config.spareCrossings) spareCrossings(field);
 
   // King of the hill: the hill takes the fairest ground first, and towns keep off it.
   const hill = config.hill ? placeHill(field, rng.fork(0x68696c6c)) : null;

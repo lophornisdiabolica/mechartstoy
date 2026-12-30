@@ -125,7 +125,7 @@ src/
     battlefield.ts   heightmap, generateBattlefield, base sites; the ground layer, bridges, roads and
                      changing the map mid-battle (paint, setGround, reshape, onChange)
     terrainStyles.ts generation styles (river valley, ridge line, mesas...) · outlines.ts map shapes
-    highground.ts    mountains and mesas · waterways.ts channels and bridges · traits.ts map traits
+    highground.ts    mountains and mesas · waterways.ts channels, bridges and spare crossings · traits.ts map traits
     city.ts, settlements.ts, roads.ts   towns, cities, base layouts and roads between towns
     woods.ts, props.ts, biomes.ts       dense forest, scenery, biomes
     ground.ts, moveClasses.ts, navGrid.ts   ground kinds, movement classes, route grids and A*

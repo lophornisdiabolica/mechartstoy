@@ -372,10 +372,16 @@ A map style re-roll gives most maps a trait or two (the link key is
   oil field) costs a lot to route through, so units go round it, and one
   caught in it gets out the shortest way.
   **Bridges fall** (off by default): a map bridge takes a lot of punishment
-  but wears down under every shot that bursts on it or by it, whoever fired
-  it, and under heavy fire it comes down for good, taking whatever's on it
-  into the water. The crossing is cut, so routes go round, and the sides'
-  engineers bridge it again if the way round is long.
+  (it usually stands through the opening fights) but wears down under
+  every shot that bursts on it or by it, whoever fired it, and under heavy
+  fire it comes down for good, taking whatever's on it into the water. The
+  map gets spare crossings for it: wherever one bridge's fall would cut a
+  base off, there's another way over at least 30 m from it, hopping other
+  islands, so an Archipelago is joined by a web of bridges rather than one
+  chain, and a fallen bridge moves the fighting to another crossing. The
+  sides' engineers bridge narrow water too, less keen on each place the
+  more bridges have come down there, so they try the others first; and if
+  every way's cut, they throw a timber bridge over where a map bridge stood.
   **Ground reactions** (on by default): the ground effects change each
   other. Fire on wet ground or frost boils it into a cloud of white steam
   that scalds the fire side's enemies in and around it for about five

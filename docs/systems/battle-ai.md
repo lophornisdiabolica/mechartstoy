@@ -218,7 +218,10 @@ reads the battle, so its decisions take effect next tick.
   filled however deep (a deep hole fills faster while it's deep, so a
   three-metre trench takes a few minutes); of the map's own water only
   shallows up to half a unit deep, never a lake, the sea, a river or a
-  canal. Timber bridges don't count as a way across, so the gap under one
+  canal. The exception is where a map bridge fell (*Bridges fall*): two
+  minutes after it came down, the water it spanned counts as a gap that's
+  bridged again with timber however wide (up to 48 m), never filled, so a
+  map cut in two by fallen bridges is joined again. Timber bridges don't count as a way across, so the gap under one
   still gets filled. Each side picks where to cross for itself: where
   filling costs least once enemy units near it (and enemy bases) are
   added, and its own units near it taken off, looked at again every 20
@@ -272,6 +275,10 @@ reads the battle, so its decisions take effect next tick.
   an urgent job for an engineer, even out past the front and even where
   there's a way round already; it can be shot off the job, and the
   bridge shelled down. Up to two shortcuts a side (three bridges in all).
+  With *Bridges fall* on, each bridge that came down within 12 m of a
+  place (a map bridge, or an engineers' one shot down) divides its worth
+  by one more (half after one, a third after two), so the fight moves on
+  to other crossings and comes back to one only after they've had a turn.
 - **Shore batteries** (`game/commander/engineers.ts`). A land side
   (everyone but Tidewater) remembers, for five minutes, where on its own
   part of the map enemy boats have fired on it from. Once it's quiet there
@@ -392,7 +399,7 @@ reads the battle, so its decisions take effect next tick.
   `carries.dropRange` (Breacher's van) drives in that close to its target
   before dropping its squad, instead of the usual 16.
 - **Keeping a way across** (`game/commander/crossings.ts`). If craters,
-  quakes or the god powers' brush leave no way across wide enough for the
+  quakes or the god powers' brush (or fallen map bridges) leave no way across wide enough for the
   biggest land units, engineers of any side fill the gap (or bridge it
   meanwhile), grade ramps through new steep ground, and widen narrow passes
   later in the battle, so a battle can't be walled into a stalemate.

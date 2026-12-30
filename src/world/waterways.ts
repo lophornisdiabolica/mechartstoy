@@ -1,4 +1,4 @@
-import { Battlefield, Bridge, BRIDGE_CLEARANCE, DECK_GRADE, deckLine } from './battlefield';
+import { Battlefield, Bridge, BRIDGE_CLEARANCE, DECK_GRADE, deckLine, distanceToSegment } from './battlefield';
 import * as D from '../core/dmath';
 
 /**
@@ -10,9 +10,11 @@ import * as D from '../core/dmath';
  * (and, on wet enough maps, an inlet to any base that has none), so there's
  * a water route between the bases. `bridgeLand` then makes sure every base
  * can still be reached by land, with bridges over the water rather than
- * causeways that would cut the waterways.
+ * causeways that would cut the waterways. With falling bridges,
+ * `spareCrossings` then adds another way over for any bridge whose fall
+ * would cut a base off.
  *
- * Both work on the heightmap's vertices (the corners of map cells).
+ * They work on the heightmap's vertices (the corners of map cells).
  */
 
 /** Water at least this deep counts as navigable when measuring bodies of water (boats need 0.2; docks want 0.5). */
@@ -412,7 +414,7 @@ const ISLET_TOP = 0.8;
  * spanWater), so an archipelago is joined by chains of short bridges, not
  * one across the map. Returns the number of bridges built.
  */
-export function bridgeLand(field: Battlefield, also: { x: number; z: number }[] = []): number {
+export function bridgeLand(field: Battlefield, also: { x: number; z: number }[] = [], avoid?: Avoid): number {
   const g = grid(field);
   const vx = (k: number) => field.vertexX(k % g.stride);
   const vz = (k: number) => field.vertexZ(Math.floor(k / g.stride));
@@ -436,8 +438,9 @@ export function bridgeLand(field: Battlefield, also: { x: number; z: number }[] 
         }
       }
     }
+    if (avoid && !field.styled) return built;
     if (field.styled) {
-      const route = hopRoute(field, g, reach, island);
+      const route = hopRoute(field, g, reach, island, avoid);
       if (!route) return built;
       let made = 0;
       for (const [a, b] of route) made += spanWater(field, { x: vx(a), z: vz(a) }, { x: vx(b), z: vz(b) });
@@ -486,6 +489,44 @@ export function bridgeLand(field: Battlefield, also: { x: number; z: number }[] 
   return built;
 }
 
+/** A stretch a route is kept away from (see bridgeLand), by `apart`. */
+export interface Avoid {
+  ax: number;
+  az: number;
+  bx: number;
+  bz: number;
+  apart: number;
+}
+
+/** A spare crossing keeps at least this far from the bridge it stands in for (so one fight doesn't bring both down), and most a Medium map gets. */
+const SPARE_APART = 30;
+const SPARES_MOST = 6;
+
+/**
+ * Spare crossings, for the Bridges fall setting (see game/bridges.ts): for
+ * each map bridge whose fall would cut a base off by land, another way
+ * over the water, kept SPARE_APART from it (hopping islands, or over a
+ * raised islet, as bridgeLand does), so that a fallen bridge moves the
+ * fighting to another crossing rather than cutting the map in two. Spares
+ * get spares of their own in turn, so an archipelago is joined by a web of
+ * bridges rather than one chain. Only on maps from the newer generator.
+ * Returns the number of bridges built.
+ */
+export function spareCrossings(field: Battlefield): number {
+  if (!field.styled) return 0;
+  const most = Math.max(2, Math.round((SPARES_MOST * field.config.cols * field.config.rows) / (84 * 64)));
+  let built = 0;
+  for (let k = 0; k < field.bridges.length && built < most; k++) {
+    const b = field.bridges[k];
+    if (b.gone || b.builtBy !== undefined) continue;
+    field.removeBridge(k);
+    const reach = landReach(field);
+    if (field.baseSites.some((s) => !reach[vertexAt(field, s.x, s.z)])) built += bridgeLand(field, [], { ax: b.ax, az: b.az, bx: b.bx, bz: b.bz, apart: SPARE_APART + b.width / 2 });
+    field.restoreBridge(k);
+  }
+  return built;
+}
+
 /**
  * The cheapest way over the water from the land the first base reaches to
  * `island`, as the crossings to bridge (each from a vertex on one shore to
@@ -497,7 +538,7 @@ export function bridgeLand(field: Battlefield, also: { x: number; z: number }[] 
  * (where its railing would wall the way off) or run across it; only if
  * there's no other way is it let through. Null if there's no way at all.
  */
-function hopRoute(field: Battlefield, g: Grid, reach: Uint8Array, island: Uint8Array): [number, number][] | null {
+function hopRoute(field: Battlefield, g: Grid, reach: Uint8Array, island: Uint8Array, avoid?: Avoid): [number, number][] | null {
   const vx = (k: number) => field.vertexX(k % g.stride);
   const vz = (k: number) => field.vertexZ(Math.floor(k / g.stride));
   const sea = field.seaLevel;
@@ -520,8 +561,10 @@ function hopRoute(field: Battlefield, g: Grid, reach: Uint8Array, island: Uint8A
   }
   const stone = (k: number) => island[k] === 1 || mass[k] >= STONE_LEAST;
   const span = (d: number) => (d <= BRIDGE_REACH ? d : d + (d - BRIDGE_REACH) * LONG_COST);
-  const clear = (k: number) => !field.nearBridge(vx(k), vz(k), BRIDGE_WIDTH * 0.5 + 1.5);
-  for (const keepClear of field.bridges.length > 0 ? [true, false] : [false]) {
+  const away = (k: number) => !avoid || distanceToSegment(vx(k), vz(k), avoid.ax, avoid.az, avoid.bx, avoid.bz) > avoid.apart;
+  const clear = (k: number) => !field.nearBridge(vx(k), vz(k), BRIDGE_WIDTH * 0.5 + 1.5) && away(k);
+  // Kept clear of the bridges there are, and of `avoid` (if that's no way, no route at all).
+  for (const keepClear of avoid ? [true] : field.bridges.length > 0 ? [true, false] : [false]) {
     const cost = new Float64Array(g.count).fill(Infinity);
     /** Per vertex: on land, the vertex itself; over water, the land vertex the crossing set out from. */
     const origin = new Int32Array(g.count).fill(-1);

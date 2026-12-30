@@ -590,6 +590,7 @@ export function battlefieldConfig(s: BattleSettings): BattlefieldConfig {
     mountains: s.map.mountains,
     cliffs: s.map.cliffs,
     terrain: s.map.terrain,
+    ...(s.map.bridgesFall ? { spareCrossings: true } : {}),
     outline: s.map.outline,
     townStyle: s.map.townStyle,
     traits: [...(s.map.traits ?? [])],
