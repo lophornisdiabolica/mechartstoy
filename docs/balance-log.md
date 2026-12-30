@@ -16,6 +16,13 @@ history, not a baseline.
 
 ---
 
+### 2026-12-30 · Tactics sheets: how much a lean moves a doctrine (branch `claude/project-thread-k58k3l`) · PC · 6 runs, 1,107 + 360 battles
+`node scripts/sims.mjs --latin --only 1v1 --involving X --maps medium,hilly,wet --tactics "X=name:sheet;name:sheet" --workers 5` (123 per variant), and the mirror `--only 1v1 --battles 40 --maps medium,hilly,wet --set "doc1=X&doc2=X" --tactics ...` (sheet on side 1), at `4fcc86e`. Win rates against everyone (none → sheet), with flips against the same battle with no sheet:
+- Raiders: fast (buggies/MG trucks Prefer raid, hunt, reserve; infantry Never, Prefer guard) 53 → 54% (+22/−21); slow (the reverse) → 48% (+16/−22). Mirror side 1: none 23-16, fast 22-18, slow **15-25** (+4/−12).
+- Legion: turtle (nobody raids, hunts or holds back) 66 → **52%** (+8/−25); mobile (carriers, light tanks Prefer side jobs; AT troopers escort) → 62% (+15/−20). Mirror: none 12-17-11, turtle 16-14-10, mobile 14-14-12 (a quarter of Legion mirrors are undecided at 35 min).
+- Armour: light (striders Prefer side jobs, Lancers Never, AT troopers Prefer cover) 55 → 54% (+20/−21); heavy (tanks, Lancers Prefer side jobs, striders Never) → **42%** (+12/−29). Mirror: none 18-21, light **24-16** (+8/−2), heavy 14-24.
+- Read: sheets that pull the heavy core off the main push or switch side jobs off cost 12 to 14 points; "fast units on side jobs" sheets do about what the Commander already does (hunts and the reserve already take the quickest squads). Mirror samples of 40 are ±15.
+
 ### 2026-12-30 · Overseer round 2: curators, Archive Core trim (branch `claude/project-thread-5n4upm`) · PC · 3 × 205 battles
 `npm run sims -- --latin --only 1v1 --involving overseer --maps medium,wet,dry,hilly,rugged --niche --workers 5` (pc3 adds `--offset 10000`).
 - pc1 `bc2db7c` (Archive Core lance 46): **57% ±7**, strength 1.02x (medium 40, wet 59, dry 50, hilly 61, rugged 76), 21 undecided, median 17.3 min. Core 667 dmg per slot-minute, trade 2.45.
