@@ -301,13 +301,18 @@ A map style re-roll gives most maps a trait or two (the link key is
   fields and a column for each Commander job: *Raid outposts* (task
   forces), *Hunt guns*, *Flank reserve*, *Guard the base* (guards, the
   picket and interceptions on land), *Shore guard*, *Anti-air cover* and
-  *Escort* (round the super unit, mobile factories and engineers). Each
+  *Escort* (round the super unit, mobile factories and engineers) and
+  *Spearhead* (sets out first on each attack while the rest of the army
+  follows a little way behind; only units on More or Prefer take it, so
+  with none there's no spearhead). Each
   cell leans the Commander: *Never* keeps that unit off the job, *Less*
   and *More* nudge it down or up the order the job picks squads in
   (nearest or quickest first), and *Prefer* sends it first whenever the
-  job goes out and it can do it. The Commander still decides whether a
-  job is worth doing, where, and how many go, so a lean doesn't make a
-  job happen; a squad of mixed units leans by their average. Greyed cells
+  job goes out and it can do it. Units on More or Prefer also make that
+  job bigger, the more so the more of the army leans into it (Prefer
+  counts double, up to 1.6 times the usual size). The Commander still
+  decides whether a job is worth doing and where, so a lean doesn't make
+  a job happen; a squad of mixed units leans by their average. Greyed cells
   are jobs that unit can't do. *More* or *Prefer* on Anti-air cover can
   put any unit that shoots aircraft on cover, and on Escort any land
   unit (by default only flak covers and only vehicles escort). It's kept

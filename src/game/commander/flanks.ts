@@ -190,7 +190,7 @@ export class Flanks {
       army += s.strength;
       if (s.free && !busy(q) && ctx.commander.tactics.allows(q, 'reserve')) free.push([q, s]);
     }
-    const need = army * RESERVE_SHARE;
+    const need = army * RESERVE_SHARE * ctx.commander.tactics.size(side, 'reserve');
     if (need < LEAST_RESERVE) return null;
     // Quickest first, with the tactics sheet's leans scaling how quick each squad counts as.
     const quick = (q: number, s: SquadInfo) => s.speed / ctx.commander.tactics.factor(q, 'reserve');

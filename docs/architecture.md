@@ -158,7 +158,7 @@ src/
     stats.ts         battle stats, from events only
     readiness.ts     how ready each weapon, ability and build is, for the inspect panel (read only)
     systems/         one file per core system (ai, movement, targeting, weapons, projectiles, ...)
-    commander/       each side's AI above the squads (see systems/battle-ai.md); roster.ts (its units, read once a refresh), tactics.ts (the player's job leans)
+    commander/       each side's AI above the squads (see systems/battle-ai.md); roster.ts (its units, read once a refresh), tactics.ts (the player's job leans), spearheads.ts (the sheet's attack leaders)
   campaign/  the strategic layer (see systems/campaign.md)
     state.ts, province.ts, orders.ts, turn.ts, ai.ts, generator.ts, borders.ts, report.ts,
     quick.ts, matchups.ts, aftermath.ts, calibrate.ts, sims.ts, session.ts, roll.ts

@@ -141,7 +141,7 @@ export class TaskForces {
       const mine = this.forces.filter((tf) => tf.side === side);
       // The side's style scales how much it sends out (see advice.ts).
       const style = STYLES[ctx.settings.factions[side]?.style ?? 'balanced'];
-      const share = Math.min(0.8, base * style.forces);
+      const share = Math.min(0.8, base * style.forces * ctx.commander.tactics.size(side, 'raid'));
       if (share <= 0 || !this.free(ctx, side, time)) continue;
       // Carry on with the forces still worth running.
       for (const tf of mine) {

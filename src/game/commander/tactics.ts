@@ -6,14 +6,18 @@ import type { Roster } from './roster';
  * The tactics sheet (see the role tactics plan, docs/design/role-tactics.md): per side, the player leans
  * each unit type more or less toward the Commander's jobs that pick squads,
  * without commanding them. The Commander still decides whether a job is
- * worth doing, where, and how big it is; a lean only changes which squads it
- * takes:
+ * worth doing and where; a lean changes which squads it takes, and how many:
  * - Never: a squad of these is never taken for that job;
  * - Less / More: a gentle push down or up the job's own order (nearest,
  *   quickest), by scaling the distance, time or speed it sorts by;
  * - Prefer: these go first, ahead of every squad that isn't Prefer,
  *   whenever they can do the job at all (still nearest or quickest first
  *   among themselves).
+ * Units on More or Prefer also make the job bigger (size): its usual share
+ * of the army grows with how much of the army leans into it, so a side
+ * whose buggies are all on Prefer for raids sends out more raiders.
+ * Spearhead is a job only a sheet fills: no unit leads the attack unless it
+ * leans More or Prefer toward it (see spearheads.ts).
  * A squad of mixed types leans by the average of its units. A unit that
  * can't do a job (flak cover for a unit that can't shoot aircraft) isn't
  * made to by any lean: canDo says which, for the page to grey them out.
@@ -21,7 +25,7 @@ import type { Roster } from './roster';
  */
 
 /** The Commander jobs a sheet can lean units toward. */
-export type TacticJob = 'raid' | 'hunt' | 'reserve' | 'guard' | 'shore' | 'cover' | 'escort';
+export type TacticJob = 'raid' | 'hunt' | 'reserve' | 'guard' | 'shore' | 'cover' | 'escort' | 'spearhead';
 
 export const TACTIC_JOBS: readonly { id: TacticJob; name: string; blurb: string }[] = [
   { id: 'raid', name: 'Raid outposts', blurb: 'Task forces sent to take or save outposts between attacks' },
@@ -31,6 +35,7 @@ export const TACTIC_JOBS: readonly { id: TacticJob; name: string; blurb: string 
   { id: 'shore', name: 'Shore guard', blurb: 'Guards and interceptions on the shore against boats' },
   { id: 'cover', name: 'Anti-air cover', blurb: 'Sent to whatever of the side enemy aircraft are over' },
   { id: 'escort', name: 'Escort', blurb: 'Kept round the super unit on an attack, and round mobile factories and engineers out past the front' },
+  { id: 'spearhead', name: 'Spearhead', blurb: 'Sets out first on an attack and leads it, the rest of the army following behind (only units leaned More or Prefer)' },
 ];
 
 /** A lean: Never, Less, More, Prefer. Default is no entry. */
@@ -54,6 +59,14 @@ const PREFER_FROM = 1.5;
 const FACTOR_LESS = 1.4;
 const FACTOR_MORE = 0.7;
 const FACTOR_PREFER = 0.5;
+/**
+ * How much bigger a job gets for the units leaning into it: its usual share of the army grows by
+ * GROWTH times the share of the side's strength in units on Prefer for it (More counts half), up
+ * to GROWTH_MAX. So a sheet that sends a third of the army's strength raiding on Prefer raises
+ * the raid cap by half; one Prefer scout squad barely moves it.
+ */
+const GROWTH = 1.5;
+const GROWTH_MAX = 0.6;
 
 /** The factor for an average lean: Default is exactly 1, so an empty sheet changes no order. */
 export function leanFactor(lean: number): number {
@@ -82,6 +95,8 @@ export function canDo(def: UnitDef, job: TacticJob): boolean {
       return def.category !== 'super' && weapons.some((w) => w.targets !== 'ground');
     case 'escort':
       return land && def.category !== 'super';
+    case 'spearhead':
+      return land && def.role !== 'artillery';
   }
 }
 
@@ -120,12 +135,35 @@ export class Tactics {
   private sheets: (TacticsSheet | undefined)[] = [];
   /** Per squad with any lean: per job, its units' average lean. */
   private bySquad = new Map<number, Partial<Record<TacticJob, number>>>();
+  /** Per side, per job: how much the job's usual size is multiplied by (see GROWTH); missing = 1. */
+  private sizes: Partial<Record<TacticJob, number>>[] = [];
 
   /** Read the sides' sheets and fold them over the roster's squads. */
   update(roster: Roster, sheets: (TacticsSheet | undefined)[]): void {
     this.sheets = sheets;
     this.bySquad.clear();
+    this.sizes = [];
     if (!sheets.some((s) => s !== undefined)) return;
+    // Each side's strength, and how much of it leans into each job.
+    const army: number[] = [];
+    const leaning: Partial<Record<TacticJob, number>>[] = [];
+    for (const m of roster.members) {
+      if (m.def.builds) continue;
+      army[m.side] = (army[m.side] ?? 0) + m.strength;
+      const row = sheets[m.side]?.[m.def.id];
+      if (!row) continue;
+      const l = (leaning[m.side] ??= {});
+      for (const j of TACTIC_JOBS) {
+        const lean = row[j.id];
+        if (lean !== undefined && lean > 0 && canDo(m.def, j.id)) l[j.id] = (l[j.id] ?? 0) + m.strength * (lean >= 2 ? 1 : 0.5);
+      }
+    }
+    leaning.forEach((l, side) => {
+      if (!l || !army[side]) return;
+      const sizes: Partial<Record<TacticJob, number>> = {};
+      for (const j of TACTIC_JOBS) if (l[j.id]) sizes[j.id] = 1 + Math.min(GROWTH_MAX, (GROWTH * l[j.id]!) / army[side]);
+      this.sizes[side] = sizes;
+    });
     const sums = new Map<number, { units: number; leans: Partial<Record<TacticJob, number>> }>();
     for (const m of roster.members) {
       const sheet = sheets[m.side];
@@ -151,6 +189,11 @@ export class Tactics {
       }
       if (any) this.bySquad.set(q, avg);
     }
+  }
+
+  /** What a side's job multiplies its usual size (its share of the army) by, for its units leaning into it: 1 with none. */
+  size(side: number, job: TacticJob): number {
+    return this.sizes[side]?.[job] ?? 1;
   }
 
   /** A squad's average lean toward a job (0 for Default). */

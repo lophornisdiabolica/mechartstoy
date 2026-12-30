@@ -219,7 +219,7 @@ export class Hunts {
       army += s.strength;
       if (s.free && !busy(q) && !taken.has(q) && ctx.commander.tactics.allows(q, 'hunt')) free.push([q, s]);
     }
-    const budget = army * BUDGET;
+    const budget = army * BUDGET * ctx.commander.tactics.size(side, 'hunt');
     if (budget < LEAST_FORCE || free.length === 0) return null;
     // The guns shelling us from beyond our reach.
     let best: { gun: Entity; id: string; x: number; z: number; need: number; cost: number } | null = null;

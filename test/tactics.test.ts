@@ -138,6 +138,51 @@ describe('the Commander follows the sheet', () => {
       return out;
     }
     expect(escorts({ tank: { escort: -2 } })).toEqual({});
-    expect(escorts({ trooper: { escort: 2 } })).toEqual({ trooper: 3 });
+    // Three escorts usually; troopers on Prefer make it a bigger ring (see Tactics.size).
+    expect(escorts({ trooper: { escort: 2 } })).toEqual({ trooper: 4 });
+  });
+
+  it('makes a job bigger for the units leaning into it, Prefer more than More', () => {
+    const size = (sheet?: TacticsSheet) => {
+      const game = raiders(sheet);
+      run(game, PICTURE_INTERVAL + DT);
+      return game.ctx.commander.tactics.size(0, 'raid');
+    };
+    expect(size()).toBe(1);
+    expect(size({ tank: { raid: -2 } })).toBe(1);
+    const more = size({ lightTank: { raid: 1 } });
+    const prefer = size({ lightTank: { raid: 2 } });
+    expect(more).toBeGreaterThan(1);
+    expect(prefer).toBeGreaterThan(more);
+    expect(size({ tank: { raid: 2 }, lightTank: { raid: 2 } })).toBeCloseTo(1.6);
+  });
+
+  it('sends the spearhead out first and holds the rest a little way behind it', () => {
+    function march(sheet?: TacticsSheet): { tank: number; lightTank: number; spear: Set<string> } {
+      const s = defaultSettings();
+      s.map.outposts = 0;
+      s.armies.taskForces = 0;
+      s.armies.reserve = false;
+      if (sheet) s.factions[0].tactics = sheet;
+      const game = new Game(5, { settings: s, populate: false, autoSpawn: false });
+      game.ctx.offensive.attacking = (f: number) => f === 0;
+      const b = game.field.baseSites[0];
+      for (let i = 0; i < 8; i++) spawnUnit(game.world, game.ctx, i < 4 ? UNIT_DEFS.tank : UNIT_DEFS.lightTank, 0, b.x + (i % 4) * 3 - 4, b.z + Math.floor(i / 4) * 3);
+      run(game, 20);
+      const out = { tank: -Infinity, lightTank: -Infinity, spear: new Set<string>() };
+      for (const m of game.ctx.commander.roster.members) {
+        if (m.side !== 0) continue;
+        const id = m.def.id as 'tank' | 'lightTank';
+        out[id] = Math.max(out[id], game.ctx.lanes.progress(0, 1, m.x, m.z));
+        if (game.ctx.commander.spearheads.forSquad(m.squad)) out.spear.add(id);
+      }
+      return out;
+    }
+    const plain = march();
+    expect(plain.spear.size).toBe(0);
+    expect(plain.lightTank).toBeGreaterThan(plain.tank);
+    const led = march({ tank: { spearhead: 2 } });
+    expect([...led.spear]).toEqual(['tank']);
+    expect(led.lightTank).toBeLessThan(led.tank);
   });
 });

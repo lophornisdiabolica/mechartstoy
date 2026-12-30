@@ -104,16 +104,28 @@ reads the battle, so its decisions take effect next tick.
   rather than each walking the world.
 - **The tactics sheet** (`game/commander/tactics.ts`, *Tactics* under each
   side, URL `tactics1=`...). The player leans each unit type toward or
-  away from seven jobs: raid (task forces), hunt, reserve, guard (the
-  watch's land jobs), shore (its shore jobs), cover and escort. A job
-  still decides for itself whether to go, where and how big; the lean
-  only changes which squads it takes. *Never* leaves a squad out (a
+  away from eight jobs: raid (task forces), hunt, reserve, guard (the
+  watch's land jobs), shore (its shore jobs), cover, escort and
+  spearhead. A job still decides for itself whether to go and where; the
+  lean changes which squads it takes, and how many. *Never* leaves a squad out (a
   squad's lean is its units' average; -1.5 or below counts as Never);
   *Prefer* (1.5 or above) sorts it ahead of every other squad; *Less* and
   *More* scale the distance, time or speed the job sorts by (×1.4, ×0.7).
   Cover and escort are handed out per unit, so they read the unit's own
   lean: More or Prefer adds any unit that shoots aircraft to the flak, and
-  any land unit to the escorts. An empty sheet leans nothing, and battles
+  any land unit to the escorts. Units on More or Prefer also make their
+  job bigger (`Tactics.size`): its usual share of the army (raids,
+  hunts, the reserve, the watch, the number of escorts) grows by 1.5×
+  the share of the side's strength on Prefer for it (More counts half),
+  at most ×1.6.
+  *Spearhead* (`game/commander/spearheads.ts`) is a job only a sheet
+  fills: as each attack sets out, land squads leaning More or Prefer
+  toward it (up to a quarter of the side's strength, grown as above)
+  lead it, and the rest of the attack stands a little way behind the
+  spearhead's foremost unit (8% of the way between the bases) until it
+  has led for 50 s, is down to half strength or is three quarters of
+  the way there; then everyone goes in. Boats and aircraft don't wait.
+  An empty sheet leans nothing, and battles
   play out exactly as without it. `canDo` says which jobs a unit can take
   at all, for the setup screen.
 - **Task forces** (`game/commander/taskForces.ts`). Between attacks, the

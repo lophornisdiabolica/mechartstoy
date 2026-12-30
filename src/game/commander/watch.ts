@@ -282,7 +282,9 @@ export class Watch {
       const free: [number, SquadInfo][] = [];
       // Artillery is free only for shore duty (see shoreSquads).
       for (const [q, s] of squads) if (s.side === side && (s.free || (shoreGuard && s.shoreFree)) && !busy(q) && !taken.has(q)) free.push([q, s]);
-      let budget = army * WATCH_SHARE - kept.filter((j) => j.side === side).reduce((sum, j) => sum + j.strength, 0);
+      // Units leaning into guard or shore duty make the watch bigger (see tactics.ts).
+      const size = Math.max(ctx.commander.tactics.size(side, 'guard'), ctx.commander.tactics.size(side, 'shore'));
+      let budget = army * WATCH_SHARE * size - kept.filter((j) => j.side === side).reduce((sum, j) => sum + j.strength, 0);
       budget -= this.intercept(world, ctx, side, army, budget, free, kept, time);
       budget = this.post(ctx, side, budget, free, kept, time);
       if (shoreGuard && !ctx.offensive.attacking(side, time)) this.guardRally(ctx, side, army, budget, free, kept, time);

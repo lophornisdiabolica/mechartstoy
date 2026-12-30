@@ -222,9 +222,11 @@ export class Roles {
           this.give(side, e, { kind: 'escort', x: D.cos(angle) * ring, z: D.sin(angle) * ring, lead });
         });
       };
-      if (attacking) for (const lead of supers[side]) escort(lead, ESCORTS, ESCORT_RING);
+      // Units leaning into escort duty make escorts bigger (see tactics.ts).
+      const escorts = (count: number) => Math.round(count * tactics.size(side, 'escort'));
+      if (attacking) for (const lead of supers[side]) escort(lead, escorts(ESCORTS), ESCORT_RING);
       if (home) {
-        for (const lead of factories[side]) if (world.req(lead, Mover).targetX !== null) escort(lead, FACTORY_ESCORTS, GUARD_RING);
+        for (const lead of factories[side]) if (world.req(lead, Mover).targetX !== null) escort(lead, escorts(FACTORY_ESCORTS), GUARD_RING);
         const base = ctx.field.baseSites[side];
         const picture = ctx.commander.sides[side];
         let sent = 0;

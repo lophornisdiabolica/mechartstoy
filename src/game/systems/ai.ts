@@ -615,6 +615,15 @@ export function aiSystem(ctx: SimContext): System {
           continue;
         }
 
+        // A tactics sheet's spearhead leads the attack: the rest keep a little way behind it (see commander/spearheads.ts).
+        if (!naval && !MOVE_RULES[mover.move].flies && orders.stance === 'auto' && !orders.rally && ctx.commander.spearheads.holdsBack(faction, ai.squad, ctx.lanes.progress(faction, target, t.x, t.z))) {
+          mover.targetX = null;
+          mover.targetZ = null;
+          mover.faceX = ai.objectiveX;
+          mover.faceZ = ai.objectiveZ;
+          continue;
+        }
+
         // March down the lane, then into the enemy base.
         if (!naval) ai.lanePassed = ctx.lanes.nextIndex(faction, target, ai.lane, t.x, t.z, ai.lanePassed);
         const waypoint = naval ? null : ctx.lanes.nextWaypoint(faction, target, ai.lane, t.x, t.z, ai.lanePassed);
