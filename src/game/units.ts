@@ -5918,7 +5918,7 @@ export const UNIT_DEFS = {
     sight: 22,
     turret: true,
     turretTurnRate: 1.2,
-    weapon: weapon({ name: 'Archive lance', range: 17, damage: 46, cooldown: 3.2, burst: 2, burstGap: 0.3, projectile: 'beam', speed: 90, spread: 0.03, muzzleHeight: 4.2, pierce: 0.5 }),
+    weapon: weapon({ name: 'Archive lance', range: 17, damage: 40, cooldown: 3.2, burst: 2, burstGap: 0.3, projectile: 'beam', speed: 90, spread: 0.03, muzzleHeight: 4.2, pierce: 0.5 }),
     studies: 22,
     racks: true,
     // The six memory racks, which wear away with its health (see overseer.ts).
