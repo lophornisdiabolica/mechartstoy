@@ -40,11 +40,12 @@ const middle = (game: Game, k: number) => {
 };
 
 describe('falling bridges', () => {
-  it('are off by default, and the setting goes in the link', () => {
-    expect(defaultSettings().map.bridgesFall ?? false).toBe(false);
+  it('are on by default, turning them off goes in the link, and with them off a bridge never falls', () => {
+    expect(defaultSettings().map.bridgesFall).toBe(true);
     expect(settingsToParams(defaultSettings()).has('bfall')).toBe(false);
-    expect(settingsFromParams(settingsToParams(settings((s) => (s.map.bridgesFall = true)))).map.bridgesFall).toBe(true);
-    const game = new Game(2, { settings: settings(), populate: false, autoSpawn: false });
+    expect(settingsToParams(settings((s) => (s.map.bridgesFall = false))).get('bfall')).toBe('0');
+    expect(settingsFromParams(settingsToParams(settings((s) => (s.map.bridgesFall = false)))).map.bridgesFall).toBe(false);
+    const game = new Game(2, { settings: settings((s) => (s.map.bridgesFall = false)), populate: false, autoSpawn: false });
     const k = mapBridge(game);
     expect(k).toBeGreaterThanOrEqual(0);
     const m = middle(game, k);
@@ -101,7 +102,7 @@ describe('falling bridges', () => {
   });
 
   it('with Bridges fall on, the map gets spare crossings, so no one bridge falling cuts it in two', () => {
-    const off = new Game(2, { settings: settings(), populate: false, autoSpawn: false });
+    const off = new Game(2, { settings: settings((s) => (s.map.bridgesFall = false)), populate: false, autoSpawn: false });
     const on = new Game(2, { settings: settings((s) => (s.map.bridgesFall = true)), populate: false, autoSpawn: false });
     const count = (g: Game) => g.field.bridges.filter((b) => !b.gone).length;
     expect(count(on)).toBeGreaterThanOrEqual(count(off));
@@ -125,7 +126,7 @@ describe('falling bridges', () => {
     expect(on.ctx.bridges.fallsNear(m.x + 60, m.z + 60, 12)).toBe(0);
     on.ctx.bridges.shotDown({ ax: m.x - 4, az: m.z, bx: m.x + 4, bz: m.z, width: 4 });
     expect(on.ctx.bridges.fallsNear(m.x, m.z, 12)).toBe(2);
-    const off = new Game(2, { settings: settings(), populate: false, autoSpawn: false });
+    const off = new Game(2, { settings: settings((s) => (s.map.bridgesFall = false)), populate: false, autoSpawn: false });
     off.ctx.bridges.shotDown({ ax: m.x - 4, az: m.z, bx: m.x + 4, bz: m.z, width: 4 });
     expect(off.ctx.bridges.fallsNear(m.x, m.z, 12)).toBe(0);
   });

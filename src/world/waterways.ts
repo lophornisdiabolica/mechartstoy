@@ -521,10 +521,25 @@ export function spareCrossings(field: Battlefield): number {
     if (b.gone || b.builtBy !== undefined) continue;
     field.removeBridge(k);
     const reach = landReach(field);
-    if (field.baseSites.some((s) => !reach[vertexAt(field, s.x, s.z)])) built += bridgeLand(field, [], { ax: b.ax, az: b.az, bx: b.bx, bz: b.bz, apart: SPARE_APART + b.width / 2 });
+    if (field.baseSites.some((s) => !reach[vertexAt(field, s.x, s.z)])) {
+      const before = field.bridges.length;
+      bridgeLand(field, [], { ax: b.ax, az: b.az, bx: b.bx, bz: b.bz, apart: SPARE_APART + b.width / 2 });
+      // A spare whose end lands against another bridge (its railing would wall the way off) isn't worth having.
+      const bad = field.bridges.slice(before).some((nb) => field.bridges.some((o) => o !== nb && !o.gone && endsAgainst(nb, o)));
+      if (bad) for (let n = field.bridges.length - 1; n >= before; n--) field.dropBridge(n);
+      else built += field.bridges.length - before;
+    }
     field.restoreBridge(k);
   }
   return built;
+}
+
+/** Whether either end of bridge `b` is on or against bridge `o`. */
+function endsAgainst(b: Bridge, o: Bridge): boolean {
+  return [
+    [b.ax, b.az],
+    [b.bx, b.bz],
+  ].some(([x, z]) => distanceToSegment(x, z, o.ax, o.az, o.bx, o.bz) <= o.width / 2 + 0.5);
 }
 
 /**

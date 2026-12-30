@@ -275,7 +275,7 @@ reads the battle, so its decisions take effect next tick.
   an urgent job for an engineer, even out past the front and even where
   there's a way round already; it can be shot off the job, and the
   bridge shelled down. Up to two shortcuts a side (three bridges in all).
-  With *Bridges fall* on, each bridge that came down within 12 m of a
+  With *Bridges fall* on (the default), each bridge that came down within 12 m of a
   place (a map bridge, or an engineers' one shot down) divides its worth
   by one more (half after one, a third after two), so the fight moves on
   to other crossings and comes back to one only after they've had a turn.

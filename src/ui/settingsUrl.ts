@@ -104,7 +104,7 @@ export function settingsToParams(s: BattleSettings): URLSearchParams {
   if (s.map.townLife !== d.map.townLife) p.set('folk', s.map.townLife ? '1' : '0');
   if (s.map.city !== d.map.city) p.set('city', String(CITY_MODES.indexOf(s.map.city)));
   if (s.map.craters !== d.map.craters) p.set('crater', s.map.craters ? '1' : '0');
-  if (s.map.bridgesFall) p.set('bfall', '1');
+  if (s.map.bridgesFall === false) p.set('bfall', '0');
   if (s.map.reactions === false) p.set('react', '0');
   else if (s.map.reactionRules) p.set('react', s.map.reactionRules);
   if (s.map.vineReach !== undefined) p.set('vreach', String(s.map.vineReach));

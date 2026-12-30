@@ -371,7 +371,7 @@ A map style re-roll gives most maps a trait or two (the link key is
   everyone in it. Ground burning with nobody's fire (a wildfire, a burning
   oil field) costs a lot to route through, so units go round it, and one
   caught in it gets out the shortest way.
-  **Bridges fall** (off by default): a map bridge takes a lot of punishment
+  **Bridges fall** (on by default; URL `bfall=0` turns it off): a map bridge takes a lot of punishment
   (it usually stands through the opening fights) but wears down under
   every shot that bursts on it or by it, whoever fired it, and under heavy
   fire it comes down for good, taking whatever's on it into the water. The

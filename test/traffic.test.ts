@@ -287,7 +287,7 @@ describe('bridge decks', () => {
 
   it("give a ramp no wing on a side where the ground falls away", () => {
     // Celeste's bridge to the middle island lands beside an inlet: its wing on that side used to plunge down into it.
-    const q = 'seed=vnhvff&mode=conquest&terrain=islands&water=0.52&hills=0.91&shape=1.33&forest=0.17&sides=3&team1=2&doc1=lodestar&doc2=rime&team3=1&doc3=verdant';
+    const q = 'seed=vnhvff&mode=conquest&terrain=islands&water=0.52&hills=0.91&shape=1.33&forest=0.17&sides=3&team1=2&doc1=lodestar&doc2=rime&team3=1&doc3=verdant&bfall=0';
     const s = settingsFromParams(new URLSearchParams(q));
     const f = new Game(hashSeed(s.seed), { settings: s, populate: false, autoSpawn: false }).field;
     const b = f.bridges.find((x) => Math.abs(x.ax + 15.75) < 0.5 && Math.abs(x.bz - 4.25) < 0.5)!;
