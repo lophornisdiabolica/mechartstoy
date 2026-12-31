@@ -1,6 +1,7 @@
 import { World } from '../../core/ecs';
 import { MOVE_RULES } from '../../world/moveClasses';
 import { SimContext } from '../context';
+import { Armed } from '../components';
 import { MAP_SIZES } from '../settings';
 
 /*
@@ -11,9 +12,12 @@ import { MAP_SIZES } from '../settings';
  * front and the army following. It's a job only a sheet fills: with no unit
  * leaning toward it there's no spearhead, and attacks go as they always did.
  *
- * The others hold back only while the spearhead is leading: once it's been
- * out LEAD seconds, is spent, or is most of the way to the enemy base, the
- * whole attack goes in together. Boats and aircraft never wait.
+ * The others hold back only while the spearhead is leading: once it's in a
+ * fight (any of it fired in the last few seconds), has been out LEAD
+ * seconds, is spent, or is most of the way to the enemy base, the whole
+ * attack closes up and goes in together. Leaning the slowest units into it
+ * makes the attack land as one body instead of a straggling line. Boats and
+ * aircraft never wait.
  */
 
 /** The spearhead's usual size: this share of the side's strength at most (grown by its units' leans, see Tactics.size). */
@@ -21,12 +25,14 @@ const SHARE = 0.25;
 /** Squads lean toward it at this average or more (More is 1, Prefer 2). */
 const LEANS_FROM = 1;
 /** How far behind the spearhead's foremost unit the rest keep, as a share of the way between the bases. */
-export const GAP = 0.08;
+export const GAP = 0.05;
 /** Seconds (on a medium map) the spearhead leads before the rest close up... */
 const LEAD = 50;
 /** ...and the share of its strength at which it's spent, and the share of the way at which it's arrived. */
 const SPENT = 0.5;
 const ARRIVED = 0.75;
+/** It's in a fight once any of it has fired within this many seconds. */
+const FIGHTING = 3;
 
 interface Spearhead {
   side: number;
@@ -107,12 +113,15 @@ export class Spearheads {
       // Where its foremost unit is, and whether it still leads.
       let left = 0;
       let lead = -Infinity;
+      let fighting = false;
       for (const m of roster.members) {
         if (m.side !== side || !head.squads.has(m.squad)) continue;
         left += m.strength;
         lead = Math.max(lead, ctx.lanes.progress(side, target, m.x, m.z));
+        const armed = world.get(m.e, Armed);
+        if (armed && time - armed.firedAt < FIGHTING) fighting = true;
       }
-      head.lead = head.lead !== null && left > head.launch * SPENT && lead < ARRIVED && time - head.since < LEAD * scale ? lead : null;
+      head.lead = head.lead !== null && !fighting && left > head.launch * SPENT && lead < ARRIVED && time - head.since < LEAD * scale ? lead : null;
       kept.push(head);
     }
     this.heads = kept;

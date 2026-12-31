@@ -122,9 +122,11 @@ reads the battle, so its decisions take effect next tick.
   fills: as each attack sets out, land squads leaning More or Prefer
   toward it (up to a quarter of the side's strength, grown as above)
   lead it, and the rest of the attack stands a little way behind the
-  spearhead's foremost unit (8% of the way between the bases) until it
-  has led for 50 s, is down to half strength or is three quarters of
-  the way there; then everyone goes in. Boats and aircraft don't wait.
+  spearhead's foremost unit (5% of the way between the bases) until it
+  is in a fight (any of it fired in the last 3 s), has led for 50 s, is
+  down to half strength or is three quarters of the way there; then
+  everyone closes up and goes in. Leaning the slowest units into it
+  makes the attack land as one body. Boats and aircraft don't wait.
   An empty sheet leans nothing, and battles
   play out exactly as without it. `canDo` says which jobs a unit can take
   at all, for the setup screen.

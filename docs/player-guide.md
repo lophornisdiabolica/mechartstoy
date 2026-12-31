@@ -303,7 +303,8 @@ A map style re-roll gives most maps a trait or two (the link key is
   picket and interceptions on land), *Shore guard*, *Anti-air cover* and
   *Escort* (round the super unit, mobile factories and engineers) and
   *Spearhead* (sets out first on each attack while the rest of the army
-  follows a little way behind; only units on More or Prefer take it, so
+  follows a little way behind until it meets the enemy; slow units here
+  keep the whole attack together; only units on More or Prefer take it, so
   with none there's no spearhead). Each
   cell leans the Commander: *Never* keeps that unit off the job, *Less*
   and *More* nudge it down or up the order the job picks squads in
