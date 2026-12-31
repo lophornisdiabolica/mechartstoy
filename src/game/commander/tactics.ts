@@ -17,7 +17,9 @@ import type { Roster } from './roster';
  * of the army grows with how much of the army leans into it, so a side
  * whose buggies are all on Prefer for raids sends out more raiders.
  * Spearhead is a job only a sheet fills: no unit leads the attack unless it
- * leans More or Prefer toward it (see spearheads.ts).
+ * leans More or Prefer toward it (see spearheads.ts). Skirmish is the same:
+ * a squad leaning More or Prefer toward it fights from the edge of its reach
+ * and backs off from slower enemies that close in (see systems/ai.ts).
  * A squad of mixed types leans by the average of its units. A unit that
  * can't do a job (flak cover for a unit that can't shoot aircraft) isn't
  * made to by any lean: canDo says which, for the page to grey them out.
@@ -25,7 +27,7 @@ import type { Roster } from './roster';
  */
 
 /** The Commander jobs a sheet can lean units toward. */
-export type TacticJob = 'raid' | 'hunt' | 'reserve' | 'guard' | 'shore' | 'cover' | 'escort' | 'spearhead';
+export type TacticJob = 'raid' | 'hunt' | 'reserve' | 'guard' | 'shore' | 'cover' | 'escort' | 'spearhead' | 'skirmish';
 
 export const TACTIC_JOBS: readonly { id: TacticJob; name: string; blurb: string }[] = [
   { id: 'raid', name: 'Raid outposts', blurb: 'Task forces sent to take or save outposts between attacks' },
@@ -36,6 +38,7 @@ export const TACTIC_JOBS: readonly { id: TacticJob; name: string; blurb: string 
   { id: 'cover', name: 'Anti-air cover', blurb: 'Sent to whatever of the side enemy aircraft are over' },
   { id: 'escort', name: 'Escort', blurb: 'Kept round the super unit on an attack, and round mobile factories and engineers out past the front' },
   { id: 'spearhead', name: 'Spearhead', blurb: 'Sets out first on an attack and leads it, the rest of the army following behind (only units leaned More or Prefer)' },
+  { id: 'skirmish', name: 'Skirmish', blurb: 'Fights from the edge of its reach and backs off from slower enemies that close in (only units leaned More or Prefer)' },
 ];
 
 /** A lean: Never, Less, More, Prefer. Default is no entry. */
@@ -97,6 +100,8 @@ export function canDo(def: UnitDef, job: TacticJob): boolean {
       return land && def.category !== 'super';
     case 'spearhead':
       return land && def.role !== 'artillery';
+    case 'skirmish':
+      return land && def.category !== 'super' && def.role !== 'artillery' && hitsGround && !def.weapon.melee;
   }
 }
 
@@ -194,6 +199,11 @@ export class Tactics {
   /** What a side's job multiplies its usual size (its share of the army) by, for its units leaning into it: 1 with none. */
   size(side: number, job: TacticJob): number {
     return this.sizes[side]?.[job] ?? 1;
+  }
+
+  /** Whether a squad skirmishes: its units lean More or Prefer toward it on average (see systems/ai.ts). */
+  skirmishes(squad: number): boolean {
+    return this.lean(squad, 'skirmish') >= 1;
   }
 
   /** A squad's average lean toward a job (0 for Default). */

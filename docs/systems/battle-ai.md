@@ -104,9 +104,9 @@ reads the battle, so its decisions take effect next tick.
   rather than each walking the world.
 - **The tactics sheet** (`game/commander/tactics.ts`, *Tactics* under each
   side, URL `tactics1=`...). The player leans each unit type toward or
-  away from eight jobs: raid (task forces), hunt, reserve, guard (the
-  watch's land jobs), shore (its shore jobs), cover, escort and
-  spearhead. A job still decides for itself whether to go and where; the
+  away from nine jobs: raid (task forces), hunt, reserve, guard (the
+  watch's land jobs), shore (its shore jobs), cover, escort, spearhead
+  and skirmish. A job still decides for itself whether to go and where; the
   lean changes which squads it takes, and how many. *Never* leaves a squad out (a
   squad's lean is its units' average; -1.5 or below counts as Never);
   *Prefer* (1.5 or above) sorts it ahead of every other squad; *Less* and
@@ -126,7 +126,13 @@ reads the battle, so its decisions take effect next tick.
   is in a fight (any of it fired in the last 3 s), has led for 50 s, is
   down to half strength or is three quarters of the way there; then
   everyone closes up and goes in. Meanwhile the spearhead itself waits
-  whenever it's more than 12% of the way ahead of the rest's average. Leaning the slowest units into it
+  whenever it's more than 12% of the way ahead of the rest's average.
+  *Skirmish* is also sheet-only: a squad leaning More or Prefer toward
+  it (`Tactics.skirmishes`) closes only to 95% of its reach (not 85%),
+  and when what it's fighting comes inside 70% of its reach and is
+  slower than it, steps 6 m straight back from it (`systems/ai.ts`), so
+  fast long-ranged units kite slow ones and gain nothing against quick
+  ones or buildings. Leaning the slowest units into it
   makes the attack land as one body. Boats and aircraft don't wait.
   An empty sheet leans nothing, and battles
   play out exactly as without it. `canDo` says which jobs a unit can take

@@ -1,11 +1,12 @@
 # Unit role tactics
 
-**Status (2026-12-30):** built: the Commander's shared squad roster, the
+**Status (2026-12-31):** built: the Commander's shared squad roster, the
 tactics sheet with leans on the seven existing jobs (raid, hunt, reserve,
 guard, shore, cover, escort), More and Prefer growing a job's size, the
-spearhead job (with the staggered attack it needs), the setup screen's
+spearhead job (with the staggered attack it needs), skirmish (a
+fighting switch in `systems/ai.ts`), the setup screen's
 grid, the `tactics1=` link key, and a job tally in `--trace`. Not built:
-skirmish, ambush and the rest of the orders table, per-job fighting
+ambush and the rest of the orders table, other per-job fighting
 switches, job labels on the plans overlay, trait-based defaults (flak
 cover still starts from a list of unit ids), campaign saves and unlocks,
 the duel arena.

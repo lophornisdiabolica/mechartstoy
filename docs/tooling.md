@@ -231,7 +231,7 @@ or a super unit falls. It stops at the end or at `--minutes` (default
 60). For "why did the AI do that?": paste the link of the battle where it
 happened. Just before the outcome it adds up, per side, the unit-seconds each kind
 of unit spent on each job a tactics sheet can lean (raid, hunt, reserve,
-guard, shore, cover, escort, spearhead), which shows whether a sheet is being
+guard, shore, cover, escort, spearhead, skirmish), which shows whether a sheet is being
 followed. The code is in `src/sim/trace.ts`.
 
 `--duel "tank*4 vs trooper*12"` skips battles and sets two groups on each

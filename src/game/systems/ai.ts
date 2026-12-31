@@ -72,6 +72,9 @@ const RESERVE_LEASH = 18;
 const FLANK_LEASH = 7;
 /** A reserve or a watch post that has stopped moves again only once its spot is this far off (see moveTo). */
 const HOLD_SLACK = 4;
+/** Skirmishing (a tactics sheet job): an enemy closer than this share of the reach makes the unit step this far back from it. */
+const SKIRMISH_CLOSE = 0.7;
+const SKIRMISH_STEP = 6;
 /**
  * Whether a squad is one of the `share` of squads that hold outposts (see
  * the outpostHold setting): fixed per squad, spread evenly by the golden ratio.
@@ -393,7 +396,11 @@ export function aiSystem(ctx: SimContext): System {
             mover.targetZ = tt.z;
             continue;
           }
-          const outOfRange = distanceToTarget(world, e, armed.target) > reach * (role === 'artillery' ? 0.95 : 0.85);
+          // A squad the tactics sheet leans toward skirmishing fights from the edge of its reach (see commander/tactics.ts).
+          const skirmish =
+            !post && role !== 'artillery' && mover.move !== 'naval' && !MOVE_RULES[mover.move].flies && ctx.orders[faction].stance === 'auto' && !ctx.orders[faction].rally && ctx.commander.tactics.skirmishes(ai.squad);
+          const gap = distanceToTarget(world, e, armed.target);
+          const outOfRange = gap > reach * (role === 'artillery' || skirmish ? 0.95 : 0.85);
           // Support units don't chase: out of range, they carry on keeping up with the frontline.
           if (!(role === 'support' && outOfRange && !post)) {
             // Square up to whatever we're fighting. Artillery stops near its longest range.
@@ -407,6 +414,15 @@ export function aiSystem(ctx: SimContext): System {
             } else if (outOfRange) {
               mover.targetX = tt.x;
               mover.targetZ = tt.z;
+            } else if (skirmish && gap < reach * SKIRMISH_CLOSE && outpaces(world, mover, armed.target)) {
+              // Skirmishing, with a slower enemy come in close: step back straight away from it, if the ground there will take us.
+              const d = Math.max(1e-3, D.hypot(t.x - tt.x, t.z - tt.z));
+              const ox = t.x + ((t.x - tt.x) / d) * SKIRMISH_STEP;
+              const oz = t.z + ((t.z - tt.z) / d) * SKIRMISH_STEP;
+              if (ctx.navs.for(mover.move).fitsAt(ox, oz, 1)) {
+                mover.targetX = ox;
+                mover.targetZ = oz;
+              } else mover.targetX = mover.targetZ = null;
             } else if (def?.fixedWing) {
               attackRun(ai, mover, t, tt, world.time);
             } else if (def?.hangs) {
@@ -1170,6 +1186,12 @@ function sweeps(world: World, ctx: SimContext, e: Entity, move: MoveClass, t: { 
 }
 
 /** Whether the ground from `t` to (ox, oz) is gentle enough to drive a long body round on (see sweeps). */
+/** Whether a unit is quicker than its target, so backing off from it gains ground (not from a building or anything else that can't follow). */
+function outpaces(world: World, mover: Mover, target: Entity): boolean {
+  const other = world.get(target, Mover);
+  return other !== undefined && mover.speed > other.speed;
+}
+
 function sweepable(ctx: SimContext, move: MoveClass, t: { x: number; z: number }, ox: number, oz: number): boolean {
   const f = ctx.field;
   if (f.slopeAt(t.x, t.z) > SWEEP_SLOPE || f.slopeAt(ox, oz) > SWEEP_SLOPE) return false;

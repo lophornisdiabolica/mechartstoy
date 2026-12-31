@@ -5,7 +5,7 @@ import { Game } from '../src/game/game';
 import { defaultSettings } from '../src/game/settings';
 import { spawnUnit } from '../src/game/spawn';
 import { UNIT_DEFS } from '../src/game/units';
-import { Unit } from '../src/game/components';
+import { Transform, Unit } from '../src/game/components';
 import { settingsFromParams, settingsToParams } from '../src/ui/settingsUrl';
 
 const DT = 1 / 30;
@@ -184,5 +184,23 @@ describe('the Commander follows the sheet', () => {
     const led = march({ tank: { spearhead: 2 } });
     expect([...led.spear]).toEqual(['tank']);
     expect(led.lightTank).toBeLessThan(led.tank);
+  });
+
+  it('skirmishers back off from slower enemies that close in', () => {
+    function gap(sheet?: TacticsSheet): number {
+      const s = defaultSettings();
+      s.map.outposts = 0;
+      s.armies.taskForces = 0;
+      if (sheet) s.factions[0].tactics = sheet;
+      const game = new Game(5, { settings: s, populate: false, autoSpawn: false });
+      game.ctx.offensive.attacking = () => false;
+      const m = { x: 0, z: 0 };
+      const tank = spawnUnit(game.world, game.ctx, UNIT_DEFS.tank, 0, m.x, m.z);
+      for (let i = 0; i < 3; i++) spawnUnit(game.world, game.ctx, UNIT_DEFS.trooper, 1, m.x + 6, m.z + i - 1);
+      run(game, 4);
+      const t = game.world.get(tank, Transform)!;
+      return Math.hypot(t.x - (m.x + 6), t.z - m.z);
+    }
+    expect(gap({ tank: { skirmish: 2 } })).toBeGreaterThan(gap() + 3);
   });
 });

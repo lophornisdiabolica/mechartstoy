@@ -146,7 +146,7 @@ export function traceBattle(link: string, options: TraceOptions = {}): string {
       const q = world.req(e, Ai).squad;
       const watch = c.watch.forSquad(q);
       const role = c.roles.jobFor(e)?.kind;
-      const job = c.spearheads.forSquad(q) ? 'spearhead' : c.taskForces.forSquad(q) ? 'raid' : c.hunts.forSquad(q) ? 'hunt' : watch ? (watch.water ? 'shore' : 'guard') : c.flanks.forSquad(q) ? 'reserve' : role === 'cover' || role === 'escort' ? role : null;
+      const job = c.spearheads.forSquad(q) ? 'spearhead' : c.taskForces.forSquad(q) ? 'raid' : c.hunts.forSquad(q) ? 'hunt' : watch ? (watch.water ? 'shore' : 'guard') : c.flanks.forSquad(q) ? 'reserve' : role === 'cover' || role === 'escort' ? role : c.tactics.skirmishes(q) ? 'skirmish' : null;
       if (!job) continue;
       const byUnit = jobs[f].get(job) ?? new Map<string, number>();
       jobs[f].set(job, byUnit);
