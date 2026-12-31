@@ -16,6 +16,14 @@ history, not a baseline.
 
 ---
 
+### 2026-12-31 · Tactics sheets: skirmish (branch `claude/project-thread-k58k3l`) · PC · 4 runs, 984 battles
+`node scripts/sims.mjs --latin --only 1v1 --involving X --maps medium,hilly,wet --workers 5 --tactics "X=skirmish:..."` at `2eeb4be` (123 per variant). Win rate none → skirmish, flips, by map (medium / hilly / wet wins):
+- Raiders (`buggy`, `mgTruck` on Prefer): 53 → **63%** (+25/−12); 24/24/17 → 28/27/23.
+- Tidewater (`skimmer`): 60 → **67%** (+22/−14); 25/22/27 → 32/18/32 (hilly down).
+- Quartermaster (`rocketHauler`): 42 → **53%** (+28/−15); 20/12/20 → 23/21/21.
+- Armour (`strider`, `tank`): 55 → **62%** (+26/−18); 27/16/25 → 28/22/26.
+- Read: the first sheet that beats no sheet, by 7 to 11 points, and for Armour too, not only the fast long-ranged doctrines. Battles a little shorter.
+
 ### 2026-12-31 · Tactics sheets round 4: spearhead waits for the rest (branch `claude/project-thread-k58k3l`) · PC · 3 runs, 615 + 120 battles
 Round 3's commands at `b42469e` (the spearhead also waits when more than 12% of the way ahead of the rest's average):
 - Armour (none 55%): spear 49% (round 3: 50), slowspear 48% (46). Mirror side 1: spear 14-26, slowspear 19-21 (none 18-21).
