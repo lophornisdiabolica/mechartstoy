@@ -234,8 +234,10 @@ A map style re-roll gives most maps a trait or two (the link key is
 - **Commander tactics** (Armies section): each of the Commander's jobs
   has a checkbox there with its explanation (task forces, avoidance, gun
   hunts, home guard, reserve, shortcuts, shore guard, not sitting under fire, high ground
-  and opportunism, all on by default), and a URL key; [systems/battle-ai.md](systems/battle-ai.md)
-  says what each does.
+  and opportunism, all on by default; kiting, off by default for now), and a URL key; [systems/battle-ai.md](systems/battle-ai.md)
+  says what each does. *Kiting* (URL `kite=1`): ranged land units step
+  back from clearly slower enemies that come in close, a gentler version
+  of the tactics sheet's Skirmish that every side gets.
 - **Tide ramp** and **siege ramp** (both modes, their own values for each):
   how fast a battle escalates. On by default in Conquest so long battles
   build to a finish, off by default in Eternal (both off gives the steadier,

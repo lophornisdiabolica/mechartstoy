@@ -187,8 +187,9 @@ describe('the Commander follows the sheet', () => {
   });
 
   it('skirmishers back off from slower enemies that close in', () => {
-    function gap(sheet?: TacticsSheet): number {
+    function gap(sheet?: TacticsSheet, kiting = false): number {
       const s = defaultSettings();
+      s.armies.kiting = kiting;
       s.map.outposts = 0;
       s.armies.taskForces = 0;
       if (sheet) s.factions[0].tactics = sheet;
@@ -201,6 +202,11 @@ describe('the Commander follows the sheet', () => {
       const t = game.world.get(tank, Transform)!;
       return Math.hypot(t.x - (m.x + 6), t.z - m.z);
     }
-    expect(gap({ tank: { skirmish: 2 } })).toBeGreaterThan(gap() + 3);
+    const none = gap();
+    expect(gap({ tank: { skirmish: 2 } })).toBeGreaterThan(none + 3);
+    // The Kiting setting: a gentler back-off for everyone, off for units leaned Less or Never.
+    const kiting = gap(undefined, true);
+    expect(kiting).toBeGreaterThan(none + 1);
+    expect(gap({ tank: { skirmish: -1 } }, true)).toBeCloseTo(none, 5);
   });
 });

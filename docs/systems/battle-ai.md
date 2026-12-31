@@ -132,7 +132,11 @@ reads the battle, so its decisions take effect next tick.
   and when what it's fighting comes inside 70% of its reach and is
   slower than it, steps 6 m straight back from it (`systems/ai.ts`), so
   fast long-ranged units kite slow ones and gain nothing against quick
-  ones or buildings. Leaning the slowest units into it
+  ones or buildings. With the *Kiting* setting (`armies.kiting`, URL
+  `kite=1`, off by default while it's measured), every other ranged
+  land squad but those leaned Less or Never does a gentler version:
+  only from an enemy inside 60% of its reach that it's at least 1.4×
+  as fast as, 4 m back, closing to the usual 85%. Leaning the slowest units into it
   makes the attack land as one body. Boats and aircraft don't wait.
   An empty sheet leans nothing, and battles
   play out exactly as without it. `canDo` says which jobs a unit can take

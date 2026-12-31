@@ -279,6 +279,8 @@ export interface BattleSettings {
     watch: boolean;
     /** Whether attacking Commanders hold back a reserve of quick squads and, once the push has met the enemy and stalled, send it round the thinner side of the fight, or past it at a base left thin (see commander/flanks.ts). */
     reserve: boolean;
+    /** Whether ranged land units back off a little from clearly slower enemies that close in (a gentler skirmish than the tactics sheet's; see systems/ai.ts). */
+    kiting: boolean;
     /**
      * Whether land armies' Commanders have their engineers bridge narrow water where a
      * bridge makes the way to the enemy or an outpost much shorter (see commander/shortcuts.ts).
@@ -428,6 +430,7 @@ export function defaultSettings(): BattleSettings {
       hunts: true,
       watch: true,
       reserve: true,
+      kiting: false,
       shortcuts: true,
       shoreGuard: true,
       bleed: true,

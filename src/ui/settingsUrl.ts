@@ -87,6 +87,7 @@ export function settingsToParams(s: BattleSettings): URLSearchParams {
   if (s.armies.hunts !== d.armies.hunts) p.set('hunt', s.armies.hunts ? '1' : '0');
   if (s.armies.watch !== d.armies.watch) p.set('watch', s.armies.watch ? '1' : '0');
   if (s.armies.reserve !== d.armies.reserve) p.set('reserve', s.armies.reserve ? '1' : '0');
+  if (s.armies.kiting !== d.armies.kiting) p.set('kite', s.armies.kiting ? '1' : '0');
   if (s.armies.shortcuts !== d.armies.shortcuts) p.set('span', s.armies.shortcuts ? '1' : '0');
   if (s.armies.shoreGuard !== d.armies.shoreGuard) p.set('shore', s.armies.shoreGuard ? '1' : '0');
   if (s.armies.bleed !== d.armies.bleed) p.set('bleed', s.armies.bleed ? '1' : '0');
@@ -186,6 +187,8 @@ export function applyParams(s: BattleSettings, p: URLSearchParams): void {
   if (watch === '0' || watch === '1') s.armies.watch = watch === '1';
   const reserve = p.get('reserve');
   if (reserve === '0' || reserve === '1') s.armies.reserve = reserve === '1';
+  const kite = p.get('kite');
+  if (kite === '0' || kite === '1') s.armies.kiting = kite === '1';
   const span = p.get('span');
   if (span === '0' || span === '1') s.armies.shortcuts = span === '1';
   const shoreKey = p.get('shore');

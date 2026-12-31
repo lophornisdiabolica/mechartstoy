@@ -75,6 +75,10 @@ const HOLD_SLACK = 4;
 /** Skirmishing (a tactics sheet job): an enemy closer than this share of the reach makes the unit step this far back from it. */
 const SKIRMISH_CLOSE = 0.7;
 const SKIRMISH_STEP = 6;
+/** With the Kiting setting, everyone else: only from an enemy closer than this share of the reach, at most 1/KITE_PACE as fast, and a shorter step. */
+const KITE_CLOSE = 0.6;
+const KITE_PACE = 1.4;
+const KITE_STEP = 4;
 /**
  * Whether a squad is one of the `share` of squads that hold outposts (see
  * the outpostHold setting): fixed per squad, spread evenly by the golden ratio.
@@ -396,9 +400,11 @@ export function aiSystem(ctx: SimContext): System {
             mover.targetZ = tt.z;
             continue;
           }
-          // A squad the tactics sheet leans toward skirmishing fights from the edge of its reach (see commander/tactics.ts).
-          const skirmish =
-            !post && role !== 'artillery' && mover.move !== 'naval' && !MOVE_RULES[mover.move].flies && ctx.orders[faction].stance === 'auto' && !ctx.orders[faction].rally && ctx.commander.tactics.skirmishes(ai.squad);
+          // A squad the tactics sheet leans toward skirmishing fights from the edge of its reach (see commander/tactics.ts);
+          // with the Kiting setting, the rest (but those leaned Less or Never) back off a little from much slower enemies.
+          const kites = !post && !melee && role !== 'artillery' && mover.move !== 'naval' && !MOVE_RULES[mover.move].flies && ctx.orders[faction].stance === 'auto' && !ctx.orders[faction].rally;
+          const skirmish = kites && ctx.commander.tactics.skirmishes(ai.squad);
+          const kiting = kites && !skirmish && ctx.settings.armies.kiting && ctx.commander.tactics.lean(ai.squad, 'skirmish') > -1;
           const gap = distanceToTarget(world, e, armed.target);
           const outOfRange = gap > reach * (role === 'artillery' || skirmish ? 0.95 : 0.85);
           // Support units don't chase: out of range, they carry on keeping up with the frontline.
@@ -414,11 +420,15 @@ export function aiSystem(ctx: SimContext): System {
             } else if (outOfRange) {
               mover.targetX = tt.x;
               mover.targetZ = tt.z;
-            } else if (skirmish && gap < reach * SKIRMISH_CLOSE && outpaces(world, mover, armed.target)) {
+            } else if (
+              (skirmish && gap < reach * SKIRMISH_CLOSE && outpaces(world, mover, armed.target, 1)) ||
+              (kiting && gap < reach * KITE_CLOSE && outpaces(world, mover, armed.target, KITE_PACE))
+            ) {
               // Skirmishing, with a slower enemy come in close: step back straight away from it, if the ground there will take us.
               const d = Math.max(1e-3, D.hypot(t.x - tt.x, t.z - tt.z));
-              const ox = t.x + ((t.x - tt.x) / d) * SKIRMISH_STEP;
-              const oz = t.z + ((t.z - tt.z) / d) * SKIRMISH_STEP;
+              const step = skirmish ? SKIRMISH_STEP : KITE_STEP;
+              const ox = t.x + ((t.x - tt.x) / d) * step;
+              const oz = t.z + ((t.z - tt.z) / d) * step;
               if (ctx.navs.for(mover.move).fitsAt(ox, oz, 1)) {
                 mover.targetX = ox;
                 mover.targetZ = oz;
@@ -1187,9 +1197,9 @@ function sweeps(world: World, ctx: SimContext, e: Entity, move: MoveClass, t: { 
 
 /** Whether the ground from `t` to (ox, oz) is gentle enough to drive a long body round on (see sweeps). */
 /** Whether a unit is quicker than its target, so backing off from it gains ground (not from a building or anything else that can't follow). */
-function outpaces(world: World, mover: Mover, target: Entity): boolean {
+function outpaces(world: World, mover: Mover, target: Entity, by: number): boolean {
   const other = world.get(target, Mover);
-  return other !== undefined && mover.speed > other.speed;
+  return other !== undefined && mover.speed > other.speed * by;
 }
 
 function sweepable(ctx: SimContext, move: MoveClass, t: { x: number; z: number }, ox: number, oz: number): boolean {

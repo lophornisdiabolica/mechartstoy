@@ -77,6 +77,7 @@ const ROW_ROLL: Record<string, string> = {
   'Gun hunts': 'hunt',
   'Home guard': 'watch',
   Reserve: 'reserve',
+  Kiting: 'kite',
   Shortcuts: 'span',
   'Shore guard': 'shore',
   'Under fire': 'bleed',
@@ -1099,6 +1100,16 @@ export class SetupScreen {
     row(armies, 'Reserve', reserveLabel);
     armies.append(el('p', { class: 'hint' }, 'An attacking Commander holds its quickest squads back behind the push. Once the push meets the enemy and stalls, or draws in most of the enemy’s army, the reserve swings round the side of the fight with less of the enemy on it and comes in on its flank, or slips past to hit the enemy’s base if it’s been left thin.'));
     this.sync.push(() => (reserve.checked = this.settings.armies.reserve));
+    const kite = el('input', { type: 'checkbox', 'aria-label': 'Back off from slower enemies' });
+    kite.addEventListener('change', () => {
+      this.settings.armies.kiting = kite.checked;
+      this.changed();
+    });
+    const kiteLabel = el('label', { class: 'check' });
+    kiteLabel.append(kite, document.createTextNode(' Back off from slower enemies'));
+    row(armies, 'Kiting', kiteLabel);
+    armies.append(el('p', { class: 'hint' }, 'Ranged units on land take a few steps back when something clearly slower than them comes in close, and fire as it follows. A tactics sheet’s Skirmish column does this more for the units leaned More or Prefer, and Less or Never turns it off for theirs.'));
+    this.sync.push(() => (kite.checked = this.settings.armies.kiting));
     const span = el('input', { type: 'checkbox', 'aria-label': 'Bridge shortcuts' });
     span.addEventListener('change', () => {
       this.settings.armies.shortcuts = span.checked;
