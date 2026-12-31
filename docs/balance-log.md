@@ -16,6 +16,15 @@ history, not a baseline.
 
 ---
 
+### 2026-12-31 · Kiting for every side, and Skirmish on top (branch `claude/project-thread-k58k3l`) · PC · 5 runs, 1,230 battles
+The skirmish entry's commands with `--set "kite=1"` (every side kites), at `4f9dee2`; Legion `--sweep "kite=0,1"` with no sheet. Win rate kiting off → on (no sheet), then Skirmish Prefer with kiting on, and its gain over no sheet (kiting off → on):
+- Raiders 53 → **47%**; skirmish 60% (+29/−13); gain +10 → **+13**.
+- Tidewater 60 → 64%; skirmish 65%; gain +7 → +1.
+- Quartermaster 42 → 47%; skirmish 52%; gain +11 → +5.
+- Armour 55 → 54%; skirmish 56%; gain +7 → +2.
+- Legion 66 → 62% (+21/−26), undecided 10 → 15.
+- Read: with every side kiting, a Skirmish sheet is worth a few points, except for Raiders, whose buggies and trucks are fast enough to gain on almost anything. Kiting itself moves doctrines by up to 6 points; turning it on by default needs a full pass.
+
 ### 2026-12-31 · Tactics sheets: skirmish (branch `claude/project-thread-k58k3l`) · PC · 4 runs, 984 battles
 `node scripts/sims.mjs --latin --only 1v1 --involving X --maps medium,hilly,wet --workers 5 --tactics "X=skirmish:..."` at `2eeb4be` (123 per variant). Win rate none → skirmish, flips, by map (medium / hilly / wet wins):
 - Raiders (`buggy`, `mgTruck` on Prefer): 53 → **63%** (+25/−12); 24/24/17 → 28/27/23.
