@@ -16,6 +16,12 @@ history, not a baseline.
 
 ---
 
+### 2026-12-31 · Tactics sheets round 4: spearhead waits for the rest (branch `claude/project-thread-k58k3l`) · PC · 3 runs, 615 + 120 battles
+Round 3's commands at `b42469e` (the spearhead also waits when more than 12% of the way ahead of the rest's average):
+- Armour (none 55%): spear 49% (round 3: 50), slowspear 48% (46). Mirror side 1: spear 14-26, slowspear 19-21 (none 18-21).
+- Legion (none 66%): spear 57% (58).
+- Read: no change beyond noise. The spearhead costs 6 to 9 points against the field however the gap is set, so the cost isn't the stall or isolation alone.
+
 ### 2026-12-31 · Tactics sheets round 3: spearhead closes up on contact (branch `claude/project-thread-k58k3l`) · PC · 3 runs, 615 + 120 battles
 Round 2's commands at `ed2303b` (the rest close up once the spearhead fires; gap 8% → 5% of the way), Armour with `slowspear` (`titan:spearheadP~lancer:spearheadP`) and round 2's `spear`, Legion `spear`:
 - Armour (none 55%): spear 45 → **50%** (+11/−18), slowspear 46% (+7/−19). Mirror side 1: spear 16-23, slowspear 17-22 (none 18-21).
