@@ -16,6 +16,13 @@ history, not a baseline.
 
 ---
 
+### 2026-12-31 · Tactics sheets round 2: bigger jobs, spearhead (branch `claude/project-thread-k58k3l`) · PC · 6 runs, 1,353 + 440 battles
+The same commands and sheets as the 2026-12-30 entry below, at `a73e3e6` (More and Prefer grow a job's size; a new spearhead job), plus a `spear` sheet: Armour `tank:spearheadP~lancer:spearheadP`, Legion `siegeCrawler:spearheadP~lightTank:spearheadP~carrier:spearheadP`. No-sheet battles are identical to round 1. Against everyone (round 1 → round 2):
+- Armour (none 55%): light 54 → **46%**, heavy 42 → 39%, spear **45%** (+9/−22). Mirror side 1: light 21-19, heavy 15-24, spear 17-20-3 (none 18-21).
+- Legion (none 66%): turtle 52 → 54%, mobile 62 → 62%, spear 62% (+10/−15). Mirror: mobile **19-11** (+13/−6), turtle and spear 10-21 (none 12-17-11).
+- Raiders (none 53%): fast 54 → 54%, slow 48 → 49%. Mirror: fast 17-22, slow 18-22 (none 23-16).
+- Read: growing side jobs costs where the leaning units are a big share of the army (Armour light −8). The spearhead as built (the rest stand and wait up to 50 s) costs 4 to 10 points. No sheet beats no sheet against the field.
+
 ### 2026-12-30 · Tactics sheets: how much a lean moves a doctrine (branch `claude/project-thread-k58k3l`) · PC · 6 runs, 1,107 + 360 battles
 `node scripts/sims.mjs --latin --only 1v1 --involving X --maps medium,hilly,wet --tactics "X=name:sheet;name:sheet" --workers 5` (123 per variant), and the mirror `--only 1v1 --battles 40 --maps medium,hilly,wet --set "doc1=X&doc2=X" --tactics ...` (sheet on side 1), at `4fcc86e`. Win rates against everyone (none → sheet), with flips against the same battle with no sheet:
 - Raiders: fast (buggies/MG trucks Prefer raid, hunt, reserve; infantry Never, Prefer guard) 53 → 54% (+22/−21); slow (the reverse) → 48% (+16/−22). Mirror side 1: none 23-16, fast 22-18, slow **15-25** (+4/−12).
