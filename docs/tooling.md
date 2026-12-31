@@ -139,9 +139,33 @@ the results from a file instead:
    `device_stage_files` and read it. If it says `Finished`, the tables are
    all there. If `Running` and updated recently, schedule another check-in
    for the battles left. If `Failed`, or `Running` but not updated for
-   several minutes (the run was killed), look at the Remote Control
-   session and start the run again: battles are saved only when a run
-   ends, so a killed run has to be played over.
+   several minutes (the run was killed), start it again, detached (see
+   below): battles are saved only when a run ends, so a killed run has
+   to be played over.
+
+**Start every run detached from the Remote Control session.** A command
+the PC session leaves running in the background (its own background shell
+command, or a foreground command it never returns from) belongs to that
+session, and dies when the session is torn down. An idle session is paused
+and then torn down within the hour (on 12-31 a pause at 17:01 UTC killed
+two queues at 17:52), so a long run started that way stops partway with
+its report still saying `Running`. Instead, put the run's commands in a
+queue script in `scratch\` and launch it from an ordinary shell command
+that returns at once:
+
+```powershell
+Start-Process powershell.exe -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','C:\Users\jbt74\Documents\mechartstoy-work\scratch\<queue>.ps1'
+```
+
+The script `Set-Location`s to the sims worktree and runs each
+`node scripts/sims.mjs ... --name <topic>` in turn, piping output with
+`*>&1 | Tee-Object -FilePath <log> -Append` if a log is wanted. A process
+started this way (or with WMI, `Invoke-CimMethod -ClassName Win32_Process
+-MethodName Create -Arguments @{ CommandLine = '...' }`) keeps running after
+the session ends; tested on the PC by ending a session with all three kinds
+running. To stop one, find it with `Get-CimInstance Win32_Process -Filter
+"Name='node.exe'"` (its command line has the run's `--name`) and
+`taskkill /T /F /PID <pid>` its queue script.
 
 Any other `npm run sims` command (duels, `--battle`, `--compare`,
 `--pool`) also saves its report, as `sims-results/<date-time>.txt` or
