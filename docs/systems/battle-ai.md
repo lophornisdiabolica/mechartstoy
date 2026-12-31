@@ -125,7 +125,8 @@ reads the battle, so its decisions take effect next tick.
   spearhead's foremost unit (5% of the way between the bases) until it
   is in a fight (any of it fired in the last 3 s), has led for 50 s, is
   down to half strength or is three quarters of the way there; then
-  everyone closes up and goes in. Leaning the slowest units into it
+  everyone closes up and goes in. Meanwhile the spearhead itself waits
+  whenever it's more than 12% of the way ahead of the rest's average. Leaning the slowest units into it
   makes the attack land as one body. Boats and aircraft don't wait.
   An empty sheet leans nothing, and battles
   play out exactly as without it. `canDo` says which jobs a unit can take

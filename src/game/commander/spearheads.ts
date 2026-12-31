@@ -15,7 +15,9 @@ import { MAP_SIZES } from '../settings';
  * The others hold back only while the spearhead is leading: once it's in a
  * fight (any of it fired in the last few seconds), has been out LEAD
  * seconds, is spent, or is most of the way to the enemy base, the whole
- * attack closes up and goes in together. Leaning the slowest units into it
+ * attack closes up and goes in together. Until then the spearhead in turn
+ * waits if it gets well ahead of the rest's average (AHEAD), so it isn't
+ * caught out alone. Leaning the slowest units into it
  * makes the attack land as one body instead of a straggling line. Boats and
  * aircraft never wait.
  */
@@ -26,6 +28,8 @@ const SHARE = 0.25;
 const LEANS_FROM = 1;
 /** How far behind the spearhead's foremost unit the rest keep, as a share of the way between the bases. */
 export const GAP = 0.05;
+/** ...and the spearhead keeps no further than this ahead of the rest's average. */
+const AHEAD = 0.12;
 /** Seconds (on a medium map) the spearhead leads before the rest close up... */
 const LEAD = 50;
 /** ...and the share of its strength at which it's spent, and the share of the way at which it's arrived. */
@@ -43,6 +47,8 @@ interface Spearhead {
   since: number;
   /** How far along the way its foremost unit is (see Lanes.progress); null once it no longer leads. */
   lead: number | null;
+  /** How far along the way the rest of the attack is, on average. */
+  body: number;
 }
 
 /** Each side's spearhead for its current attack (worker only). */
@@ -57,7 +63,9 @@ export class Spearheads {
   /** Whether a squad of the attack, `progress` along the way (see Lanes.progress), should wait for its side's spearhead to get ahead. */
   holdsBack(side: number, squad: number, progress: number): boolean {
     const h = this.heads.find((x) => x.side === side);
-    return h !== undefined && h.lead !== null && !h.squads.has(squad) && progress > h.lead - GAP;
+    if (h === undefined || h.lead === null) return false;
+    // The spearhead itself waits if it gets too far ahead of the rest, so it isn't caught out alone.
+    return h.squads.has(squad) ? progress > h.body + AHEAD : progress > h.lead - GAP;
   }
 
   /** The spearheads' squads, for counting (see sim/trace.ts). */
@@ -108,19 +116,29 @@ export class Spearheads {
           squads.add(q);
           launch += s;
         }
-        head = { side, attack, target, squads, launch, since: time, lead: 0 };
+        head = { side, attack, target, squads, launch, since: time, lead: 0, body: 0 };
       }
       // Where its foremost unit is, and whether it still leads.
       let left = 0;
       let lead = -Infinity;
       let fighting = false;
+      let body = 0;
+      let bodyUnits = 0;
       for (const m of roster.members) {
-        if (m.side !== side || !head.squads.has(m.squad)) continue;
+        if (m.side !== side) continue;
+        if (!head.squads.has(m.squad)) {
+          if (m.move !== 'naval' && !MOVE_RULES[m.move].flies && m.def.role !== 'artillery' && !m.def.builds && !busy(m.squad)) {
+            body += ctx.lanes.progress(side, target, m.x, m.z);
+            bodyUnits++;
+          }
+          continue;
+        }
         left += m.strength;
         lead = Math.max(lead, ctx.lanes.progress(side, target, m.x, m.z));
         const armed = world.get(m.e, Armed);
         if (armed && time - armed.firedAt < FIGHTING) fighting = true;
       }
+      head.body = bodyUnits > 0 ? body / bodyUnits : lead;
       head.lead = head.lead !== null && !fighting && left > head.launch * SPENT && lead < ARRIVED && time - head.since < LEAD * scale ? lead : null;
       kept.push(head);
     }

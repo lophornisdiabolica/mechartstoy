@@ -16,6 +16,12 @@ history, not a baseline.
 
 ---
 
+### 2026-12-31 · Tactics sheets round 3: spearhead closes up on contact (branch `claude/project-thread-k58k3l`) · PC · 3 runs, 615 + 120 battles
+Round 2's commands at `ed2303b` (the rest close up once the spearhead fires; gap 8% → 5% of the way), Armour with `slowspear` (`titan:spearheadP~lancer:spearheadP`) and round 2's `spear`, Legion `spear`:
+- Armour (none 55%): spear 45 → **50%** (+11/−18), slowspear 46% (+7/−19). Mirror side 1: spear 16-23, slowspear 17-22 (none 18-21).
+- Legion (none 66%): spear 62 → 58% (+11/−21), median 21.5 min (none 19.2).
+- Read: still 5 to 9 points under no sheet. The next version makes the spearhead itself wait when it's well ahead of the rest.
+
 ### 2026-12-31 · Tactics sheets round 2: bigger jobs, spearhead (branch `claude/project-thread-k58k3l`) · PC · 6 runs, 1,353 + 440 battles
 The same commands and sheets as the 2026-12-30 entry below, at `a73e3e6` (More and Prefer grow a job's size; a new spearhead job), plus a `spear` sheet: Armour `tank:spearheadP~lancer:spearheadP`, Legion `siegeCrawler:spearheadP~lightTank:spearheadP~carrier:spearheadP`. No-sheet battles are identical to round 1. Against everyone (round 1 → round 2):
 - Armour (none 55%): light 54 → **46%**, heavy 42 → 39%, spear **45%** (+9/−22). Mirror side 1: light 21-19, heavy 15-24, spear 17-20-3 (none 18-21).
