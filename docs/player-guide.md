@@ -234,8 +234,10 @@ A map style re-roll gives most maps a trait or two (the link key is
 - **Commander tactics** (Armies section): each of the Commander's jobs
   has a checkbox there with its explanation (task forces, avoidance, gun
   hunts, home guard, reserve, shortcuts, shore guard, not sitting under fire, high ground
-  and opportunism, all on by default), and a URL key; [systems/battle-ai.md](systems/battle-ai.md)
-  says what each does.
+  and opportunism, all on by default; kiting, off by default for now), and a URL key; [systems/battle-ai.md](systems/battle-ai.md)
+  says what each does. *Kiting* (URL `kite=1`): ranged land units step
+  back from clearly slower enemies that come in close, a gentler version
+  of the tactics sheet's Skirmish that every side gets.
 - **Tide ramp** and **siege ramp** (both modes, their own values for each):
   how fast a battle escalates. On by default in Conquest so long battles
   build to a finish, off by default in Eternal (both off gives the steadier,
@@ -297,6 +299,29 @@ A map style re-roll gives most maps a trait or two (the link key is
   which came out roughly even in 1v3; uneven battles are never quite fair,
   so it's a slider. More sides
   make a bigger map.
+- **Tactics** (under each side): a grid with a row for each unit the side
+  fields and a column for each Commander job: *Raid outposts* (task
+  forces), *Hunt guns*, *Flank reserve*, *Guard the base* (guards, the
+  picket and interceptions on land), *Shore guard*, *Anti-air cover* and
+  *Escort* (round the super unit, mobile factories and engineers) and
+  *Spearhead* (sets out first on each attack while the rest of the army
+  follows a little way behind until it meets the enemy; slow units here
+  keep the whole attack together) and *Skirmish* (fights from the edge
+  of its reach and backs off from slower enemies that close in). Only
+  units on More or Prefer take these two, so with none set nobody does
+  them. Each
+  cell leans the Commander: *Never* keeps that unit off the job, *Less*
+  and *More* nudge it down or up the order the job picks squads in
+  (nearest or quickest first), and *Prefer* sends it first whenever the
+  job goes out and it can do it. Units on More or Prefer also make that
+  job bigger, the more so the more of the army leans into it (Prefer
+  counts double, up to 1.6 times the usual size). The Commander still
+  decides whether a job is worth doing and where, so a lean doesn't make
+  a job happen; a squad of mixed units leans by their average. Greyed cells
+  are jobs that unit can't do. *More* or *Prefer* on Anti-air cover can
+  put any unit that shoots aircraft on cover, and on Escort any land
+  unit (by default only flak covers and only vehicles escort). It's kept
+  in the link as `tactics1=` and so on; the default leans nothing.
 - **Map:** size and **shape** (wider or deeper, keeping the area), a
   **biome** (temperate, desert, snow, forest, jungle, steppe, tundra, ash
   wastes, scrapland or crystal fields: the ground's colours, the trees,

@@ -253,7 +253,10 @@ hill, at an enemy base, in the field), and in between the moments a plan
 changes, an outpost or the hill changes hands, the hill's clock runs down
 or a super unit falls. It stops at the end or at `--minutes` (default
 60). For "why did the AI do that?": paste the link of the battle where it
-happened. The code is in `src/sim/trace.ts`.
+happened. Just before the outcome it adds up, per side, the unit-seconds each kind
+of unit spent on each job a tactics sheet can lean (raid, hunt, reserve,
+guard, shore, cover, escort, spearhead, skirmish), which shows whether a sheet is being
+followed. The code is in `src/sim/trace.ts`.
 
 `--duel "tank*4 vs trooper*12"` skips battles and sets two groups on each
 other on open ground, with no bases or reinforcements, over `--rounds`
@@ -295,6 +298,14 @@ setting (any setting as written in a battle's link, or a unit's stat
 multiplier written `skimmer.hp=0.9,1,1.1`) and prints lengths, wins,
 margins and doctrine win rates and strength per value side by side, for
 sizing a change before making it.
+
+`--tactics "raiders=fast:buggy:raidP;slow:buggy:raidN"` plays the same
+battles once with no tactics sheet and once per named sheet (written as
+in the link's `tactics1=`), each given to the first side playing that
+doctrine, and reports them like a sweep. With `--latin --involving
+raiders` that's the doctrine against everyone; with `--only 1v1 --set
+"doc1=raiders&doc2=raiders"` it's the mirror, sheet on side 1 (read the
+wins by team).
 
 `--doctrine-pool firestorm,tempest,verdant,rime` is `--doctrines` over
 just those doctrines (a prime-power count), leaving out battles where

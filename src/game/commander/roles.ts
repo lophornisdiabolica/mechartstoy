@@ -7,6 +7,8 @@ import { UnitId } from '../units';
 import { StrengthMap } from './strength';
 import type { TaskForces } from './taskForces';
 import * as D from '../../core/dmath';
+import { shootsAir } from '../arsenal';
+import { leanFactor } from './tactics';
 
 /*
  * Using units for what they're for (Commander step 3). On top of the team
@@ -113,6 +115,9 @@ export class Roles {
     const supers: Entity[][] = sides.teams.map(() => []);
     // What needs guarding besides the super unit: mobile factories on the move and engineers at work.
     const factories: Entity[][] = sides.teams.map(() => []);
+    // Units the tactics sheet adds to flak cover.
+    const leanFlak: Entity[][] = sides.teams.map(() => []);
+    const tactics = ctx.commander.tactics;
     const engineers: Entity[][] = sides.teams.map(() => []);
     for (const e of world.query(Ai, Unit, Faction, Transform, Mover)) {
       if (world.has(e, Guard)) continue;
@@ -138,9 +143,20 @@ export class Roles {
       // Squads on a task force do its job.
       const squad = world.req(e, Ai).squad;
       if (forces.forSquad(squad)?.side === side || ctx.commander.hunts.forSquad(squad)?.side === side || ctx.commander.watch.forSquad(squad)?.side === side || ctx.commander.flanks.forSquad(squad)?.side === side) continue;
-      if (ANTI_AIR.has(def.id)) flak[side].push(e);
-      else if (def.role === 'artillery') artillery[side].push(e);
-      else if (def.category === 'vehicle' && !flies && world.req(e, Mover).move !== 'naval') vehicles[side].push(e);
+      // The tactics sheet can take a unit off a job (Never), or put one that can do it on (More or Prefer).
+      const coverLean = tactics.unitLean(side, def.id, 'cover');
+      const escortLean = tactics.unitLean(side, def.id, 'escort');
+      if (coverLean > 0 && !ANTI_AIR.has(def.id) && shootsAir(world, e)) leanFlak[side].push(e);
+      else if (ANTI_AIR.has(def.id)) {
+        if (coverLean > -2) flak[side].push(e);
+      } else if (def.role === 'artillery') artillery[side].push(e);
+      else if (!flies && world.req(e, Mover).move !== 'naval' && escortLean > -2 && (def.category === 'vehicle' || escortLean > 0)) vehicles[side].push(e);
+    }
+    // Flak the sheet leans toward cover goes first, Prefer before More (in query order within each).
+    for (let side = 0; side < sides.count; side++) {
+      if (leanFlak[side].length === 0 && !flak[side].some((e) => tactics.unitLean(side, world.req(e, Unit).def.id, 'cover') !== 0)) continue;
+      const rank = (e: Entity) => -tactics.unitLean(side, world.req(e, Unit).def.id, 'cover');
+      flak[side] = [...leanFlak[side], ...flak[side]].map((e, i) => ({ e, i })).sort((a, b) => rank(a.e) - rank(b.e) || a.i - b.i).map((x) => x.e);
     }
 
     for (let side = 0; side < sides.count; side++) {
@@ -195,16 +211,22 @@ export class Roles {
       const free = new Set(vehicles[side]);
       const escort = (lead: Entity, count: number, ring: number) => {
         const lt = world.req(lead, Transform);
-        const near = [...free].sort((a, b) => dist(world, a, lt) - dist(world, b, lt) || a - b).slice(0, count);
+        // Nearest first, with the tactics sheet's leans scaling how near each counts as.
+        const id = (e: Entity) => world.req(e, Unit).def.id;
+        const far = (e: Entity) => dist(world, e, lt) * leanFactor(tactics.unitLean(side, id(e), 'escort'));
+        const tier = (e: Entity) => tactics.unitTier(side, id(e), 'escort');
+        const near = [...free].sort((a, b) => tier(a) - tier(b) || far(a) - far(b) || a - b).slice(0, count);
         near.forEach((e, i) => {
           free.delete(e);
           const angle = (i / count) * Math.PI * 2 + 0.5;
           this.give(side, e, { kind: 'escort', x: D.cos(angle) * ring, z: D.sin(angle) * ring, lead });
         });
       };
-      if (attacking) for (const lead of supers[side]) escort(lead, ESCORTS, ESCORT_RING);
+      // Units leaning into escort duty make escorts bigger (see tactics.ts).
+      const escorts = (count: number) => Math.round(count * tactics.size(side, 'escort'));
+      if (attacking) for (const lead of supers[side]) escort(lead, escorts(ESCORTS), ESCORT_RING);
       if (home) {
-        for (const lead of factories[side]) if (world.req(lead, Mover).targetX !== null) escort(lead, FACTORY_ESCORTS, GUARD_RING);
+        for (const lead of factories[side]) if (world.req(lead, Mover).targetX !== null) escort(lead, escorts(FACTORY_ESCORTS), GUARD_RING);
         const base = ctx.field.baseSites[side];
         const picture = ctx.commander.sides[side];
         let sent = 0;

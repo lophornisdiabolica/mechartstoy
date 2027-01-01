@@ -1,4 +1,5 @@
 import type { Scars } from '../world/scars';
+import type { TacticsSheet } from './commander/tactics';
 import type { Style } from './commander/advice';
 import { TerrainStyle } from '../world/terrainStyles';
 import { MapOutline } from '../world/outlines';
@@ -108,6 +109,8 @@ export interface FactionSettings {
   overrides?: SideOverrides;
   /** The map edge its base or camp sits at (see world/battlefield.ts edgeSpot). Unset is its usual seat. */
   edge?: MapEdge;
+  /** Its tactics sheet: which units its Commander leans toward which jobs (see commander/tactics.ts). Unset leans nothing. */
+  tactics?: TacticsSheet;
 }
 
 export interface BattleSettings {
@@ -276,6 +279,8 @@ export interface BattleSettings {
     watch: boolean;
     /** Whether attacking Commanders hold back a reserve of quick squads and, once the push has met the enemy and stalled, send it round the thinner side of the fight, or past it at a base left thin (see commander/flanks.ts). */
     reserve: boolean;
+    /** Whether ranged land units back off a little from clearly slower enemies that close in (a gentler skirmish than the tactics sheet's; see systems/ai.ts). */
+    kiting: boolean;
     /**
      * Whether land armies' Commanders have their engineers bridge narrow water where a
      * bridge makes the way to the enemy or an outpost much shorter (see commander/shortcuts.ts).
@@ -425,6 +430,7 @@ export function defaultSettings(): BattleSettings {
       hunts: true,
       watch: true,
       reserve: true,
+      kiting: false,
       shortcuts: true,
       shoreGuard: true,
       bleed: true,

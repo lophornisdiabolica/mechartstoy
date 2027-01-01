@@ -16,6 +16,49 @@ history, not a baseline.
 
 ---
 
+### 2026-12-31 · Kiting for every side, and Skirmish on top (branch `claude/project-thread-k58k3l`) · PC · 5 runs, 1,230 battles
+The skirmish entry's commands with `--set "kite=1"` (every side kites), at `4f9dee2`; Legion `--sweep "kite=0,1"` with no sheet. Win rate kiting off → on (no sheet), then Skirmish Prefer with kiting on, and its gain over no sheet (kiting off → on):
+- Raiders 53 → **47%**; skirmish 60% (+29/−13); gain +10 → **+13**.
+- Tidewater 60 → 64%; skirmish 65%; gain +7 → +1.
+- Quartermaster 42 → 47%; skirmish 52%; gain +11 → +5.
+- Armour 55 → 54%; skirmish 56%; gain +7 → +2.
+- Legion 66 → 62% (+21/−26), undecided 10 → 15.
+- Read: with every side kiting, a Skirmish sheet is worth a few points, except for Raiders, whose buggies and trucks are fast enough to gain on almost anything. Kiting itself moves doctrines by up to 6 points; turning it on by default needs a full pass.
+
+### 2026-12-31 · Tactics sheets: skirmish (branch `claude/project-thread-k58k3l`) · PC · 4 runs, 984 battles
+`node scripts/sims.mjs --latin --only 1v1 --involving X --maps medium,hilly,wet --workers 5 --tactics "X=skirmish:..."` at `2eeb4be` (123 per variant). Win rate none → skirmish, flips, by map (medium / hilly / wet wins):
+- Raiders (`buggy`, `mgTruck` on Prefer): 53 → **63%** (+25/−12); 24/24/17 → 28/27/23.
+- Tidewater (`skimmer`): 60 → **67%** (+22/−14); 25/22/27 → 32/18/32 (hilly down).
+- Quartermaster (`rocketHauler`): 42 → **53%** (+28/−15); 20/12/20 → 23/21/21.
+- Armour (`strider`, `tank`): 55 → **62%** (+26/−18); 27/16/25 → 28/22/26.
+- Read: the first sheet that beats no sheet, by 7 to 11 points, and for Armour too, not only the fast long-ranged doctrines. Battles a little shorter.
+
+### 2026-12-31 · Tactics sheets round 4: spearhead waits for the rest (branch `claude/project-thread-k58k3l`) · PC · 3 runs, 615 + 120 battles
+Round 3's commands at `b42469e` (the spearhead also waits when more than 12% of the way ahead of the rest's average):
+- Armour (none 55%): spear 49% (round 3: 50), slowspear 48% (46). Mirror side 1: spear 14-26, slowspear 19-21 (none 18-21).
+- Legion (none 66%): spear 57% (58).
+- Read: no change beyond noise. The spearhead costs 6 to 9 points against the field however the gap is set, so the cost isn't the stall or isolation alone.
+
+### 2026-12-31 · Tactics sheets round 3: spearhead closes up on contact (branch `claude/project-thread-k58k3l`) · PC · 3 runs, 615 + 120 battles
+Round 2's commands at `ed2303b` (the rest close up once the spearhead fires; gap 8% → 5% of the way), Armour with `slowspear` (`titan:spearheadP~lancer:spearheadP`) and round 2's `spear`, Legion `spear`:
+- Armour (none 55%): spear 45 → **50%** (+11/−18), slowspear 46% (+7/−19). Mirror side 1: spear 16-23, slowspear 17-22 (none 18-21).
+- Legion (none 66%): spear 62 → 58% (+11/−21), median 21.5 min (none 19.2).
+- Read: still 5 to 9 points under no sheet. The next version makes the spearhead itself wait when it's well ahead of the rest.
+
+### 2026-12-31 · Tactics sheets round 2: bigger jobs, spearhead (branch `claude/project-thread-k58k3l`) · PC · 6 runs, 1,353 + 440 battles
+The same commands and sheets as the 2026-12-30 entry below, at `a73e3e6` (More and Prefer grow a job's size; a new spearhead job), plus a `spear` sheet: Armour `tank:spearheadP~lancer:spearheadP`, Legion `siegeCrawler:spearheadP~lightTank:spearheadP~carrier:spearheadP`. No-sheet battles are identical to round 1. Against everyone (round 1 → round 2):
+- Armour (none 55%): light 54 → **46%**, heavy 42 → 39%, spear **45%** (+9/−22). Mirror side 1: light 21-19, heavy 15-24, spear 17-20-3 (none 18-21).
+- Legion (none 66%): turtle 52 → 54%, mobile 62 → 62%, spear 62% (+10/−15). Mirror: mobile **19-11** (+13/−6), turtle and spear 10-21 (none 12-17-11).
+- Raiders (none 53%): fast 54 → 54%, slow 48 → 49%. Mirror: fast 17-22, slow 18-22 (none 23-16).
+- Read: growing side jobs costs where the leaning units are a big share of the army (Armour light −8). The spearhead as built (the rest stand and wait up to 50 s) costs 4 to 10 points. No sheet beats no sheet against the field.
+
+### 2026-12-30 · Tactics sheets: how much a lean moves a doctrine (branch `claude/project-thread-k58k3l`) · PC · 6 runs, 1,107 + 360 battles
+`node scripts/sims.mjs --latin --only 1v1 --involving X --maps medium,hilly,wet --tactics "X=name:sheet;name:sheet" --workers 5` (123 per variant), and the mirror `--only 1v1 --battles 40 --maps medium,hilly,wet --set "doc1=X&doc2=X" --tactics ...` (sheet on side 1), at `4fcc86e`. Win rates against everyone (none → sheet), with flips against the same battle with no sheet:
+- Raiders: fast (buggies/MG trucks Prefer raid, hunt, reserve; infantry Never, Prefer guard) 53 → 54% (+22/−21); slow (the reverse) → 48% (+16/−22). Mirror side 1: none 23-16, fast 22-18, slow **15-25** (+4/−12).
+- Legion: turtle (nobody raids, hunts or holds back) 66 → **52%** (+8/−25); mobile (carriers, light tanks Prefer side jobs; AT troopers escort) → 62% (+15/−20). Mirror: none 12-17-11, turtle 16-14-10, mobile 14-14-12 (a quarter of Legion mirrors are undecided at 35 min).
+- Armour: light (striders Prefer side jobs, Lancers Never, AT troopers Prefer cover) 55 → 54% (+20/−21); heavy (tanks, Lancers Prefer side jobs, striders Never) → **42%** (+12/−29). Mirror: none 18-21, light **24-16** (+8/−2), heavy 14-24.
+- Read: sheets that pull the heavy core off the main push or switch side jobs off cost 12 to 14 points; "fast units on side jobs" sheets do about what the Commander already does (hunts and the reserve already take the quickest squads). Mirror samples of 40 are ±15.
+
 ### 2026-12-30 · Overseer round 2: curators, Archive Core trim (branch `claude/project-thread-5n4upm`) · PC · 3 × 205 battles
 `npm run sims -- --latin --only 1v1 --involving overseer --maps medium,wet,dry,hilly,rugged --niche --workers 5` (pc3 adds `--offset 10000`).
 - pc1 `bc2db7c` (Archive Core lance 46): **57% ±7**, strength 1.02x (medium 40, wet 59, dry 50, hilly 61, rugged 76), 21 undecided, median 17.3 min. Core 667 dmg per slot-minute, trade 2.45.

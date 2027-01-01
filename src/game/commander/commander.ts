@@ -14,7 +14,10 @@ import { Hunt, Hunts } from './hunts';
 import { Bleeding } from './bleed';
 import { Watch } from './watch';
 import { Flanks } from './flanks';
+import { Spearheads } from './spearheads';
 import { Charges } from './charges';
+import { Roster } from './roster';
+import { Tactics } from './tactics';
 import { shootsAir } from '../arsenal';
 
 /*
@@ -114,6 +117,10 @@ export class Commander {
   updatedAt = -Infinity;
   /** The strength map (worker only: the page's copy isn't kept up to date). */
   readonly strength: StrengthMap;
+  /** Every army unit, read once a refresh for the jobs that pick squads (see roster.ts; worker only). */
+  readonly roster = new Roster();
+  /** The sides' tactics sheets, by squad (see tactics.ts; worker only). */
+  readonly tactics = new Tactics();
   /** Squads sent off on jobs of their own between attacks. */
   readonly taskForces = new TaskForces();
   /** Rally points moved out of reach of fire the army can't answer, and sides that go early instead of bleeding (see bleed.ts; worker only). */
@@ -124,6 +131,8 @@ export class Commander {
   readonly watch = new Watch();
   /** The reserve each attack holds back, and its swing round the side of the fight (see flanks.ts; worker only). */
   readonly flanks = new Flanks();
+  /** The squads leading each attack, for sides whose tactics sheet asks for a spearhead (see spearheads.ts; worker only). */
+  readonly spearheads = new Spearheads();
   /** Melee squads sent charging at enemies just out of their sight (see charges.ts; worker only). */
   readonly charges = new Charges();
   /** Jobs that suit particular units: flak covering, artillery on high ground, escorts (worker only: the page doesn't need them). */
@@ -206,11 +215,14 @@ export class Commander {
     this.bleeding.update(world, ctx);
     this.rallyShifts = [...ctx.lanes.shifts];
     this.rallyAdvances = [...ctx.lanes.advances];
+    this.roster.update(world);
+    this.tactics.update(this.roster, ctx.settings.factions.map((f) => f.tactics));
     this.taskForces.update(world, ctx);
     const force = (q: number) => this.taskForces.forSquad(q) !== undefined;
     this.hunts.update(world, ctx, (q) => force(q) || this.watch.forSquad(q) !== undefined || this.flanks.forSquad(q) !== undefined);
     this.watch.update(world, ctx, (q) => force(q) || this.hunts.forSquad(q) !== undefined || this.flanks.forSquad(q) !== undefined);
     this.flanks.update(world, ctx, (q) => force(q) || this.hunts.forSquad(q) !== undefined || this.watch.forSquad(q) !== undefined);
+    this.spearheads.update(world, ctx, (q) => this.hunts.forSquad(q) !== undefined || this.watch.forSquad(q) !== undefined || this.flanks.forSquad(q) !== undefined);
     this.charges.update(world, ctx, (q) => force(q) || this.hunts.forSquad(q) !== undefined || this.watch.forSquad(q) !== undefined || this.flanks.forSquad(q) !== undefined);
     this.roles.update(world, ctx, this.strength, this.taskForces);
     this.engineers.update(world, ctx);

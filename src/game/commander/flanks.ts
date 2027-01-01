@@ -1,8 +1,7 @@
 import { World } from '../../core/ecs';
 import { MOVE_RULES } from '../../world/moveClasses';
-import { Ai, Faction, Guard, Health, Mover, Transform, Unit } from '../components';
 import { SimContext } from '../context';
-import { fightingStrength } from '../offensive';
+import type { Member } from './roster';
 import { MAP_SIZES } from '../settings';
 import { STRENGTH_CELL } from './strength';
 import * as D from '../../core/dmath';
@@ -110,25 +109,19 @@ interface SquadInfo {
   free: boolean;
 }
 
-function squadsOf(world: World): Map<number, SquadInfo> {
+function squadsOf(members: readonly Member[]): Map<number, SquadInfo> {
   const out = new Map<number, SquadInfo>();
-  for (const e of world.query(Ai, Unit, Faction, Transform, Health, Mover)) {
-    if (world.has(e, Guard)) continue;
-    const side = world.req(e, Faction).id;
-    if (side < 0) continue;
-    const def = world.req(e, Unit).def;
-    if (def.builds || def.deploys) continue;
-    const squad = world.req(e, Ai).squad;
-    const t = world.req(e, Transform);
-    const mover = world.req(e, Mover);
-    let s = out.get(squad);
-    if (!s) out.set(squad, (s = { side, strength: 0, x: 0, z: 0, units: 0, speed: Infinity, free: true }));
-    s.strength += fightingStrength(world, e);
-    s.x += t.x;
-    s.z += t.z;
+  for (const m of members) {
+    const def = m.def;
+    if (!m.health || m.speed === null || def.builds || def.deploys) continue;
+    let s = out.get(m.squad);
+    if (!s) out.set(m.squad, (s = { side: m.side, strength: 0, x: 0, z: 0, units: 0, speed: Infinity, free: true }));
+    s.strength += m.strength;
+    s.x += m.x;
+    s.z += m.z;
     s.units++;
-    s.speed = Math.min(s.speed, mover.speed);
-    if (mover.move === 'naval' || MOVE_RULES[mover.move].flies || def.category === 'super' || def.role === 'artillery') s.free = false;
+    s.speed = Math.min(s.speed, m.speed);
+    if (m.move === 'naval' || MOVE_RULES[m.move].flies || def.category === 'super' || def.role === 'artillery') s.free = false;
   }
   for (const s of out.values()) {
     s.x /= s.units;
@@ -158,7 +151,7 @@ export class Flanks {
     }
     const time = world.time;
     const scale = Math.max(1, ctx.field.config.cols / MAP_SIZES.medium.cols);
-    const squads = squadsOf(world);
+    const squads = squadsOf(ctx.commander.roster.members);
     const kept: Flank[] = [];
     for (let side = 0; side < ctx.sides.count; side++) {
       if (ctx.sides.eliminated[side]) continue;
@@ -195,11 +188,14 @@ export class Flanks {
     for (const [q, s] of squads) {
       if (s.side !== side) continue;
       army += s.strength;
-      if (s.free && !busy(q)) free.push([q, s]);
+      if (s.free && !busy(q) && ctx.commander.tactics.allows(q, 'reserve')) free.push([q, s]);
     }
-    const need = army * RESERVE_SHARE;
+    const need = army * RESERVE_SHARE * ctx.commander.tactics.size(side, 'reserve');
     if (need < LEAST_RESERVE) return null;
-    free.sort((a, b) => b[1].speed - a[1].speed || a[0] - b[0]);
+    // Quickest first, with the tactics sheet's leans scaling how quick each squad counts as.
+    const quick = (q: number, s: SquadInfo) => s.speed / ctx.commander.tactics.factor(q, 'reserve');
+    const tier = (q: number) => ctx.commander.tactics.tier(q, 'reserve');
+    free.sort((a, b) => tier(a[0]) - tier(b[0]) || quick(b[0], b[1]) - quick(a[0], a[1]) || a[0] - b[0]);
     const picked: number[] = [];
     let strength = 0;
     let x = 0;

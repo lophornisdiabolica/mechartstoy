@@ -1,8 +1,7 @@
 import { World } from '../../core/ecs';
 import { MOVE_RULES } from '../../world/moveClasses';
-import { Ai, Armed, Faction, Guard, Mover, Targetable, Transform, Unit } from '../components';
+import { Faction, Mover, Targetable, Transform } from '../components';
 import { SimContext } from '../context';
-import { fightingStrength } from '../offensive';
 import * as D from '../../core/dmath';
 
 /*
@@ -61,25 +60,18 @@ export class Charges {
   update(world: World, ctx: SimContext, busy: (squad: number) => boolean): void {
     this.bySquad.clear();
     const squads = new Map<number, SquadInfo>();
-    let melee = false;
-    for (const e of world.query(Unit, Ai, Armed, Faction, Transform)) {
-      if (world.req(e, Armed).weapon.melee) melee = true;
-    }
+    const roster = ctx.commander.roster;
     // Most battles have no melee units at all.
-    if (!melee) return;
+    if (!roster.melee) return;
     const meleeSquads = new Set<number>();
-    for (const e of world.query(Unit, Ai, Armed, Faction, Transform)) {
-      if (world.has(e, Guard) || world.req(e, Unit).def.builds) continue;
-      const side = world.req(e, Faction).id;
-      if (side < 0 || side >= ctx.orders.length) continue;
-      const ai = world.req(e, Ai);
-      if (world.req(e, Armed).weapon.melee) meleeSquads.add(ai.squad);
-      const t = world.req(e, Transform);
-      let s = squads.get(ai.squad);
-      if (!s) squads.set(ai.squad, (s = { side, strength: 0, x: 0, z: 0, units: 0 }));
-      s.strength += fightingStrength(world, e);
-      s.x += t.x;
-      s.z += t.z;
+    for (const m of roster.members) {
+      if (!m.weapon || m.def.builds || m.side >= ctx.orders.length) continue;
+      if (m.weapon.melee) meleeSquads.add(m.squad);
+      let s = squads.get(m.squad);
+      if (!s) squads.set(m.squad, (s = { side: m.side, strength: 0, x: 0, z: 0, units: 0 }));
+      s.strength += m.strength;
+      s.x += m.x;
+      s.z += m.z;
       s.units++;
     }
     const map = ctx.commander.strength;

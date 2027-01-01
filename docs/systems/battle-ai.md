@@ -97,6 +97,50 @@ reads the battle, so its decisions take effect next tick.
   above as goals: mass or regroup at the rally point, push an enemy base,
   or defend home. It also knows the map's key places, found once while the
   map loads.
+- **The roster** (`game/commander/roster.ts`). Each refresh the Commander
+  reads every army unit once (side, squad, position, speed, weapon,
+  strength), and the jobs that pick squads (task forces, hunts, the home
+  watch, the reserve, charges) build the squad facts they need from it
+  rather than each walking the world.
+- **The tactics sheet** (`game/commander/tactics.ts`, *Tactics* under each
+  side, URL `tactics1=`...). The player leans each unit type toward or
+  away from nine jobs: raid (task forces), hunt, reserve, guard (the
+  watch's land jobs), shore (its shore jobs), cover, escort, spearhead
+  and skirmish. A job still decides for itself whether to go and where; the
+  lean changes which squads it takes, and how many. *Never* leaves a squad out (a
+  squad's lean is its units' average; -1.5 or below counts as Never);
+  *Prefer* (1.5 or above) sorts it ahead of every other squad; *Less* and
+  *More* scale the distance, time or speed the job sorts by (×1.4, ×0.7).
+  Cover and escort are handed out per unit, so they read the unit's own
+  lean: More or Prefer adds any unit that shoots aircraft to the flak, and
+  any land unit to the escorts. Units on More or Prefer also make their
+  job bigger (`Tactics.size`): its usual share of the army (raids,
+  hunts, the reserve, the watch, the number of escorts) grows by 1.5×
+  the share of the side's strength on Prefer for it (More counts half),
+  at most ×1.6.
+  *Spearhead* (`game/commander/spearheads.ts`) is a job only a sheet
+  fills: as each attack sets out, land squads leaning More or Prefer
+  toward it (up to a quarter of the side's strength, grown as above)
+  lead it, and the rest of the attack stands a little way behind the
+  spearhead's foremost unit (5% of the way between the bases) until it
+  is in a fight (any of it fired in the last 3 s), has led for 50 s, is
+  down to half strength or is three quarters of the way there; then
+  everyone closes up and goes in. Meanwhile the spearhead itself waits
+  whenever it's more than 12% of the way ahead of the rest's average.
+  *Skirmish* is also sheet-only: a squad leaning More or Prefer toward
+  it (`Tactics.skirmishes`) closes only to 95% of its reach (not 85%),
+  and when what it's fighting comes inside 70% of its reach and is
+  slower than it, steps 6 m straight back from it (`systems/ai.ts`), so
+  fast long-ranged units kite slow ones and gain nothing against quick
+  ones or buildings. With the *Kiting* setting (`armies.kiting`, URL
+  `kite=1`, off by default while it's measured), every other ranged
+  land squad but those leaned Less or Never does a gentler version:
+  only from an enemy inside 60% of its reach that it's at least 1.4×
+  as fast as, 4 m back, closing to the usual 85%. Leaning the slowest units into it
+  makes the attack land as one body. Boats and aircraft don't wait.
+  An empty sheet leans nothing, and battles
+  play out exactly as without it. `canDo` says which jobs a unit can take
+  at all, for the setup screen.
 - **Task forces** (`game/commander/taskForces.ts`). Between attacks, the
   Commander can send up to 35% of a side's army (the *Task forces* setting
   under Outposts; 0 turns them off) to take an outpost its team doesn't

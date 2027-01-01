@@ -88,6 +88,13 @@ Plays battles headlessly at full speed and prints stats per scenario.
                      --sweep "skimmer.hp=0.9,1,1.1" (a unit's hp, damage,
                      speed or range multiplier), for sizing a change
                      before making it
+  --tactics SPEC     play the same battles once with no tactics sheet and once
+                     per named sheet, each given to the first side playing
+                     one doctrine, e.g. --tactics "raiders=fast:buggy:raidP;
+                     slow:buggy:raidN" (sheets as in the link's tactics1=;
+                     see game/commander/tactics.ts). A battle with no side
+                     of that doctrine plays the same in every variant.
+                     Reported like --sweep
   --latin            matchups apart from maps, for two-sided scenarios:
                      every pairing of two different doctrines meets every
                      map type (--maps) once, taking turns at which is side
@@ -167,6 +174,7 @@ function parseArgs(argv) {
     from: null,
     map: null,
     sweep: null,
+    tactics: null,
     latin: false,
     offset: 0,
     pool: null,
@@ -202,6 +210,7 @@ function parseArgs(argv) {
     else if (a === '--from') opts.from = argv[++i];
     else if (a === '--map') opts.map = argv[++i];
     else if (a === '--sweep') opts.sweep = argv[++i];
+    else if (a === '--tactics') opts.tactics = argv[++i];
     else if (a === '--latin') opts.latin = true;
     else if (a === '--offset') opts.offset = Math.max(0, Math.floor(Number(argv[++i])));
     else if (a === '--fresh') opts.offset = 1000 * (1 + Math.floor(Math.random() * 99000));
@@ -261,7 +270,9 @@ async function main() {
     console.error(`Note: with ${opts.maps.length} map types, doctrines meet them only roughly equally often (exactly with 1, 2, 4 or 8).`);
   }
   const picked = opts.seeds ? sim.parseBattleNumbers(opts.seeds) : null;
-  const variants = opts.sweep ? sim.sweepVariants(opts.sweep) : null;
+  if (opts.sweep && opts.tactics) throw new Error('--sweep and --tactics each make the variants: use one');
+  const tactics = opts.tactics ? tacticsVariants(sim, opts.tactics) : null;
+  const variants = opts.sweep ? sim.sweepVariants(opts.sweep) : tactics ? tactics.variants : null;
   for (const d of opts.doctrinePool ?? []) if (!sim.DOCTRINE_IDS.includes(d)) throw new Error(`Unknown doctrine in --doctrine-pool: ${d} (one of ${sim.DOCTRINE_IDS.join(', ')})`);
   if (opts.doctrinePool && !sim.finiteField(opts.doctrinePool.length)) throw new Error(`--doctrine-pool needs 2, 3, 4, 5, 7, 8 or 9 doctrines (a prime power), not ${opts.doctrinePool.length}`);
   if (opts.doctrinePool) opts.doctrines = true;
@@ -288,7 +299,11 @@ async function main() {
       .map((p) => ({ scenario: s.id, ...p, battle: p.battle + opts.offset, options: { profile: opts.profile, timeline: opts.timeline } }));
   });
   // A sweep plays every battle once per value, the value first so it wins over --set.
-  const jobs = variants ? variants.flatMap((v) => planned.map((j) => ({ ...j, set: [v.set, j.set].filter(Boolean).join('&'), variant: v.label }))) : planned;
+  const jobs = tactics
+    ? tactics.variants.flatMap((v) => planned.map((j) => ({ ...j, set: [j.set, tactics.setFor(v, j.set)].filter(Boolean).join('&'), variant: v.label })))
+    : variants
+      ? variants.flatMap((v) => planned.map((j) => ({ ...j, set: [v.set, j.set].filter(Boolean).join('&'), variant: v.label })))
+      : planned;
   if (jobs.length === 0) throw new Error('No battles to play: --seeds picked battle numbers past the end of the run (try --battles)');
   // Big battles first, so the run doesn't end waiting on one of them.
   const size = { small: 0.6, medium: 1, large: 2 };
@@ -330,7 +345,7 @@ async function main() {
   const eternal = new Set(scenarios.filter((s) => s.minutes).map((s) => s.id));
   console.log('');
   if (variants) {
-    console.log(`Sweep of ${opts.sweep}:`);
+    console.log(opts.tactics ? `Tactics sheets for ${tactics.doctrine} (${opts.tactics}):` : `Sweep of ${opts.sweep}:`);
     console.log(sim.formatSweep(results, variants));
     console.log('');
     const endings = sim.formatEndings(results);
@@ -621,4 +636,29 @@ if (isMainThread) {
   );
 } else if (workerData?.worker) {
   workerMain();
+}
+
+/**
+ * --tactics "doctrine=name:sheet;name:sheet": a variant with no sheet and one per named sheet, and for each
+ * battle the setting that gives the sheet to the first side (by its docN= in the battle's settings) playing
+ * that doctrine.
+ */
+function tacticsVariants(sim, spec) {
+  const m = spec.trim().match(/^(\w+)=(.+)$/);
+  if (!m) throw new Error(`--tactics "${spec}": write it as doctrine=name:sheet;name:sheet, e.g. "raiders=fast:buggy:raidP"`);
+  const [, doctrine, list] = m;
+  if (!sim.DOCTRINE_IDS.includes(doctrine)) throw new Error(`Unknown doctrine in --tactics: ${doctrine}`);
+  const variants = [{ label: 'none', set: '', sheet: '' }];
+  for (const part of list.split(';').map((x) => x.trim()).filter(Boolean)) {
+    const at = part.indexOf(':');
+    if (at <= 0) throw new Error(`--tactics: "${part}" needs a name, then a colon, then the sheet`);
+    variants.push({ label: part.slice(0, at), set: '', sheet: part.slice(at + 1) });
+  }
+  if (variants.length < 2) throw new Error('--tactics needs at least one named sheet');
+  const setFor = (v, set) => {
+    if (!v.sheet) return '';
+    const seat = set.match(new RegExp(`(?:^|&)doc(\\d+)=${doctrine}(?:&|$)`));
+    return seat ? `tactics${seat[1]}=${v.sheet}` : '';
+  };
+  return { doctrine, variants, setFor };
 }
