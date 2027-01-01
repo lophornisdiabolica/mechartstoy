@@ -648,6 +648,21 @@ export interface UnitDef {
   rearms?: boolean;
   /** Leads the allies round it (see auras.ts): they fight better while they're within its radius. */
   aura?: AuraDef;
+  /**
+   * A flock (Murmuration; see murmuration.ts): one unit drawn as this many
+   * drones, its health their count, so hits take drones off it and its guns
+   * hit as hard as the drones it has left. A thin flock joins another thin
+   * one of its kind near it, or flies home to a roost to grow back.
+   */
+  flock?: { drones: number };
+  /** Flocks of its side near it grow back their drones (Murmuration's roost trucks and rookery): `rate` drones a second each, within `radius`. */
+  roost?: { radius: number; rate: number };
+  /**
+   * Gives the flocks of its side within `radius` one-hit drone shields
+   * (Murmuration's Aurora): one every `every` seconds each, up to `most`
+   * of the flock's drones.
+   */
+  aurora?: { radius: number; every: number; most: number };
 }
 
 /** The four elements a unit can fight in, from what it fires (see auras.ts elementOf). */
@@ -5925,6 +5940,84 @@ export const UNIT_DEFS = {
     parts: [{ wears: true }, { wears: true }, { wears: true }, { wears: true }, { wears: true }, { wears: true }],
     wreckTime: 35,
     siege: false,
+  },
+  // Murmuration: drone flocks (see murmuration.ts). A flock is one unit drawn as its drones, seven health each.
+  flock: {
+    id: 'flock',
+    name: 'Drone Flock',
+    class: 'aircraft',
+    category: 'air',
+    move: 'air',
+    role: 'frontline',
+    model: 'flock',
+    hp: 224,
+    armor: 0,
+    speed: 5.2,
+    turnRate: 2.2,
+    radius: 1.4,
+    sight: 18,
+    // It wheels round what it's attacking (cruises), its drones streaming down onto it from wherever the flock is.
+    turret: true,
+    turretTurnRate: 8,
+    // Little guns, but many, and from above: they find the thin top armour.
+    weapon: weapon({ name: 'Drone guns', range: 10, damage: 6, cooldown: 1, burst: 6, burstGap: 0.07, projectile: 'bullet', speed: 60, spread: 0.12, muzzleHeight: 0, pierce: 0.5, targets: 'both' }),
+    flock: { drones: 32 },
+    wreckTime: 4,
+    siege: false,
+    cruises: true,
+    // Rounds for a long fight; a thin flock flies home to roost sooner (see murmuration.ts).
+    ammo: 30,
+  },
+  // Murmuration's roost truck: a flatbed of perches the flocks land on to rearm and grow back their drones.
+  roostTruck: {
+    id: 'roostTruck',
+    name: 'Roost Truck',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'wheeled',
+    role: 'support',
+    // Behind the army, a few of them spread over it, so a thin flock never has far to fly home.
+    escorts: { alone: true, trail: 7 },
+    model: 'roostTruck',
+    hp: 260,
+    armor: 4,
+    speed: 3.4,
+    turnRate: 2.4,
+    radius: 1,
+    sight: 16,
+    turret: true,
+    turretTurnRate: 4,
+    weapon: weapon({ name: 'Cab machine gun', range: 10, damage: 5, cooldown: 1.2, burst: 4, burstGap: 0.08, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 1.5, targets: 'both' }),
+    rearms: true,
+    // Flocks can't set down (they fly like planes), so they circle a roost to rearm: it reaches as far as they circle.
+    roost: { radius: 9, rate: 0.6 },
+    wreckTime: 16,
+    siege: false,
+  },
+  // Murmuration's super: a great glider under whose wings the flocks' drones carry one-hit shields.
+  aurora: {
+    id: 'aurora',
+    name: 'Aurora',
+    class: 'aircraft',
+    category: 'super',
+    move: 'air',
+    role: 'frontline',
+    model: 'aurora',
+    hp: 1300,
+    armor: 7,
+    speed: 2.2,
+    turnRate: 0.7,
+    radius: 2.6,
+    sight: 24,
+    turret: true,
+    turretTurnRate: 2,
+    weapon: weapon({ name: 'Aurora lance', range: 15, damage: 32, cooldown: 2.6, projectile: 'beam', speed: 100, spread: 0.03, muzzleHeight: 0.6, pierce: 0.3, targets: 'both' }),
+    aurora: { radius: 14, every: 2.5, most: 0.4 },
+    cruises: true,
+    glides: 3,
+    keepsUp: 12,
+    wreckTime: 20,
+    siege: true,
   },
 } satisfies Record<string, UnitDef>;
 

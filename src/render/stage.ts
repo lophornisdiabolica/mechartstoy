@@ -29,6 +29,7 @@ import { Bolts } from './bolts';
 import { PelletTrails } from './pelletTrails';
 import { JamMarks } from './jamMarks';
 import { AuraMarks } from './auraMarks';
+import { Flocks } from './flocks';
 import { DEBUG_LAYERS, DebugLayer, DebugOverlay } from './debugOverlay';
 import { setFactionPalette, setSideLooks } from './models';
 import { DOCTRINES } from '../game/doctrines';
@@ -125,6 +126,7 @@ export class Stage {
   private studyBeams!: PelletTrails;
   private jamMarks!: JamMarks;
   private auraMarks!: AuraMarks;
+  private flocks!: Flocks;
   /** Where a god power will land (see GodPanel). */
   readonly godCursor = new GodCursor();
   private godEffects!: GodEffects;
@@ -308,6 +310,7 @@ export class Stage {
       this.studyBeams.dispose();
       this.jamMarks.dispose();
       this.auraMarks.dispose();
+      this.flocks.dispose();
       this.debugOverlay.dispose();
       disposeTree(this.battle);
     }
@@ -385,6 +388,8 @@ export class Stage {
     battle.add(this.jamMarks.root);
     this.auraMarks = new AuraMarks(game);
     battle.add(this.auraMarks.root);
+    this.flocks = new Flocks(game);
+    battle.add(this.flocks.root);
     const debugShown = this.debugOverlay ? DEBUG_IDS.filter((l) => this.debugOverlay.isShown(l)) : [];
     const costClass = this.debugOverlay?.costClass;
     this.debugOverlay = new DebugOverlay(game);
@@ -607,6 +612,7 @@ export class Stage {
     this.studyBeams.update(simSeconds);
     this.jamMarks.update(simSeconds);
     this.auraMarks.update(simSeconds);
+    this.flocks.update(alpha, simSeconds);
     p?.lap('fire, frost, smoke, domes');
     this.wreckage.update(simSeconds);
     p?.lap('wreckage');

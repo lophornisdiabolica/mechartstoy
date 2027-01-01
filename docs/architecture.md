@@ -90,7 +90,8 @@ them, and the order matters:
    and lingering effects (fire, frost, smoke, hacking, Corsair's
    harpoons and boarding, Patchwork's salvage and welding, Myriad's body
    bridges and death throes (a tech), Railhead's track and trains, Tempest's wet ground
-   and rain, Salvo's missiles in flight).
+   and rain, Salvo's missiles in flight, Murmuration's flocks joining,
+   roosting and taking the Aurora's shields).
 5. **Clean up and score**: death, wrecks, scrap, towns, outposts,
    construction, strength, conquest, the hill.
 6. **Commander** last: it only reads the battle, so its decisions act next
@@ -147,7 +148,7 @@ src/
     segments.ts      segmented units: a front and a line of segments that hang behind it (Myriad) or keep to its path (Railhead)
     mines.ts         Minefield's mines and the red flags on fields a side has found, from ctx.mines (mirrored)
     beams.ts         Lumen's beams that build up on one target
-    hive.ts, nomad.ts, zenith.ts, mirage.ts, lodestar.ts, leviathan.ts, verdant.ts, corsair.ts, salvage.ts (Patchwork), myriad.ts, railhead.ts, tempest.ts, salvo.ts, breacher.ts, pivot.ts, howl.ts, serum.ts, horologe.ts, minefield.ts, bulwark.ts, maelstrom.ts, ironclad.ts (the Ironclad boss's sandbox doctrine), overseer.ts  one doctrine each
+    hive.ts, nomad.ts, zenith.ts, mirage.ts, lodestar.ts, leviathan.ts, verdant.ts, corsair.ts, salvage.ts (Patchwork), myriad.ts, railhead.ts, tempest.ts, salvo.ts, breacher.ts, pivot.ts, howl.ts, serum.ts, horologe.ts, minefield.ts, bulwark.ts, maelstrom.ts, ironclad.ts (the Ironclad boss's sandbox doctrine), overseer.ts, murmuration.ts (drone flocks)  one doctrine each
     moods.ts         timed states on units with a cooldown after (Howl's intimidation, Serum's enrage)
     parts.ts         breakable unit parts (UnitDef.parts): shields, decks, racks; placed hits land on the side facing the shooter, worn parts break as the hull's health falls
     auras.ts         units that lead the allies round them (UnitDef.aura): best-of multipliers, element filter, rings; marks in render/auraMarks.ts
@@ -175,6 +176,7 @@ src/
     effects.ts, wrecks.ts, wreckageGround.ts, and one file per ground effect (fire, frost, smoke, ice...)
     beams.ts         Lumen's steady beams, drawn from what Armed says a beam weapon is held on
     bolts.ts         Tempest's electric bolts, held lit for a moment from the 'arc' events
+    flocks.ts        Murmuration's flocks drawn as their drones round the lead: wheeling, diving onto the target, falling when hit, flickering when shielded (models/murmuration.ts has the flock's, roost truck's, Aurora's and rookery's models)
     pelletTrails.ts  streaks held lit for a moment: Breacher's shotgun pellets ('pellet' events), railgun and coilgun slugs ('slug' events) and Overwatch's spotting lines ('spotted' events)
     cameraRig.ts, fightWatch.ts, director.ts, tiltShift.ts   cameras and the tilt-shift look
     commanderOverlay.ts, frontLines.ts, debugOverlay.ts, markers.ts, outpostRings.ts   overlays

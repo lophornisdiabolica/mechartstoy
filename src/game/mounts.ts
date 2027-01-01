@@ -210,6 +210,10 @@ export const MOUNTS: Record<string, Mount> = {
   hoseTruck: { turret: [0.85, 1.25, 0], pivot: [0.15, 0.13, 0], muzzles: [[0.9, 0, 0]], elev: GUN },
   'hoseTruck#hose': { turret: [-0.35, 1.47, 0], muzzles: [[0.575, 0.22, 0]] },
   thunderhead: { turret: [0.8, 0.3, 0], muzzles: [[0.55, -0.15, 0]] },
+  // Murmuration: a flock's guns are its drones' (the lead drone, which turns to face its target, stands for them all).
+  flock: { turret: [0, 0, 0], muzzles: [[0.3, 0.17, 0]] },
+  roostTruck: { turret: [0.75, 1.2, 0], pivot: [0, 0.12, 0], muzzles: [[0.55, 0, 0]], elev: AA },
+  aurora: { turret: [1.3, 0.15, 0], muzzles: [[0.6, -0.12, 0]] },
   // Salvo: the launchers' rails pitch up into the sky; missiles carry nothing to aim (a nose for the mount).
   launcherTruck: { turret: [-0.4, 0.645, 0], pivot: [0, 0.2, 0], muzzles: [[1.0, 0, -0.3], [1.0, 0, 0], [1.0, 0, 0.3]], elev: [0.55, 1.1], rest: 0.75 },
   starfall: { turret: [-0.3, 1.15, 0], pivot: [0, 0.5, 0], muzzles: [[2.2, 0, 0]], elev: [0.35, 1.1], rest: 0.7 },

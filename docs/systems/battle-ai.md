@@ -175,8 +175,12 @@ reads the battle, so its decisions take effect next tick.
   it builds no hover pad and digs no canal toward the enemy. Legion also puts a pair of walls out in front of each trench
   line, and Skyline puts up forward helipads behind outposts it holds,
   where its aircraft rearm. Any side's aircraft also rearm over a unit
-  of theirs that rearms them (`UnitDef.rearms`, the Ironclad Sovereign),
-  whichever pad is nearest. Quartermaster puts up forward dumps in the
+  of theirs that rearms them (`UnitDef.rearms`, the Ironclad Sovereign,
+  Murmuration's roost trucks), whichever pad is nearest. A Murmuration
+  flock thinned to a third of its drones with no other thin flock near to
+  join flies home this way to roost, and stays until it has grown back
+  (see `game/murmuration.ts`); the Commander gives flocks no orders of
+  their own. Quartermaster puts up forward dumps in the
   same way (two at most, sharing the count): the first a third of the way
   toward the nearest enemy, then behind outposts it holds, where its supply
   trucks load up and its units resupply. Bulwark sets prefab bunkers down

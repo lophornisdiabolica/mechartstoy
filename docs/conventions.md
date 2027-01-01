@@ -119,6 +119,16 @@ replays, the page's view of the worker's battle, and who fights whom.
   `moods.ts`): add the next one there, and have the systems it changes
   read it (reload pace in `systems/weapons.ts`, speed in
   `systems/movement.ts`, the look in `render/entityView.ts`).
+- **Flocks** (`UnitDef.flock`, `game/murmuration.ts`): one unit drawn as
+  many drones; its health is their count (`flockDrones`), and its shots'
+  damage is scaled by its share of health (`flockShare`, in
+  `systems/weapons.ts`), so it needs nothing else to lose bite as it
+  thins. Its other drones are only drawn (`render/flocks.ts`, round the
+  unit's own one-drone model); nothing in the battle reads where they are.
+  A merge destroys the joining flock without a death, so nothing is
+  credited. Roosts (`UnitDef.roost`, `BuildingDef.roost`) and the Aurora's
+  shields (`UnitDef.aurora`, `Flock.shields`, spent in `applyDamage`) work
+  for any flock of any side.
 - **Breakable parts** (`UnitDef.parts`, `game/parts.ts`): the one way
   for a piece of a unit to be knocked out on its own (a shield, a factory
   deck, a memory rack); don't build another. `parts.ts` only keeps each

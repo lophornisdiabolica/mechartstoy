@@ -267,6 +267,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Broadside on that {unit}.', 'All turrets, the {unit}.'],
     lost: ['We lost the {unit}.', 'The {unit} is gone. Stamp another.'],
   },
+  murmuration: {
+    attack: ['All flocks, rise. Fall on {enemy}.', 'Wheel and stoop. Take {enemy}.'],
+    regroup: ['Back to the roosts. Gather.', 'Break off. Flocks, come home.'],
+    defend: ['The rookery! Every flock home!', 'Cover the roosts. Drive them off.'],
+    took: ['{where} is under our wings.', 'We roost at {where} now.'],
+    hunt: ['Stoop on the {unit}.', 'Every flock, the {unit}.'],
+    lost: ['A flock is gone.', 'Lost the {unit}. Close the gaps.'],
+  },
   overseer: {
     attack: ['Proceed against {enemy}. Record everything.', 'Print the drones. Engage {enemy}.'],
     regroup: ['Withdraw to the archive. Index the losses.', 'Return. Consolidate what was learned.'],

@@ -81,6 +81,8 @@ export interface BuildingDef {
   low?: boolean;
   /** Aircraft out of ammunition fly to the nearest of these of their side to rearm (see Ammo): airpads and forward helipads. */
   rearms?: boolean;
+  /** Flocks of its side near it grow back their drones (Murmuration's rookery; see UnitDef.roost and murmuration.ts). */
+  roost?: { radius: number; rate: number };
   /** Units falling back to mend go to the nearest of these of their side (see retreat.ts): Leviathan's shrine. */
   mends?: boolean;
   /** Hands out ammunition to its side's units with a magazine nearby (see UnitDef.resupplies and magazines.ts). */
@@ -541,6 +543,21 @@ export const BUILDING_DEFS = {
     radius: 2.4,
     height: 3.2,
     production: { table: [{ unit: 'sniperDrone', weight: 1, count: 1 }], interval: 16 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
+  // Murmuration: a lattice tower of perches, turning out drone flocks, which roost on it to rearm and grow back.
+  rookery: {
+    id: 'rookery',
+    name: 'Rookery',
+    model: 'bld:rookery',
+    hp: 850,
+    armor: 7,
+    radius: 2.4,
+    height: 3.6,
+    production: { table: [{ unit: 'flock', weight: 1, count: 1 }], interval: 20 },
+    rearms: true,
+    roost: { radius: 10, rate: 0.6 },
     rebuildDelay: 40,
     buildTime: 10,
   },
