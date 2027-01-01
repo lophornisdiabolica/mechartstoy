@@ -57,6 +57,8 @@ export type GameEvents = {
   hooked: { x: number; y: number; z: number };
   /** A junkyard welded a towed-in hulk back into a fighting vehicle, `entity` (see salvage.ts). */
   welded: { entity: Entity; x: number; y: number; z: number; faction: number };
+  /** A Kernel hull cracked open as it was destroyed, letting out what it carried (see kernel.ts): where, which way it faced, and its radius. */
+  cracked: { entity: Entity; x: number; y: number; z: number; heading: number; size: number };
   /** The Starfall broke into its warheads (see salvo.ts). */
   starfallSplit: { x: number; y: number; z: number };
   /** An electric bolt (see tempest.ts): `main` for the shot from the weapon itself, otherwise a jump on to the next enemy. */

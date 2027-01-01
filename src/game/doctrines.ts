@@ -14,7 +14,7 @@ import { teamFor } from './maelstrom';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark' | 'maelstrom' | 'ironclad' | 'overseer';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark' | 'maelstrom' | 'ironclad' | 'overseer' | 'kernel';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -1045,6 +1045,31 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     waves: [{ unit: 'needleDrone', weight: 3, count: 3, pick: 'drone' }, { unit: 'archivist', weight: 1, count: 1 }, { ...rifleSquad(4, 1.5), pick: 'copy' }, { unit: 'tank', weight: 1, count: 1, pick: 'copy' }],
     archive: { own: ['lanceDrone', 'needleDrone', 'ringDrone', 'archivist', 'domeCurator', 'screenCurator', 'glitterCurator', 'kiteDrone', 'archiveCore'] },
   },
+  kernel: {
+    id: 'kernel',
+    name: 'Kernel',
+    blurb: 'Layers. Every one of its hulls has a smaller unit inside: destroy a shell tank and its halves fall open and a pod buggy drives out at full health; destroy the buggy and three soldiers climb out of it. Its shell foundry turns out carapace walkers, heavy four-legged walkers with a shell tank slung in the belly. What comes out takes cap too, so it can end up over its cap, and then it builds nothing of that kind until it\'s back under. Flak tanks, scout copters and ordinary squads. Super unit: the Nest, a six-legged walker with three carapace walkers folded into the pods on its back.',
+    caps: { infantry: 0.9, vehicle: 1.1 },
+    production: {
+      barracks: { table: [rifleSquad(4, 2), { unit: 'atTrooper', weight: 0.8, count: 2 }] },
+      hq: { table: [rifleSquad(4, 1)] },
+      barracksBlock: { table: [rifleSquad(4, 1)] },
+      factory: {
+        table: [
+          { unit: 'shellTank', weight: 3, count: 1 },
+          { unit: 'podBuggy', weight: 1.4, count: 2 },
+          { unit: 'flakTank', weight: 1, count: 1 },
+          { unit: 'scout', weight: 0.6, count: 1 },
+        ],
+        // A little slower than the usual factory: each hull is two units, or more.
+        interval: 20,
+      },
+      shellFoundry: { table: [{ unit: 'carapaceWalker', weight: 1, count: 1 }], interval: 38 },
+      mechbay: { table: [{ unit: 'nest', weight: 1, count: 1 }] },
+    },
+    signature: 'shellFoundry',
+    waves: [rifleSquad(4, 3), { unit: 'shellTank', weight: 3, count: 1 }, { unit: 'podBuggy', weight: 1, count: 2 }, { unit: 'carapaceWalker', weight: 1, count: 1 }],
+  },
 
   maelstrom: {
     id: 'maelstrom',
@@ -1110,7 +1135,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark', 'maelstrom', 'ironclad', 'overseer'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark', 'maelstrom', 'ironclad', 'overseer', 'kernel'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];
@@ -1156,6 +1181,11 @@ export function doctrineUnits(d: DoctrineDef): UnitId[] {
   if (d.banners) for (const id of [...out]) for (const t of teamFor(id)) out.add(t);
   // And its own units it prints as needed (an Overseer's other drone shells).
   for (const id of d.archive?.own ?? []) out.add(id);
+  // And what comes out of its hulls when they crack open, layer by layer (Kernel's pod buggies and their soldiers).
+  for (let more = true; more; ) {
+    more = false;
+    for (const id of [...out]) for (const q of (UNIT_DEFS[id] as UnitDef).inner ?? []) if (!out.has(q.unit as UnitId)) { out.add(q.unit as UnitId); more = true; }
+  }
   // And the other shape of anything that changes shape (Pivot's planted siege tanks, flying walker-jets).
   for (const id of [...out]) {
     const to = (UNIT_DEFS[id] as UnitDef).modes?.to;

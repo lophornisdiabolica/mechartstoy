@@ -208,6 +208,7 @@ export class Effects {
     events.on('boarded', (e) => this.hacked(e.x, e.y, e.z, false));
     events.on('hooked', (e) => this.dust(e.x, e.y, e.z, 0.8, 3));
     events.on('welded', (e) => this.welded(e.x, e.y, e.z));
+    events.on('cracked', (e) => this.cracked(e.x, e.y, e.z, e.heading, e.size));
     events.on('shotDown', (e) => this.shotDown(e.fx, e.fy, e.fz, e.x, e.y, e.z));
     events.on('dropPod', (e) => {
       if (e.landed) {
@@ -497,6 +498,26 @@ export class Effects {
       this.flashes.spawn({ x, y: y + rand(0.4, 1.2), z, vx: Math.cos(a) * sp, vy: rand(1, 3.5), vz: Math.sin(a) * sp, life: rand(0.3, 0.7), size: 0.08, endSize: 0.02, color: 0xffe9a0, endColor: 0x803010, drag: 1.5 });
     }
     this.smoke.spawn({ x, y: y + 1, z, vy: 0.5, life: 1.6, size: 0.5, endSize: 1.4, color: 0x6a6660, drag: 1 });
+  }
+
+  /**
+   * A Kernel hull cracking open (see game/kernel.ts): a bang at its seam, bits of shell thrown out to both sides
+   * and a puff of smoke out of the front, where what was inside drives out.
+   */
+  private cracked(x: number, y: number, z: number, heading: number, size: number): void {
+    const up = y + size * 0.6;
+    this.flashes.spawn({ x, y: up, z, life: 0.2, size: size * 0.5, endSize: size * 1.2, color: 0xfff0c8, endColor: 0x000000 });
+    const fx = Math.cos(heading);
+    const fz = -Math.sin(heading);
+    for (let i = 0; i < 10 + size * 6; i++) {
+      // Out to either side of the seam, across the heading.
+      const side = i % 2 === 0 ? 1 : -1;
+      const sp = rand(1.5, 3.5);
+      const sx = -fz * side;
+      const sz = fx * side;
+      this.debris.spawn({ x, y: up, z, vx: sx * sp + fx * rand(-0.8, 0.8), vy: rand(1.5, 4), vz: sz * sp + fz * rand(-0.8, 0.8), life: rand(0.7, 1.2), size: rand(0.08, 0.16) * (0.6 + size * 0.4), endSize: 0.05, color: i % 3 === 0 ? 0xd6b04c : 0x2a4a80, gravity: 7 });
+    }
+    this.smoke.spawn({ x: x + fx * size, y: y + 0.6, z: z + fz * size, vy: 0.6, life: 1.4, size: size * 0.5, endSize: size * 1.3, color: 0x5a5a60, drag: 1 });
   }
 
   /** A hologram coming up or breaking up: a soft column of pale motes drifting up, no blast. */

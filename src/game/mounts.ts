@@ -143,6 +143,10 @@ export const MOUNTS: Record<string, Mount> = {
   siegeCrawler: { turret: [0.3, 1.9, 0], pivot: [0.2, 0.55, 0], muzzles: pair(1.0, 0, 0.3), elev: [0.3, 1.2], rest: 0.8 },
   mgTruck: { turret: [-0.35, 0.82, 0], pivot: [0, 0.42, 0], muzzles: [[0.75, 0, 0]], elev: AA },
   buggy: { turret: [-0.25, 0.98, 0], pivot: [0, 0.08, 0], muzzles: [[0.55, 0, 0]], elev: AA },
+  // Kernel's shells (see render/models/units.ts): guns on the seam between the two halves.
+  podBuggy: { turret: [-0.15, 0.86, 0], pivot: [0, 0.14, 0], muzzles: [[0.57, 0, 0]], elev: AA },
+  shellTank: { turret: [-0.1, 1.08, 0], pivot: [0.4, 0.2, 0], muzzles: [[1.0, 0, 0]], elev: GUN },
+  nest: { turret: [1.75, 4.0, 0], pivot: [0.5, 0.3, 0], muzzles: [[1.9, 0, 0]], elev: GUN },
   pilgrimTruck: { turret: [-0.4, 0.98, 0], pivot: [0, 0.12, 0], muzzles: [[0.6, 0, 0]], elev: [-0.3, 0.7] },
   harpoonTractor: { turret: [0.3, 0.92, 0], pivot: [0, 0.1, 0], muzzles: [[0.98, 0, 0]], elev: [-0.25, 0.4] },
   rocketTruck: {
@@ -258,6 +262,7 @@ export const MOUNTS: Record<string, Mount> = {
   // (its planet guns fire from the barrels on its eight planets, one for each of the nova's directions in turn, its sun
   // gun from a mount on top).
   clockWalker: { turret: [0, 1.7, 0], muzzles: pair(1.0, -0.05, 0.62), salvo: 'together' },
+  carapaceWalker: { turret: [0, 2.4, 0], muzzles: pair(1.25, 0.65, 0.5), salvo: 'together' },
   clockMortar: { turret: [0, 1.45, 0], pivot: [0, 0.15, 0], muzzles: [[0.6, 0, 0]], elev: [0.5, 1.3], rest: 0.9 },
   orrery: { turret: [0, 0, 0], muzzles: [[1.07, 4.45, 0.03], [1.41, 4.68, -1.38], [-0.0, 4.04, -1.53], [-1.41, 4.68, -1.38], [-1.07, 4.45, 0.03], [-1.41, 4.39, 1.43], [0.0, 4.95, 1.41], [1.41, 4.39, 1.43]], hull: true },
   'orrery#sun': { turret: [0, 4.82, 0], pivot: [0, 0.1, 0], muzzles: [[1.05, 0, 0]], elev: GUN },

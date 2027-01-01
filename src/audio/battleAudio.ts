@@ -171,6 +171,8 @@ export class BattleAudio {
       this.cue('thud', 'cannons', e.x, e.z, 0.7);
       this.cue('zap', 'cannons', e.x, e.z, 0.4);
     });
+    // A Kernel hull cracking open (see game/kernel.ts): the clunk of its halves falling apart.
+    on('cracked', (e) => this.cue('thud', 'cannons', e.x, e.z, Math.min(1.2, 0.6 + e.size * 0.2)));
     // Point defence burning a shell out of the air (see game/pointDefence.ts): a zap, not a blast.
     on('shotDown', (e) => this.cue('zap', 'cannons', e.x, e.z, 0.5));
     // A Tempest arc leaping to the next enemy (see game/tempest.ts): a short crackle.

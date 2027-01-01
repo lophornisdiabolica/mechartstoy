@@ -837,6 +837,22 @@ A map style re-roll gives most maps a trait or two (the link key is
     lesson's colour. Every sixth of its health shot away breaks a rack and
     its lesson is forgotten, newest first; the rack stays dark while that
     Core lives, and opens again, empty, for the next one.
+  - *Kernel* (first draft, wave 5): layers (`game/kernel.ts`), in Lapis
+    Concern colours (lapis blue with gold seams). Every one of its hulls
+    is two halves closed round a smaller unit: when it's destroyed the
+    halves fall open and what was inside drives out of the front at full
+    health, facing the same way and carrying on with the same attack. Its
+    factory builds **shell tanks** (a pod buggy inside), **pod buggies**
+    (machine-gun buggies with two riflemen and an AT trooper inside, who
+    come out as a squad), flak tanks and scout copters; its **shell
+    foundry** turns out **carapace walkers** (heavy four-legged walkers
+    with twin cannons, two vehicle slots, a shell tank slung in the belly).
+    Its barracks build ordinary rifle squads and AT troopers. What comes
+    out is free but takes cap, so a side whose layers are out can be over
+    its cap, and then it builds nothing of that kind until it's back under.
+    Super unit: the **Nest**, a six-legged walker with a heavy cannon and
+    three pods on its back; destroyed, the pods open and three carapace
+    walkers walk out (each with its own shell tank inside).
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:

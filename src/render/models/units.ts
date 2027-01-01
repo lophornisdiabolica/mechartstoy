@@ -6772,3 +6772,162 @@ function archiveCore(faction: number, style: 'a' | 'b' | 'c'): THREE.Object3D {
 registerModel('archiveCore', (faction) => archiveCore(faction, 'a'));
 registerModel('archiveCore~b', (faction) => archiveCore(faction, 'b'));
 registerModel('archiveCore~c', (faction) => archiveCore(faction, 'c'));
+
+// Kernel (see game/kernel.ts): hulls of two halves closed round a smaller unit. The halves meet along a gold
+// seam; inside is a dark cradle. As the unit is wrecked its halves fall open, hinged at their outer bottom edges,
+// and what was inside has driven out of the front.
+
+/** A clamshell: two halves of `len` by `h`, `w` across in all, standing on `baseY` in `parent`, and how to open them. */
+function clamshell(parent: THREE.Object3D, len: number, h: number, w: number, baseY: number, x: number, color: number, seam: number): { open: (rng: Rng) => void } {
+  parent.add(box(len * 0.9, h * 0.6, w * 0.8, DARK, x, baseY + h * 0.3, 0)); // the cradle inside
+  const halves = [-1, 1].map((side) => {
+    const hinge = new THREE.Group();
+    hinge.position.set(x, baseY, (side * w) / 2);
+    // Each half stops just short of the middle, so the two don't share a face; the seam's gold edges cover the line.
+    const half = w / 2 - 0.012;
+    hinge.add(box(len, h, half, color, 0, h / 2, (-side * half) / 2));
+    hinge.add(box(len * 0.82, h * 0.22, w * 0.08, color, 0, h * 0.55, side * w * 0.03)); // a rib down its outside
+    hinge.add(box(len * 0.96, 0.05, 0.07, seam, 0, h + 0.02, -side * (w / 2 - 0.055))); // the seam's gold edge
+    parent.add(hinge);
+    return { hinge, side };
+  });
+  return {
+    open: (rng) => {
+      for (const { hinge, side } of halves) hinge.rotation.x = side * rng.range(0.9, 1.35);
+    },
+  };
+}
+
+// A light buggy in a clamshell body with a machine gun on the seam; three soldiers ride inside.
+registerModel('podBuggy', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...wheels([-0.45, 0.45], 0.4, 0.36));
+  const chassis = box(1.14, 0.15, 0.66, METAL, 0, 0.38, 0);
+  root.add(chassis);
+  const shell = clamshell(root, 1.2, 0.42, 0.78, 0.42, 0, primary, secondary);
+  const turret = new THREE.Group();
+  turret.position.set(-0.15, 0.86, 0);
+  turret.add(box(0.3, 0.1, 0.3, DARK, 0, 0, 0));
+  const gun = barrelPivot('podBuggy', turret);
+  gunPost(turret, gun, 0.06);
+  gun.add(box(0.58, 0.08, 0.08, DARK, 0.28, 0, 0));
+  root.add(turret);
+  return setRig(root, {
+    turret,
+    ...mounted('podBuggy', root, turret, [gun]),
+    wreck: (rng) => {
+      shell.open(rng);
+      return chassis;
+    },
+  });
+});
+
+// A tank whose hull is two armoured halves closed round a pod buggy, the turret riding on the seam.
+registerModel('shellTank', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...tracks(2.3, 0.4, 0.45, 0.62));
+  const chassis = box(2.1, 0.2, 1.0, METAL, 0, 0.5, 0);
+  root.add(chassis);
+  root.add(box(0.3, 0.3, 0.94, DARK, 1.05, 0.55, 0)); // the nose, where the buggy drives out
+  const shell = clamshell(root, 1.9, 0.5, 1.2, 0.55, -0.08, primary, secondary);
+  const turret = new THREE.Group();
+  turret.position.set(-0.1, 1.08, 0);
+  turret.add(box(0.95, 0.4, 0.8, primary, 0, 0.15, 0));
+  turret.add(box(0.97, 0.06, 0.82, secondary, 0, 0.0, 0)); // a gold band round its foot
+  const gun = barrelPivot('shellTank', turret);
+  gun.add(box(1.0, 0.13, 0.13, DARK, 0.5, 0, 0));
+  root.add(turret);
+  return setRig(root, {
+    turret,
+    ...mounted('shellTank', root, turret, [gun]),
+    wreck: (rng) => {
+      shell.open(rng);
+      // The turret drops into the open cradle.
+      turret.position.y = 0.8;
+      turret.rotation.z = rng.range(-0.3, 0.3);
+      return chassis;
+    },
+  });
+});
+
+// A heavy four-legged walker: twin cannons on a deck over a belly of two armoured halves, a shell tank slung inside.
+registerModel('carapaceWalker', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 2.4;
+  root.add(body);
+  body.add(box(1.8, 0.5, 1.5, primary, 0, 0.2, 0)); // the deck
+  body.add(box(1.84, 0.08, 1.54, secondary, 0, 0.42, 0)); // its gold rim
+  const belly = clamshell(body, 1.9, 0.85, 1.44, -0.85, 0, primary, secondary);
+  const turret = new THREE.Group();
+  turret.add(box(1.1, 0.55, 1.0, primary, 0, 0.675, 0));
+  turret.add(box(0.5, 0.12, 0.6, secondary, -0.2, 1.0, 0));
+  for (const side of [-1, 1]) {
+    turret.add(box(0.55, 0.34, 0.32, secondary, 0.25, 0.65, side * 0.5)); // cannon housing
+    const barrel = cylinder(0.09, 0.09, 0.8, 8, DARK, 0.85, 0.65, side * 0.5);
+    barrel.rotation.z = -Math.PI / 2;
+    turret.add(barrel);
+  }
+  body.add(turret);
+  const legs = [[1, -1], [1, 1], [-1, 1], [-1, -1]].map(([end, side]) => {
+    const leg = makeLeg(1.1, 1.2, 0.22, METAL, DARK);
+    leg.hip.position.set(end * 0.75, -0.1, side * 0.8);
+    body.add(leg.hip);
+    return leg;
+  });
+  const falls = walkerWreck(legs, body);
+  return setRig(root, {
+    turret,
+    animate: walkCycle(legs, body, 0.8, 0.4),
+    ...mounted('carapaceWalker', root, turret),
+    wreck: (rng) => {
+      const fallen = falls(rng);
+      belly.open(rng);
+      return fallen;
+    },
+  });
+});
+
+// Kernel's super: a great six-legged walker, a heavy cannon at the front of its back and three pods behind it, each
+// of two halves with a carapace walker folded inside.
+registerModel('nest', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 3.6;
+  root.add(body);
+  body.add(box(4.2, 0.8, 2.4, primary, 0, 0, 0)); // the hull
+  body.add(box(4.24, 0.1, 2.44, secondary, 0, -0.3, 0)); // its gold belt
+  body.add(box(0.5, 0.5, 1.6, DARK, 2.2, -0.05, 0)); // the prow
+  const pods = [-1.6, -0.55, 0.45].map((x) => clamshell(body, 0.95, 1.0, 1.7, 0.4, x, primary, secondary));
+  const turret = new THREE.Group();
+  turret.position.set(1.75, 0.4, 0);
+  turret.add(box(1.2, 0.6, 1.1, primary, 0, 0.25, 0));
+  turret.add(box(0.7, 0.1, 0.8, secondary, -0.1, 0.58, 0));
+  const gun = barrelPivot('nest', turret);
+  gun.add(box(1.9, 0.22, 0.22, DARK, 0.95, 0, 0));
+  gun.add(box(0.3, 0.3, 0.3, METAL, 1.78, 0, 0)); // muzzle brake
+  body.add(turret);
+  const legs = [-1.5, 0, 1.5].flatMap((x) =>
+    [-1, 1].map((side) => {
+      const leg = makeLeg(1.6, 1.8, 0.32, METAL, DARK);
+      leg.hip.position.set(x, -0.2, side * 1.3);
+      body.add(leg.hip);
+      return leg;
+    }),
+  );
+  const falls = walkerWreck(legs, body);
+  return setRig(root, {
+    turret,
+    animate: walkCycle(legs, body, 1.0, 0.3),
+    ...mounted('nest', root, turret, [gun]),
+    wreck: (rng) => {
+      const fallen = falls(rng);
+      for (const pod of pods) pod.open(rng);
+      return fallen;
+    },
+  });
+});

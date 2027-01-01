@@ -267,6 +267,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Broadside on that {unit}.', 'All turrets, the {unit}.'],
     lost: ['We lost the {unit}.', 'The {unit} is gone. Stamp another.'],
   },
+  kernel: {
+    attack: ['All hulls sealed. Advance on {enemy}.', 'Press on {enemy}. Every layer forward.'],
+    regroup: ['Fall back to the foundry.', 'Close up the shells. Regroup.'],
+    defend: ['They are at the foundry! Crack out everything!', 'Hold the foundry. Layer on layer.'],
+    took: ['{where} is ours.', 'Took {where}. Seal it.'],
+    hunt: ['Guns on that {unit}.', 'Peel the {unit}.'],
+    lost: ['The {unit} cracked. Whatever is inside, fight on.', 'Lost the {unit}. Next layer.'],
+  },
   overseer: {
     attack: ['Proceed against {enemy}. Record everything.', 'Print the drones. Engage {enemy}.'],
     regroup: ['Withdraw to the archive. Index the losses.', 'Return. Consolidate what was learned.'],
