@@ -196,6 +196,8 @@ export type GameEvents = {
   /** A mine laid at (x, z), by a layer at (fx, fz): thrown out from it, or dropped beside it. */
   mineLaid: { x: number; y: number; z: number; faction: number; fx: number; fz: number };
   mineBlast: { x: number; y: number; z: number; faction: number };
+  /** A shot glancing off a glacis (see glacis.ts): where, the way it skips off, and how heavy it was (0 to 1, for the sparks). */
+  glanced: { x: number; y: number; z: number; heading: number; heavy: number };
   /** A clockwork toy tipped over by a hit (see windup.ts). */
   toppled: { x: number; y: number; z: number };
   /** A Mirage hologram flickering up or fizzling out (see mirage.ts). */

@@ -622,6 +622,19 @@ export const BUILDING_DEFS = {
     rebuildDelay: 40,
     buildTime: 10,
   },
+  // Glacis: a proving ground, a shed with a sloped test plate out front, scarred by shells, turning out tank destroyers.
+  provingGround: {
+    id: 'provingGround',
+    name: 'Proving Ground',
+    model: 'bld:provingGround',
+    hp: 900,
+    armor: 8,
+    radius: 2.5,
+    height: 2.4,
+    production: { table: [{ unit: 'tankDestroyer', weight: 1, count: 1 }], interval: 36 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
   // Serum: kennels that let out packs of mutant wolves.
   kennels: {
     id: 'kennels',

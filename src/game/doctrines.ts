@@ -14,7 +14,7 @@ import { teamFor } from './maelstrom';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark' | 'maelstrom' | 'ironclad' | 'overseer';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark' | 'maelstrom' | 'ironclad' | 'overseer' | 'glacis';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -1046,6 +1046,28 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     archive: { own: ['lanceDrone', 'needleDrone', 'ringDrone', 'archivist', 'domeCurator', 'screenCurator', 'glitterCurator', 'kiteDrone', 'archiveCore'] },
   },
 
+  glacis: {
+    id: 'glacis',
+    name: 'Glacis',
+    blurb: 'Sloped armour. Its wedge tanks, shield trucks and tank destroyers have wedge fronts that direct-fire shots can glance off: most often when a shot only grazes the plate, rarely when it meets a face square on, and less for heavy guns, so small arms and light cannon do little from the front and big guns still get through. A glanced shot skips on and hits whatever is next in its way, of any side, its own included. Sides and backs are thin, so its tanks keep their noses to the enemy, and its turret-less tank destroyers swing their whole hull round to meet a flank. Shield trucks lead the line behind a great sloped plate; fast flank scouts with no plate at all swing round the sides. Its proving ground turns out more tank destroyers. Super unit: the Prow, a great walker whose whole front is one wedge, that rams through a line throwing tanks aside while the cannons on its back fire on.',
+    caps: { infantry: 0.9, vehicle: 1.4 },
+    production: {
+      factory: {
+        table: [
+          { unit: 'wedgeTank', weight: 3, count: 1 },
+          { unit: 'shieldTruck', weight: 1.2, count: 1 },
+          { unit: 'tankDestroyer', weight: 1.2, count: 1 },
+          { unit: 'flankScout', weight: 1.2, count: 2 },
+          { unit: 'flakTank', weight: 1.2, count: 1 },
+        ],
+      },
+      provingGround: { table: [{ unit: 'tankDestroyer', weight: 1, count: 1 }], interval: 36 },
+      mechbay: { table: [{ unit: 'prow', weight: 1, count: 1 }] },
+    },
+    signature: 'provingGround',
+    waves: [rifleSquad(4, 4), { unit: 'wedgeTank', weight: 3, count: 1 }, { unit: 'shieldTruck', weight: 1, count: 1 }, { unit: 'tankDestroyer', weight: 1, count: 1 }, { unit: 'flankScout', weight: 1, count: 2 }],
+  },
+
   maelstrom: {
     id: 'maelstrom',
     name: 'Maelstrom',
@@ -1110,7 +1132,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark', 'maelstrom', 'ironclad', 'overseer'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark', 'maelstrom', 'ironclad', 'overseer', 'glacis'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

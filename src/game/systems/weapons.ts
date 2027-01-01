@@ -23,6 +23,7 @@ import { presenting } from '../alternate';
 import { discharge } from '../tempest';
 import { inspiredDamage, inspiredPace } from '../auras';
 import { beatCooldown, beatSide, keepTime, onBeat, struck } from '../horologe';
+import { noseToward } from '../glacis';
 
 /** How high above its mark an orbital strike starts. */
 const ORBIT_HEIGHT = 70;
@@ -317,6 +318,7 @@ export function weaponSystem(ctx: SimContext): System {
       for (const e of world.query(Armed, Transform)) {
         if (world.has(e, Construction)) continue;
         turnAbout(world, e, dt);
+        noseToward(world, e, dt);
         operate(world, ctx, e, world.req(e, Armed), dt, true);
         const arsenal = world.get(e, Arsenal);
         if (arsenal) for (const armed of arsenal.arms) operate(world, ctx, e, armed, dt, false);

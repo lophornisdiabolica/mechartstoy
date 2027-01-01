@@ -202,6 +202,7 @@ export class Effects {
     events.on('impact', (e) => this.impact(e.x, e.y, e.z, e.kind, e.splash));
     events.on('struck', (e) => this.blow(e));
     events.on('shatter', (e) => this.shatter(e.x, e.y, e.z));
+    events.on('glanced', (e) => this.glanced(e.x, e.y, e.z, e.heading, e.heavy));
     events.on('steam', (e) => this.steam(e.x, e.y, e.z, e.size));
     events.on('cable', (e) => this.cable(e.fx, e.fy, e.fz, e.x, e.y, e.z));
     events.on('arc', (e) => this.arc(e.x, e.y, e.z));
@@ -513,6 +514,17 @@ export class Effects {
       const a = rand(0, Math.PI * 2);
       const sp = rand(1.5, 4);
       this.flashes.spawn({ x, y, z, vx: Math.cos(a) * sp, vy: rand(1, 3.5), vz: Math.sin(a) * sp, life: rand(0.3, 0.6), size: 0.14, endSize: 0.04, color: 0xe8f8ff, endColor: 0x6aa8c8, drag: 1.5 });
+    }
+  }
+
+  /** A shot glancing off sloped armour (see game/glacis.ts): a white-hot spark where it struck, and a spray of sparks the way it skips off. */
+  private glanced(x: number, y: number, z: number, heading: number, heavy: number): void {
+    this.flashes.spawn({ x, y, z, life: 0.1, size: 0.35 + heavy * 0.3, endSize: 0.08, color: 0xfff4d0, endColor: 0xff9a40 });
+    const n = 6 + Math.round(heavy * 6);
+    for (let i = 0; i < n; i++) {
+      const a = heading + rand(-0.6, 0.6);
+      const sp = rand(3, 7);
+      this.flashes.spawn({ x, y, z, vx: Math.cos(a) * sp, vy: rand(0.5, 3), vz: -Math.sin(a) * sp, life: rand(0.15, 0.35), size: 0.09, endSize: 0.02, color: 0xffe0a0, endColor: 0xc05010, drag: 2 });
     }
   }
 
