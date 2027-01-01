@@ -1049,7 +1049,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     id: 'kernel',
     name: 'Kernel',
     blurb: 'Layers. Every one of its hulls has a smaller unit inside: destroy a shell tank and its halves fall open and a pod buggy drives out at full health; destroy the buggy and three soldiers climb out of it. Its shell foundry turns out carapace walkers, heavy four-legged walkers with a shell tank slung in the belly. What comes out takes cap too, so it can end up over its cap, and then it builds nothing of that kind until it\'s back under. Flak tanks, scout copters and ordinary squads. Super unit: the Nest, a six-legged walker with three carapace walkers folded into the pods on its back.',
-    caps: { infantry: 0.9, vehicle: 1.2 },
+    caps: { infantry: 0.9, vehicle: 1.1 },
     production: {
       barracks: { table: [rifleSquad(4, 2), { unit: 'atTrooper', weight: 0.8, count: 2 }] },
       hq: { table: [rifleSquad(4, 1)] },
@@ -1061,8 +1061,10 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
           { unit: 'flakTank', weight: 1, count: 1 },
           { unit: 'scout', weight: 0.6, count: 1 },
         ],
+        // A little slower than the usual factory: each hull is two units, or more.
+        interval: 20,
       },
-      shellFoundry: { table: [{ unit: 'carapaceWalker', weight: 1, count: 1 }], interval: 34 },
+      shellFoundry: { table: [{ unit: 'carapaceWalker', weight: 1, count: 1 }], interval: 38 },
       mechbay: { table: [{ unit: 'nest', weight: 1, count: 1 }] },
     },
     signature: 'shellFoundry',

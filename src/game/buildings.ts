@@ -619,7 +619,7 @@ export const BUILDING_DEFS = {
     armor: 8,
     radius: 2.6,
     height: 3,
-    production: { table: [{ unit: 'carapaceWalker', weight: 1, count: 1 }], interval: 34 },
+    production: { table: [{ unit: 'carapaceWalker', weight: 1, count: 1 }], interval: 38 },
     rebuildDelay: 40,
     buildTime: 10,
   },

@@ -16,6 +16,14 @@ history, not a baseline.
 
 ---
 
+### 2027-01-01 · Kernel first-draft probes (branch `claude/project-thread-hc9hpw`) · cloud · 3 × 42 battles
+
+Cloud, `npm run sims -- --latin --only 1v1 --involving kernel --workers 4` (medium maps, same seeds each time), a smoke check of the draft, not a balance pass:
+
+- First cut (shell tank 170 hp, pod buggy 55, carapace walker 360, Nest 1000; factory at 18 s, foundry 34 s; vehicle cap 1.2): **90% ±10**, strength 1.19x. A hull that comes back as a fresh unit is worth far more than its slot.
+- Trimmed hard (130 / 45 / 280 / 850 hp; factory 24 s, foundry 44 s; vehicle cap 1.0): **18% ±13**, strength 0.77x, 4 undecided.
+- Shipped middle (145 / 50 / 300 / 850 hp; factory 20 s, foundry 38 s; vehicle cap 1.1): **63% ±15**, strength 1.00x, median 23.8 min, 2 undecided. Owed before merge: a PC `--involving kernel` pass over all map types, then fresh seeds.
+
 ### 2026-12-30 · Overseer round 2: curators, Archive Core trim (branch `claude/project-thread-5n4upm`) · PC · 3 × 205 battles
 `npm run sims -- --latin --only 1v1 --involving overseer --maps medium,wet,dry,hilly,rugged --niche --workers 5` (pc3 adds `--offset 10000`).
 - pc1 `bc2db7c` (Archive Core lance 46): **57% ±7**, strength 1.02x (medium 40, wet 59, dry 50, hilly 61, rugged 76), 21 undecided, median 17.3 min. Core 667 dmg per slot-minute, trade 2.45.
