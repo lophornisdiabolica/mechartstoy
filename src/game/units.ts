@@ -480,6 +480,13 @@ export interface UnitDef {
   /** A builder (see commander/engineers.ts): it isn't part of the army, takes no cap and never joins an attack. */
   builds?: boolean;
   /**
+   * What drives out when it's destroyed (Kernel; see kernel.ts): its hull
+   * cracks open and these come out at full health, fighting on for its
+   * side. They take cap like anything else, so a side can end up over its
+   * cap, and then it builds nothing of that kind until it's back under.
+   */
+  inner?: { unit: string; count: number }[];
+  /**
    * Carries enough fuel to blow up when it's destroyed: hurts everything
    * round it, friend or foe, like a fuel depot, and leaves the ground burning (Firestorm).
    */
@@ -5923,6 +5930,97 @@ export const UNIT_DEFS = {
     racks: true,
     // The six memory racks, which wear away with its health (see overseer.ts).
     parts: [{ wears: true }, { wears: true }, { wears: true }, { wears: true }, { wears: true }, { wears: true }],
+    wreckTime: 35,
+    siege: false,
+  },
+  // Kernel: hulls with a smaller unit inside (see kernel.ts). Each cracks open when it's destroyed and what it carries
+  // drives out at full health, so the shells are a little lighter than the units they stand in for.
+  // A light buggy in a clamshell body; three soldiers climb out of it.
+  podBuggy: {
+    id: 'podBuggy',
+    name: 'Pod Buggy',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'wheeled',
+    role: 'frontline',
+    model: 'podBuggy',
+    hp: 55,
+    armor: 1,
+    speed: 5.2,
+    turnRate: 3.4,
+    radius: 0.65,
+    sight: 19,
+    turret: true,
+    turretTurnRate: 6,
+    weapon: weapon({ name: 'Machine gun', range: 11, damage: 5, cooldown: 1, burst: 3, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.07, muzzleHeight: 0.9, targets: 'both' }),
+    inner: [{ unit: 'trooper', count: 2 }, { unit: 'atTrooper', count: 1 }],
+    wreckTime: 12,
+    siege: false,
+  },
+  // A tank whose hull is two armoured halves round a pod buggy.
+  shellTank: {
+    id: 'shellTank',
+    name: 'Shell Tank',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'shellTank',
+    hp: 170,
+    armor: 5,
+    speed: 2.6,
+    turnRate: 1.6,
+    radius: 1.15,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 1.8,
+    weapon: weapon({ name: 'Cannon', range: 15, damage: 40, cooldown: 3, projectile: 'shell', speed: 32, splash: 1.3, spread: 0.05, muzzleHeight: 1.0, pierce: 0.3 }),
+    inner: [{ unit: 'podBuggy', count: 1 }],
+    wreckTime: 16,
+    siege: false,
+  },
+  // A heavy four-legged walker carrying a shell tank slung in its belly.
+  carapaceWalker: {
+    id: 'carapaceWalker',
+    name: 'Carapace Walker',
+    class: 'mech',
+    category: 'vehicle',
+    capCost: 2,
+    move: 'walker',
+    role: 'frontline',
+    model: 'carapaceWalker',
+    hp: 360,
+    armor: 8,
+    speed: 2.1,
+    turnRate: 1.4,
+    radius: 1.45,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 1.6,
+    weapon: weapon({ name: 'Twin cannon', range: 16, damage: 42, cooldown: 3.4, burst: 2, burstGap: 0.15, projectile: 'shell', speed: 34, splash: 1.4, spread: 0.05, muzzleHeight: 3, pierce: 0.35 }),
+    inner: [{ unit: 'shellTank', count: 1 }],
+    wreckTime: 20,
+    siege: false,
+  },
+  // Kernel's super: a great six-legged walker with three carapace walkers folded up in the pods on its back.
+  nest: {
+    id: 'nest',
+    name: 'The Nest',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'frontline',
+    model: 'nest',
+    hp: 1000,
+    armor: 14,
+    speed: 1.4,
+    turnRate: 0.9,
+    radius: 2.3,
+    sight: 21,
+    turret: true,
+    turretTurnRate: 1.1,
+    weapon: weapon({ name: 'Heavy cannon', range: 18, damage: 80, cooldown: 4.5, projectile: 'shell', speed: 38, splash: 2, spread: 0.04, muzzleHeight: 4.3, pierce: 0.5 }),
+    inner: [{ unit: 'carapaceWalker', count: 3 }],
     wreckTime: 35,
     siege: false,
   },

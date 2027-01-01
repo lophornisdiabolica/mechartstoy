@@ -3,6 +3,7 @@ import { salvageOf } from '../kits';
 import { bailOut, dropSquad } from './carriers';
 import { restartSuperBuilds } from './production';
 import { perish } from '../segments';
+import { crackOpen } from '../kernel';
 import {
   Ai,
   Ammo,
@@ -104,6 +105,8 @@ export function deathSystem(ctx: SimContext): System {
           if (unit.def.carries?.boarding) dropSquad(world, ctx, e);
           // So does a boarding party fighting aboard a vehicle that's wrecked under it.
           if (world.has(e, BoardFight)) bailOut(world, ctx, e);
+          // A Kernel hull cracks open and what it carried drives out (see kernel.ts).
+          if (unit.def.inner) crackOpen(world, ctx, e, unit.def, faction);
           // Losing a super unit is a real setback: the next one takes a full build from now.
           // The last of a super train that had already lost cars doesn't start the build over: it just stops slowing it (see production.ts).
           if (unit.def.category === 'super' && whole && faction >= 0 && !world.has(e, Guard)) restartSuperBuilds(world, ctx, faction, unit.def);

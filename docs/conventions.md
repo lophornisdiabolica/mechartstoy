@@ -96,6 +96,15 @@ replays, the page's view of the worker's battle, and who fights whom.
   keeps "shot down by anti-air" free: missiles are ordinary aircraft to
   every targeting rule. Code that counts or orders an army should skip
   units with `def.warhead`, as `offensive.ts` does.
+- **Units with a unit inside** (`UnitDef.inner`, `game/kernel.ts`): when
+  one is destroyed the death system lets out what it lists, at full health,
+  from the front of the hulk, each with a copy of the shell's `Ai` (soldiers
+  as a squad of their own), free but taking cap, so a side can go over its
+  cap. It works for any unit that has `inner`, whoever fields it. The
+  model's rig should open its hull as it's wrecked (`rig.wreck`; the
+  `clamshell` helper in `render/models/units.ts` does two hinged halves), so
+  nothing comes out of a hull that still looks whole. `doctrineUnits` lists
+  every layer.
 - **Units that change shape** (`UnitDef.modes`, `game/pivot.ts`): each
   shape is a unit type of its own (with its own model and mount), the two
   pointing at each other through `modes.to`, with the same `hp`. A switch

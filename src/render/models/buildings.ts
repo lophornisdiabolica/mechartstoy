@@ -2185,3 +2185,24 @@ registerModel('bld:precastYard', (faction) => {
   for (let k = 0; k < 3; k++) g.add(box(1.6, 0.14, 0.8, PRECAST, -1.4 + k * 0.03, 0.27 + k * 0.15, 1.6)); // a stack of slabs
   return g;
 });
+
+// Kernel: a long casting hall under a tall chimney, and in the yard a fresh hull-half cooling on its rack.
+registerModel('bld:shellFoundry', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(5.2, 0.25, 5.2, CONCRETE, 0, 0.12, 0));
+  g.add(box(4.0, 1.8, 2.4, WALLS[2], -0.3, 1.15, 0.9)); // the hall
+  g.add(box(4.1, 0.16, 2.5, primary, -0.3, 2.12, 0.9)); // its roof
+  g.add(box(1.6, 1.2, 0.08, DARK, 0.3, 0.85, -0.33)); // its doors
+  g.add(box(1.7, 0.1, 0.12, secondary, 0.3, 1.5, -0.35)); // the gold lintel over them
+  g.add(cylinder(0.3, 0.38, 2.2, 10, METAL, -1.7, 3.3, 1.4)); // the chimney
+  g.add(cylinder(0.33, 0.33, 0.14, 10, secondary, -1.7, 4.4, 1.4)); // its band
+  // The rack: two posts and a cross-bar, a hull-half hung from it.
+  for (const z of [-1.2, -2.2]) g.add(box(0.14, 1.6, 0.14, METAL, 1.7, 1.05, z));
+  g.add(box(0.2, 0.14, 1.2, METAL, 1.7, 1.9, -1.7));
+  g.add(box(0.9, 0.9, 0.5, primary, 1.7, 1.38, -1.7)); // the half, hollow side out
+  g.add(box(0.7, 0.7, 0.06, DARK, 1.7, 1.38, -1.98));
+  g.add(box(0.94, 0.06, 0.08, secondary, 1.7, 1.82, -1.7)); // its seam
+  g.add(box(1.4, 0.02, 1.4, secondary, -1.6, 0.26, -1.6)); // apron marking
+  return g;
+});

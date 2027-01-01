@@ -610,6 +610,19 @@ export const BUILDING_DEFS = {
     buildTime: 10,
   },
   // Overseer: a printer tower under a ring of relay masts, printing batches of archive drones (the shell the enemy calls for; see overseer.ts).
+  // Kernel: a long casting hall with a shell-half cooling on a rack outside, turning out carapace walkers.
+  shellFoundry: {
+    id: 'shellFoundry',
+    name: 'Shell Foundry',
+    model: 'bld:shellFoundry',
+    hp: 900,
+    armor: 8,
+    radius: 2.6,
+    height: 3,
+    production: { table: [{ unit: 'carapaceWalker', weight: 1, count: 1 }], interval: 34 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
   printerTower: {
     id: 'printerTower',
     name: 'Printer Tower',
