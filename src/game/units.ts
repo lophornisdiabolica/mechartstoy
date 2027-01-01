@@ -327,6 +327,17 @@ export interface PartDef {
   mends?: number;
 }
 
+/** A unit's leap (UnitDef.leap; see leaps.ts). */
+export interface LeapDef {
+  range: number;
+  min: number;
+  crouch: number;
+  recharge: number;
+  prey?: 'soft' | 'any';
+  standoff: number;
+  splash?: { damage: number; radius: number };
+}
+
 export interface UnitDef {
   id: string;
   name: string;
@@ -603,6 +614,15 @@ export interface UnitDef {
    * order, so a doctrine can index its own state by part.
    */
   parts?: PartDef[];
+  /**
+   * It leaps on jets (Vault; see leaps.ts): up to `range` away and at least
+   * `min`, crouching `crouch` seconds first, then `recharge` seconds before
+   * the next. `prey`: it strikes, landing `standoff` from an enemy gun or
+   * support unit ('soft') or from anything on the ground ('any'); without
+   * it, it only leaps along its way (and artillery away from a threat).
+   * `splash`: what it does to enemies it comes down among.
+   */
+  leap?: LeapDef;
   /**
    * A clockwork toy (Tin Soldiers; see windup.ts): after `run` seconds of
    * marching and shooting it stops to wind itself up for `rewind` seconds,
@@ -5923,6 +5943,119 @@ export const UNIT_DEFS = {
     racks: true,
     // The six memory racks, which wear away with its health (see overseer.ts).
     parts: [{ wears: true }, { wears: true }, { wears: true }, { wears: true }, { wears: true }, { wears: true }],
+    wreckTime: 35,
+    siege: false,
+  },
+  // Vault: units that leap on jets over rivers, walls and cliffs, and behind the enemy's line (see leaps.ts). Each
+  // leap recharges, so between leaps they walk.
+  // A soldier with a jet pack: short hops over whatever is in the way, and onto the enemy's guns.
+  jumpTrooper: {
+    id: 'jumpTrooper',
+    name: 'Jump Trooper',
+    class: 'infantry',
+    category: 'infantry',
+    move: 'foot',
+    role: 'frontline',
+    model: 'jumpTrooper',
+    hp: 22,
+    armor: 0,
+    speed: 1.6,
+    turnRate: 6,
+    radius: 0.3,
+    sight: 14,
+    turret: false,
+    turretTurnRate: 6,
+    weapon: weapon({ name: 'Carbine', range: 9, damage: 8, cooldown: 1.1, burst: 2, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.06, muzzleHeight: 0.4, targets: 'both' }),
+    leap: { range: 9, min: 4, crouch: 0.25, recharge: 11, prey: 'soft', standoff: 4 },
+    wreckTime: 0,
+    siege: false,
+  },
+  // Vault's main fighting vehicle: a light two-legged walker with jets on its back and an autocannon.
+  jumpWalker: {
+    id: 'jumpWalker',
+    name: 'Jump Walker',
+    class: 'mech',
+    category: 'vehicle',
+    move: 'walker',
+    role: 'frontline',
+    model: 'jumpWalker',
+    hp: 200,
+    armor: 5,
+    speed: 2.3,
+    turnRate: 2.2,
+    radius: 0.9,
+    sight: 17,
+    turret: true,
+    turretTurnRate: 2.4,
+    weapon: weapon({ name: 'Autocannon', range: 13, damage: 14, cooldown: 1.4, burst: 3, burstGap: 0.12, projectile: 'shell', speed: 40, splash: 0.6, spread: 0.05, muzzleHeight: 1.6, pierce: 0.15 }),
+    leap: { range: 14, min: 6, crouch: 0.45, recharge: 13, prey: 'soft', standoff: 5, splash: { damage: 18, radius: 1.8 } },
+    wreckTime: 18,
+    siege: false,
+  },
+  // A heavy walker that comes down hard among the enemy: shorter leaps, a crushing landing, a heavy cannon.
+  heavyJumpWalker: {
+    id: 'heavyJumpWalker',
+    name: 'Heavy Jump Walker',
+    class: 'mech',
+    category: 'vehicle',
+    move: 'walker',
+    role: 'frontline',
+    model: 'heavyJumpWalker',
+    hp: 380,
+    armor: 9,
+    speed: 1.8,
+    turnRate: 1.6,
+    radius: 1.15,
+    sight: 17,
+    turret: true,
+    turretTurnRate: 1.8,
+    weapon: weapon({ name: 'Heavy cannon', range: 14, damage: 50, cooldown: 3.2, projectile: 'shell', speed: 34, splash: 1.4, spread: 0.05, muzzleHeight: 1.9, pierce: 0.3 }),
+    leap: { range: 11, min: 5, crouch: 0.6, recharge: 17, prey: 'any', standoff: 1, splash: { damage: 45, radius: 2.6 } },
+    wreckTime: 22,
+    siege: false,
+  },
+  // A four-legged mortar walker: it never leaps at the enemy, only away from one too close, or along its way.
+  jumpMortar: {
+    id: 'jumpMortar',
+    name: 'Jump Mortar Walker',
+    class: 'mech',
+    category: 'vehicle',
+    move: 'walker',
+    role: 'artillery',
+    model: 'jumpMortar',
+    hp: 150,
+    armor: 3,
+    speed: 2.1,
+    turnRate: 2,
+    radius: 0.9,
+    sight: 16,
+    turret: true,
+    turretTurnRate: 2,
+    weapon: weapon({ name: 'Walker mortar', range: 24, minRange: 6, damage: 40, cooldown: 5.5, projectile: 'artillery', speed: 15, splash: 2.2, spread: 0.1, arc: true, muzzleHeight: 1.5 }),
+    leap: { range: 12, min: 5, crouch: 0.5, recharge: 15, standoff: 0 },
+    wreckTime: 15,
+    siege: true,
+  },
+  // Vault's super: a tall walker with a long lance cannon and a great jet pack. It leaps far, into the thick of the
+  // enemy, and comes down like a comet, a blast that flattens everything round it.
+  cometLance: {
+    id: 'cometLance',
+    name: 'Comet Lance',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'frontline',
+    model: 'cometLance',
+    hp: 900,
+    armor: 15,
+    speed: 1.6,
+    turnRate: 1.1,
+    radius: 1.7,
+    sight: 22,
+    turret: true,
+    turretTurnRate: 1.3,
+    weapon: weapon({ name: 'Lance cannon', range: 19, damage: 85, cooldown: 4.2, projectile: 'shell', speed: 46, splash: 1.8, spread: 0.03, muzzleHeight: 3.4, pierce: 0.5 }),
+    leap: { range: 30, min: 9, crouch: 1.0, recharge: 24, prey: 'any', standoff: 2, splash: { damage: 110, radius: 4.5 } },
     wreckTime: 35,
     siege: false,
   },

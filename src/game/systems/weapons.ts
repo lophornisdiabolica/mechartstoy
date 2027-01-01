@@ -1,5 +1,6 @@
 import { moodPace, moodSpread } from '../moods';
 import { launchMissile } from '../salvo';
+import { grounded } from '../leaps';
 import { reloadPace } from '../hacking';
 import { Entity, System, World } from '../../core/ecs';
 import { Ammo, Armed, Magazine, Arsenal, Building, Collider, Construction, Faction, makeTransform, Mover, Projectile, Renderable, Targetable, Transform, Unit } from '../components';
@@ -316,6 +317,8 @@ export function weaponSystem(ctx: SimContext): System {
     update(world, dt) {
       for (const e of world.query(Armed, Transform)) {
         if (world.has(e, Construction)) continue;
+        // A leaper in the air holds its fire until it's down (see leaps.ts).
+        if (!grounded(world, e)) continue;
         turnAbout(world, e, dt);
         operate(world, ctx, e, world.req(e, Armed), dt, true);
         const arsenal = world.get(e, Arsenal);

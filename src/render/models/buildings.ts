@@ -1267,6 +1267,28 @@ registerModel('bld:clockTower', (faction) => {
   });
 });
 
+// Vault: a launch gantry, a lattice tower with an arm reaching out over a blast pad ringed in red, a fuel line hanging
+// from it, a low hall behind and two fuel tanks.
+registerModel('bld:jetGantry', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(4.8, 0.25, 4.8, CONCRETE, 0, 0.12, 0));
+  g.add(cylinder(1.5, 1.5, 0.04, 20, secondary, 0.9, 0.26, 0.2)); // the pad's red ring
+  g.add(cylinder(1.3, 1.3, 0.06, 20, DARK, 0.9, 0.28, 0.2)); // the scorched pad
+  g.add(box(0.5, 4.2, 0.5, METAL, -1.4, 2.35, 0.2)); // the tower
+  for (const y of [1.2, 2.2, 3.2]) g.add(box(0.56, 0.08, 0.56, secondary, -1.4, y, 0.2)); // bands up it
+  g.add(box(2.7, 0.25, 0.4, primary, -0.15, 4.2, 0.2)); // the arm over the pad
+  g.add(box(0.1, 1.2, 0.1, DARK, 0.9, 3.5, 0.2)); // the fuel line hanging from it
+  g.add(box(2.4, 1.3, 1.6, WALLS[2], -0.5, 0.9, -1.5)); // the hall
+  g.add(box(2.5, 0.14, 1.7, primary, -0.5, 1.6, -1.5)); // its roof
+  for (const z of [1.2, 1.95]) {
+    const tank = cylinder(0.32, 0.32, 1.2, 10, WALLS[0], -1.95, 0.85, z); // a fuel tank
+    g.add(tank);
+    g.add(cylinder(0.34, 0.34, 0.08, 10, secondary, -1.95, 1.1, z)); // its red band
+  }
+  return g;
+});
+
 // Howl: a long hall with ribbed walls and a great horn on a turntable on its roof, pointed at the enemy.
 registerModel('bld:echoHall', (faction) => {
   const { primary, secondary } = factionColors(faction);

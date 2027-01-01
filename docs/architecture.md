@@ -151,6 +151,7 @@ src/
     moods.ts         timed states on units with a cooldown after (Howl's intimidation, Serum's enrage)
     parts.ts         breakable unit parts (UnitDef.parts): shields, decks, racks; placed hits land on the side facing the shooter, worn parts break as the hull's health falls
     auras.ts         units that lead the allies round them (UnitDef.aura): best-of multipliers, element filter, rings; marks in render/auraMarks.ts
+    leaps.ts         units that leap on jets (UnitDef.leap; Vault): choosing a landing (a strike or a shortcut), the arc, the landing; shadows and scorch in render/leapMarks.ts
     tides.ts, flood.ts, ice.ts, rail.ts, wildfire.ts, traits.ts   map traits in battle
     baseTiers.ts, pools.ts, overrides.ts, techs.ts, scars.ts   campaign levers (see systems/campaign.md)
     god.ts           god powers (airstrikes, quakes, land brush, drops, blessings)

@@ -12,6 +12,7 @@ import { CellArea } from '../../world/ground';
 import { SimContext } from '../context';
 import * as D from '../../core/dmath';
 import { engaged, fightsHandToHand, lastFired } from '../arsenal';
+import { aloftUnits } from '../leaps';
 
 export function wrapAngle(a: number): number {
   while (a > Math.PI) a -= Math.PI * 2;
@@ -603,8 +604,11 @@ export function separationSystem(ctx: SimContext): System {
       // Segments are put in place by their front (see segments.ts): nothing shoves them, and they don't shove their own front.
       const segs = new Map<Entity, Entity>();
       for (const e of world.query(Segment)) segs.set(e, world.req(e, Segment).head);
+      // Leapers in the air neither push nor are pushed (see leaps.ts).
+      const up = aloftUnits(world);
       for (const e of world.query(Unit, Transform, Collider)) {
         if (segs.size > 0 && segs.has(e)) continue;
+        if (up.size > 0 && up.has(e)) continue;
         const t = world.req(e, Transform);
         const r = world.req(e, Collider).radius;
         const myFaction = world.req(e, Faction).id;
@@ -617,6 +621,7 @@ export function separationSystem(ctx: SimContext): System {
         ctx.grid.forEachNear(t.x, t.z, r + 4, (other, d2, body) => {
           if (other === e || d2 < 1e-6) return;
           if (segs.size > 0 && segs.get(other) === e) return;
+          if (up.size > 0 && up.has(other)) return;
           // Spiders climb over buildings, and walkers step over walls, instead of being pushed out of them.
           if (body.building && goesOver(over, body.building.def)) return;
           if (air.size > 0 && air.has(other) !== flying) return;

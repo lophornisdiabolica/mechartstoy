@@ -72,6 +72,11 @@ export interface ModelRig {
    * the end of a switch starts where the old one left off.
    */
   morph?(k: number): void;
+  /**
+   * A leaper (see game/leaps.ts): `crouch` 0..1 as it gathers itself to go, `air` 1 while it's in the air (jets lit,
+   * legs tucked), both 0 on the ground between leaps. Called every frame after animate, so it poses over the walk.
+   */
+  leap?(crouch: number, air: number): void;
   /** Clockwork on its side's beat (Horologe; see game/horologe.ts): seconds since the beat struck and the beat's count, every frame (the Orrery's rings, clock hands). */
   beat?(since: number, index: number): void;
   /**

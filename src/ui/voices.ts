@@ -267,6 +267,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Broadside on that {unit}.', 'All turrets, the {unit}.'],
     lost: ['We lost the {unit}.', 'The {unit} is gone. Stamp another.'],
   },
+  vault: {
+    attack: ['Jets hot. Over the line at {enemy}.', 'Leap on {enemy}. Land behind them.'],
+    regroup: ['Fall back. Recharge and regroup.', 'Back to the gantry. Jets cold.'],
+    defend: ['They are at the gantry! Everyone down on them!', 'Drop on the base. Hold it.'],
+    took: ['Landed on {where}. It is ours.', '{where} is taken. Next jump.'],
+    hunt: ['Drop on that {unit}.', 'Land beside the {unit} and take it.'],
+    lost: ['Lost the {unit}.', 'The {unit} came down hard. Send another.'],
+  },
   overseer: {
     attack: ['Proceed against {enemy}. Record everything.', 'Print the drones. Engage {enemy}.'],
     regroup: ['Withdraw to the archive. Index the losses.', 'Return. Consolidate what was learned.'],

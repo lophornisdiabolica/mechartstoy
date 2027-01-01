@@ -261,6 +261,12 @@ export const MOUNTS: Record<string, Mount> = {
   clockMortar: { turret: [0, 1.45, 0], pivot: [0, 0.15, 0], muzzles: [[0.6, 0, 0]], elev: [0.5, 1.3], rest: 0.9 },
   orrery: { turret: [0, 0, 0], muzzles: [[1.07, 4.45, 0.03], [1.41, 4.68, -1.38], [-0.0, 4.04, -1.53], [-1.41, 4.68, -1.38], [-1.07, 4.45, 0.03], [-1.41, 4.39, 1.43], [0.0, 4.95, 1.41], [1.41, 4.39, 1.43]], hull: true },
   'orrery#sun': { turret: [0, 4.82, 0], pivot: [0, 0.1, 0], muzzles: [[1.05, 0, 0]], elev: GUN },
+  // Vault: jump walkers (an autocannon on the right side, a heavy cannon in the chest), a mortar walker like Horologe's,
+  // and the Comet Lance's long lance cannon along its right arm.
+  jumpWalker: { turret: [0, 1.5, 0], muzzles: [[1.15, 0.3, 0.48]] },
+  heavyJumpWalker: { turret: [0, 1.8, 0], muzzles: [[1.75, 0.35, 0]] },
+  jumpMortar: { turret: [0, 1.45, 0], pivot: [0, 0.15, 0], muzzles: [[0.6, 0, 0]], elev: [0.5, 1.3], rest: 0.9 },
+  cometLance: { turret: [0, 3.0, 0], muzzles: [[3.35, 0.4, 0.72]] },
   // Howl: a truck with a cluster of loudspeaker horns, a tank with one great horn, and the Shatterbird.
   loudspeakerTruck: { turret: [-0.45, 1.0, 0], pivot: [0, 0.42, 0], muzzles: [[0.385, 0, 0]], elev: GUN },
   'loudspeakerTruck#gun': { turret: [0.85, 1.25, 0], pivot: [0.05, 0.12, 0], muzzles: [[0.5, 0, 0]], elev: GUN },

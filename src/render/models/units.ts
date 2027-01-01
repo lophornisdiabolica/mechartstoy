@@ -655,7 +655,7 @@ const TROOPER_H = 12;
 
 /** Pixel-art soldier, two walk frames side by side. Coloured per faction. */
 /** What an infantry sprite carries: a rifle, an AT launcher on the shoulder, a mortar tube, a flamethrower and its fuel tank, or an engineer's wrench (with a hard hat). */
-type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit' | 'shotgun' | 'spotter' | 'mantis' | 'shoulder' | 'clockwork' | 'sapper' | 'legionary' | 'crossbowman' | 'deckhand' | 'deckhandB' | 'deckhandC';
+type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit' | 'shotgun' | 'spotter' | 'mantis' | 'shoulder' | 'clockwork' | 'sapper' | 'legionary' | 'crossbowman' | 'deckhand' | 'deckhandB' | 'deckhandC' | 'jump';
 
 /** A sheet's frame size in pixels: Armsmaster's power suits are bigger than a soldier (3 px taller, 3 wider for the halberd). */
 function sheetSize(kit: Kit): [number, number] {
@@ -673,7 +673,7 @@ const TOWN_CLOTHES: Record<string, [string, string, string]> = {
 
 /** Kits with an action pose (Pivot's blades out, its shoulder pod up, a legionary's thrust, a crossbow raised): two more walk frames in that pose after the usual two. */
 function sheetFrames(kit: Kit): number {
-  return kit === 'mantis' || kit === 'shoulder' || kit === 'legionary' || kit === 'crossbowman' ? 4 : 2;
+  return kit === 'mantis' || kit === 'shoulder' || kit === 'legionary' || kit === 'crossbowman' || kit === 'jump' ? 4 : 2;
 }
 
 /** Kits whose action pose comes with a melee strike; the others' comes with a shot. */
@@ -865,6 +865,33 @@ function drawSheet(canvas: HTMLCanvasElement, primary: number, secondary: number
       px(4, 11, 3, 1, '#1d1d1d');
       continue;
     }
+    if (kit === 'jump') {
+      // Vault's jump trooper: a white helmet with a red visor band, a jet pack with two nozzles on the back, a
+      // carbine. In the air (the two action frames) its nozzles flare and its legs tuck up.
+      px(2, 0, 4, 3, hex(primary)); // helmet
+      px(2, 1, 4, 1, hex(secondary)); // visor band
+      px(3, 2, 2, 1, '#e0b48a'); // face
+      px(2, 3, 4, 4, hex(primary)); // armour
+      px(2, 5, 4, 1, hex(secondary)); // belt
+      px(0, 2, 2, 5, '#5a5e66'); // the jet pack
+      px(0, 2, 2, 1, hex(secondary)); // its red top
+      px(5, 4, 3, 1, '#222'); // carbine
+      px(1, 3, 1, 3, hex(primary)); // arm
+      if (action) {
+        // Legs tucked under, and the jets lit below the pack.
+        px(2, 7, 2, 2, '#3a3e44');
+        px(4, 7, 2, 2, '#3a3e44');
+        px(0, 7, 2, 1, '#ffd27a');
+        px(0, 8, 1, 2, '#ff9a3a');
+        px(1, 8, 1, 1, '#ffb45a');
+      } else {
+        for (const [x, y, w, h] of step === 0 ? [[2, 7, 2, 4], [4, 7, 2, 4]] : [[1, 7, 2, 4], [5, 7, 2, 3]]) px(x, y, w, h, '#3a3e44');
+        px(0, 7, 2, 1, '#2a2a2a'); // the nozzles, cold
+        px(1, 11, 3, 1, '#1d1d1d');
+        px(4, 11, 3, 1, '#1d1d1d');
+      }
+      continue;
+    }
     if (kit === 'sapper') {
       // Minefield's sapper: a trooper's round helmet, a mine on the back, and a mine detector held out low in front.
       px(2, 0, 4, 3, hex(secondary)); // helmet
@@ -1034,14 +1061,25 @@ function infantry(faction: number, kit: Kit): THREE.Object3D {
   const frames = sheetFrames(kit);
   // Seconds left in the action pose (blades out, pod up), for kits that have one.
   let acting = 0;
+  // A jump trooper's action frames are its jets lit, in the air (see ModelRig.leap), not a shot.
+  let flying = false;
   return setRig(root, {
     animate(s) {
       phase += s.dt * (s.speed > 0.05 ? 6 : 0);
       acting = Math.max(0, acting - s.dt);
-      const frame = (Math.floor(phase) % 2) + (acting > 0 ? 2 : 0);
+      const frame = (Math.floor(phase) % 2) + (acting > 0 || flying ? 2 : 0);
       tex.offset.x = frame / frames;
     },
-    ...(frames > 2
+    ...(kit === 'jump'
+      ? {
+          leap: (_crouch: number, air: number) => {
+            const was = flying;
+            flying = air > 0;
+            if (was !== flying) tex.offset.x = ((Math.floor(phase) % 2) + (flying ? 2 : 0)) / frames;
+          },
+        }
+      : {}),
+    ...(frames > 2 && kit !== 'jump'
       ? STRIKE_POSE.has(kit)
         ? { strike: (k: number) => { if (k < 1) acting = Math.max(acting, 0.45); } }
         : { fire: () => { acting = Math.max(acting, 0.95); } }
@@ -6772,3 +6810,189 @@ function archiveCore(faction: number, style: 'a' | 'b' | 'c'): THREE.Object3D {
 registerModel('archiveCore', (faction) => archiveCore(faction, 'a'));
 registerModel('archiveCore~b', (faction) => archiveCore(faction, 'b'));
 registerModel('archiveCore~c', (faction) => archiveCore(faction, 'c'));
+
+// ---------------------------------------------------------------------------
+// Vault: white armour with red trim, jet packs on every walker's back. Each
+// crouches before a leap and tucks its legs in the air with its jets lit
+// (see game/leaps.ts and ModelRig.leap).
+// ---------------------------------------------------------------------------
+
+/** The glow of a lit jet. */
+const JET = 0xffb45a;
+
+/**
+ * A jet nozzle pointing down at (x, y, z) on `parent`, `r` across at its mouth and `len` long, with its flame (a glowing
+ * cone under it, shown only in the air). Returns the flame.
+ */
+function jetNozzle(parent: THREE.Object3D, x: number, y: number, z: number, r: number, len: number): THREE.Object3D {
+  parent.add(cylinder(r * 0.75, r, len, 8, DARK, x, y, z));
+  const key = `jet|${r}|${len}`;
+  let g = shared.get(key);
+  if (!g) shared.set(key, (g = markShared(new THREE.ConeGeometry(r * 0.85, len * 2.4, 8).rotateX(Math.PI))));
+  const flame = new THREE.Mesh(g, glowMaterial(JET));
+  flame.position.set(x, y - len * 0.5 - len * 1.2, z);
+  flame.userData.noShadow = true;
+  flame.visible = false;
+  parent.add(flame);
+  return flame;
+}
+
+/**
+ * A leaper's pose over its walk (ModelRig.leap): crouching, it bends at the hips and knees and its body sinks so its
+ * feet stay on the ground; in the air it tucks its legs up and its jets burn.
+ */
+function leapPose(legs: Leg[], body: THREE.Object3D, flames: THREE.Object3D[], legLength: number): (crouch: number, air: number) => void {
+  return (crouch, air) => {
+    for (const f of flames) f.visible = air > 0;
+    if (crouch <= 0 && air <= 0) return;
+    const bend = air > 0 ? 0.8 : 0.6 * crouch;
+    for (const leg of legs) {
+      leg.hip.rotation.z = bend * endSign(leg);
+      leg.knee.rotation.z = -2 * bend * endSign(leg);
+    }
+    if (air <= 0) body.position.y -= legLength * (1 - Math.cos(bend));
+  };
+}
+
+/** Four-legged walkers fold their back legs the other way to their front ones, so they crouch rather than sit. */
+function endSign(leg: Leg): number {
+  return leg.hip.position.x < -0.01 ? -1 : 1;
+}
+
+/** A Vault walker's leg: an armouredLeg with its thigh in the side's white, so the grey shows only below the knee. */
+function vaultLeg(thigh: number, shin: number, t: number, primary: number, guard: number, footLen?: number): Leg {
+  const leg = armouredLeg(thigh, shin, t, { guard, footLen });
+  (leg.hip.children[0] as THREE.Mesh).material = flatMaterial(primary);
+  return leg;
+}
+
+registerModel('jumpTrooper', (faction) => infantry(faction, 'jump'));
+
+// A light two-legged walker: a white torso with a red band and a dark visor slit, an autocannon on its right side and a
+// jet pack with two nozzles on its back.
+registerModel('jumpWalker', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 1.5;
+  root.add(body);
+  body.add(box(0.5, 0.25, 0.7, METAL, 0, -0.02, 0)); // the hips
+  const turret = new THREE.Group();
+  turret.add(box(0.85, 0.6, 0.78, primary, 0, 0.32, 0)); // the torso
+  turret.add(box(0.87, 0.08, 0.8, secondary, 0, 0.1, 0)); // a red band round it
+  turret.add(box(0.06, 0.08, 0.46, DARK, 0.43, 0.48, 0)); // the visor slit
+  turret.add(box(0.5, 0.24, 0.22, METAL, 0.2, 0.3, 0.48)); // the cannon's housing
+  const barrel = cylinder(0.06, 0.06, 0.7, 8, DARK, 0.8, 0.3, 0.48);
+  barrel.rotation.z = -Math.PI / 2;
+  turret.add(barrel);
+  turret.add(box(0.24, 0.55, 0.6, METAL, -0.5, 0.35, 0)); // the jet pack
+  turret.add(box(0.26, 0.08, 0.62, secondary, -0.5, 0.6, 0)); // its red top
+  const flames = [-0.17, 0.17].map((z) => jetNozzle(turret, -0.52, 0.0, z, 0.1, 0.2));
+  body.add(turret);
+  const legs = [-1, 1].map((side) => {
+    const leg = vaultLeg(0.75, 0.75, 0.18, primary, secondary);
+    leg.hip.position.set(0, -0.05, side * 0.3);
+    body.add(leg.hip);
+    return leg;
+  });
+  return setRig(root, { turret, ...walker(legs, body, 0.85, 0.5), ...mounted('jumpWalker', root, turret), leap: leapPose(legs, body, flames, 1.5) });
+});
+
+// A heavy walker: a broad torso with red shoulder plates, a heavy cannon in a mantlet on its chest, and a big jet pack
+// with four nozzles.
+registerModel('heavyJumpWalker', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 1.8;
+  root.add(body);
+  body.add(box(0.6, 0.3, 0.9, METAL, 0, -0.02, 0)); // the hips
+  const turret = new THREE.Group();
+  turret.add(box(1.15, 0.75, 1.05, primary, 0, 0.4, 0)); // the torso
+  turret.add(box(1.17, 0.1, 1.07, secondary, 0, 0.12, 0)); // a red band
+  for (const side of [-1, 1]) turret.add(box(0.5, 0.2, 0.36, secondary, 0, 0.85, side * 0.36)); // shoulder plates
+  turret.add(box(0.06, 0.1, 0.5, DARK, 0.58, 0.62, 0)); // the visor slit
+  turret.add(box(0.35, 0.35, 0.38, METAL, 0.6, 0.35, 0)); // the gun's mantlet
+  const barrel = cylinder(0.1, 0.1, 0.96, 10, DARK, 1.23, 0.35, 0);
+  barrel.rotation.z = -Math.PI / 2;
+  turret.add(barrel);
+  const brake = cylinder(0.13, 0.13, 0.14, 10, DARK, 1.68, 0.35, 0); // its muzzle brake
+  brake.rotation.z = -Math.PI / 2;
+  turret.add(brake);
+  turret.add(box(0.34, 0.75, 0.9, METAL, -0.7, 0.42, 0)); // the jet pack
+  turret.add(box(0.36, 0.1, 0.92, secondary, -0.7, 0.75, 0)); // its red top
+  const flames = [-0.33, -0.11, 0.11, 0.33].map((z) => jetNozzle(turret, -0.72, -0.05, z, 0.1, 0.22));
+  body.add(turret);
+  const legs = [-1, 1].map((side) => {
+    const leg = vaultLeg(0.9, 0.9, 0.26, primary, secondary, 2.4);
+    leg.hip.position.set(0, -0.05, side * 0.4);
+    body.add(leg.hip);
+    return leg;
+  });
+  return setRig(root, { turret, ...walker(legs, body, 1.0, 0.4), ...mounted('heavyJumpWalker', root, turret), leap: leapPose(legs, body, flames, 1.8) });
+});
+
+// A short four-legged walker with a squat mortar on a turntable on its back, and two jet nozzles under its belly.
+registerModel('jumpMortar', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 1.15;
+  root.add(body);
+  body.add(box(1.1, 0.45, 0.9, primary, 0, 0.1, 0));
+  body.add(box(1.14, 0.08, 0.94, secondary, 0, -0.1, 0)); // a red band
+  body.add(box(0.06, 0.08, 0.4, DARK, 0.55, 0.2, 0)); // a visor slit in its nose
+  const turret = new THREE.Group();
+  turret.position.set(0, 0.3, 0);
+  turret.add(cylinder(0.32, 0.38, 0.2, 10, secondary, 0, 0, 0)); // the turntable
+  const tube = barrelPivot('jumpMortar', turret);
+  tube.add(box(0.2, 0.2, 0.52, METAL, 0, 0, 0)); // trunnions
+  const gun = cylinder(0.16, 0.2, 0.62, 10, DARK, 0.29, 0, 0);
+  gun.rotation.z = -Math.PI / 2;
+  tube.add(gun);
+  body.add(turret);
+  const flames = [-0.2, 0.2].map((z) => jetNozzle(body, -0.15, -0.2, z, 0.11, 0.2));
+  // Front left, front right, back right, back left: diagonal pairs step together.
+  const legs = [[1, -1], [1, 1], [-1, 1], [-1, -1]].map(([end, side]) => {
+    const leg = makeLeg(0.55, 0.6, 0.14, METAL, DARK);
+    leg.hip.position.set(end * 0.38, -0.05, side * 0.36);
+    body.add(leg.hip);
+    return leg;
+  });
+  return setRig(root, { turret, ...walker(legs, body, 0.6, 0.45), ...mounted('jumpMortar', root, turret, [tube]), leap: leapPose(legs, body, flames, 1.15) });
+});
+
+// Vault's super: a tall walker with a long lance cannon along its right arm, a red shield plate on its left shoulder,
+// and a great jet pack with three nozzles and a swept red fin.
+registerModel('cometLance', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 3.0;
+  root.add(body);
+  body.add(box(0.8, 0.4, 1.2, METAL, 0, -0.05, 0)); // the hips
+  const turret = new THREE.Group();
+  turret.add(box(1.3, 1.2, 1.1, primary, 0, 0.55, 0)); // the torso
+  turret.add(box(1.32, 0.12, 1.12, secondary, 0, 0.2, 0)); // a red band
+  turret.add(box(0.45, 0.35, 0.45, primary, 0.25, 1.3, 0)); // the head
+  turret.add(box(0.05, 0.08, 0.34, DARK, 0.49, 1.32, 0)); // its visor
+  turret.add(box(0.9, 0.4, 0.4, METAL, 0.3, 0.4, 0.72)); // the lance's housing on the arm
+  const lance = cylinder(0.11, 0.11, 2.6, 10, DARK, 2.05, 0.4, 0.72);
+  lance.rotation.z = -Math.PI / 2;
+  turret.add(lance);
+  const collar = cylinder(0.15, 0.15, 0.2, 10, secondary, 3.27, 0.4, 0.72); // a red collar at its mouth
+  collar.rotation.z = -Math.PI / 2;
+  turret.add(collar);
+  turret.add(box(0.8, 0.9, 0.15, secondary, 0.15, 0.6, -0.6)); // the shield plate on the left
+  turret.add(box(0.5, 1.0, 1.0, METAL, -0.85, 0.6, 0)); // the jet pack
+  turret.add(box(0.6, 0.5, 0.08, secondary, -1.0, 1.32, 0)); // its swept fin
+  const flames = [-0.3, 0, 0.3].map((z) => jetNozzle(turret, -0.9, 0.05, z, 0.14, 0.3));
+  body.add(turret);
+  const legs = [-1, 1].map((side) => {
+    const leg = vaultLeg(1.5, 1.5, 0.36, primary, secondary, 2.6);
+    leg.hip.position.set(0, -0.1, side * 0.55);
+    body.add(leg.hip);
+    return leg;
+  });
+  return setRig(root, { turret, ...walker(legs, body, 1.5, 0.35), ...mounted('cometLance', root, turret), leap: leapPose(legs, body, flames, 3.0) });
+});

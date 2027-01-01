@@ -357,6 +357,15 @@ reads the battle, so its decisions take effect next tick.
   enemy group just past its reach, and outweighs it, charges as a squad at
   a run rather than arriving one by one. See "More than one weapon, and
   melee" in [conventions.md](../conventions.md).
+- **Leaps** (`game/leaps.ts`, Vault). Unlike shape changes, a leaper
+  picks its own leaps, not its Commander: twice a second while its jets
+  are charged it looks for an enemy gun or support unit to drop beside
+  (not crowded by more than two enemy fighting units, nor near an enemy
+  tower), and otherwise leaps along the way its orders send it. The
+  Commander doesn't know about leaps yet: it plans routes, crossings and
+  attacks as for walkers, and the leaps only cut them short. Choosing
+  landing spots at the Commander's level (where a side's leapers should
+  land together, for Skycrane's and Apogee's drops too) is still to come.
 - **Changing shape** (`game/commander/modes.ts`, Pivot). A unit with
   `UnitDef.modes` never switches by itself: every half second its side's
   Commander checks each one by its mode's `kind`. A siege tank plants for

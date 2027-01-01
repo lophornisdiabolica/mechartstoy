@@ -196,6 +196,10 @@ export type GameEvents = {
   /** A mine laid at (x, z), by a layer at (fx, fz): thrown out from it, or dropped beside it. */
   mineLaid: { x: number; y: number; z: number; faction: number; fx: number; fz: number };
   mineBlast: { x: number; y: number; z: number; faction: number };
+  /** A unit taking off on a leap (see leaps.ts), from where it is toward where it will land. */
+  leapt: { entity: Entity; x: number; y: number; z: number; toX: number; toZ: number };
+  /** A leaper coming down (see leaps.ts): dust, and a ring of scorch `radius` across. */
+  landed: { x: number; y: number; z: number; radius: number; faction: number };
   /** A clockwork toy tipped over by a hit (see windup.ts). */
   toppled: { x: number; y: number; z: number };
   /** A Mirage hologram flickering up or fizzling out (see mirage.ts). */

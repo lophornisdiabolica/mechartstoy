@@ -16,6 +16,11 @@ history, not a baseline.
 
 ---
 
+### 2027-01-01 · Vault first-draft smoke check (branch `claude/project-thread-uzy1da`) · cloud · 2 × 42 battles
+`npm run sims -- --latin --only 1v1 --involving vault --workers 4` (medium maps, same seeds both times), a smoke check of the draft, not a balance pass:
+- First cut: **57% ±15**, strength 1.04x, 0 undecided, median 10.3 min. Comet Lance 1342 dmg per slot-minute, trade 1.98; jump walkers 288, 1.01; heavy jump walkers 314, 1.50; jump mortars 169, 1.49; jump troopers 24, trade 0.33 (549 killed by towers).
+- Leapers put off by enemy towers near a landing: **57% ±15**, 1.05x, median 9.1 min; jump troopers unchanged (0.32, still 554 to towers). A PC pass over the five grounds (`--maps medium,wet,dry,hilly,rugged`) is owed when Jbt develops it.
+
 ### 2026-12-30 · Overseer round 2: curators, Archive Core trim (branch `claude/project-thread-5n4upm`) · PC · 3 × 205 battles
 `npm run sims -- --latin --only 1v1 --involving overseer --maps medium,wet,dry,hilly,rugged --niche --workers 5` (pc3 adds `--offset 10000`).
 - pc1 `bc2db7c` (Archive Core lance 46): **57% ±7**, strength 1.02x (medium 40, wet 59, dry 50, hilly 61, rugged 76), 21 undecided, median 17.3 min. Core 667 dmg per slot-minute, trade 2.45.

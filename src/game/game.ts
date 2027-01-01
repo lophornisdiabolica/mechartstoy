@@ -91,6 +91,7 @@ import { retreatSystem } from './retreat';
 import { partsSystem } from './parts';
 import { auraSystem } from './auras';
 import { dashSystem } from './systems/melee';
+import { flightSystem, leapSystem } from './leaps';
 
 export type { GameEvents, Outcome } from './context';
 
@@ -259,6 +260,8 @@ export class Game {
       aiSystem(ctx),
       // Pivot's units changing shape hold still while they do (see pivot.ts).
       pivotSystem(ctx),
+      // Leapers pick their leaps, and hold still while they crouch and fly (see leaps.ts).
+      leapSystem(ctx),
       // Intimidation wearing off (see moods.ts).
       moodsSystem(),
       windUpSystem(ctx),
@@ -270,6 +273,8 @@ export class Game {
       // Segments follow their front once it has moved (see segments.ts).
       segmentSystem(ctx),
       groundFollowSystem(this.field, ctx),
+      // Leapers in the air ride their arc over the ground, and come down (see leaps.ts).
+      flightSystem(ctx),
       tiltSystem(ctx),
       toppleSystem(),
       shieldSystem(ctx),

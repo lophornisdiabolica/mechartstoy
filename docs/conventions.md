@@ -159,6 +159,17 @@ replays, the page's view of the worker's battle, and who fights whom.
   an aura one or two effects big enough to see in a fight; a new effect
   goes in `AuraDef`, `Inspired`, the best-of merge, and the system that
   reads it.
+- **Leaps** (`UnitDef.leap`, `game/leaps.ts`): a unit with a `LeapDef`
+  gets a `Leap` component (copied to the page) and chooses its own leaps.
+  `leapSystem` runs after the AI and before movement: it picks a landing
+  and, while the unit crouches and flies, clears the AI's move order so
+  movement leaves it alone. `flightSystem` runs after ground following and
+  puts it on its arc (so the arc's height isn't lost), then brings it down
+  and hurts enemies under it (`splash`). In the air a unit doesn't fire
+  (`grounded`, read in `systems/weapons.ts`) and separation skips it both
+  ways (`aloftUnits`). Anything new that moves units (shoves, dashes,
+  carriers) should leave a unit in the air alone. A model that leaps gives
+  its rig `leap(crouch, air)` (`render/models.ts`), called after `animate`.
 - **Weapons on the beat** (`WeaponDef.beat`, `game/horologe.ts`): a gun
   that's loaded and in reach holds until its side's beat (a function of
   sim time and the faction, so the page reads it without copying), fires

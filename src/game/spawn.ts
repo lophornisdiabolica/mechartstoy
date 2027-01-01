@@ -1,6 +1,7 @@
 import { spawnSegments } from './segments';
 import { makeDecks } from './ironclad';
 import { makeParts } from './parts';
+import { makeLeap } from './leaps';
 import { Entity, World } from '../core/ecs';
 import { BuildingDef } from './buildings';
 import { productionFor } from './doctrines';
@@ -36,6 +37,7 @@ import {
   Transform,
   Unit,
   Parts,
+  Leap,
 } from './components';
 import { SimContext } from './context';
 import { MoveClass, MOVE_RULES } from '../world/moveClasses';
@@ -209,6 +211,8 @@ export function spawnUnit(world: World, ctx: SimContext, def: UnitDef, faction: 
   const parts = makeParts(def);
   if (parts) world.add(e, Parts, parts);
   if (def.stealth) world.add(e, Veiled, { hidden: false });
+  // Jets for leaping (see leaps.ts).
+  if (def.leap) world.add(e, Leap, makeLeap());
   if (def.ammo) world.add(e, Ammo, { left: def.ammo, max: def.ammo, rearming: false, readyAt: null });
   if (def.magazine) world.add(e, Magazine, { left: def.magazine.rounds, max: def.magazine.rounds, resupplying: false });
   if (def.boards || def.carries?.boarding) world.add(e, Boarder, { prey: null, aboard: 0, lookAt: 0 });

@@ -14,7 +14,7 @@ import { teamFor } from './maelstrom';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark' | 'maelstrom' | 'ironclad' | 'overseer';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark' | 'maelstrom' | 'ironclad' | 'overseer' | 'vault';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -99,6 +99,9 @@ const clockSquad = (troopers: number, weight = 1): ProductionEntry => ({ unit: '
 
 /** Minefield's sapper teams: two sappers, who bury mines near the front, with two riflemen. */
 const sapperTeam = (weight = 1): ProductionEntry => ({ unit: 'sapper', weight, count: 1, with: { unit: 'trooper', count: 3 } });
+
+/** Vault's squads: jump troopers, who leap, and an ordinary AT trooper, who walks to catch up. */
+const jumpSquad = (troopers: number, weight = 1): ProductionEntry => ({ unit: 'jumpTrooper', weight, count: troopers, with: { unit: 'atTrooper', count: 1 } });
 
 /** Pivot's squads: mantis troopers and a shoulder rocketeer. */
 const mantisSquad = (troopers: number, weight = 1): ProductionEntry => ({ unit: 'mantisTrooper', weight, count: troopers, with: { unit: 'shoulderTrooper', count: 1 } });
@@ -1093,6 +1096,30 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
       { unit: 'arcTank', weight: 1.5, count: 1 },
     ],
   },
+  vault: {
+    id: 'vault',
+    name: 'Vault',
+    blurb: 'An army that jumps. Its jump walkers, heavy jump walkers, mortar walkers and jump troopers all leap on jets: each crouches, a shadow marks where it will come down, and it arcs over rivers, walls and cliffs to land in a puff of scorch. Walkers and troopers look for the enemy\'s guns and support behind the front and drop beside them; heavy walkers come down on top of the enemy, hurting what is under them. A leap takes a while to recharge, so between leaps they walk. Its mortar walkers only leap to get away or along their way. Its jet gantry turns out more jump walkers. Flak tanks and scout copters as usual; no battle tanks. Super unit: the Comet Lance, a tall walker with a long lance cannon that leaps far into the thick of the enemy and lands like a comet.',
+    caps: { infantry: 1, vehicle: 1 },
+    production: {
+      barracks: { table: [jumpSquad(4, 2), rifleSquad(4, 1)] },
+      hq: { table: [jumpSquad(4, 1)] },
+      barracksBlock: { table: [jumpSquad(4, 1)] },
+      factory: {
+        table: [
+          { unit: 'jumpWalker', weight: 2.2, count: 1 },
+          { unit: 'heavyJumpWalker', weight: 1.2, count: 1 },
+          { unit: 'jumpMortar', weight: 1.1, count: 1 },
+          { unit: 'flakTank', weight: 1, count: 1 },
+          { unit: 'scout', weight: 0.7, count: 1 },
+        ],
+      },
+      jetGantry: { table: [{ unit: 'jumpWalker', weight: 1, count: 1 }], interval: 34 },
+      mechbay: { table: [{ unit: 'cometLance', weight: 1, count: 1 }] },
+    },
+    signature: 'jetGantry',
+    waves: [jumpSquad(4, 3), { unit: 'jumpWalker', weight: 2, count: 1 }, { unit: 'heavyJumpWalker', weight: 1, count: 1 }, { unit: 'jumpMortar', weight: 1, count: 1 }],
+  },
 };
 
 /**
@@ -1110,7 +1137,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark', 'maelstrom', 'ironclad', 'overseer'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark', 'maelstrom', 'ironclad', 'overseer', 'vault'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];
