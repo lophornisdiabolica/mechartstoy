@@ -21,6 +21,7 @@ import { FrostGround, TANGLE_LOOK, WET_LOOK } from './frostGround';
 import { IceStrain } from './iceStrain';
 import { WreckageGround } from './wreckageGround';
 import { SmokeClouds } from './smokeClouds';
+import { GasClouds } from './gasClouds';
 import { MineLayer } from './mines';
 import { StrikeMarks } from './strikeMarks';
 import { Domes } from './domes';
@@ -114,6 +115,7 @@ export class Stage {
   /** Heaps of junk where wrecks fell apart (see WreckageGround). */
   wreckage!: WreckageGround;
   private smokeClouds!: SmokeClouds;
+  private gasClouds!: GasClouds;
   private mines!: MineLayer;
   private strikeMarks!: StrikeMarks;
   private domes!: Domes;
@@ -297,6 +299,7 @@ export class Stage {
       this.iceStrain.dispose();
       this.wreckage.dispose();
       this.smokeClouds.dispose();
+      this.gasClouds.dispose();
       this.mines.dispose();
       this.strikeMarks.dispose();
       this.domes.dispose();
@@ -363,6 +366,8 @@ export class Stage {
     battle.add(this.wreckage.root);
     this.smokeClouds = new SmokeClouds(game);
     battle.add(this.smokeClouds.root);
+    this.gasClouds = new GasClouds(game);
+    battle.add(this.gasClouds.root);
     this.mines = new MineLayer(game);
     battle.add(this.mines.root);
     this.strikeMarks = new StrikeMarks(game);
@@ -596,6 +601,7 @@ export class Stage {
     this.wetGround.update(simSeconds);
     this.iceStrain.update(simSeconds);
     this.smokeClouds.update(simSeconds);
+    this.gasClouds.update(simSeconds);
     this.mines.update(simSeconds);
     this.strikeMarks.update(simSeconds);
     this.domes.update(simSeconds);

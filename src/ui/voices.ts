@@ -275,6 +275,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Study the {unit}. Then remove it.', 'Drones to the {unit}. Note its weapons.'],
     lost: ['The {unit} is lost. Its record remains.', 'Lost the {unit}. Noted.'],
   },
+  miasma: {
+    attack: ['Masks on. Walk the cloud onto {enemy}.', 'Light the censers. Advance on {enemy}.'],
+    regroup: ['Fall back behind the cloud.', 'Back to the works. Let the air clear.'],
+    defend: ['They are at the works! Swing every censer!', 'Gas the approaches. Hold the works.'],
+    took: ['{where} is ours. Let it breathe.', 'The cloud holds {where}.'],
+    hunt: ['Long guns on that {unit}.', 'Shells on the {unit}. Gas will not touch it.'],
+    lost: ['We lost the {unit}.', 'The {unit} is gone. The censers burn on.'],
+  },
   serum: {
     attack: ['Open the pens. Loose them on {enemy}.', 'Let the pack run. Take {enemy}.'],
     regroup: ['Call them back. Back to the trucks.', 'Whistle them in. Regroup.'],

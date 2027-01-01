@@ -184,6 +184,8 @@ export function projectileSystem(ctx: SimContext): System {
         if (w.frost && p.ey < ctx.field.surfaceAt(p.ex, p.ez) + 2) ctx.frost.add(p.ex, p.ez, Math.max(1.6, w.splash), w.frost, p.faction);
         // Water soaks the ground where it lands (see tempest.ts).
         if (w.soaks && p.ey < ctx.field.surfaceAt(p.ex, p.ez) + 2) ctx.wet.add(p.ex, p.ez, Math.max(1.6, w.splash), w.soaks, p.faction);
+        // Gas shells leave a cloud where they land, on land or water (see miasma.ts); not in the air.
+        if (w.gasses && p.ey < ctx.field.surfaceAt(p.ex, p.ez) + 2) ctx.gas.add(p.ex, p.ez, Math.max(1.6, w.splash), w.gasses, p.faction);
         // Smoke shells lay a cloud where they land (see smoke.ts).
         if (w.smoke) ctx.smoke.add(p.ex, p.ez, Math.max(2, w.splash), w.smoke, p.faction);
         // Flame keeps burning where it lands (see fire.ts); not in the air, or on the water.

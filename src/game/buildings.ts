@@ -47,6 +47,8 @@ export interface BuildingDef {
   shield?: ShieldDef;
   /** Keeps the ground round it frozen (Rime; see frost.ts): this much frost every second within the radius. */
   chill?: { radius: number; rate: number };
+  /** Breathes gas out round it (Miasma's censer works; see miasma.ts): this much every second within the radius. */
+  censes?: { radius: number; rate: number };
   /** Jams the enemy weapons round it (Cipher; see JamDef and hacking.ts). */
   jam?: JamDef;
   /** Puffs out smoke round itself (Veil; see smoke.ts). */
@@ -632,6 +634,20 @@ export const BUILDING_DEFS = {
     radius: 2.6,
     height: 1.8,
     production: { table: [{ unit: 'wolf', weight: 1, count: 4 }], interval: 17 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
+  // Miasma: a chapel-like works under a great hanging censer, whose smoke settles round it as gas; it turns out censer walkers.
+  censerWorks: {
+    id: 'censerWorks',
+    name: 'Censer Works',
+    model: 'bld:censerWorks',
+    hp: 850,
+    armor: 7,
+    radius: 2.6,
+    height: 4.2,
+    production: { table: [{ unit: 'censerWalker', weight: 1, count: 1 }], interval: 34 },
+    censes: { radius: 4, rate: 0.5 },
     rebuildDelay: 40,
     buildTime: 10,
   },

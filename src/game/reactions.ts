@@ -1,4 +1,4 @@
-import { System } from '../core/ecs';
+import { Entity, System, World } from '../core/ecs';
 import { MOVE_RULES } from '../world/moveClasses';
 import { Faction, Health, Hit, Mover, Transform, Unit } from './components';
 import { SimContext } from './context';
@@ -6,6 +6,7 @@ import { FIRE_CELL, LIT } from './fire';
 import { FROST_CELL, FROZEN, FrostField, PatchRules } from './frost';
 import { WET_RULES } from './tempest';
 import { TANGLE_RULES } from './verdant';
+import { GAS_RULES } from './miasma';
 import { applyDamage } from './systems/projectiles';
 
 /*
@@ -34,10 +35,16 @@ import { applyDamage } from './systems/projectiles';
  *   freezes into hard ice (FrostField.hard): deep ice that slows enemies
  *   much more than frost does (as much as tangle) and thaws at half the
  *   rate, drawn with ice spikes standing up out of it.
+ * - Fire sets off gas. A flame touching a cloud of Miasma's gas (see
+ *   miasma.ts) sets the whole cloud off at once, every cell joined to the
+ *   one it touched: one sheet of flame, a burst that hurts the fire's side's
+ *   enemies on the ground in it (vehicles too, less through armour), and the
+ *   gas is gone. So flamers burn a way through gas, and a cloud over their
+ *   enemies is a bomb waiting for a spark.
  *
  * What a watcher sees: white steam billowing where flame meets puddles or
  * ice, fire racing along vine patches, vines spreading across puddles,
- * puddles freezing into spiky white ice.
+ * puddles freezing into spiky white ice, amber clouds going up in one flash.
  *
  * The fields share one grid (cells of FROST_CELL, the same as fire's), so a
  * cell of one is the same ground as a cell of another. Steam is kept on its
@@ -68,6 +75,13 @@ const GROW = 1.2;
 const CREEP = 0.4;
 /** How many cells out from where they were laid watered vines creep at most (the setting's `vineReach` overrides it, for sims). */
 export const VINE_REACH = 3;
+/** What a gas flash does to each thing on the ground in it, and how much of its armour it ignores. */
+const FLASH = 24;
+const FLASH_PIERCE = 0.5;
+/** Heat a flash leaves in each of its cells: a moment's burning ground. */
+const FLASH_HEAT = 0.6;
+/** Most cells one flash takes (a whole cloud, but not a map-sized one at once). */
+const FLASH_MOST = 600;
 /** Water per second frost draws in from wet ground, and frost it makes of each unit of water. */
 const FREEZE = 2;
 const ICE_PER_WATER = 2;
@@ -81,10 +95,10 @@ export function reactionsOn(ctx: SimContext): boolean {
 /**
  * The four rules, by letter, for turning them on one at a time (the
  * setting's `reactionRules`, for measuring each one's part in sims):
- * s steam, f vines as fuel, w watered vines, i hard ice.
+ * s steam, f vines as fuel, w watered vines, i hard ice, g gas flash.
  */
-export type ReactionRule = 's' | 'f' | 'w' | 'i';
-export const REACTION_RULES: ReactionRule[] = ['s', 'f', 'w', 'i'];
+export type ReactionRule = 's' | 'f' | 'w' | 'i' | 'g';
+export const REACTION_RULES: ReactionRule[] = ['s', 'f', 'w', 'i', 'g'];
 
 /** Whether one rule is on (all four are, unless `reactionRules` names some). */
 export function ruleOn(ctx: SimContext, rule: ReactionRule): boolean {
@@ -141,6 +155,45 @@ export class Steam {
   }
 }
 
+/** A flame reaches gas at cell `k`: the whole cloud joined to it goes up at once (see the header). */
+function flash(world: World, ctx: SimContext, k: number, by: Hit): void {
+  const { gas, fire } = ctx;
+  const cols = gas.cols;
+  const rows = gas.rows;
+  const cells: number[] = [k];
+  const seen = new Set<number>(cells);
+  for (let n = 0; n < cells.length && cells.length < FLASH_MOST; n++) {
+    const c = cells[n];
+    const i = c % cols;
+    const j = (c - i) / cols;
+    for (const m of [i > 0 ? c - 1 : -1, i < cols - 1 ? c + 1 : -1, j > 0 ? c - cols : -1, j < rows - 1 ? c + cols : -1]) {
+      if (m < 0 || seen.has(m) || gas.frost[m] < GAS_RULES.holds) continue;
+      seen.add(m);
+      cells.push(m);
+    }
+  }
+  const struck = new Set<Entity>();
+  for (const c of cells) {
+    const at = gas.center(c);
+    const thick = Math.min(1, gas.frost[c] / GAS_RULES.deep);
+    gas.take(c, gas.frost[c]);
+    fire.heatCell(c, FLASH_HEAT, by.faction, by.source);
+    ctx.events.emit('gasFlash', { x: at.x, y: ctx.field.heightAt(at.x, at.z), z: at.z, size: 0.6 + 0.6 * thick });
+    ctx.grid.forEachNear(at.x, at.z, FROST_CELL, (e) => {
+      if (struck.has(e) || !world.has(e, Unit) || !world.has(e, Health)) return;
+      const m = world.get(e, Mover);
+      if (!m || MOVE_RULES[m.move].flies) return;
+      const t = world.req(e, Transform);
+      if (gas.cellAt(t.x, t.z) !== c) return;
+      if (!ctx.sides.hostile(by.faction, world.req(e, Faction).id)) return;
+      struck.add(e);
+    });
+  }
+  for (const e of [...struck].sort((a, b) => a - b)) applyDamage(world, ctx, e, FLASH, by, FLASH_PIERCE);
+  ctx.gasStats.flashes++;
+  ctx.gasStats.flashCells += cells.length;
+}
+
 /** Runs the reactions each tick (before the fire cools and the frost thaws), and scalds what stands in steam. */
 export function reactionSystem(ctx: SimContext): System & { steam: Steam } {
   const steam = new Steam(ctx);
@@ -150,6 +203,8 @@ export function reactionSystem(ctx: SimContext): System & { steam: Steam } {
   const watered = ruleOn(ctx, 'w');
   const boils = ruleOn(ctx, 's');
   const fuel = ruleOn(ctx, 'f');
+  const flashes = ruleOn(ctx, 'g');
+  const { gas } = ctx;
   const vineReach = ctx.settings.map.vineReach ?? VINE_REACH;
   const cols = frost.cols;
   const rows = frost.rows;
@@ -188,13 +243,14 @@ export function reactionSystem(ctx: SimContext): System & { steam: Steam } {
         });
       }
       // Heat meets water, frost and vines.
-      if (fire.count > 0 && (boils || fuel)) {
+      if (fire.count > 0 && (boils || fuel || (flashes && gas.count > 0))) {
         hot.length = 0;
         fire.forEach((k, heat) => {
           if (heat >= LIT) hot.push(k);
         });
         for (const k of hot) {
           const by = fire.hit(k);
+          if (flashes && gas.count > 0 && gas.frost[k] >= GAS_RULES.holds) flash(world, ctx, k, by);
           // Wet ground puts fire out (tempest.ts does it anyway, a moment later); with steam, it boils.
           if (wet.frost[k] >= WET_RULES.holds) {
             if (!boils) continue;

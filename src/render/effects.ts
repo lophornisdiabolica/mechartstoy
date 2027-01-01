@@ -203,6 +203,7 @@ export class Effects {
     events.on('struck', (e) => this.blow(e));
     events.on('shatter', (e) => this.shatter(e.x, e.y, e.z));
     events.on('steam', (e) => this.steam(e.x, e.y, e.z, e.size));
+    events.on('gasFlash', (e) => this.gasFlash(e.x, e.y, e.z, e.size));
     events.on('cable', (e) => this.cable(e.fx, e.fy, e.fz, e.x, e.y, e.z));
     events.on('arc', (e) => this.arc(e.x, e.y, e.z));
     events.on('boarded', (e) => this.hacked(e.x, e.y, e.z, false));
@@ -670,6 +671,40 @@ export class Effects {
 
   /** Billowing pale dust ring, for collapses and construction starting. */
   /** Fire boiling a puddle or melting frost (see game/reactions.ts): white steam billowing up and drifting off. */
+  /** A cell of gas going up (see game/reactions.ts): a quick orange-white burst of flame, and a puff of dark smoke after. */
+  private gasFlash(x: number, y: number, z: number, size: number): void {
+    for (let i = 0; i < 2; i++) {
+      this.smoke.spawn({
+        x: x + rand(-0.5, 0.5),
+        y: y + 0.6,
+        z: z + rand(-0.5, 0.5),
+        vx: rand(-0.4, 0.4),
+        vy: rand(1.5, 2.8),
+        vz: rand(-0.4, 0.4),
+        life: rand(0.35, 0.6),
+        size: 0.9 * size,
+        endSize: 2.2 * size,
+        color: 0xfff0b0,
+        endColor: 0xe0601a,
+        drag: 0.5,
+      });
+    }
+    this.smoke.spawn({
+      x,
+      y: y + 1,
+      z,
+      vx: rand(-0.2, 0.2),
+      vy: rand(0.8, 1.4),
+      vz: rand(-0.2, 0.2),
+      life: rand(1.5, 2.4),
+      size: 0.6 * size,
+      endSize: 2 * size,
+      color: 0x4a4038,
+      endColor: 0x2a2624,
+      drag: 0.6,
+    });
+  }
+
   private steam(x: number, y: number, z: number, size: number): void {
     const puffs = Math.max(2, Math.round(4 * size));
     for (let i = 0; i < puffs; i++) {

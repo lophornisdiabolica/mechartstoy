@@ -245,8 +245,10 @@ replays, the page's view of the worker's battle, and who fights whom.
   firing on it sends a `spotted` event, drawn as a line. An aircraft can
   fly at its own `UnitDef.altitude` instead of its class's.
 - **Ground patch fields** (`FrostField` with its `PatchRules`, `game/frost.ts`):
-  frost, Verdant's tangle and Tempest's wet ground are the same coarse-grid
-  field with different numbers. A new one goes in `SimContext`, in what
+  frost, Verdant's tangle, Tempest's wet ground and Miasma's gas are the
+  same coarse-grid field with different numbers (gas moves: `miasma.ts`
+  drifts it downwind each half second, never downhill, so it plays the
+  same on every map). A new one goes in `SimContext`, in what
   `sim/mirror.ts` sends (`snapshot`/`apply`, like `tangle` and `wet`), and
   gets a `PatchLook` in `render/frostGround.ts` added in `render/stage.ts`.
   How they meet each other (the Ground reactions setting, on by default:
@@ -261,7 +263,14 @@ replays, the page's view of the worker's battle, and who fights whom.
   cells they crept from where they were laid (0 there); they creep no
   further than `VINE_REACH`, so rain that moves (the Thunderhead's) can't
   lead them across the map. The snapshot sends reach too, and the page
-  sizes the vines by it.
+  sizes the vines by it. Fire that touches gas sets the whole joined cloud
+  off in one flash (rule `g`), which burns the fire side's enemies in it.
+- **Gas and masks** (`game/miasma.ts`): gas chokes whatever `organic()`
+  says is flesh and blood, on the ground, of any side (it picks no side;
+  the layer only gets the credit). A unit that should breathe it sets
+  `UnitDef.masked`; a doctrine whose every soldier wears a mask, borrowed
+  ones too, sets `DoctrineDef.masks`. A robot or clockwork soldier sets
+  `organic: false`. So a new unit near gas only needs the right flag.
 - **Adding a building.** Add an entry to `BUILDING_DEFS` in
   `game/buildings.ts` (give it `production` to make units, or `weapon` to
   defend), register a model, and place it in `world/settlements.ts`.

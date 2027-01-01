@@ -295,6 +295,10 @@ export const MOUNTS: Record<string, Mount> = {
   janus: { turret: [0, 3.0, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },
   janusTank: { turret: [0, 1.3, 0], pivot: [0.6, 0.55, 0], muzzles: pair(1.9, 0, 0.45), elev: GUN },
   'janus#flak': { turret: [-0.2, 4.75, 1.05], pivot: [0, 0, 0], muzzles: pair(0.45, 0, 0.1), elev: AA, rides: true },
+  // Miasma: the censer walker's machine gun on its hull, the respirator tank's long gun, the Thurible's bombard on its back.
+  censerWalker: { turret: [0, 1.95, 0], pivot: [0.35, 0.62, 0], muzzles: [[0.65, 0, 0]], elev: AA },
+  respiratorTank: { turret: [-0.1, 0.83, 0], pivot: [0.45, 0.22, 0], muzzles: [[1.86, 0, 0]], elev: GUN },
+  thurible: { turret: [-0.6, 3.8, 0], pivot: [0.15, 0.55, 0], muzzles: [[0.95, 0, 0]], elev: [0.3, 1.3], rest: 0.8 },
   // Overseer: the drones' pods (drawn 1.4x) turn to aim at their hover height (the ring drone's guns tilt up at aircraft); the
   // archivist's lamp head and the core walker's twin emitters are fixed in what turns.
   lanceDrone: { turret: [0, 1.0, 0], muzzles: [[1.12, -0.056, 0]] },

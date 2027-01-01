@@ -16,6 +16,12 @@ history, not a baseline.
 
 ---
 
+### 2027-01-01 · Miasma first draft (branch `claude/project-thread-8k1wa2`) · cloud · 2 × 42 battles
+`npm run sims -- --latin --only 1v1 --involving miasma` (medium maps), smoke check only.
+- First try (grenadiers firing 9 every 2.4 s, no AT troopers, only its own masked units safe): **2%**, strength 0.64x; grenadiers trade 0.35, tanks walked through.
+- Shipped draft (grenadiers 14 every 1.8 s, squads of four grenadiers and an AT trooper, the whole side masked): **35% ±15**, strength 0.89x, 2 undecided, median 15.8 min. Gas itself killed about 90 soldiers a battle; Thurible trade 4.0, respirator tanks 1.9, censer walkers 0.5, grenadiers 0.5.
+- Owed before any merge: tuning, then a PC pass over the five grounds and fresh seeds.
+
 ### 2026-12-30 · Overseer round 2: curators, Archive Core trim (branch `claude/project-thread-5n4upm`) · PC · 3 × 205 battles
 `npm run sims -- --latin --only 1v1 --involving overseer --maps medium,wet,dry,hilly,rugged --niche --workers 5` (pc3 adds `--offset 10000`).
 - pc1 `bc2db7c` (Archive Core lance 46): **57% ±7**, strength 1.02x (medium 40, wet 59, dry 50, hilly 61, rugged 76), 21 undecided, median 17.3 min. Core 667 dmg per slot-minute, trade 2.45.

@@ -2,6 +2,7 @@ import { segmentSystem } from './segments';
 import { myriadSystem } from './myriad';
 import { railheadSystem, Tracks } from './railhead';
 import { tempestSystem, WET_RULES } from './tempest';
+import { GAS_RULES, GasStats, miasmaSystem } from './miasma';
 import { salvoSystem } from './salvo';
 import { overseerSystem } from './overseer';
 import { magazineSystem } from './magazines';
@@ -208,6 +209,8 @@ export class Game {
       frost: new FrostField(this.field),
       tangle: new FrostField(this.field, TANGLE_RULES),
       wet: new FrostField(this.field, WET_RULES),
+      gas: new FrostField(this.field, GAS_RULES),
+      gasStats: new GasStats(),
       wreckage: new WreckageField(this.field, settings.map.wreckageLife ?? 1),
       smoke: new SmokeField(this.field),
       mines: new Mines(this.field, root.fork(47)),
@@ -300,6 +303,8 @@ export class Game {
       myriadSystem(ctx),
       railheadSystem(ctx),
       tempestSystem(ctx),
+      // Miasma's gas drifting, thinning and choking (see miasma.ts).
+      miasmaSystem(ctx, seed),
       // Minefield's mines: laid, set off, found (see minefield.ts); only in battles with a side that lays them.
       ...(settings.factions.some((f) => f.doctrine === 'minefield') ? [mineSystem(ctx)] : []),
       salvoSystem(ctx),

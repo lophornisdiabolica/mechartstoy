@@ -57,6 +57,7 @@ export const HOME_BAND: Record<DoctrineId, TerrainBand> = {
   maelstrom: 'frost',
   ironclad: 'temperate',
   overseer: 'highland',
+  miasma: 'temperate',
   overwatch: 'highland',
   bastionSpider: 'highland',
 };

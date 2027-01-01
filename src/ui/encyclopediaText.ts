@@ -94,6 +94,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'The elements, each under its banner. Fire, frost, vine and storm teams march out together, each with a banner bearer of its element and a weathervane mortar firing that element, and the teams of each element take their own road. Units fight harder round their banner. Kill the banner bearers and each team fights alone, and bring an army that doesn\'t mind one element in particular.',
   overseer:
     'A boss that learns what you fight it with. Drones printed to counter your army swarm ahead of tall archivist walkers, which study every drone that dies near them; whatever weapon kills enough of them, the next drones come out plated against it, in the colour of that plating. Its curators carry its defences, leaning toward whatever answers what it has learned. Switch weapons once it has learned yours, kill the archivists so it learns nothing, or break the racks on its core walker to make it forget.',
+  miasma:
+    'Gas that chokes soldiers and nothing else. Its mortars and censer walkers lay pale amber clouds that drift with the wind, and any soldier without a mask in one chokes and stumbles out, trench or no trench, so squads can\'t sit and hold ground near it. Its own soldiers all wear masks; its long-gunned tanks take care of armour. Bring vehicles, which don\'t mind the gas, keep your infantry upwind, and bring a flamer: fire sets a whole cloud off in one flash.',
   overwatch:
     'Shots from far off, on a spotter\'s word. Its sniper drones hang high and well back and fire at what the spotter teams on the ground can see. Kill the spotters, or keep out of their sight, and the drones have to come in close, where flak can reach them.',
   bastionSpider:
@@ -337,4 +339,9 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   pilgrimTruck: 'A rusty pilgrim truck with a gun in the bed.',
   harpoonTractor: 'A farm tractor with a whaling harpoon gun on its bonnet: a slow, heavy shot for vehicles.',
   leviathan: 'The doctrine’s whole hope: a creature that hatches small, wades through water and eats wrecks to grow bigger, tougher and harder-hitting.',
+  gasMortar: 'A two-man team in gas masks with a light mortar that lobs gas shells: each leaves a cloud that chokes soldiers without masks.',
+  grenadier: 'A soldier in a gas mask and hood with a grenade launcher. It walks through gas that chokes everyone else, and its grenades leave a little more.',
+  censerWalker: 'A walker swinging a smoking censer under its hull, pouring gas out round it wherever it walks, with a machine gun on top.',
+  respiratorTank: 'A tank with a long anti-tank gun, its crew breathing through the filter drums on the back deck: Miasma\'s answer to armour, which gas can\'t touch.',
+  thurible: 'Miasma\'s super unit: a great walker swinging a censer the size of a tank from a gantry, pouring gas over everything round it, with a gas bombard on its back.',
 };

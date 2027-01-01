@@ -23,6 +23,7 @@ import type { FireField } from './fire';
 import type { Domes } from './shields';
 import type { FrostField } from './frost';
 import type { ReactionStats } from './reactions';
+import type { GasStats } from './miasma';
 import type { WreckageField } from './wreckage';
 import type { SmokeField } from './smoke';
 import type { Mines } from './minefield';
@@ -150,6 +151,8 @@ export type GameEvents = {
   shatter: { x: number; y: number; z: number };
   /** Fire boiled wet ground or frost into steam (see reactions.ts): where, and how much (about 1 for one patch). */
   steam: { x: number; y: number; z: number; size: number };
+  /** Fire set off a cloud of gas (see reactions.ts): one of its cells, and how thick the gas was there (about 1). */
+  gasFlash: { x: number; y: number; z: number; size: number };
   /** A vehicle was hacked over to another side, or came back to its own (`back`; see hacking.ts). */
   hacked: { entity: Entity; x: number; y: number; z: number; faction: number; home: number; back: boolean };
   /** An energy dome collapsed (see shields.ts). */
@@ -298,6 +301,10 @@ export interface SimContext {
   tangle: FrostField;
   /** Wet ground (Tempest; see tempest.ts): arcs jump further over it, and it puts out fire. */
   wet: FrostField;
+  /** Miasma's gas (see miasma.ts): clouds that drift, fade, and choke enemy infantry. */
+  gas: FrostField;
+  /** How the gas did, for the sims' report. */
+  gasStats: GasStats;
   /** Wreckage on the ground (see wreckage.ts). */
   wreckage: WreckageField;
   /** Drifting smoke (see smoke.ts). */
