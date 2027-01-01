@@ -77,7 +77,6 @@ const ROW_ROLL: Record<string, string> = {
   'Gun hunts': 'hunt',
   'Home guard': 'watch',
   Reserve: 'reserve',
-  Kiting: 'kite',
   Shortcuts: 'span',
   'Shore guard': 'shore',
   'Under fire': 'bleed',
