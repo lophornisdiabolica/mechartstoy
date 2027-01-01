@@ -865,3 +865,16 @@ export interface Decks {
   look: string;
 }
 export const Decks = defineComponent<Decks>('Decks');
+
+/**
+ * A flock (Murmuration; see murmuration.ts and UnitDef.flock): one unit
+ * drawn as many drones, its health their count. `shields`: how many of its
+ * drones carry a one-hit shield the Aurora gave them (each stops one hit
+ * whole, then is gone). `shieldAt`: sim time the next shield comes, while
+ * an Aurora is near.
+ */
+export interface Flock {
+  shields: number;
+  shieldAt: number;
+}
+export const Flock = defineComponent<Flock>('Flock');

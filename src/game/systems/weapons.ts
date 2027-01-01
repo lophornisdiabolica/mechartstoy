@@ -22,6 +22,7 @@ import { hazeSpread } from '../smoke';
 import { presenting } from '../alternate';
 import { discharge } from '../tempest';
 import { inspiredDamage, inspiredPace } from '../auras';
+import { flockShare } from '../murmuration';
 import { beatCooldown, beatSide, keepTime, onBeat, struck } from '../horologe';
 
 /** How high above its mark an orbital strike starts. */
@@ -160,7 +161,8 @@ function fire(world: World, ctx: SimContext, e: Entity, armed: Armed, target: En
     ...(dome !== undefined ? { dome } : {}),
   });
   // A shooter an aura leads hits harder (see auras.ts).
-  const boost = inspiredDamage(world, e);
+  // A flock hits as hard as the drones it has left (see murmuration.ts).
+  const boost = inspiredDamage(world, e) * flockShare(world, e);
   if (boost !== 1) world.req(p, Projectile).boost = boost;
   // The flash and smoke go the way the barrel points.
   const dir = mount ? barrelDirection(mount, hullPose(world, e), armed.aim, armed.elev) : { heading: armed.aim, climb: 0 };

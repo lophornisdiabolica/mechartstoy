@@ -9,6 +9,7 @@ import {
   Decks,
   Ai,
   Ammo,
+  Flock,
   Magazine,
   Cargo,
   Boarder,
@@ -209,6 +210,7 @@ export function spawnUnit(world: World, ctx: SimContext, def: UnitDef, faction: 
   const parts = makeParts(def);
   if (parts) world.add(e, Parts, parts);
   if (def.stealth) world.add(e, Veiled, { hidden: false });
+  if (def.flock) world.add(e, Flock, { shields: 0, shieldAt: 0 });
   if (def.ammo) world.add(e, Ammo, { left: def.ammo, max: def.ammo, rearming: false, readyAt: null });
   if (def.magazine) world.add(e, Magazine, { left: def.magazine.rounds, max: def.magazine.rounds, resupplying: false });
   if (def.boards || def.carries?.boarding) world.add(e, Boarder, { prey: null, aboard: 0, lookAt: 0 });

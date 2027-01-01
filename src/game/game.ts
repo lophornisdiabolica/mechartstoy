@@ -3,6 +3,7 @@ import { myriadSystem } from './myriad';
 import { railheadSystem, Tracks } from './railhead';
 import { tempestSystem, WET_RULES } from './tempest';
 import { salvoSystem } from './salvo';
+import { murmurationSystem } from './murmuration';
 import { overseerSystem } from './overseer';
 import { magazineSystem } from './magazines';
 import { corsairSystem } from './corsair';
@@ -303,6 +304,7 @@ export class Game {
       // Minefield's mines: laid, set off, found (see minefield.ts); only in battles with a side that lays them.
       ...(settings.factions.some((f) => f.doctrine === 'minefield') ? [mineSystem(ctx)] : []),
       salvoSystem(ctx),
+      murmurationSystem(ctx),
       // Maelstrom's banners and weathervane mortars, only in a battle with a side that marches under them.
       ...(settings.factions.some((_, f) => doctrineOf(ctx, f).banners) ? [maelstromSystem(ctx)] : []),
       // Overseer: studying its drones' wrecks and remembering what it fights (see overseer.ts).

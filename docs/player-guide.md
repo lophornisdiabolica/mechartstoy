@@ -837,6 +837,29 @@ A map style re-roll gives most maps a trait or two (the link key is
     lesson's colour. Every sixth of its health shot away breaks a rack and
     its lesson is forgotten, newest first; the rack stays dark while that
     Core lives, and opens again, empty, for the next one.
+  - *Murmuration:* drone flocks (`game/murmuration.ts`, first draft), in
+    Sable Flight colours (dark sable with aurora green). A **drone flock**
+    (air, one slot) is one unit drawn as 32 little dart drones that wheel
+    round each other like starlings; it circles what it attacks while its
+    drones stream down onto the target one after another and pull back up.
+    Its health is its drones (7 each): every hit that gets through knocks
+    drones out of the sky, and its guns (range 10, they pierce half of
+    armour) hit only as hard as the share of drones it has left. A flock
+    at half its drones or fewer joins another thin flock of its kind
+    within 12 if their drones fit in one (the smaller flies over to the
+    larger); at a third or fewer with no one to join, it flies home to
+    roost, as aircraft fly home to rearm: on a **roost truck** (a
+    flatbed of perch racks that keeps behind the army) or its
+    **rookery** (a lattice tower at its base that turns out flocks every
+    20 s). Flocks circling a roost grow back 0.6 drones a second, and a
+    flock roosting to rearm stays until it's nine tenths whole. Its air
+    cap is 2.5 times the usual (ten flocks), its vehicle cap 0.7: rifle
+    squads, MG trucks and roost trucks on the ground, no tanks, flocks
+    from the factory too. Super unit: the **Aurora**, a great pale
+    glider with a light lance; each flock of its side within 14 of it
+    gets a one-hit shield every 2.5 s, up to two fifths of its drones.
+    A shielded drone stops one hit whole, whatever hit it, and flickers
+    green while it carries the shield.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:

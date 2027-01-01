@@ -4,6 +4,7 @@ import { MODEL_SIZE, mountOf } from '../../game/mounts';
 import { BEAT, RIPPLE } from '../../game/horologe';
 import './kits';
 import './ironclad';
+import './murmuration';
 import { AnimState, ModelRig, barrelPivot, box, cylinder, glowBox, glowMaterial, factionColors, flatMaterial, markShared, mounted, registerModel, registerModelFamily, setRig } from '../models';
 import { PLATING, RACK_CHAR, Tag } from '../../game/overseer';
 

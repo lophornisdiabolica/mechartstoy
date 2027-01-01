@@ -1,6 +1,7 @@
 import { dose, onPatient } from '../serum';
 import { sonicHit } from '../howl';
 import { hitTaker } from '../segments';
+import { shieldStops } from '../murmuration';
 import { platedShare } from '../overseer';
 import { chainArcs } from '../tempest';
 import { woodland } from '../doctrines';
@@ -47,6 +48,8 @@ export function applyDamage(world: World, ctx: SimContext, e: Entity, amount: nu
   if (part >= 0) amount *= partSoak(world, ctx, struck, part, amount, at!);
   // A myriad loses segments, not its life (see segments.ts).
   e = hitTaker(world, e);
+  // A flock's shielded drone stops the hit whole (the Aurora's; see murmuration.ts).
+  if (amount > 0 && shieldStops(world, e)) return;
   const h = world.get(e, Health);
   if (!h) return;
   const before = h.hp;
