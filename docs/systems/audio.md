@@ -158,7 +158,9 @@ is a zap at a little under half level where it lands.
 Horologe's guns fire together on their side's beat, so a volley gets one
 quiet tick of an escapement (`tock`, at a little over a quarter level) on
 top of its shots, never one tick per gun. A mine going off is an
-ordinary artillery-sized blast where it was.
+ordinary artillery-sized blast where it was. A shot glancing off a
+Glacis front is a `ricochet`: a hard metallic clank and the whine of the
+round skipping away, falling in pitch, louder for a heavy shot.
 
 Alert chimes work differently. By default they are heard wherever they
 happen and are never muffled, because their job is to tell you something.

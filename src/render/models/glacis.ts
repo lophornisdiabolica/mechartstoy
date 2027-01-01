@@ -117,7 +117,7 @@ registerModel('prow', (faction) => {
     for (const z of [-0.22, 0.22]) pivot.add(box(1.1, 0.14, 0.14, DARK, 0.55, 0, z));
   });
   const legs = [[1, -1], [1, 1], [-1, 1], [-1, -1]].map(([end, side]) => {
-    const leg = makeLeg(0.95, 0.95, 0.34, METAL, DARK);
+    const leg = makeLeg(0.95, 0.95, 0.46, METAL, DARK);
     leg.hip.position.set(end * 1.1, -0.45, side * 0.95);
     body.add(leg.hip);
     return leg;

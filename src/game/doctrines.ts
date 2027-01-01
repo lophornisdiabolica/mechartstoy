@@ -1059,6 +1059,7 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
           { unit: 'tankDestroyer', weight: 1.2, count: 1 },
           { unit: 'flankScout', weight: 1.2, count: 2 },
           { unit: 'flakTank', weight: 1.2, count: 1 },
+          { unit: 'scout', weight: 0.7, count: 1 },
         ],
       },
       provingGround: { table: [{ unit: 'tankDestroyer', weight: 1, count: 1 }], interval: 36 },
