@@ -522,6 +522,20 @@ export interface Inspired {
 }
 export const Inspired = defineComponent<Inspired>('Inspired');
 
+/**
+ * Lattice's threads (UnitDef.links; see lattice.ts): the units this one is
+ * linked to (each link is listed at both ends, and the array is replaced,
+ * never edited, when it changes, so the page sees it), how full its crown
+ * is if it carries one (UnitDef.crown), and when a hit last rippled along
+ * its chain, for the threads' flash.
+ */
+export interface Linked {
+  to: Entity[];
+  crown: number;
+  rippled: number;
+}
+export const Linked = defineComponent<Linked>('Linked');
+
 /** Carries an infantry squad and drops it off near the fight (see systems/carriers.ts and UnitDef.carries). */
 export interface Carrier {
   /** Whether a squad is aboard. */

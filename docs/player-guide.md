@@ -715,6 +715,26 @@ A map style re-roll gives most maps a trait or two (the link key is
     an enamel sun ringed with small lights, each planet with a stubby barrel: on the beat every
     planet fires, a ring of shells landing all round it, the rings step round to their next
     planet, and every other beat the sun fires its long gun.
+  - *Lattice:* threads of light (`game/lattice.ts`), in Pearl Concordance
+    colours (pearl white with dark blue trim). Each of its vehicles and
+    walkers links to the nearest of its own side within reach that has a
+    thread to spare, drawn as a thin glowing line between their pearls,
+    into chains of up to seven (never a loop). Whatever gets through a
+    linked unit's armour is shared evenly between every unit in its chain,
+    and the chain's threads flash as the hit ripples along them: a chain
+    takes no less damage, but its units fall late and together instead of
+    one by one. A thread snaps with a flash once its two ends are more than
+    1.6 times its reach apart, or one of them dies, and joins again when
+    they close up. **Node tanks** hold two threads (reach 10 m), **anchor
+    walkers** four (12 m), and **link drones**, hovering spindles that keep
+    a little behind the line and are its anti-air, three long ones (15 m);
+    any other vehicle or walker it fields holds two (9 m). Its **Spinnery**
+    turns out more link drones. Rifle squads and AT troopers from the
+    barracks, scout copters; no flak tanks. Super unit: the **Keystone**,
+    a four-legged walker holding six threads (14 m) under a crown of eight
+    pearls: every hit on its chain fills the crown, the pearls lighting one
+    by one, and once 480 damage has landed the crown's lance fires (260
+    damage) and the crown empties.
   - *Minefield:* mines (`game/minefield.ts`), in Ochre Corps colours.
     Its **mine-laying tracks** follow the army and, when the front is near,
     throw mines out toward the enemy, onto its way in (you see each one arc

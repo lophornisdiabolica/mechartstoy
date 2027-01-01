@@ -162,6 +162,8 @@ export interface WeaponDef {
   beat?: boolean;
   /** A weapon put on a Horologe side's beat: the weapon as it was, for when the unit leaves that side (see horologe.ts keepTime). */
   offBeat?: WeaponDef;
+  /** Fires only when its unit's crown is full, and empties it (Lattice's Keystone; see lattice.ts and UnitDef.crown). */
+  crowned?: boolean;
   /**
    * The bearing off the unit's nose this fixed weapon points along, radians
    * counterclockwise (0 ahead, PI behind): with UnitDef.alternates the unit
@@ -648,6 +650,25 @@ export interface UnitDef {
   rearms?: boolean;
   /** Leads the allies round it (see auras.ts): they fight better while they're within its radius. */
   aura?: AuraDef;
+  /**
+   * Links to allies with threads that share every hit evenly along the
+   * chain (Lattice; see lattice.ts): up to `count` links, made within
+   * `reach` metres and snapping past SNAP times that. On a Lattice side
+   * every vehicle and walker without links of its own takes SIDE_LINKS.
+   */
+  links?: LinkDef;
+  /**
+   * A crown that fills with the damage its chain takes (the Keystone; see
+   * lattice.ts): once `fill` has landed on the chain, its `crowned` weapon
+   * fires and the crown empties.
+   */
+  crown?: { fill: number };
+}
+
+/** A unit's links (UnitDef.links; see lattice.ts). */
+export interface LinkDef {
+  count: number;
+  reach: number;
 }
 
 /** The four elements a unit can fight in, from what it fires (see auras.ts elementOf). */
@@ -5923,6 +5944,101 @@ export const UNIT_DEFS = {
     racks: true,
     // The six memory racks, which wear away with its health (see overseer.ts).
     parts: [{ wears: true }, { wears: true }, { wears: true }, { wears: true }, { wears: true }, { wears: true }],
+    wreckTime: 35,
+    siege: false,
+  },
+  // Lattice: pearl-hulled units joined by threads of light that share every hit evenly along the chain (see lattice.ts).
+  // A node tank: a low tracked hull with a pearl on its turret, linking to two neighbours.
+  nodeTank: {
+    id: 'nodeTank',
+    name: 'Node Tank',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'nodeTank',
+    hp: 220,
+    armor: 6,
+    speed: 2.6,
+    turnRate: 1.6,
+    radius: 1.05,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 1.8,
+    weapon: weapon({ name: 'Pearl cannon', range: 15, damage: 45, cooldown: 3, projectile: 'shell', speed: 34, splash: 1.3, spread: 0.05, muzzleHeight: 1.0 }),
+    links: { count: 2, reach: 10 },
+    wreckTime: 25,
+    siege: false,
+  },
+  // An anchor walker: a heavy four-legged walker with a pearl hub on a mast, holding four threads and reaching further.
+  anchorWalker: {
+    id: 'anchorWalker',
+    name: 'Anchor Walker',
+    class: 'mech',
+    category: 'vehicle',
+    capCost: 1.5,
+    move: 'walker',
+    role: 'frontline',
+    model: 'anchorWalker',
+    hp: 340,
+    armor: 9,
+    speed: 2,
+    turnRate: 1.6,
+    radius: 1.3,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 1.6,
+    weapon: weapon({ name: 'Anchor gun', range: 16, damage: 64, cooldown: 3.6, projectile: 'shell', speed: 36, splash: 1.6, spread: 0.04, muzzleHeight: 1.9, pierce: 0.3 }),
+    links: { count: 4, reach: 12 },
+    wreckTime: 25,
+    siege: false,
+  },
+  // A link drone: a small hovering spindle that carries threads a long way (three of them), keeping a little behind the
+  // tanks; its twin guns are Lattice's anti-air.
+  linkDrone: {
+    id: 'linkDrone',
+    name: 'Link Drone',
+    class: 'vehicle',
+    category: 'vehicle',
+    capCost: 0.6,
+    move: 'hover',
+    role: 'support',
+    model: 'linkDrone',
+    hp: 110,
+    armor: 3,
+    speed: 3.6,
+    turnRate: 3,
+    radius: 0.6,
+    sight: 17,
+    turret: true,
+    turretTurnRate: 3.2,
+    weapon: weapon({ name: 'Twin needle gun', range: 14, damage: 9, cooldown: 2, burst: 4, burstGap: 0.12, projectile: 'bullet', speed: 60, splash: 0.4, spread: 0.08, muzzleHeight: 1.4, targets: 'both' }),
+    links: { count: 3, reach: 15 },
+    wreckTime: 10,
+    siege: false,
+  },
+  // Lattice's super: the Keystone, a great walker under a crown of pearls holding six threads. Every hit on its chain fills
+  // the crown, and once it's full the crown's lance fires back and it empties (see lattice.ts).
+  keystone: {
+    id: 'keystone',
+    name: 'Keystone',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'frontline',
+    model: 'keystone',
+    hp: 1100,
+    armor: 14,
+    speed: 1.5,
+    turnRate: 1,
+    radius: 1.9,
+    sight: 21,
+    turret: true,
+    turretTurnRate: 1.2,
+    weapon: weapon({ name: 'Twin pearl cannon', range: 16, damage: 70, cooldown: 3.2, burst: 2, burstGap: 0.2, projectile: 'shell', speed: 36, splash: 1.8, spread: 0.04, muzzleHeight: 2.6, pierce: 0.35 }),
+    mounts: [{ weapon: weapon({ name: 'Crown lance', range: 20, damage: 260, cooldown: 8, projectile: 'beam', speed: 120, spread: 0.01, muzzleHeight: 4.6, pierce: 0.6, crowned: true }), mount: 'keystone#crown', turnRate: 1.6 }],
+    links: { count: 6, reach: 14 },
+    crown: { fill: 480 },
     wreckTime: 35,
     siege: false,
   },

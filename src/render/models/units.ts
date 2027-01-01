@@ -6772,3 +6772,195 @@ function archiveCore(faction: number, style: 'a' | 'b' | 'c'): THREE.Object3D {
 registerModel('archiveCore', (faction) => archiveCore(faction, 'a'));
 registerModel('archiveCore~b', (faction) => archiveCore(faction, 'b'));
 registerModel('archiveCore~c', (faction) => archiveCore(faction, 'c'));
+
+// ---------------------------------------------------------------------------
+// Lattice: pearl-white hulls in the side's colour, dark trim, and small
+// glowing pearls where the threads of light are tied (see game/lattice.ts
+// and render/threads.ts). The Keystone's crown of pearls lights one by one
+// as it fills (ModelRig.crown).
+// ---------------------------------------------------------------------------
+
+/** The glow of a Lattice pearl, and of its threads. */
+export const PEARL = 0xcfeeff;
+/** A crown pearl not lit yet. */
+const PEARL_DIM = 0x8a909a;
+
+/** A pearl on a short post standing on `parent` at (x, y, z): a dark collar, the post, and the glowing pearl on top. */
+function pearlPost(parent: THREE.Object3D, x: number, y: number, z: number, post: number, r: number): THREE.Mesh {
+  parent.add(cylinder(r * 0.9, r * 1.1, 0.06, 8, DARK, x, y + 0.03, z)); // the collar
+  parent.add(cylinder(0.04, 0.05, post, 6, METAL, x, y + post / 2, z)); // the post
+  const pearl = ball(r, PEARL, true);
+  pearl.position.set(x, y + post + r * 0.8, z);
+  parent.add(pearl);
+  return pearl;
+}
+
+// A node tank: a low hull with rounded flanks, a round turret with a pearl on a post at its back, a single cannon.
+registerModel('nodeTank', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...tracks(2.2, 0.4, 0.45, 0.58));
+  root.add(box(2.0, 0.42, 1.08, primary, 0, 0.6, 0));
+  root.add(box(0.36, 0.22, 1.12, secondary, 0.86, 0.52, 0)); // a dark brow along the nose
+  root.add(box(1.4, 0.06, 1.12, secondary, -0.15, 0.83, 0)); // a trim line under the turret ring
+  const turret = new THREE.Group();
+  turret.position.set(-0.1, 0.83, 0);
+  turret.add(cylinder(0.48, 0.55, 0.38, 12, primary, 0, 0.19, 0)); // the round turret
+  turret.add(cylinder(0.36, 0.48, 0.1, 12, secondary, 0, 0.42, 0)); // its cap
+  pearlPost(turret, -0.28, 0.47, 0, 0.2, 0.09);
+  const gun = barrelPivot('nodeTank', turret);
+  const barrel = cylinder(0.065, 0.075, 1.3, 8, DARK, 0.65, 0, 0);
+  barrel.rotation.z = -Math.PI / 2;
+  gun.add(barrel);
+  const mantlet = cylinder(0.11, 0.11, 0.16, 8, secondary, 0.12, 0, 0);
+  mantlet.rotation.z = -Math.PI / 2;
+  gun.add(mantlet);
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('nodeTank', root, turret, [gun]) });
+});
+
+// An anchor walker: a broad four-legged body, a squat turret with a heavy gun, and behind it a mast carrying a hub of
+// four pearls, where its threads are tied.
+registerModel('anchorWalker', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 1.55;
+  root.add(body);
+  body.add(box(1.6, 0.5, 1.3, primary, 0, 0.15, 0));
+  body.add(box(1.64, 0.08, 1.34, secondary, 0, -0.08, 0)); // a dark band round it
+  const turret = new THREE.Group();
+  turret.position.set(0.2, 0.4, 0);
+  turret.add(box(0.9, 0.42, 0.8, primary, 0, 0.21, 0));
+  turret.add(box(0.5, 0.1, 0.6, secondary, -0.1, 0.45, 0));
+  const gun = barrelPivot('anchorWalker', turret);
+  const barrel = cylinder(0.09, 0.1, 1.2, 8, DARK, 0.6, 0, 0);
+  barrel.rotation.z = -Math.PI / 2;
+  gun.add(barrel);
+  body.add(turret);
+  // The mast at the back, and the hub at its top: four pearls on short arms round a dark drum.
+  body.add(cylinder(0.08, 0.1, 0.75, 6, METAL, -0.6, 0.77, 0));
+  body.add(cylinder(0.14, 0.14, 0.14, 8, DARK, -0.6, 1.18, 0));
+  for (let k = 0; k < 4; k++) {
+    const a = (k * Math.PI) / 2 + Math.PI / 4;
+    const arm = box(0.2, 0.04, 0.04, METAL, -0.6 + Math.cos(a) * 0.2, 1.18, Math.sin(a) * 0.2);
+    arm.rotation.y = -a;
+    body.add(arm);
+    const pearl = ball(0.07, PEARL, true);
+    pearl.position.set(-0.6 + Math.cos(a) * 0.3, 1.18, Math.sin(a) * 0.3);
+    body.add(pearl);
+  }
+  const legs = [[1, -1], [1, 1], [-1, 1], [-1, -1]].map(([end, side]) => {
+    const leg = makeLeg(0.78, 0.8, 0.22, METAL, DARK);
+    leg.hip.position.set(end * 0.55, -0.05, side * 0.55);
+    body.add(leg.hip);
+    return leg;
+  });
+  return setRig(root, { turret, ...walker(legs, body, 0.7, 0.4), ...mounted('anchorWalker', root, turret, [gun]) });
+});
+
+// A link drone: a hovering spindle, two cones point to point, with a pearl at its top where its threads are tied, a short
+// gun either side on a cross bar, and a lift glow under it.
+registerModel('linkDrone', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = mountOf('linkDrone')!.turret[1];
+  root.add(body);
+  const turret = new THREE.Group();
+  body.add(turret);
+  turret.add(cylinder(0.08, 0.45, 0.55, 8, primary, 0, 0.275, 0)); // the upper cone
+  turret.add(cylinder(0.45, 0.08, 0.55, 8, primary, 0, -0.275, 0)); // the lower cone
+  turret.add(cylinder(0.47, 0.47, 0.09, 8, secondary, 0, 0, 0)); // the seam where they meet
+  const top = ball(0.1, PEARL, true);
+  top.position.y = 0.6;
+  turret.add(top);
+  turret.add(box(0.16, 0.12, 0.8, DARK, 0.3, -0.08, 0)); // the cross bar
+  for (const side of [-1, 1]) {
+    const barrel = cylinder(0.05, 0.05, 0.8, 6, DARK, 0.7, -0.08, side * 0.26);
+    barrel.rotation.z = -Math.PI / 2;
+    turret.add(barrel);
+  }
+  const glow = glowBox(0.12, 0.06, 0.12, PEARL);
+  glow.position.y = -0.57;
+  turret.add(glow);
+  return setRig(root, { turret, ...mounted('linkDrone', root, turret), animate: hoverBob(body, 2) });
+});
+
+// Lattice's super: the Keystone. A great four-legged walker with a broad turret and twin cannons; on a short column at
+// the turret's back, a crown: a ring of eight pearls on posts that light one by one as the crown fills, and on top of it
+// the crown's lance, on a mount of its own.
+registerModel('keystone', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 2.6;
+  root.add(body);
+  body.add(box(2.5, 0.9, 2.1, primary, 0, 0.2, 0));
+  body.add(box(2.54, 0.12, 2.14, secondary, 0, -0.2, 0)); // a dark band round the hull
+  body.add(box(0.5, 0.5, 1.6, secondary, 1.2, 0.15, 0)); // a dark prow
+  const turret = new THREE.Group();
+  turret.position.set(0, 0.65, 0);
+  turret.add(box(1.5, 0.6, 1.35, primary, 0, 0.3, 0));
+  turret.add(box(1.0, 0.08, 1.0, secondary, -0.1, 0.64, 0));
+  const guns = barrelPivot('keystone', turret);
+  guns.add(box(0.36, 0.34, 0.86, secondary, 0.05, 0, 0)); // the mantlet
+  for (const side of [-1, 1]) {
+    const barrel = cylinder(0.1, 0.12, 1.2, 8, DARK, 0.6, 0, side * 0.3);
+    barrel.rotation.z = -Math.PI / 2;
+    guns.add(barrel);
+  }
+  body.add(turret);
+  // The crown, on a column at the turret's back (it turns with the turret).
+  const cx = -0.35;
+  turret.add(cylinder(0.2, 0.26, 0.6, 10, METAL, cx, 0.9, 0)); // the column
+  const ringY = 1.2;
+  const ring = ringMesh(0.9, 0.07, secondary);
+  ring.position.set(cx, ringY, 0);
+  turret.add(ring);
+  for (let k = 0; k < 4; k++) {
+    const a = (k * Math.PI) / 2;
+    const spoke = box(0.66, 0.05, 0.05, METAL, cx + Math.cos(a) * 0.55, ringY, Math.sin(a) * 0.55);
+    spoke.rotation.y = -a;
+    turret.add(spoke);
+  }
+  const pearls: THREE.Mesh[] = [];
+  for (let k = 0; k < 8; k++) {
+    const a = (k * Math.PI) / 4 + Math.PI / 8;
+    pearls.push(pearlPost(turret, cx + Math.cos(a) * 0.9, ringY, Math.sin(a) * 0.9, 0.18, 0.1));
+  }
+  const lance = ownMount(root, 'keystone#crown', (t) => {
+    t.add(cylinder(0.18, 0.22, 0.2, 8, DARK, 0, -0.05, 0));
+  }, (pivot) => {
+    const rod = cylinder(0.05, 0.07, 0.9, 8, METAL, 0.5, 0, 0);
+    rod.rotation.z = -Math.PI / 2;
+    pivot.add(rod);
+    pivot.add(box(0.24, 0.16, 0.2, secondary, 0.05, 0, 0));
+    const tip = ball(0.06, PEARL, true);
+    tip.position.x = 0.97;
+    pivot.add(tip);
+  });
+  turret.add(lance.turret);
+  lance.turret.position.y -= body.position.y + turret.position.y;
+  const legs = [[1, -1], [1, 1], [-1, 1], [-1, -1]].map(([end, side]) => {
+    const leg = armouredLeg(1.3, 1.35, 0.34, { guard: secondary, footLen: 2 });
+    leg.hip.position.set(end * 0.85, -0.1, side * 0.8);
+    body.add(leg.hip);
+    return leg;
+  });
+  const dim = flatMaterial(PEARL_DIM);
+  const glowing = glowMaterial(PEARL);
+  let shown = -1;
+  return setRig(root, {
+    turret,
+    ...walker(legs, body, 1.2, 0.35),
+    ...mounted('keystone', root, turret, [guns]),
+    mounts: [lance],
+    crown: (k) => {
+      const n = Math.floor(k * pearls.length + 1e-6);
+      if (n === shown) return;
+      shown = n;
+      pearls.forEach((p, i) => (p.material = i < n ? glowing : dim));
+    },
+  });
+});

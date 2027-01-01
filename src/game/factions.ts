@@ -60,6 +60,7 @@ export const FACTIONS: readonly FactionDef[] = [
   { id: 39, name: 'The Unbound', primary: 0x5a6a8a, secondary: 0xc9d2dc },
   { id: 40, name: 'Iron Sovereignty', primary: 0x4e5a52, secondary: 0x7a2b20 },
   { id: 41, name: 'The Silent Archive', primary: 0xe8e8e0, secondary: 0x2a8f9c },
+  { id: 42, name: 'Pearl Concordance', primary: 0xe2d8e0, secondary: 0x3a4a78 },
 ];
 
 /** Most sides a battle can have. */

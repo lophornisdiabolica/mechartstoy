@@ -90,6 +90,7 @@ import { leviathanSystem } from './leviathan';
 import { retreatSystem } from './retreat';
 import { partsSystem } from './parts';
 import { auraSystem } from './auras';
+import { latticeSystem } from './lattice';
 import { dashSystem } from './systems/melee';
 
 export type { GameEvents, Outcome } from './context';
@@ -256,6 +257,8 @@ export class Game {
       ...(mending ? [retreatSystem(ctx)] : []),
       partsSystem(ctx),
       auraSystem(ctx),
+      // Lattice's threads, made and snapped (see lattice.ts); it does nothing with no unit that links.
+      latticeSystem(ctx),
       aiSystem(ctx),
       // Pivot's units changing shape hold still while they do (see pivot.ts).
       pivotSystem(ctx),

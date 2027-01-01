@@ -74,6 +74,8 @@ export interface ModelRig {
   morph?(k: number): void;
   /** Clockwork on its side's beat (Horologe; see game/horologe.ts): seconds since the beat struck and the beat's count, every frame (the Orrery's rings, clock hands). */
   beat?(since: number, index: number): void;
+  /** The Keystone's crown (Lattice; see game/lattice.ts): how full it is, 0 to 1, every frame. */
+  crown?(k: number): void;
   /**
    * The Ironclad Sovereign's factory decks (see game/ironclad.ts): what each
    * is doing, one letter a deck (deckLook), and the battle's time for the

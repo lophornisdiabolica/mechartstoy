@@ -267,6 +267,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Broadside on that {unit}.', 'All turrets, the {unit}.'],
     lost: ['We lost the {unit}.', 'The {unit} is gone. Stamp another.'],
   },
+  lattice: {
+    attack: ['Close the weave. Advance on {enemy}.', 'Keep the threads short. Take {enemy}.'],
+    regroup: ['Draw in. Join the threads again.', 'Fall back and knit the line.'],
+    defend: ['They are at the spinnery! Every thread to the base!', 'Hold together. Share the blows.'],
+    took: ['{where} is woven in.', 'Took {where}. Spin on.'],
+    hunt: ['All threads on that {unit}.', 'Bear it together. Break the {unit}.'],
+    lost: ['The {unit} is cut loose.', 'Lost the {unit}. Close the gap.'],
+  },
   overseer: {
     attack: ['Proceed against {enemy}. Record everything.', 'Print the drones. Engage {enemy}.'],
     regroup: ['Withdraw to the archive. Index the losses.', 'Return. Consolidate what was learned.'],

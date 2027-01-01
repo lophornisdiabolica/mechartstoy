@@ -13,7 +13,9 @@ import type { GameEvents } from '../game/context';
  * game/systems/targeting.ts) run from a spotter's eyes to what a sniper
  * drone fired at on its word, longer-lived and fainter ('spotted' events).
  * Study beams (Overseer; see game/overseer.ts) run from an archivist's lamp
- * to the wreck of a drone it is learning from ('studied' events).
+ * to the wreck of a drone it is learning from ('studied' events). A Lattice
+ * thread that snaps (see game/lattice.ts) flashes once, bright and brief,
+ * between the two units it joined ('linkSnapped' events).
  */
 
 /** How each kind of streak looks: seconds it stays lit, radius when fresh, colour and opacity. */
@@ -22,6 +24,7 @@ const LOOKS = {
   slug: { life: 0.7, width: 0.075, color: 0xd4cec6, opacity: 0.85 },
   spotted: { life: 1.4, width: 0.025, color: 0x9fdcff, opacity: 0.55 },
   studied: { life: 1.6, width: 0.05, color: 0x7fe8e0, opacity: 0.5 },
+  linkSnapped: { life: 0.45, width: 0.09, color: 0xeaf6ff, opacity: 0.9 },
 } as const;
 /** Streaks drawn at once, at most. */
 const MOST = 1024;
@@ -55,7 +58,7 @@ export class PelletTrails {
 
   constructor(events: EventBus<GameEvents>, kind: keyof typeof LOOKS = 'pellet') {
     this.look = LOOKS[kind];
-    this.root.name = kind === 'pellet' ? 'pelletTrails' : kind === 'slug' ? 'slugTrails' : kind === 'spotted' ? 'spotLines' : 'studyBeams';
+    this.root.name = kind === 'pellet' ? 'pelletTrails' : kind === 'slug' ? 'slugTrails' : kind === 'spotted' ? 'spotLines' : kind === 'linkSnapped' ? 'snappedThreads' : 'studyBeams';
     const tube = new THREE.CylinderGeometry(1, 1, 1, 4, 1, true);
     tube.translate(0, 0.5, 0);
     this.mesh = new THREE.InstancedMesh(tube, new THREE.MeshBasicMaterial({ color: this.look.color, transparent: true, opacity: this.look.opacity, blending: THREE.AdditiveBlending, depthWrite: false }), MOST);

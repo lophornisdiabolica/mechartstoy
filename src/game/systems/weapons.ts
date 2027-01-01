@@ -21,6 +21,7 @@ import { domeOver } from '../shields';
 import { hazeSpread } from '../smoke';
 import { presenting } from '../alternate';
 import { discharge } from '../tempest';
+import { crownFull, spendCrown } from '../lattice';
 import { inspiredDamage, inspiredPace } from '../auras';
 import { beatCooldown, beatSide, keepTime, onBeat, struck } from '../horologe';
 
@@ -444,6 +445,8 @@ function operate(world: World, ctx: SimContext, e: Entity, armed: Armed, dt: num
     // Horologe's guns hold for their side's beat, then fire together (see horologe.ts).
     const beat = armed.weapon.beat ? world.req(e, Faction).id : null;
     if (beat !== null && !onBeat(world.time, beat, d / Math.max(1, armed.weapon.range), armed.beatOn)) return;
+    // The Keystone's crown lance waits for the crown to fill (see lattice.ts).
+    if (armed.weapon.crowned && !crownFull(world, e)) return;
     // A magnet crane throws wrecks, and with none in reach it can't (see lodestar.ts).
     // The bigger the heap round it, the heavier what it throws.
     let heft = 1;
@@ -471,6 +474,7 @@ function operate(world: World, ctx: SimContext, e: Entity, armed: Armed, dt: num
     const w = heft === 1 ? round : { ...round, damage: round.damage * heft };
     armed.burstLeft = w.burst - 1;
     volley(world, ctx, e, armed, target, mount, w);
+    if (w.crowned) spendCrown(world, e);
     armed.firedAt = world.time;
     armed.firedOn = world.get(target, Faction)?.id ?? null;
     // Aircraft that carry only so much go home to rearm once it's spent (see Ammo).

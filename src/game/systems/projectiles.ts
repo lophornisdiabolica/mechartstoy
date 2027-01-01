@@ -5,7 +5,7 @@ import { platedShare } from '../overseer';
 import { chainArcs } from '../tempest';
 import { woodland } from '../doctrines';
 import { Entity, System, World } from '../../core/ecs';
-import { Building, Shield, Collider, Faction, Health, Hit, HitAt, Parts, Projectile, Targetable, Transform, Unit } from '../components';
+import { Building, Shield, Collider, Faction, Health, Hit, HitAt, Linked, Parts, Projectile, Targetable, Transform, Unit } from '../components';
 import { SimContext } from '../context';
 import { entityHeight, inTrench, UNIT_HIT_SLACK } from '../lineOfFire';
 import { boosted, inspiredGuard } from '../auras';
@@ -16,6 +16,7 @@ import { hack } from '../hacking';
 import { pin } from '../corsair';
 import { partHit, partSoak, hurtPart, wearParts } from '../parts';
 import { plantGrove, TANGLE_RADIUS } from '../verdant';
+import { chainOf, ripple } from '../lattice';
 
 /** Whether an infantryman is crouched in ancient ruins (paving, see world/traits.ts), and the burst at (x, z) is outside them. */
 function inRuins(world: World, ctx: SimContext, e: Entity, x: number, z: number): boolean {
@@ -49,7 +50,6 @@ export function applyDamage(world: World, ctx: SimContext, e: Entity, amount: nu
   e = hitTaker(world, e);
   const h = world.get(e, Health);
   if (!h) return;
-  const before = h.hp;
   const building = world.get(e, Building);
   // As a battle escalates, sieges bite harder so a won field turns into a won battle.
   if (building) amount *= 1 + ctx.escalation.siege;
@@ -59,10 +59,23 @@ export function applyDamage(world: World, ctx: SimContext, e: Entity, amount: nu
   // An Overseer drone plated against this weapon's tag takes less of it (see overseer.ts).
   amount *= platedShare(world, ctx, e, by);
   const through = damageThrough(amount, h.armor, pierce);
+  // A part inside the hull takes what got through on top (see parts.ts).
+  const inner = part >= 0 && !world.req(struck, Unit).def.parts![part].soak ? () => hurtPart(world, ctx, struck, part, through, at!.y) : undefined;
+  // Lattice's threads share what got through evenly along the chain (see lattice.ts).
+  const chain = world.has(e, Linked) ? chainOf(world, e) : null;
+  if (chain) {
+    ripple(world, chain, through);
+    for (const m of chain) hurt(world, ctx, m, world.req(m, Health), through / chain.length, by, m === e ? inner : undefined);
+  } else hurt(world, ctx, e, h, through, by, inner);
+}
+
+/** Takes `through` off a unit's or building's health, and tells who needs to know; `inner` hurts the part struck, if any. */
+function hurt(world: World, ctx: SimContext, e: Entity, h: Health, through: number, by: Hit | null, inner?: () => void): void {
+  const before = h.hp;
+  const building = world.get(e, Building);
   h.hp -= through;
   h.hurtAt = world.time;
-  // A part inside the hull takes what got through on top (see parts.ts).
-  if (part >= 0 && !world.req(struck, Unit).def.parts![part].soak) hurtPart(world, ctx, struck, part, through, at!.y);
+  inner?.();
   if (before > 0) {
     const unit = world.get(e, Unit);
     ctx.events.emit('damaged', {
