@@ -1267,6 +1267,37 @@ registerModel('bld:clockTower', (faction) => {
   });
 });
 
+// Lattice: the spinnery, a round hall under a low dome, ringed by six posts with a glowing pearl on each, a thread
+// of light running round from pearl to pearl.
+registerModel('bld:spinnery', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(4.8, 0.25, 4.8, CONCRETE, 0, 0.12, 0));
+  g.add(cylinder(1.5, 1.6, 1.6, 16, primary, 0, 1.05, 0)); // the hall
+  g.add(cylinder(1.62, 1.62, 0.14, 16, secondary, 0, 1.9, 0)); // its eave
+  g.add(cylinder(0.5, 1.45, 0.7, 16, primary, 0, 2.3, 0)); // the dome
+  g.add(cylinder(0.2, 0.24, 0.3, 8, DARK, 0, 2.8, 0)); // the spindle on top
+  g.add(box(0.9, 1.1, 0.16, DARK, 1.35, 0.8, 0)); // the door, facing out
+  const thread = glowBox(0.05, 0.05, 1.05, 0xcfeeff);
+  for (let k = 0; k < 6; k++) {
+    const a = (k * Math.PI) / 3 + Math.PI / 6;
+    const x = Math.cos(a) * 2.0;
+    const z = Math.sin(a) * 2.0;
+    g.add(cylinder(0.08, 0.1, 2.2, 6, METAL, x, 1.35, z)); // the post
+    const pearl = glowBox(0.2, 0.2, 0.2, 0xcfeeff);
+    pearl.position.set(x, 2.5, z);
+    g.add(pearl);
+    // The thread on to the next post: along the chord between them, at the posts' tops.
+    const b = a + Math.PI / 6;
+    const span = thread.clone();
+    span.scale.z = (2 * 2.0 * Math.sin(Math.PI / 6) - 0.16) / 1.05; // ending inside each pearl, so the threads don't overlap
+    span.position.set(Math.cos(b) * 2.0 * Math.cos(Math.PI / 6), 2.4, Math.sin(b) * 2.0 * Math.cos(Math.PI / 6));
+    span.rotation.y = -b;
+    g.add(span);
+  }
+  return g;
+});
+
 // Howl: a long hall with ribbed walls and a great horn on a turntable on its roof, pointed at the enemy.
 registerModel('bld:echoHall', (faction) => {
   const { primary, secondary } = factionColors(faction);

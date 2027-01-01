@@ -14,7 +14,7 @@ import { teamFor } from './maelstrom';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark' | 'maelstrom' | 'ironclad' | 'overseer';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark' | 'maelstrom' | 'ironclad' | 'overseer' | 'lattice';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -1003,6 +1003,26 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     waves: [rifleSquad(4, 3), sapperTeam(1.5), { unit: 'flailTank', weight: 2.2, count: 1 }, { unit: 'mineLayer', weight: 1, count: 1 }],
   },
 
+  lattice: {
+    id: 'lattice',
+    name: 'Lattice',
+    blurb: 'Units joined by threads of light. Each of its vehicles and walkers links to the nearest of its own within reach, a few threads each, into chains of up to seven, and whatever gets through a linked unit\'s armour is shared evenly along its whole chain: a hit ripples down the threads, and the chain falls together, late, instead of one by one. Threads snap when the line spreads out and join again when it closes up. Node tanks link to two, anchor walkers to four and further, and link drones, its anti-air, carry three long threads from a little behind the line; its spinnery turns out more link drones. Super unit: the Keystone, a great walker holding six threads, whose crown of pearls fills with every hit its chain takes and, once full, fires its lance back.',
+    caps: { infantry: 0.9, vehicle: 1.25 },
+    production: {
+      barracks: { table: [rifleSquad(4, 2), { unit: 'atTrooper', weight: 0.8, count: 2 }] },
+      factory: {
+        table: [
+          { unit: 'nodeTank', weight: 3, count: 1 },
+          { unit: 'anchorWalker', weight: 1.2, count: 1 },
+          { unit: 'linkDrone', weight: 1.4, count: 1 },
+          { unit: 'scout', weight: 0.6, count: 1 },
+        ],
+      },
+      mechbay: { table: [{ unit: 'keystone', weight: 1, count: 1 }] },
+    },
+    signature: 'spinnery',
+    waves: [rifleSquad(4, 3), { unit: 'nodeTank', weight: 2.4, count: 1 }, { unit: 'anchorWalker', weight: 1, count: 1 }, { unit: 'linkDrone', weight: 1, count: 1 }],
+  },
   bulwark: {
     id: 'bulwark',
     name: 'Bulwark',
@@ -1110,7 +1130,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark', 'maelstrom', 'ironclad', 'overseer'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark', 'maelstrom', 'ironclad', 'overseer', 'lattice'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

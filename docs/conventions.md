@@ -159,6 +159,20 @@ replays, the page's view of the worker's battle, and who fights whom.
   an aura one or two effects big enough to see in a fight; a new effect
   goes in `AuraDef`, `Inspired`, the best-of merge, and the system that
   reads it.
+- **Threads that share hits** (`UnitDef.links`, `game/lattice.ts`):
+  linked units split whatever gets through the struck unit's armour
+  evenly between every living unit in the chain (`applyDamage` asks
+  `chainOf`; each share goes through `hurt`, so every unit in the chain
+  gets its own `damaged` event and `lastHit`). Links form between units of
+  one faction within the longer of the two reaches, snap past `SNAP` times
+  that, never close a loop and never join chains past `MOST_IN_CHAIN`. A
+  unit with `links` links on any side; on a Lattice side every vehicle and
+  walker without its own takes `SIDE_LINKS`, so borrowed units link too;
+  soldiers, aircraft and segments never do. `Linked` is copied to the page
+  (render/threads.ts draws the threads); the system runs in every battle
+  but does nothing with no unit that links. A `UnitDef.crown` fills with
+  every hit on its chain, and a `crowned` weapon holds until it's full and
+  empties it when it fires (the weapons system).
 - **Weapons on the beat** (`WeaponDef.beat`, `game/horologe.ts`): a gun
   that's loaded and in reach holds until its side's beat (a function of
   sim time and the faction, so the page reads it without copying), fires
@@ -323,7 +337,7 @@ replays, the page's view of the worker's battle, and who fights whom.
   splash catches fewer of them.
 - **Roles** (`Role` in `game/units.ts`). *Frontline* units lead and close
   in. *Artillery* fires from near its longest range and backs away
-  from enemies inside its minimum range. *Support* (no units yet) follows a little behind the
+  from enemies inside its minimum range. *Support* (Lattice's link drones, a few others) follows a little behind the
   nearest frontline ally and doesn't chase. Weapons reach up to 15%
   further from high ground (`effectiveRange` in `systems/targeting.ts`).
 - **Armour** is a flat amount taken off every hit, down to a tenth of

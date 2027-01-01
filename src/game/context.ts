@@ -178,6 +178,8 @@ export type GameEvents = {
   retooled: { entity: Entity; deck: number; unit: string };
   /** An Overseer archivist (or core walker) scanning a drone's wreck to learn what killed it (see overseer.ts): a beam from its lamp to the wreck. */
   studied: { fx: number; fy: number; fz: number; x: number; y: number; z: number; faction: number };
+  /** A Lattice thread snapped, stretched past its length (see lattice.ts): where its two ends were. */
+  linkSnapped: { fx: number; fy: number; fz: number; x: number; y: number; z: number };
   /** A dart landing on an ally (see serum.ts). */
   dosed: { entity: Entity; x: number; y: number; z: number };
   /** A vehicle shoved by a sonic hit (see howl.ts), `distance` at most. */

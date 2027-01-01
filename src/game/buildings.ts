@@ -583,6 +583,19 @@ export const BUILDING_DEFS = {
     rebuildDelay: 40,
     buildTime: 10,
   },
+  // Lattice: a spinnery, a round hall under a ring of pearls on posts joined by threads, turning out link drones.
+  spinnery: {
+    id: 'spinnery',
+    name: 'Spinnery',
+    model: 'bld:spinnery',
+    hp: 900,
+    armor: 8,
+    radius: 2.4,
+    height: 3.2,
+    production: { table: [{ unit: 'linkDrone', weight: 1, count: 1 }, { unit: 'nodeTank', weight: 0.6, count: 1 }], interval: 28 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
   // Howl: a hall with a great horn on its roof, turning out sonic cannons.
   echoHall: {
     id: 'echoHall',

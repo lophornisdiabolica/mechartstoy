@@ -298,6 +298,11 @@ export const MOUNTS: Record<string, Mount> = {
   // Overseer: the drones' pods (drawn 1.4x) turn to aim at their hover height (the ring drone's guns tilt up at aircraft); the
   // archivist's lamp head and the core walker's twin emitters are fixed in what turns.
   lanceDrone: { turret: [0, 1.0, 0], muzzles: [[1.12, -0.056, 0]] },
+  nodeTank: { turret: [-0.1, 0.83, 0], pivot: [0.42, 0.22, 0], muzzles: [[1.3, 0, 0]], elev: GUN },
+  anchorWalker: { turret: [0.2, 1.95, 0], pivot: [0.45, 0.22, 0], muzzles: [[1.2, 0, 0]], elev: GUN },
+  linkDrone: { turret: [0, 1.5, 0], muzzles: pair(1.1, -0.08, 0.26), salvo: 'alternate' },
+  keystone: { turret: [0, 3.25, 0], pivot: [0.7, 0.3, 0], muzzles: pair(1.2, 0, 0.3), elev: GUN, salvo: 'alternate' },
+  'keystone#crown': { turret: [-0.35, 4.6, 0], pivot: [0, 0.12, 0], muzzles: [[1.0, 0, 0]], elev: GUN, rides: true },
   needleDrone: { turret: [0, 1.0, 0], muzzles: pair(0.868, -0.14, 0.168) },
   ringDrone: { turret: [0, 1.0, 0], pivot: [0, 0.476, 0], muzzles: [[0.7, 0, 0]], elev: AA, rest: 0.5 },
   archivist: { turret: [0, 2.55, 0], muzzles: [[0.3, 0.09, 0]] },

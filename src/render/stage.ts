@@ -29,6 +29,7 @@ import { Bolts } from './bolts';
 import { PelletTrails } from './pelletTrails';
 import { JamMarks } from './jamMarks';
 import { AuraMarks } from './auraMarks';
+import { Threads } from './threads';
 import { DEBUG_LAYERS, DebugLayer, DebugOverlay } from './debugOverlay';
 import { setFactionPalette, setSideLooks } from './models';
 import { DOCTRINES } from '../game/doctrines';
@@ -125,6 +126,8 @@ export class Stage {
   private studyBeams!: PelletTrails;
   private jamMarks!: JamMarks;
   private auraMarks!: AuraMarks;
+  private threads!: Threads;
+  private snappedThreads!: PelletTrails;
   /** Where a god power will land (see GodPanel). */
   readonly godCursor = new GodCursor();
   private godEffects!: GodEffects;
@@ -308,6 +311,8 @@ export class Stage {
       this.studyBeams.dispose();
       this.jamMarks.dispose();
       this.auraMarks.dispose();
+      this.threads.dispose();
+      this.snappedThreads.dispose();
       this.debugOverlay.dispose();
       disposeTree(this.battle);
     }
@@ -385,6 +390,10 @@ export class Stage {
     battle.add(this.jamMarks.root);
     this.auraMarks = new AuraMarks(game);
     battle.add(this.auraMarks.root);
+    this.threads = new Threads(game);
+    battle.add(this.threads.root);
+    this.snappedThreads = new PelletTrails(game.events, 'linkSnapped');
+    battle.add(this.snappedThreads.root);
     const debugShown = this.debugOverlay ? DEBUG_IDS.filter((l) => this.debugOverlay.isShown(l)) : [];
     const costClass = this.debugOverlay?.costClass;
     this.debugOverlay = new DebugOverlay(game);
@@ -607,6 +616,8 @@ export class Stage {
     this.studyBeams.update(simSeconds);
     this.jamMarks.update(simSeconds);
     this.auraMarks.update(simSeconds);
+    this.threads.update(alpha);
+    this.snappedThreads.update(simSeconds);
     p?.lap('fire, frost, smoke, domes');
     this.wreckage.update(simSeconds);
     p?.lap('wreckage');

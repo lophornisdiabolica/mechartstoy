@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Entity, World } from '../core/ecs';
 import { beatOf } from '../game/horologe';
-import { Armed, Arsenal, Building, Collider, Construction, Faction, Morph, Nomad, Parts, Racks, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment, Moods, Decks } from '../game/components';
+import { Armed, Arsenal, Building, Collider, Construction, Faction, Morph, Nomad, Parts, Racks, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment, Moods, Decks, Linked } from '../game/components';
 import { UNIT_DEFS, UnitDef } from '../game/units';
 import { hullMatrix, mountOf, turretYaw } from '../game/mounts';
 import { Batcher } from './batcher';
@@ -428,6 +428,11 @@ export class EntityView {
       // Breakable parts show their damage, and are gone once broken (see game/parts.ts): a shield's cracks.
       const parts = rig?.parts ? w.get(e, Parts) : undefined;
       if (parts) rig!.parts!(parts.hp, w.req(e, Unit).def.parts!);
+      // The Keystone's crown lights pearl by pearl as its chain's hits fill it (see game/lattice.ts).
+      if (rig?.crown) {
+        const fill = w.get(e, Unit)?.def.crown?.fill;
+        if (fill) rig.crown((w.get(e, Linked)?.crown ?? 0) / fill);
+      }
       // A shape-changer's fold (see game/pivot.ts).
       const morph = rig?.morph ? w.get(e, Morph) : undefined;
       if (morph) rig!.morph!(morph.pose);
