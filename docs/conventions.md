@@ -34,6 +34,18 @@ replays, the page's view of the worker's battle, and who fights whom.
   wrecks, or `talonLegs` (Talon's reverse-jointed legs) with `digiWalker`.
   Supers share parts (faction-coloured hull, light trim, grey legs, dark
   guns, a glass cockpit) but each gets its own silhouette.
+- **Cable units** (Tether, `game/tether.ts`). A node of the web has a
+  `Pylon` component (`top`, `links`; copied to the page, which draws the
+  cables in `render/cables.ts`): buildings with `BuildingDef.pylon` get it
+  once built, units with `UnitDef.pylon` (the Skyhook) at once. A unit
+  with `UnitDef.cable` made near a node loses its AI, `GroundFollow` and
+  `Tilt` and gets a `Riding` component; the tether system (after tilt,
+  before weapons, so it's up in the air when anyone shoots) sets its
+  position every tick, and separation skips it both ways. Anything new
+  that moves or shoves units should leave a `Riding` unit alone. Made away
+  from any web (a duel), it stays an ordinary hover vehicle. The system
+  only runs in a battle with a Tether side, so elsewhere a winch tank's
+  winch (a grey copy, say) doesn't reel.
 - **An ability with a clock** (a recharge, a pulse, a batch) gets a progress
   circle in the inspect panel: if its state is on a component, add it to
   `readinessOf` in `game/readiness.ts`; if it lives inside a system, post it

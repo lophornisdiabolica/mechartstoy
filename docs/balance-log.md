@@ -16,6 +16,11 @@ history, not a baseline.
 
 ---
 
+### 2027-01-01 · Tether first-draft smoke check (branch `claude/project-thread-96c2is`) · cloud · 2 × 42 battles
+`npm run sims -- --latin --only 1v1 --involving tether --workers 4` (medium maps, same seeds both times), a smoke check of the draft, not a balance pass:
+- First cut: **15% ±11**, strength 1.01x, 1 undecided, median 17.2 min. Gun gondolas dealt 248 each but nearly all died falling with their pylons (1,484 lost, 23k damage taken in all); mast trucks raised about 60 pylons a battle.
+- Fallen riders survive at half health and fight on where they land, pylons 240 -> 450 health: **19% ±13**, 1.07x, 5 undecided, median 20.3 min. A PC pass over the five grounds is owed when Jbt develops it.
+
 ### 2026-12-30 · Overseer round 2: curators, Archive Core trim (branch `claude/project-thread-5n4upm`) · PC · 3 × 205 battles
 `npm run sims -- --latin --only 1v1 --involving overseer --maps medium,wet,dry,hilly,rugged --niche --workers 5` (pc3 adds `--offset 10000`).
 - pc1 `bc2db7c` (Archive Core lance 46): **57% ±7**, strength 1.02x (medium 40, wet 59, dry 50, hilly 61, rugged 76), 21 undecided, median 17.3 min. Core 667 dmg per slot-minute, trade 2.45.

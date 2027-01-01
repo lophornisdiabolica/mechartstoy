@@ -6772,3 +6772,180 @@ function archiveCore(faction: number, style: 'a' | 'b' | 'c'): THREE.Object3D {
 registerModel('archiveCore', (faction) => archiveCore(faction, 'a'));
 registerModel('archiveCore~b', (faction) => archiveCore(faction, 'b'));
 registerModel('archiveCore~c', (faction) => archiveCore(faction, 'c'));
+
+// Tether (see game/tether.ts). Its riders' models hang from the cable: each has a trolley on top, `hang` (UnitDef.cable)
+// above its origin, where the cable runs, and a hanger arm down to the car.
+const CABLE_WHEEL = 0x3a3d42;
+/** A cable trolley: a frame with a pair of grooved wheels that run on the cable, at height `y`. */
+function trolley(root: THREE.Group, y: number, secondary: number) {
+  root.add(box(1.0, 0.22, 0.26, secondary, 0, y - 0.11, 0)); // frame
+  for (const x of [-0.32, 0.32]) {
+    const wheel = cylinder(0.14, 0.14, 0.12, 10, CABLE_WHEEL, x, y, 0);
+    wheel.rotation.x = Math.PI / 2;
+    root.add(wheel);
+  }
+}
+
+// Mast truck: a six-wheeled flatbed with a folded lattice mast along its bed and a cab gun.
+registerModel('mastTruck', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...wheels([-0.75, 0, 0.75], 0.46, 0.44));
+  root.add(box(2.3, 0.25, 0.92, METAL, 0, 0.5, 0)); // chassis
+  root.add(box(0.6, 0.62, 0.9, primary, 0.78, 0.93, 0)); // cab
+  root.add(box(0.06, 0.24, 0.62, GLASS, 1.1, 1.04, 0));
+  root.add(box(0.4, 0.07, 0.07, DARK, 0.95, 1.25, 0)); // cab gun
+  root.add(box(0.3, 0.3, 0.7, secondary, -0.95, 0.77, 0)); // the mast's foot, hinged at the back
+  root.add(box(1.7, 0.18, 0.18, STEEL, -0.2, 0.72, 0.18)); // the folded mast: two rails...
+  root.add(box(1.7, 0.18, 0.18, STEEL, -0.2, 0.72, -0.18));
+  for (const x of [-0.75, -0.3, 0.15, 0.55]) root.add(box(0.08, 0.14, 0.5, DARK, x, 0.72, 0)); // ...and its rungs
+  root.add(box(0.5, 0.1, 0.2, secondary, 0.45, 0.86, 0)); // the folded arm that carries the cables
+  return setRig(root, { ...mounted('mastTruck', root, null) });
+});
+
+// Gun gondola: an armoured car hanging from a trolley, a twin autocannon slung under it.
+registerModel('gunGondola', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  trolley(root, 1.6, secondary);
+  root.add(box(0.14, 1.15, 0.14, METAL, 0, 0.93, 0)); // hanger arm
+  root.add(box(0.5, 0.12, 0.5, DARK, 0, 0.4, 0)); // its swivel on the roof
+  root.add(box(2.0, 0.74, 1.1, primary, 0, 0.0, 0)); // the car
+  root.add(box(2.02, 0.14, 1.12, secondary, 0, 0.28, 0)); // roof band
+  const nose = box(0.4, 0.5, 1.0, primary, 1.08, -0.05, 0);
+  nose.rotation.z = -0.5;
+  root.add(nose);
+  for (const z of [-0.56, 0.56]) root.add(box(1.1, 0.16, 0.02, GLASS, 0.2, 0.06, z)); // slit windows
+  const turret = new THREE.Group();
+  turret.position.set(0.3, -0.5, 0);
+  turret.add(box(0.7, 0.3, 0.7, secondary, 0, 0.05, 0)); // the ball under the car
+  const guns = barrelPivot('gunGondola', turret);
+  guns.add(box(0.26, 0.2, 0.4, DARK, 0.05, 0, 0)); // mantlet
+  for (const z of [-0.12, 0.12]) guns.add(box(0.9, 0.08, 0.08, DARK, 0.45, 0, z));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('gunGondola', root, turret, [guns]) });
+});
+
+// Cable car: a boxy cabin with big windows and a door, a squad aboard, a small gun in its front window.
+registerModel('cableCar', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  trolley(root, 1.8, secondary);
+  root.add(box(0.14, 1.5, 0.14, METAL, 0, 1.0, 0)); // hanger arm
+  root.add(box(1.0, 0.12, 0.3, DARK, 0, 0.5, 0)); // its yoke on the roof
+  root.add(box(1.8, 1.0, 1.2, primary, 0, -0.05, 0)); // the cabin
+  root.add(box(1.86, 0.12, 1.26, secondary, 0, 0.47, 0)); // roof
+  root.add(box(1.86, 0.12, 1.26, secondary, 0, -0.55, 0)); // floor
+  for (const z of [-0.61, 0.61]) root.add(box(1.3, 0.36, 0.02, GLASS, 0, 0.1, z)); // windows
+  root.add(box(0.5, 0.7, 0.02, DARK, -0.55, -0.1, 0.62)); // door
+  const turret = new THREE.Group();
+  turret.position.set(0.95, -0.3, 0);
+  turret.add(box(0.2, 0.22, 0.3, DARK, -0.05, 0, 0));
+  const gun = barrelPivot('cableCar', turret);
+  gun.add(box(0.5, 0.06, 0.06, DARK, 0.25, 0, 0));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('cableCar', root, turret, [gun]) });
+});
+
+// Barrage balloon: a fat finned envelope with a band in the side's colour, a basket under it with a small flak gun.
+registerModel('barrageBalloon', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const ENVELOPE = 0xc9ccd0;
+  const root = new THREE.Group();
+  const body = cylinder(1.1, 1.1, 2.4, 14, ENVELOPE, 0, 1.2, 0);
+  body.rotation.z = Math.PI / 2;
+  root.add(body);
+  const nose = cylinder(0.45, 1.1, 0.7, 14, ENVELOPE, 1.55, 1.2, 0);
+  nose.rotation.z = -Math.PI / 2;
+  root.add(nose);
+  const tail = cylinder(0.4, 1.1, 0.9, 14, ENVELOPE, -1.65, 1.2, 0);
+  tail.rotation.z = Math.PI / 2;
+  root.add(tail);
+  const band = cylinder(1.13, 1.13, 0.3, 14, primary, 0.3, 1.2, 0);
+  band.rotation.z = Math.PI / 2;
+  root.add(band);
+  root.add(box(0.9, 0.9, 0.06, secondary, -1.9, 1.75, 0)); // fins
+  root.add(box(0.9, 0.06, 0.9, secondary, -1.9, 1.2, 0.6));
+  root.add(box(0.9, 0.06, 0.9, secondary, -1.9, 1.2, -0.6));
+  for (const [x, z] of [[0.22, 0.22], [0.22, -0.22], [-0.22, 0.22], [-0.22, -0.22]] as const) root.add(box(0.04, 0.75, 0.04, DARK, x, -0.1, z)); // ropes
+  root.add(box(0.6, 0.4, 0.6, secondary, 0, -0.6, 0)); // basket
+  const turret = new THREE.Group();
+  turret.position.set(0, -0.85, 0);
+  turret.add(box(0.3, 0.2, 0.3, DARK, 0, 0.05, 0));
+  const guns = barrelPivot('barrageBalloon', turret);
+  for (const z of [-0.06, 0.06]) guns.add(box(0.5, 0.05, 0.05, DARK, 0.25, 0, z));
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('barrageBalloon', root, turret, [guns]), flies: true });
+});
+
+// Winch tank: a battle tank with a winch drum on its back deck and a harpoon on the hull beside the driver.
+registerModel('winchTank', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...tracks(2.3, 0.4, 0.45, 0.6));
+  root.add(box(2.1, 0.45, 1.1, primary, 0, 0.6, 0));
+  root.add(box(0.5, 0.25, 1.16, secondary, 0.85, 0.5, 0));
+  const drum = cylinder(0.22, 0.22, 0.8, 12, secondary, -0.8, 1.02, 0);
+  drum.rotation.x = Math.PI / 2;
+  root.add(drum); // winch drum
+  for (const z of [-0.42, 0.42]) root.add(box(0.2, 0.2, 0.08, DARK, -0.8, 0.9, z)); // its brackets
+  const turret = new THREE.Group();
+  turret.position.set(-0.1, 0.83, 0);
+  turret.add(box(1.0, 0.4, 0.85, primary, 0, 0.2, 0));
+  turret.add(box(0.4, 0.12, 0.6, secondary, -0.2, 0.45, 0));
+  const gun = barrelPivot('winchTank', turret);
+  gun.add(box(1.3, 0.14, 0.14, DARK, 0.65, 0, 0));
+  root.add(turret);
+  const harpoon = ownMount(
+    root,
+    'winchTank#harpoon',
+    (t) => t.add(box(0.3, 0.2, 0.26, DARK, 0, 0.04, 0)),
+    (p) => {
+      p.add(box(0.6, 0.08, 0.08, METAL, 0.3, 0, 0));
+      p.add(box(0.2, 0.13, 0.13, STEEL, 0.65, 0, 0)); // the harpoon's head
+    },
+  );
+  return setRig(root, { turret, ...mounted('winchTank', root, turret, [gun]), mounts: [harpoon] });
+});
+
+// The Skyhook: a tall two-legged walker with a lattice mast on its back that carries the web's cables, a crane boom
+// with a hook near the top of the mast, and a twin heavy cannon turret on its shoulders.
+registerModel('skyhook', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 2.6;
+  root.add(body);
+  body.add(box(2.0, 1.1, 1.6, primary, 0, 0, 0)); // hull
+  body.add(box(1.6, 0.16, 1.64, secondary, -0.1, 0.35, 0)); // armour band
+  body.add(box(0.36, 0.6, 1.2, METAL, 1.05, -0.1, 0)); // chin plate
+  // The mast: two lattice rails up the back to the cable arm at the top.
+  for (const z of [-0.2, 0.2]) body.add(box(0.16, 5.45, 0.16, STEEL, -0.7, 0.55 + 2.725, z));
+  for (let y = 1.0; y < 5.9; y += 0.8) body.add(box(0.12, 0.1, 0.5, DARK, -0.7, y, 0)); // rungs
+  body.add(box(0.5, 0.16, 1.6, secondary, -0.7, 5.9, 0)); // the cable arm
+  const turret = new THREE.Group();
+  turret.position.set(0.3, 0.7, 0);
+  turret.add(box(1.2, 0.5, 1.1, secondary, 0, 0.1, 0));
+  turret.add(box(0.3, 0.16, 0.5, GLASS, 0.42, 0.22, 0)); // vision slit
+  const guns = barrelPivot('skyhook', turret);
+  guns.add(box(0.4, 0.4, 0.8, DARK, 0.05, 0, 0)); // mantlet
+  for (const z of [-0.25, 0.25]) guns.add(box(1.9, 0.16, 0.16, DARK, 0.95, 0, z));
+  body.add(turret);
+  const legs = [-1, 1].map((side) => {
+    const leg = makeLeg(1.25, 1.3, 0.32, METAL, DARK);
+    leg.hip.position.set(0, -0.3, side * 0.7);
+    body.add(leg.hip);
+    return leg;
+  });
+  const hook = ownMount(
+    root,
+    'skyhook#hook',
+    (t) => t.add(box(0.5, 0.36, 0.64, secondary, 0, 0, 0)), // the boom's slewing ring round the mast
+    (p) => {
+      p.add(box(2.9, 0.16, 0.16, DARK, 1.45, 0, 0)); // boom
+      p.add(box(0.08, 0.5, 0.08, METAL, 2.75, -0.25, 0)); // the hook's line
+      p.add(box(0.3, 0.2, 0.2, STEEL, 2.75, -0.55, 0)); // the hook
+    },
+  );
+  return setRig(root, { turret, ...walker(legs, body, 1.1, 0.35), ...mounted('skyhook', root, turret, [guns]), mounts: [hook] });
+});

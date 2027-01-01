@@ -550,8 +550,25 @@ export interface UnitDef {
    * AI of its own.
    */
   rides?: boolean;
-  /** Lets off a squad (`count` of `unit`) every `every` seconds while its train stands at the railhead (Railhead's troop car; see railhead.ts). */
+  /** Lets off a squad (`count` of `unit`) every `every` seconds while its train stands at the railhead (Railhead's troop car; see railhead.ts), or when its cable car reaches the front (Tether; `every` is then how long it takes aboard a new squad at the works). */
   drops?: { unit: string; count: number; every: number };
+  /**
+   * Rides Tether's cables (see tether.ts), hanging `hang` below them: it's
+   * put on the web where it's made and has no AI of its own. It goes only
+   * where cables go, and over whatever is under them. 'gun': a gondola that
+   * runs out to where the enemy is near the web and fights; 'car': a cable
+   * car that runs its squad (`drops`) out to just short of the fighting and
+   * lets it down, then goes back to the works for another.
+   */
+  cable?: { kind: 'gun' | 'car'; hang: number };
+  /** Plants pylons for Tether's web (see tether.ts): it drives out to a spot past the web's end and becomes a pylon there. Put out by the works, no AI. */
+  mast?: boolean;
+  /** Tether's barrage balloon (see tether.ts): it's moored over a pylon near the front, and an enemy aircraft flying into its mooring cable takes `snag` damage. No AI. */
+  balloon?: { snag: number };
+  /** A node of Tether's web that walks (the Skyhook; see tether.ts): cables run from it to the nearest pylon, `top` over its feet. */
+  pylon?: number;
+  /** Reels in what its harpoon holds (see tether.ts and WeaponDef.harpoon), this fast, world units a second, till it's this close. */
+  winch?: { speed: number; near: number };
   /**
    * A salvage truck (Patchwork; see salvage.ts): it hooks onto vehicle hulks
    * lying on the field (anyone's) and tows them back to its side's junkyard,
@@ -5923,6 +5940,147 @@ export const UNIT_DEFS = {
     racks: true,
     // The six memory racks, which wear away with its health (see overseer.ts).
     parts: [{ wears: true }, { wears: true }, { wears: true }, { wears: true }, { wears: true }, { wears: true }],
+    wreckTime: 35,
+    siege: false,
+  },
+  // Tether (Steelwire Combine; see tether.ts): units that ride a web of cables on pylons, the trucks that plant the
+  // pylons, barrage balloons over them, winch tanks and the Skyhook.
+  mastTruck: {
+    id: 'mastTruck',
+    name: 'Mast Truck',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'wheeled',
+    role: 'support',
+    model: 'mastTruck',
+    hp: 160,
+    armor: 3,
+    speed: 3.2,
+    turnRate: 2.2,
+    radius: 0.9,
+    sight: 14,
+    turret: false,
+    turretTurnRate: 2.4,
+    weapon: weapon({ name: 'Cab machine gun', range: 9, damage: 4, cooldown: 1.2, burst: 3, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: 1.2 }),
+    mast: true,
+    // Put out by the cable works, not built: it takes no cap.
+    capCost: 0,
+    wreckTime: 12,
+    siege: false,
+  },
+  gunGondola: {
+    id: 'gunGondola',
+    name: 'Gun Gondola',
+    class: 'vehicle',
+    category: 'vehicle',
+    // Never driven: it hangs on the cables (see tether.ts). Hover keeps floods and the like from treating it as stuck in water.
+    move: 'hover',
+    role: 'frontline',
+    model: 'gunGondola',
+    hp: 230,
+    armor: 5,
+    speed: 3.6,
+    turnRate: 3,
+    radius: 1,
+    sight: 20,
+    turret: true,
+    turretTurnRate: 2.4,
+    // Twin autocannon under the car, firing down on what's below.
+    weapon: weapon({ name: 'Twin autocannon', range: 17, damage: 16, cooldown: 1.6, burst: 2, burstGap: 0.15, projectile: 'shell', speed: 50, splash: 0.6, spread: 0.05, muzzleHeight: -0.6 }),
+    cable: { kind: 'gun', hang: 1.6 },
+    wreckTime: 18,
+    siege: false,
+  },
+  cableCar: {
+    id: 'cableCar',
+    name: 'Cable Car',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'hover',
+    role: 'support',
+    model: 'cableCar',
+    hp: 200,
+    armor: 5,
+    speed: 4.2,
+    turnRate: 3,
+    radius: 1,
+    sight: 16,
+    turret: true,
+    turretTurnRate: 3,
+    weapon: weapon({ name: 'Window gun', range: 12, damage: 5, cooldown: 1.1, burst: 3, burstGap: 0.1, projectile: 'bullet', speed: 60, spread: 0.08, muzzleHeight: -0.4 }),
+    cable: { kind: 'car', hang: 1.8 },
+    drops: { unit: 'trooper', count: 4, every: 8 },
+    wreckTime: 18,
+    siege: false,
+  },
+  barrageBalloon: {
+    id: 'barrageBalloon',
+    name: 'Barrage Balloon',
+    class: 'aircraft',
+    category: 'air',
+    move: 'air',
+    role: 'support',
+    model: 'barrageBalloon',
+    hp: 150,
+    armor: 2,
+    speed: 2.2,
+    turnRate: 1.2,
+    radius: 1.2,
+    sight: 20,
+    turret: true,
+    turretTurnRate: 3,
+    // A light flak gun in the basket: Tether's only anti-air besides the mooring cable itself.
+    weapon: weapon({ name: 'Basket flak', range: 15, damage: 9, cooldown: 2, burst: 3, burstGap: 0.15, projectile: 'shell', speed: 40, splash: 1.1, spread: 0.12, muzzleHeight: -1.4, targets: 'air' }),
+    altitude: 11,
+    balloon: { snag: 45 },
+    wreckTime: 10,
+    siege: false,
+  },
+  winchTank: {
+    id: 'winchTank',
+    name: 'Winch Tank',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'winchTank',
+    hp: 240,
+    armor: 6,
+    speed: 2.5,
+    turnRate: 1.5,
+    radius: 1.1,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 1.8,
+    weapon: weapon({ name: 'Cannon', range: 15, damage: 40, cooldown: 3.2, projectile: 'shell', speed: 45, splash: 0.5, spread: 0.04, muzzleHeight: 1.1 }),
+    // A harpoon on the hull: what it holds is reeled in toward the tank (and the gondolas over it).
+    mounts: [{ weapon: weapon({ name: 'Winch harpoon', range: 14, damage: 20, cooldown: 9, projectile: 'arrow', speed: 28, spread: 0.04, muzzleHeight: 1.3, pierce: 0.3, harpoon: 5 }), mount: 'winchTank#harpoon', turnRate: 2 }],
+    winch: { speed: 2.2, near: 5 },
+    wreckTime: 20,
+    siege: false,
+  },
+  skyhook: {
+    id: 'skyhook',
+    name: 'Skyhook',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'frontline',
+    model: 'skyhook',
+    hp: 1400,
+    armor: 13,
+    speed: 1.3,
+    turnRate: 0.9,
+    radius: 1.9,
+    sight: 22,
+    turret: true,
+    turretTurnRate: 1.2,
+    weapon: weapon({ name: 'Twin heavy cannon', range: 18, damage: 55, cooldown: 3.4, burst: 2, burstGap: 0.25, projectile: 'shell', speed: 46, splash: 1.2, spread: 0.04, muzzleHeight: 3.2, pierce: 0.3 }),
+    // The hook on its boom: a harpoon that reels in what it holds.
+    mounts: [{ weapon: weapon({ name: 'Skyhook', range: 16, damage: 45, cooldown: 7, projectile: 'arrow', speed: 30, spread: 0.03, muzzleHeight: 6, pierce: 0.4, harpoon: 6 }), mount: 'skyhook#hook', turnRate: 1.6 }],
+    winch: { speed: 2.8, near: 5 },
+    // Its mast carries the web: cables run out to it from the nearest pylon, so gondolas follow it into the fight.
+    pylon: 8.6,
     wreckTime: 35,
     siege: false,
   },

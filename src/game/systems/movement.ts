@@ -4,7 +4,7 @@ import { Entity, System, World } from '../../core/ecs';
 import { Battlefield } from '../../world/battlefield';
 import { MOVE_RULES, MoveClass, MoveRules, STEEP_SLOPE } from '../../world/moveClasses';
 import { BuildingDef } from '../buildings';
-import { Ai, Building, Collider, Faction, GroundFollow, Health, Mover, NavState, Transform, Unit , Pinned, Salvager, Segment, Moods } from '../components';
+import { Ai, Building, Collider, Faction, GroundFollow, Health, Mover, NavState, Transform, Unit , Pinned, Salvager, Segment, Moods, Riding } from '../components';
 import { PIN_PACE } from '../corsair';
 import { setsOff } from '../minefield';
 import { NavGrid } from '../../world/navGrid';
@@ -603,8 +603,12 @@ export function separationSystem(ctx: SimContext): System {
       // Segments are put in place by their front (see segments.ts): nothing shoves them, and they don't shove their own front.
       const segs = new Map<Entity, Entity>();
       for (const e of world.query(Segment)) segs.set(e, world.req(e, Segment).head);
+      // Tether's riders hang on their cables over everyone (see tether.ts): they neither push nor are pushed.
+      const hung = new Set<Entity>();
+      for (const e of world.query(Riding)) hung.add(e);
       for (const e of world.query(Unit, Transform, Collider)) {
         if (segs.size > 0 && segs.has(e)) continue;
+        if (hung.size > 0 && hung.has(e)) continue;
         const t = world.req(e, Transform);
         const r = world.req(e, Collider).radius;
         const myFaction = world.req(e, Faction).id;
@@ -617,6 +621,7 @@ export function separationSystem(ctx: SimContext): System {
         ctx.grid.forEachNear(t.x, t.z, r + 4, (other, d2, body) => {
           if (other === e || d2 < 1e-6) return;
           if (segs.size > 0 && segs.get(other) === e) return;
+          if (hung.size > 0 && hung.has(other)) return;
           // Spiders climb over buildings, and walkers step over walls, instead of being pushed out of them.
           if (body.building && goesOver(over, body.building.def)) return;
           if (air.size > 0 && air.has(other) !== flying) return;

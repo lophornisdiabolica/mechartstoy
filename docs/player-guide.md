@@ -791,6 +791,29 @@ A map style re-roll gives most maps a trait or two (the link key is
     **Storm Walker**, a tall walker in a slow ring of cloud with all four
     banners on its back (its aura leads every element), and a lightning
     cannon whose bolt jumps from enemy to enemy.
+  - *Tether:* an army on cables (`game/tether.ts`), in Steelwire Combine
+    colours (steel blue with copper). Its **cable works** (the signature
+    building, the root of the web) keeps two **mast trucks** that drive out
+    past the end of the web toward the nearest enemy base and raise a
+    **pylon** there: at least 12 from any other, about 20 out, and never
+    with an enemy within 16. Each pylon hangs cables to the two nearest
+    nodes within 24. The works turns out **gun gondolas** (twin autocannon
+    slung under an armoured car) and **cable cars** (a squad of four
+    riflemen aboard): they hang on the cables, go over walls, rivers, mines
+    and tangle, but only where the cables go, and are shot at like any
+    vehicle. Gondolas run to the node nearest the enemy and fight there,
+    going home to the works to mend below 40% health; cable cars let their
+    squad down at the node nearest the enemy with no enemy within 14, then
+    go back for another. When a pylon falls, what's on its cables comes
+    down with it, losing half its health, and fights on where it lies
+    without moving again. **Barrage balloons** from the factory moor over
+    the pylons nearest the enemy (a light flak gun in the basket); an enemy
+    aircraft flying into a mooring cable takes 45 damage. **Winch tanks**
+    harpoon enemy vehicles and reel them in. Rifle squads from the
+    barracks; no battle tanks. Super unit: the **Skyhook**, a tall walker
+    with a mast on its back: the nearest pylon hangs a cable to it, so
+    gondolas can follow it out, and its hook harpoons and reels in
+    vehicles.
   - *Overseer* (a boss's sandbox doctrine): an archive that learns
     (`game/overseer.ts`), in Silent Archive colours (off-white with a teal
     eye). Its **printer tower** and factory print small hovering **archive

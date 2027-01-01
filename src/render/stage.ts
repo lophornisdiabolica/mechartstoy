@@ -27,6 +27,7 @@ import { Domes } from './domes';
 import { Beams } from './beams';
 import { Bolts } from './bolts';
 import { PelletTrails } from './pelletTrails';
+import { Cables } from './cables';
 import { JamMarks } from './jamMarks';
 import { AuraMarks } from './auraMarks';
 import { DEBUG_LAYERS, DebugLayer, DebugOverlay } from './debugOverlay';
@@ -120,6 +121,7 @@ export class Stage {
   private beams!: Beams;
   private bolts!: Bolts;
   private pelletTrails!: PelletTrails;
+  private cables!: Cables;
   private spotLines!: PelletTrails;
   private slugTrails!: PelletTrails;
   private studyBeams!: PelletTrails;
@@ -303,6 +305,7 @@ export class Stage {
       this.beams.dispose();
       this.bolts.dispose();
       this.pelletTrails.dispose();
+      this.cables.dispose();
       this.spotLines.dispose();
       this.slugTrails.dispose();
       this.studyBeams.dispose();
@@ -375,6 +378,8 @@ export class Stage {
     battle.add(this.bolts.root);
     this.pelletTrails = new PelletTrails(game.events);
     battle.add(this.pelletTrails.root);
+    this.cables = new Cables(game);
+    battle.add(this.cables.root);
     this.spotLines = new PelletTrails(game.events, 'spotted');
     battle.add(this.spotLines.root);
     this.slugTrails = new PelletTrails(game.events, 'slug');
@@ -602,6 +607,7 @@ export class Stage {
     this.beams.update();
     this.bolts.update(simSeconds);
     this.pelletTrails.update(simSeconds);
+    this.cables.update();
     this.spotLines.update(simSeconds);
     this.slugTrails.update(simSeconds);
     this.studyBeams.update(simSeconds);

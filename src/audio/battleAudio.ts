@@ -166,6 +166,8 @@ export class BattleAudio {
     on('shatter', (e) => this.cue('shatter', 'cannons', e.x, e.z, 1));
     // Boarders taking a vehicle (see game/corsair.ts): a heavy clunk as the hatch goes.
     on('boarded', (e) => this.cue('thud', 'cannons', e.x, e.z, 1));
+    // A Tether rider coming down with its cable (see game/tether.ts): a heavy crash.
+    on('cableFell', (e) => this.cue('thud', 'cannons', e.x, e.z, 0.9));
     // A junkyard welding a towed hulk into a vehicle (see game/salvage.ts): the clank of it, then the arc's crackle.
     on('welded', (e) => {
       this.cue('thud', 'cannons', e.x, e.z, 0.7);

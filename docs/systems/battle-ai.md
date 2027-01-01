@@ -71,6 +71,12 @@ reads the battle, so its decisions take effect next tick.
   track), but they push up their line anyway, so they count toward
   whether the team is ready: their strength, and as many units as the cap
   room they take.
+  Tether's cable riders, mast trucks and barrage balloons have no AI
+  either (`game/tether.ts` moves them: riders along the cables to where
+  the enemy is near the web, trucks out past its end, balloons over the
+  front pylons) and, like trains, are counted but never on an attack's
+  roster (`onCable`). The Commander doesn't know about the web yet: it
+  doesn't guard pylons or send the army along the cables.
   Engineers put up nothing on track their side or an ally has planned
   (`Tracks.crosses`, checked in `engineers.ts` buildAt).
 - **When to attack** (`game/offensive.ts`). With the default *readiness*

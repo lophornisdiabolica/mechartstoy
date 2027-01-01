@@ -865,3 +865,39 @@ export interface Decks {
   look: string;
 }
 export const Decks = defineComponent<Decks>('Decks');
+
+/**
+ * A node of Tether's cable web (see tether.ts): a pylon, the cable works, or
+ * the Skyhook. `top` is how high its cables hang over the node's own height;
+ * `links` the nodes its cables run to (each cable is listed at both ends).
+ * Copied to the page, which draws the cables (render/cables.ts).
+ */
+export interface Pylon {
+  top: number;
+  links: Entity[];
+}
+export const Pylon = defineComponent<Pylon>('Pylon');
+
+/**
+ * A unit riding Tether's cables (UnitDef.cable; see tether.ts): it's on the
+ * cable from node `a` to node `b`, `u` of the way along (at `a` when the two
+ * are the same), and heading for `goal`. `loaded`: a cable car with its squad
+ * aboard; `wait`: when it may next set off or let its squad down; `back`: a
+ * hurt gondola going home to mend. Nothing shoves it and it touches no ground.
+ */
+export interface Riding {
+  a: Entity;
+  b: Entity;
+  u: number;
+  goal: Entity | null;
+  loaded: boolean;
+  wait: number;
+  back: boolean;
+}
+export const Riding = defineComponent<Riding>('Riding');
+
+/** A barrage balloon moored to a node of Tether's web (see tether.ts): its mooring cable runs down to `to`. Copied to the page, which draws it. */
+export interface Tethered {
+  to: Entity;
+}
+export const Tethered = defineComponent<Tethered>('Tethered');

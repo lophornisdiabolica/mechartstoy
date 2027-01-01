@@ -2185,3 +2185,46 @@ registerModel('bld:precastYard', (faction) => {
   for (let k = 0; k < 3; k++) g.add(box(1.6, 0.14, 0.8, PRECAST, -1.4 + k * 0.03, 0.27 + k * 0.15, 1.6)); // a stack of slabs
   return g;
 });
+
+// Tether (see game/tether.ts): a pylon, a lattice mast on a concrete foot with an arm at the top that the cables hang
+// from (BuildingDef.pylon high), and the cable works, a winch house under a taller mast.
+function latticeMast(g: THREE.Group, x: number, z: number, from: number, to: number, secondary: number) {
+  const h = to - from;
+  for (const [dx, dz] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]] as const) g.add(box(0.1, h, 0.1, METAL, x + dx, from + h / 2, z + dz));
+  for (let y = from + 0.6; y < to - 0.3; y += 0.9) {
+    // Rungs run inside the legs, the ones across a little above the ones along, so no faces meet.
+    g.add(box(0.3, 0.06, 0.06, DARK, x, y, z + 0.18));
+    g.add(box(0.3, 0.06, 0.06, DARK, x, y, z - 0.18));
+    g.add(box(0.06, 0.06, 0.3, DARK, x + 0.18, y + 0.12, z));
+    g.add(box(0.06, 0.06, 0.3, DARK, x - 0.18, y + 0.12, z));
+  }
+  g.add(box(0.56, 0.16, 1.6, secondary, x, to - 0.1, z)); // the cable arm
+  for (const dz of [-0.7, 0.7]) g.add(box(0.12, 0.24, 0.12, 0xd8d0c0, x, to - 0.3, z + dz)); // insulators under it
+}
+
+registerModel('bld:pylon', (faction) => {
+  const { secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(1.1, 0.3, 1.1, CONCRETE, 0, 0.15, 0));
+  latticeMast(g, 0, 0, 0.3, 7.2, secondary);
+  return g;
+});
+
+registerModel('bld:cableWorks', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(5.0, 0.25, 4.6, CONCRETE, 0, 0.12, 0));
+  g.add(box(2.0, 2.2, 3.6, WALLS[1], -1.4, 1.35, 0)); // winch house
+  g.add(box(2.2, 0.25, 3.8, primary, -1.4, 2.57, 0)); // its roof
+  g.add(box(0.06, 1.2, 1.4, DARK, -0.39, 0.85, 0.8)); // door
+  for (const z of [-1.2, 1.2]) {
+    const drum = cylinder(0.32, 0.32, 0.9, 12, secondary, 1.4, 0.62, z);
+    drum.rotation.z = Math.PI / 2;
+    g.add(drum); // cable drums
+    g.add(box(0.12, 0.5, 0.5, DARK, 0.89, 0.5, z));
+    g.add(box(0.12, 0.5, 0.5, DARK, 1.91, 0.5, z));
+  }
+  // The mast over the middle, where the web's cables start.
+  latticeMast(g, 0, 0, 0.25, 7.2, secondary);
+  return g;
+});
