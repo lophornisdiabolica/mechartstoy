@@ -655,7 +655,7 @@ const TROOPER_H = 12;
 
 /** Pixel-art soldier, two walk frames side by side. Coloured per faction. */
 /** What an infantry sprite carries: a rifle, an AT launcher on the shoulder, a mortar tube, a flamethrower and its fuel tank, or an engineer's wrench (with a hard hat). */
-type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit' | 'shotgun' | 'spotter' | 'mantis' | 'shoulder' | 'clockwork' | 'sapper' | 'legionary' | 'crossbowman' | 'deckhand' | 'deckhandB' | 'deckhandC';
+type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit' | 'shotgun' | 'spotter' | 'mantis' | 'shoulder' | 'clockwork' | 'sapper' | 'legionary' | 'crossbowman' | 'deckhand' | 'deckhandB' | 'deckhandC' | 'gasMortar' | 'grenadier';
 
 /** A sheet's frame size in pixels: Armsmaster's power suits are bigger than a soldier (3 px taller, 3 wider for the halberd). */
 function sheetSize(kit: Kit): [number, number] {
@@ -892,6 +892,22 @@ function drawSheet(canvas: HTMLCanvasElement, primary: number, secondary: number
     } else if (kit === 'mortar') {
       px(6, 0, 1, 6, '#4a4f3a'); // mortar tube carried upright
       px(5, 6, 3, 1, '#222'); // base plate
+    } else if (kit === 'gasMortar' || kit === 'grenadier') {
+      // Miasma's gas masks: a dark rubber face with two amber lenses and a filter snout, a hood in the side's trim colour.
+      px(2, 0, 4, 2, hex(secondary)); // hood
+      px(2, 1, 4, 2, '#3a3630'); // mask over the whole face
+      px(3, 1, 1, 1, '#f0b040'); // lens
+      px(5, 1, 1, 1, '#f0b040');
+      px(5, 2, 2, 1, '#6a6458'); // the filter snout
+      if (kit === 'gasMortar') {
+        px(0, 0, 1, 6, '#5a5a3a'); // mortar tube carried upright on the back
+        px(0, 6, 2, 1, '#222'); // base plate
+        px(5, 4, 2, 2, '#c8a040'); // a gas shell held ready, amber-banded
+      } else {
+        px(4, 5, 4, 1, '#2a2a2a'); // grenade launcher
+        px(6, 4, 2, 3, '#3a3a3a'); // its fat drum
+        px(0, 3, 1, 3, '#6a6458'); // spare filter on the back
+      }
     } else if (kit === 'flamer') {
       px(0, 3, 1, 4, '#b0451c'); // fuel tank on the back
       px(5, 5, 2, 1, '#333'); // flame gun
@@ -1700,6 +1716,8 @@ registerModel('inferno', (faction) => {
 registerModel('trooper', (faction) => infantry(faction, 'rifle'));
 registerModel('atTrooper', (faction) => infantry(faction, 'launcher'));
 registerModel('mortar', (faction) => infantry(faction, 'mortar'));
+registerModel('gasMortar', (faction) => infantry(faction, 'gasMortar'));
+registerModel('grenadier', (faction) => infantry(faction, 'grenadier'));
 registerModel('flameTrooper', (faction) => infantry(faction, 'flamer'));
 registerModel('cryoTrooper', (faction) => infantry(faction, 'cryo'));
 registerModel('gunner', (faction) => infantry(faction, 'hmg'));
@@ -6772,3 +6790,109 @@ function archiveCore(faction: number, style: 'a' | 'b' | 'c'): THREE.Object3D {
 registerModel('archiveCore', (faction) => archiveCore(faction, 'a'));
 registerModel('archiveCore~b', (faction) => archiveCore(faction, 'b'));
 registerModel('archiveCore~c', (faction) => archiveCore(faction, 'c'));
+
+// Miasma: gas (see game/miasma.ts). Censers in brass with small amber vents glowing where the gas comes out.
+const BRASS = 0xb08a3a;
+const GAS_GLOW = 0xf0b040;
+
+/** A censer on its chain: a brass pot with a domed lid and a band of glowing vents, hung from (x, top) down `drop`. */
+function censer(g: THREE.Object3D, x: number, top: number, drop: number, r: number): void {
+  g.add(box(r * 0.14, drop, r * 0.14, METAL, x, top - drop / 2, 0)); // the chain
+  const y = top - drop - r * 0.75;
+  g.add(cylinder(r * 0.8, r, r * 1.5, 8, BRASS, x, y, 0)); // the pot
+  g.add(cylinder(r * 0.2, r * 0.8, r * 0.55, 8, BRASS, x, y + r * 1.02, 0)); // its domed lid, up to the chain
+  const vents = glowBox(r * 2.05, r * 0.16, r * 0.5, GAS_GLOW);
+  vents.position.set(x, y, 0);
+  g.add(vents);
+}
+
+// The censer walker: a two-legged walker, a squat hull with a machine gun on top, a censer swung from a bracket under its nose.
+registerModel('censerWalker', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 1.7;
+  root.add(body);
+  body.add(box(0.75, 0.5, 0.84, METAL, 0, -0.05, 0)); // pelvis
+  body.add(box(0.75, 0.14, 0.2, METAL, 0.62, -0.2, 0)); // the censer bracket out in front
+  censer(body, 0.9, -0.2, 0.45, 0.28);
+  const turret = new THREE.Group();
+  turret.position.set(0, mountOf('censerWalker')!.turret[1] - body.position.y, 0);
+  turret.add(box(1.3, 0.55, 1.0, primary, 0, 0.2, 0)); // the hull
+  turret.add(box(0.9, 0.12, 1.04, secondary, -0.15, 0.42, 0)); // a trim band over it
+  turret.add(box(0.08, 0.2, 0.6, 0x3a3630, 0.66, 0.25, 0)); // vision slit
+  const gun = barrelPivot('censerWalker', turret);
+  gunPost(turret, gun, 0.08, METAL);
+  gun.add(box(0.7, 0.09, 0.09, DARK, 0.3, 0, 0));
+  gun.add(box(0.2, 0.16, 0.14, METAL, 0, 0, 0)); // its receiver
+  body.add(turret);
+  const legs = [-1, 1].map((side) => {
+    const leg = makeLeg(0.8, 0.85, 0.18, METAL, DARK);
+    leg.hip.position.set(-0.1, -0.15, side * 0.36);
+    body.add(leg.hip);
+    return leg;
+  });
+  return setRig(root, { turret, ...walker(legs, body, 0.9, 0.45), ...mounted('censerWalker', root, turret, [gun]) });
+});
+
+// The respirator tank: a battle tank's hull with a long anti-tank gun, and two filter drums across its back deck piped to the turret.
+registerModel('respiratorTank', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...tracks(2.4, 0.4, 0.45, 0.6));
+  root.add(box(2.2, 0.45, 1.1, primary, 0, 0.6, 0));
+  root.add(box(0.5, 0.25, 1.16, secondary, 0.9, 0.5, 0)); // bumper
+  for (const z of [-0.28, 0.28]) {
+    const drum = cylinder(0.2, 0.2, 0.5, 10, 0x6a6458, -0.85, 1.0, z); // a filter drum lying across the deck
+    drum.rotation.x = Math.PI / 2;
+    root.add(drum);
+    root.add(box(0.44, 0.44, 0.08, BRASS, -0.85, 1.0, z + (z > 0 ? 0.25 : -0.25))); // its brass end cap
+  }
+  const turret = new THREE.Group();
+  turret.position.set(...mountOf('respiratorTank')!.turret);
+  turret.add(box(1.0, 0.42, 0.85, primary, 0, 0.21, 0));
+  turret.add(box(0.45, 0.12, 0.6, secondary, -0.2, 0.47, 0));
+  turret.add(box(0.5, 0.1, 0.1, METAL, -0.5, 0.2, 0.2)); // the hose back to the drums
+  const gun = barrelPivot('respiratorTank', turret);
+  gun.add(box(1.9, 0.12, 0.12, DARK, 0.9, 0, 0)); // the long gun
+  gun.add(box(0.22, 0.2, 0.2, METAL, 1.75, 0, 0)); // its muzzle brake
+  gun.add(box(0.3, 0.2, 0.22, primary, 0, 0, 0)); // mantlet
+  root.add(turret);
+  return setRig(root, { turret, ...mounted('respiratorTank', root, turret, [gun]) });
+});
+
+// The Thurible: a four-legged cathedral of a walker, a gantry on its brow swinging a censer the size of a tank, a gas
+// bombard on its back.
+registerModel('thurible', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  body.position.y = 3.0;
+  root.add(body);
+  body.add(box(2.6, 1.2, 2.2, primary, 0, 0.2, 0)); // the hull
+  body.add(box(2.0, 0.16, 2.24, secondary, -0.2, 0.7, 0)); // a trim band
+  body.add(box(0.12, 0.5, 1.4, 0x3a3630, 1.32, 0.35, 0)); // the brow's slit
+  // The gantry: two posts off the front of the hull, a crossbar, and the arm out over the censer.
+  for (const z of [-0.6, 0.6]) body.add(box(0.22, 1.5, 0.22, METAL, 1.05, 1.5, z));
+  body.add(box(0.3, 0.22, 1.5, secondary, 1.05, 2.3, 0));
+  body.add(box(1.5, 0.18, 0.2, METAL, 1.8, 2.3, 0));
+  censer(body, 2.4, 2.2, 1.8, 0.6);
+  const turret = new THREE.Group();
+  const at = mountOf('thurible')!.turret;
+  turret.position.set(at[0], at[1] - body.position.y, at[2]);
+  turret.add(cylinder(0.6, 0.7, 0.3, 10, secondary, 0, 0.15, 0)); // the bombard's ring
+  const tube = barrelPivot('thurible', turret);
+  gunPost(turret, tube, 0.3, METAL);
+  tube.add(box(1.0, 0.36, 0.36, METAL, 0.45, 0, 0)); // the bombard
+  tube.add(box(0.14, 0.44, 0.44, BRASS, 0.84, 0, 0)); // its muzzle band
+  body.add(turret);
+  const legs: Leg[] = [];
+  for (const x of [-0.8, 0.8])
+    for (const z of [-0.95, 0.95]) {
+      const leg = armouredLeg(1.45, 1.45, 0.34, { guard: secondary, footLen: 2 });
+      leg.hip.position.set(x, -0.1, z);
+      body.add(leg.hip);
+      legs.push(leg);
+    }
+  return setRig(root, { turret, ...walker(legs, body, 1.4, 0.3), ...mounted('thurible', root, turret, [tube]) });
+});

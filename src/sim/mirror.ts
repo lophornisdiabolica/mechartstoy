@@ -120,6 +120,7 @@ const EVENT_TYPES: Record<keyof GameEvents, true> = {
   shieldHit: true,
   shatter: true,
   steam: true,
+  gasFlash: true,
   shieldDown: true,
   repair: true,
   strikeCalled: true,
@@ -318,6 +319,8 @@ export class SimHost {
   private tangleSent = 0;
   /** The wet ground last sent (its version). */
   private wetSent = 0;
+  /** The gas last sent (its version). */
+  private gasSent = 0;
   /** The wreckage last sent (its version). */
   private wreckageSent = 0;
   /** The smoke last sent (its version). */
@@ -543,6 +546,7 @@ export class SimHost {
         frost: ctx.frost.version !== this.frostSent ? ctx.frost.snapshot() : null,
         tangle: ctx.tangle.version !== this.tangleSent ? ctx.tangle.snapshot() : null,
         wet: ctx.wet.version !== this.wetSent ? ctx.wet.snapshot() : null,
+        gas: ctx.gas.version !== this.gasSent ? ctx.gas.snapshot() : null,
         wreckage: ctx.wreckage.version !== this.wreckageSent ? ctx.wreckage.snapshot() : null,
         smoke: ctx.smoke.version !== this.smokeSent ? ctx.smoke.snapshot() : null,
         mines: ctx.mines.version !== this.minesSent ? ctx.mines.snapshot(ctx) : null,
@@ -561,6 +565,7 @@ export class SimHost {
     this.frostSent = ctx.frost.version;
     this.tangleSent = ctx.tangle.version;
     this.wetSent = ctx.wet.version;
+    this.gasSent = ctx.gas.version;
     this.wreckageSent = ctx.wreckage.version;
     this.smokeSent = ctx.smoke.version;
     this.minesSent = ctx.mines.version;
@@ -589,6 +594,7 @@ interface CtxState {
   frost: number[] | null;
   tangle: number[] | null;
   wet: number[] | null;
+  gas: number[] | null;
   wreckage: number[] | null;
   smoke: number[] | null;
   mines: number[] | null;
@@ -707,6 +713,7 @@ export class SimView {
     if (s.frost) ctx.frost.apply(s.frost);
     if (s.tangle) ctx.tangle.apply(s.tangle);
     if (s.wet) ctx.wet.apply(s.wet);
+    if (s.gas) ctx.gas.apply(s.gas);
     if (s.wreckage) ctx.wreckage.apply(s.wreckage);
     if (s.smoke) ctx.smoke.apply(s.smoke);
     if (s.mines) ctx.mines.apply(s.mines);

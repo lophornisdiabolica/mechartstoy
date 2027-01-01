@@ -394,6 +394,9 @@ A map style re-roll gives most maps a trait or two (the link key is
   to them, a few cells at most, smaller as they go, and won't burn. Frost on wet ground draws the water in and
   freezes into hard ice, a thicker plate with two or three ice spikes standing up out of it: it slows
   the frost side's enemies as much as vines do and thaws at half the rate.
+  Fire touching Miasma's gas sets the whole cloud off at once in one sheet of flame: every cell joined
+  to the one it touched flashes, the gas is gone, and the fire side's enemies on the ground in it take
+  24 damage (half their armour counts), soldiers and vehicles alike.
   **Scrap** (on by default): where enough vehicles are wrecked, the ground
   turns to scrap, a slog for tracks and hovers and easy for long legs,
   until it's cleared away four minutes later. **Wreckage:** a destroyed
@@ -692,6 +695,29 @@ A map style re-roll gives most maps a trait or two (the link key is
     troopers come from the barracks (with scout copters, its only
     anti-air); no tanks. Super unit: the giant gorilla, a melee brute in a
     harness that wades in and smashes everything round it with its fists.
+  - *Miasma:* gas (`game/miasma.ts`), in Amber Conclave colours (wine red
+    with an amber trim). **Gas mortar teams** lob gas shells (range 21) and
+    **masked grenadiers** lob grenades that leave a little gas; its
+    **Censer Works** turns out **censer walkers**, walkers swinging a smoking
+    censer under the hull that pour gas out round them as they walk, and
+    the works' own censer breathes gas over the ground round it. Gas lies
+    in pale amber banks that drift slowly with the wind (each battle has
+    its own wind, which swings a little over the battle), spread, thin out
+    and fade in a quarter of a minute or so; it never runs downhill. Any
+    soldier without a mask standing in it, **whatever its side**, chokes:
+    up to 4 damage a second straight through armour and trench cover
+    (a third of that in thin gas), and it staggers toward the thinner air
+    beside it, a lurch each half second. Vehicles, mechs, aircraft and
+    buildings don't notice it; robot and clockwork soldiers (Horologe's,
+    Tin Soldiers) don't breathe, and power suits are sealed. Every soldier
+    Miasma fields wears a mask, the AT troopers in its grenadier squads and
+    any infantry it borrows too, but allies' infantry choke in it like
+    anyone else's. Gas does nothing to a hull, so **respirator tanks** with
+    long anti-tank guns (range 20) fight armour and flak tanks and scout
+    copters fight aircraft. Fire sets a cloud off (see Ground reactions).
+    Super unit: **the Thurible**, a four-legged walker with a gantry on its
+    brow swinging a censer the size of a tank, pouring gas out round it,
+    and a gas bombard on its back.
   - *Horologe:* clockwork on one beat (`game/horologe.ts`), in Sterling
     Chronarchy colours (silver with dark blue enamel). Every side keeps its
     own beat, 3.5 seconds long. Its **clockwork troopers**, **clockwork

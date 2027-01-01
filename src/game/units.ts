@@ -79,6 +79,8 @@ export interface WeaponDef {
   discharge?: { wet: number; most: number };
   /** Water: leaves this much wet on the ground where it lands (Tempest's hose; see tempest.ts). */
   soaks?: number;
+  /** Gas (Miasma; see miasma.ts): leaves this much choking gas where it lands, a cloud that drifts and chokes enemy infantry in it. */
+  gasses?: number;
   /** Verdant's vines (see verdant.ts): lays this much tangle where it lands, ground grown over with vines that drags at enemies. */
   tangle?: number;
   /** Verdant's seed pods (see verdant.ts): a thicket this wide springs up where it lands (a side plants one every so often). */
@@ -485,12 +487,16 @@ export interface UnitDef {
    */
   explodes?: { damage: number; radius: number };
   /**
-   * Flesh and blood, or not: what Serum's darts dose (and, later, what gas can choke). Unset, it
+   * Flesh and blood, or not: what Serum's darts dose (and what Miasma's gas chokes). Unset, it
    * follows the class: infantry are organic, vehicles, mechs and aircraft aren't. Set it to say
    * otherwise (Serum's gorilla is an organic mech-class giant; a robot squad would be `false`).
    * Read it through `organic()`.
    */
   organic?: boolean;
+  /** Breathes through a mask (Miasma's grenadiers; see miasma.ts): gas never chokes it, organic or not. */
+  masked?: boolean;
+  /** Pours gas out round itself (Miasma's censers; see miasma.ts): this much every second within the radius. */
+  censes?: { radius: number; rate: number };
   /** A plane: it can't hover, so it never stops (see Mover.cruise), and attacks in runs over its target. */
   fixedWing?: boolean;
   /**
@@ -2960,6 +2966,8 @@ export const UNIT_DEFS = {
   // Armsmaster: power-suit infantry, few and strong, each firing every weapon it carries at once.
   powerSuit: {
     id: 'powerSuit',
+    // Sealed in its armour: gas doesn't get in (see miasma.ts).
+    masked: true,
     name: 'Power Suit',
     class: 'infantry',
     category: 'infantry',
@@ -4549,6 +4557,7 @@ export const UNIT_DEFS = {
   // Tin Soldiers (silly): clockwork toys that stop to wind themselves up, and tip over when hit (see windup.ts).
   tinSoldier: {
     id: 'tinSoldier',
+    organic: false,
     name: 'Tin Soldier',
     class: 'infantry',
     category: 'infantry',
@@ -5209,6 +5218,7 @@ export const UNIT_DEFS = {
   // and its damage is set for that cadence, so every hit is heavy and they all land together.
   clockTrooper: {
     id: 'clockTrooper',
+    organic: false,
     name: 'Clockwork Trooper',
     class: 'infantry',
     category: 'infantry',
@@ -5923,6 +5933,117 @@ export const UNIT_DEFS = {
     racks: true,
     // The six memory racks, which wear away with its health (see overseer.ts).
     parts: [{ wears: true }, { wears: true }, { wears: true }, { wears: true }, { wears: true }, { wears: true }],
+    wreckTime: 35,
+    siege: false,
+  },
+  // Miasma: gas (see miasma.ts). Its clouds choke any soldier without a mask, its own side's too, so every
+  // soldier it fields wears one; its tanks carry long anti-tank guns, since gas does nothing to a hull.
+  gasMortar: {
+    id: 'gasMortar',
+    name: 'Gas Mortar Team',
+    class: 'infantry',
+    category: 'infantry',
+    move: 'foot',
+    role: 'artillery',
+    model: 'gasMortar',
+    masked: true,
+    hp: 20,
+    armor: 0,
+    speed: 1.4,
+    turnRate: 6,
+    radius: 0.3,
+    sight: 20,
+    turret: false,
+    turretTurnRate: 6,
+    weapon: weapon({ name: 'Gas mortar', range: 21, minRange: 6, damage: 8, cooldown: 5, projectile: 'artillery', speed: 14, splash: 2.2, spread: 0.1, arc: true, muzzleHeight: 0.4, gasses: 4 }),
+    wreckTime: 0,
+    siege: false,
+  },
+  // A soldier in a gas mask and hood with a grenade launcher: it walks through the gas and lobs grenades that leave a puff more.
+  grenadier: {
+    id: 'grenadier',
+    name: 'Masked Grenadier',
+    class: 'infantry',
+    category: 'infantry',
+    move: 'foot',
+    role: 'frontline',
+    model: 'grenadier',
+    masked: true,
+    hp: 22,
+    armor: 0,
+    speed: 1.6,
+    turnRate: 6,
+    radius: 0.3,
+    sight: 14,
+    turret: false,
+    turretTurnRate: 6,
+    weapon: weapon({ name: 'Grenade launcher', range: 11, damage: 14, cooldown: 1.8, projectile: 'shell', speed: 18, splash: 1.2, spread: 0.08, arc: true, muzzleHeight: 0.4, gasses: 0.8 }),
+    wreckTime: 0,
+    siege: false,
+  },
+  // A walker swinging a smoking censer on a chain under its hull: the gas pours out round it wherever it walks.
+  censerWalker: {
+    id: 'censerWalker',
+    name: 'Censer Walker',
+    class: 'mech',
+    category: 'vehicle',
+    move: 'walker',
+    role: 'frontline',
+    model: 'censerWalker',
+    hp: 170,
+    armor: 4,
+    speed: 2.6,
+    turnRate: 2.4,
+    radius: 0.9,
+    sight: 16,
+    turret: true,
+    turretTurnRate: 3,
+    censes: { radius: 3, rate: 1.6 },
+    weapon: weapon({ name: 'Machine gun', range: 10, damage: 6, cooldown: 1.2, burst: 4, burstGap: 0.08, projectile: 'bullet', speed: 55, spread: 0.07, muzzleHeight: 1.9, targets: 'both' }),
+    wreckTime: 18,
+    siege: false,
+  },
+  // A tank with a long anti-tank gun, its crew breathing through the filter drums on its back deck.
+  respiratorTank: {
+    id: 'respiratorTank',
+    name: 'Respirator Tank',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'respiratorTank',
+    hp: 230,
+    armor: 7,
+    speed: 2.3,
+    turnRate: 1.5,
+    radius: 1.1,
+    sight: 20,
+    turret: true,
+    turretTurnRate: 1.6,
+    weapon: weapon({ name: 'Long AT gun', range: 20, damage: 62, cooldown: 4, projectile: 'shell', speed: 44, splash: 0.5, spread: 0.035, muzzleHeight: 1.0, pierce: 0.5 }),
+    wreckTime: 25,
+    siege: false,
+  },
+  // Miasma's super unit: a great walker swinging a censer the size of a tank on chains from a gantry, pouring gas over
+  // everything round it, and lobbing gas bombs from a bombard on its back.
+  thurible: {
+    id: 'thurible',
+    name: 'The Thurible',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'frontline',
+    model: 'thurible',
+    hp: 1400,
+    armor: 18,
+    speed: 1.4,
+    turnRate: 1,
+    radius: 1.8,
+    sight: 22,
+    turret: true,
+    turretTurnRate: 1.1,
+    censes: { radius: 6, rate: 2.5 },
+    weapon: weapon({ name: 'Gas bombard', range: 24, minRange: 5, damage: 46, pierce: 0.3, cooldown: 4.5, projectile: 'artillery', speed: 16, splash: 3, spread: 0.08, arc: true, muzzleHeight: 4.4, gasses: 6 }),
     wreckTime: 35,
     siege: false,
   },

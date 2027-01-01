@@ -14,7 +14,7 @@ import { teamFor } from './maelstrom';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark' | 'maelstrom' | 'ironclad' | 'overseer';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark' | 'maelstrom' | 'ironclad' | 'overseer' | 'miasma';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -81,6 +81,12 @@ export interface DoctrineDef {
    * a grey copy of another doctrine's.
    */
   archive?: { own: UnitId[] };
+  /**
+   * Gas masks all round (Miasma; see miasma.ts): every soldier the side
+   * fields breathes its gas safely, its own and borrowed infantry alike,
+   * as if each had UnitDef.masked.
+   */
+  masks?: boolean;
 }
 
 const rifleSquad = (riflemen: number, weight = 1, at = 1): ProductionEntry => ({ unit: 'trooper', weight, count: riflemen, with: { unit: 'atTrooper', count: at } });
@@ -99,6 +105,9 @@ const clockSquad = (troopers: number, weight = 1): ProductionEntry => ({ unit: '
 
 /** Minefield's sapper teams: two sappers, who bury mines near the front, with two riflemen. */
 const sapperTeam = (weight = 1): ProductionEntry => ({ unit: 'sapper', weight, count: 1, with: { unit: 'trooper', count: 3 } });
+
+/** Miasma's squads: grenadiers and an AT trooper, in the masks every soldier of its wears (DoctrineDef.masks). */
+const grenadierSquad = (grenadiers: number, weight = 1): ProductionEntry => ({ unit: 'grenadier', weight, count: grenadiers, with: { unit: 'atTrooper', count: 1 } });
 
 /** Pivot's squads: mantis troopers and a shoulder rocketeer. */
 const mantisSquad = (troopers: number, weight = 1): ProductionEntry => ({ unit: 'mantisTrooper', weight, count: troopers, with: { unit: 'shoulderTrooper', count: 1 } });
@@ -924,6 +933,28 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     signature: 'kennels',
     waves: [{ unit: 'wolf', weight: 3, count: 4 }, rifleSquad(4, 2), { unit: 'penTruck', weight: 1.5, count: 1 }, { unit: 'dartTruck', weight: 1, count: 1 }],
   },
+  miasma: {
+    id: 'miasma',
+    name: 'Miasma',
+    blurb: 'Gas. Gas mortar teams lob shells that leave pale amber clouds, and censer walkers from its censer works swing smoking censers that pour gas out round them as they walk. The clouds drift with the wind and fade; a soldier without a mask in one chokes and staggers out, whatever its side, straight through a trench\'s cover, while vehicles don\'t notice it. So every soldier it fields wears a mask, the AT troopers in its squads too: masked grenadiers walk through it lobbing grenades. Gas does nothing to a hull, so respirator tanks with long anti-tank guns deal with armour, and flak tanks with aircraft. A flame touching a cloud sets it all off in one flash. Super unit: the Thurible, a great walker swinging a censer the size of a tank, pouring gas over everything round it.',
+    caps: { infantry: 1.3, vehicle: 1 },
+    production: {
+      barracks: { table: [grenadierSquad(4, 2), { unit: 'gasMortar', weight: 1.4, count: 2 }] },
+      hq: { table: [grenadierSquad(4, 1)] },
+      barracksBlock: { table: [grenadierSquad(4, 1), { unit: 'gasMortar', weight: 0.6, count: 2 }] },
+      factory: {
+        table: [
+          { unit: 'respiratorTank', weight: 3, count: 1 },
+          { unit: 'flakTank', weight: 1.4, count: 1 },
+          { unit: 'scout', weight: 0.7, count: 1 },
+        ],
+      },
+      mechbay: { table: [{ unit: 'thurible', weight: 1, count: 1 }] },
+    },
+    signature: 'censerWorks',
+    masks: true,
+    waves: [grenadierSquad(4, 3), { unit: 'gasMortar', weight: 1.5, count: 2 }, { unit: 'respiratorTank', weight: 2, count: 1 }, { unit: 'censerWalker', weight: 1.2, count: 1 }],
+  },
   // A boss's sandbox doctrine (see ironclad.ts): balanced like any other; its boss strength comes from campaign techs.
   ironclad: {
     id: 'ironclad',
@@ -1110,7 +1141,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark', 'maelstrom', 'ironclad', 'overseer'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark', 'maelstrom', 'ironclad', 'overseer', 'miasma'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

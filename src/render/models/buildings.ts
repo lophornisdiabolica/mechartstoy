@@ -1370,6 +1370,29 @@ registerModel('bld:kennels', (faction) => {
   return g;
 });
 
+// Miasma: the censer works, a chapel-like hall with a bell tower whose open top hangs a great smoking censer (the
+// gas that settles round the works comes from it).
+registerModel('bld:censerWorks', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(5.2, 0.25, 5.2, CONCRETE, 0, 0.12, 0));
+  g.add(box(4.0, 1.8, 2.4, WALLS[1], -0.4, 1.15, 0)); // the hall
+  g.add(gableRoof(4.2, 2.6, 0.9, primary, 2.05));
+  g.add(box(0.06, 1.0, 1.0, DARK, 1.62, 0.75, 0)); // its great doors
+  g.add(box(0.08, 0.2, 1.2, secondary, 1.63, 1.35, 0)); // the lintel
+  // The tower at the back: a square shaft, four corner posts round an open belfry, a cap.
+  g.add(box(1.3, 3.0, 1.3, WALLS[1], -2.0, 1.75, 0));
+  for (const [x, z] of [[-0.55, -0.55], [-0.55, 0.55], [0.55, -0.55], [0.55, 0.55]]) g.add(box(0.2, 1.4, 0.2, secondary, -2.0 + x, 3.95, z));
+  g.add(box(1.5, 0.25, 1.5, primary, -2.0, 4.75, 0));
+  // The censer hung in the belfry on a chain from the cap: brass, with glowing vents.
+  g.add(box(0.06, 0.55, 0.06, METAL, -2.0, 4.35, 0));
+  g.add(cylinder(0.26, 0.32, 0.5, 8, 0xb08a3a, -2.0, 3.85, 0));
+  const vents = glowBox(0.66, 0.07, 0.18, 0xf0b040);
+  vents.position.set(-2.0, 3.85, 0);
+  g.add(vents);
+  return g;
+});
+
 // Tempest's arc pylon (its field tower): a tapering four-legged lattice on a pad, an arc ball on top (the turret).
 registerModel('bld:arcPylon', (faction) => {
   const { primary, secondary } = factionColors(faction);
