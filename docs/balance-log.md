@@ -16,6 +16,11 @@ history, not a baseline.
 
 ---
 
+### 2027-01-01 · Lattice first draft smoke (branch `claude/project-thread-pqazrf-lattice`) · cloud · 42 battles
+`npm run sims -- --latin --only 1v1 --involving lattice --workers 3` at `0456b4d` (the link drone's muzzle was a touch lower).
+- **10% ±10** (4 of 41 decided), strength 0.81x, median 12.1 min, 1 undecided. It trades well (vehicles 1.14, super 1.75) but hits buildings little (35% of its damage, most doctrines 45-55%), so it loses its base before its chains win the field.
+- Duels (20 rounds each): six node tanks beat six battle tanks 80% against a 60% mirror baseline with identical stats, so sharing alone is worth about +20 points in an even fight.
+
 ### 2026-12-30 · Overseer round 2: curators, Archive Core trim (branch `claude/project-thread-5n4upm`) · PC · 3 × 205 battles
 `npm run sims -- --latin --only 1v1 --involving overseer --maps medium,wet,dry,hilly,rugged --niche --workers 5` (pc3 adds `--offset 10000`).
 - pc1 `bc2db7c` (Archive Core lance 46): **57% ±7**, strength 1.02x (medium 40, wet 59, dry 50, hilly 61, rugged 76), 21 undecided, median 17.3 min. Core 667 dmg per slot-minute, trade 2.45.
