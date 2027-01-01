@@ -122,6 +122,14 @@ export const MOUNTS: Record<string, Mount> = {
   ...cruiser('landCruiser'),
   ...cruiser('landCruiser~a'),
   ...cruiser('landCruiser~b'),
+  // Behemoth (see render/models/behemoth.ts): the gun truck's pom-pom, and the Flagship's three big turrets (Y aft, facing
+  // astern) and the pom-poms either side of its funnels, each covering its own beam.
+  gunTruck: { turret: [-0.4, 0.84, 0], pivot: [0.05, 0.34, 0], muzzles: [[0.72, 0, 0]], elev: AA },
+  flagship: { turret: [2.3, 1.47, 0], pivot: [0.35, 0.24, 0], muzzles: pair(1.5, 0, 0.2), elev: GUN, yaw: 2.4 },
+  'flagship#b': { turret: [1.15, 1.92, 0], pivot: [0.35, 0.24, 0], muzzles: pair(1.5, 0, 0.2), elev: GUN, yaw: 2.5 },
+  'flagship#y': { turret: [-2.85, 1.47, 0], pivot: [0.35, 0.24, 0], muzzles: pair(1.5, 0, 0.2), elev: GUN, yaw: 2.4, bearing: Math.PI },
+  'flagship#port': { turret: [-1.2, 1.47, -0.72], pivot: [0.05, 0.32, 0], muzzles: [[0.55, 0, 0]], elev: AA, yaw: 1.6, bearing: Math.PI / 2 },
+  'flagship#starboard': { turret: [-1.2, 1.47, 0.72], pivot: [0.05, 0.32, 0], muzzles: [[0.55, 0, 0]], elev: AA, yaw: 1.6, bearing: -Math.PI / 2 },
   // The Ironclad's stamped hulls.
   stampedTank: { turret: [-0.1, 0.74, 0], pivot: [0.3, 0.15, 0], muzzles: [[0.75, 0, 0]], elev: GUN },
   'stampedTank~a': { turret: [-0.1, 0.74, 0], pivot: [0.3, 0.15, 0], muzzles: [[0.75, 0, 0]], elev: GUN },

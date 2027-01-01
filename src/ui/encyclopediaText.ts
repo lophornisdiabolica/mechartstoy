@@ -82,6 +82,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'Sound that moves armies. Its sonic cannons throw vehicles back off their line, off bridges and into rivers, and its subwoofer trucks rattle whole formations so their shots go wide, soldiers worst of all. Its guns are short, so it has to get close: spread out, keep away from water and kill the trucks behind the line.',
   serum:
     'Beasts, and the trucks that dose them. Wolves and tigers rush in to fight in melee while dart trucks behind them mend the worst hurt and send them into a rage. Hold the beasts off with massed guns, or hunt down the dart trucks, and the pack burns out.',
+  behemoth:
+    'A fleet on land. Its land cruisers are strong and costly, and in a fight the ones near each other form a line, all side on the same way, so every turret in the line bears at once. Gun trucks and marines are the screen round them. The line needs room to wheel and a while to form: catch the cruisers one at a time on the move, in rough or crowded ground, or get in under their guns with infantry, and the broadsides never come.',
   ironclad:
     'Mass production on the move. Stamped tanks come out in numbers, from the base and from crawler camps behind the front, and when its super is in the field its army grows wherever that is: the Sovereign\'s three decks stamp out tanks, flak or rocket racks to answer what it\'s fighting. Knock the decks out one at a time from one flank, or catch the crawlers on the move, and the flood dries up. Its land cruisers are slow and costly; swarm them close.',
   minefield:
@@ -273,7 +275,10 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   walkerJetFlying: 'A walker-jet in the air: fast, lightly armoured, with small wing guns, and flak can reach it.',
   pivotApc: 'An APC that rolls fast on wheels with its squad inside, and stands up on short legs near the fight. Its flak gun is Pivot\'s anti-air.',
   pivotApcLegs: 'The APC standing on its legs: slower, steps over low walls and rough ground, and drops its squad where trucks can\'t go.',
-  landCruiser: 'A land battleship with a funnel, a bridge and three turrets, each picking its own target. In a fight it pulls up side on so all three bear. Slow and costly: it takes two slots, but outlasts the two tanks it stands for.',
+  gunTruck: 'An open truck with a quick-firing pom-pom in the bed behind a gun shield. It runs round the cruisers, chewing at light vehicles and infantry, and its gun tilts up for aircraft too.',
+  marine: 'A sailor soldier in a round cap and a square collar, with a bayoneted service rifle that reaches a little further than a trooper\'s. A little tougher, too.',
+  flagship: 'A land battleship twice a cruiser\'s length, with two big twin turrets forward, one raised over the other, a third aft and pom-poms by the bridge. It fights side on like the cruisers, and leads their line: cruisers near it form up ahead of it and astern.',
+  landCruiser: 'A land battleship with a funnel, a bridge and three turrets, each picking its own target. In a fight it pulls up side on so all three bear. Slow and costly: it takes two slots (three in Behemoth\'s line of battle), but outlasts the two tanks it stands for.',
   stampedTank: 'A cheap pressed-steel tank with a short cannon, made in numbers. Weaker than a battle tank.',
   stampedFlak: 'The stamped hull with twin flak guns, for aircraft (and infantry in a pinch).',
   stampedRocket: 'The stamped hull with a rocket rack, which lobs rockets into infantry from a little way back.',

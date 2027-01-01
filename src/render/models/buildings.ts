@@ -1225,6 +1225,38 @@ registerModel('bld:mineWorks', (faction) => {
   return g;
 });
 
+// Behemoth: a dry dock, a long sunken slipway with walls either side, a travelling gantry across it on rails along the
+// walls, and the keel and ribs of the next cruiser on the blocks.
+registerModel('bld:dryDock', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(6.0, 0.25, 5.2, CONCRETE, 0, 0.12, 0));
+  g.add(box(5.6, 0.06, 2.4, 0x3a3e44, 0, 0.27, 0)); // the slipway floor
+  for (const z of [-1.5, 1.5]) {
+    g.add(box(5.6, 0.9, 0.6, WALLS[1], 0, 0.7, z)); // a dock wall
+    g.add(box(5.6, 0.06, 0.12, METAL, 0, 1.18, z)); // the gantry's rail on it
+  }
+  // The gantry: a leg on each wall and a beam across, in the side's colour, with the crab and its hook under it.
+  for (const z of [-1.5, 1.5]) g.add(box(0.3, 2.0, 0.3, primary, -0.6, 2.21, z));
+  g.add(box(0.4, 0.35, 3.42, primary, -0.6, 3.38, 0));
+  g.add(box(0.5, 0.25, 0.5, secondary, -0.6, 3.08, 0.3)); // the crab
+  g.add(box(0.04, 1.1, 0.04, DARK, -0.6, 2.42, 0.3)); // its chain
+  // Keel blocks, the keel on them and a few ribs standing up from it.
+  for (const x of [-2, -0.9, 0.2, 1.3]) g.add(box(0.3, 0.2, 0.5, 0x6a5a3a, x, 0.4, 0));
+  g.add(box(4.2, 0.18, 0.3, DARK, -0.35, 0.59, 0));
+  for (const x of [-2.0, -1.2, 0.4, 1.2]) {
+    for (const side of [-1, 1]) {
+      // Each rib stands on the keel's edge and leans out.
+      const rib = box(0.08, 0.7, 0.08, DARK, x, 0.98, side * 0.3);
+      rib.rotation.x = side * 0.5;
+      g.add(rib);
+    }
+  }
+  g.add(box(0.5, 0.5, 1.2, 0x6a5a3a, 2.5, 0.5, 0)); // the gate at the seaward end
+  g.add(box(0.52, 0.08, 1.22, secondary, 2.5, 0.78, 0));
+  return g;
+});
+
 // Horologe: a square clock tower on a low hall, a clock face on each side whose hand sweeps round once a beat
 // (see game/horologe.ts), under an enamel spire.
 registerModel('bld:clockTower', (faction) => {

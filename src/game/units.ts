@@ -5511,7 +5511,7 @@ export const UNIT_DEFS = {
   // Ironclad Sovereign (a boss's sandbox doctrine; see ironclad.ts): a rolling factory and the stamped tanks it pours out.
   // Behemoth's land cruiser, which the Ironclad shares: a land battleship with three turrets that each pick their own
   // target. In a fight it pulls up side on so all three bear (a broadside). A strong unit in ordinary numbers, not a super:
-  // it takes three slots of the vehicle cap.
+  // it takes two slots of the vehicle cap (three for Behemoth: DoctrineDef.overrides).
   landCruiser: {
     id: 'landCruiser',
     name: 'Land Cruiser',
@@ -5681,6 +5681,83 @@ export const UNIT_DEFS = {
     parts: [{ at: [0.55, 0], hp: 450 }, { at: [-1.1, 0], hp: 450 }, { at: [-2.75, 0], hp: 450 }],
     decks: { count: 3, every: 30, retool: 6, dies: { armour: 'stampedTank', air: 'stampedFlak', foot: 'stampedRocket' }, at: [0.55, -1.1, -2.75], doors: 1.6 },
     rearms: true,
+    wreckTime: 50,
+    siege: true,
+  },
+  // Behemoth (the Iron Admiralty; see behemoth.ts): land cruisers fought in a line of battle, gun trucks, marines and the
+  // Flagship. It shares the land cruiser above with the Ironclad.
+  // A gun truck: an open-backed truck with a quick-firing pom-pom on a pedestal in the bed, a gun shield round it. The
+  // light vehicle that runs with the cruisers; the pom-pom shoots at aircraft too, and is the doctrine's only flak.
+  gunTruck: {
+    id: 'gunTruck',
+    name: 'Gun Truck',
+    class: 'vehicle',
+    category: 'vehicle',
+    capCost: 0.7,
+    move: 'wheeled',
+    role: 'frontline',
+    model: 'gunTruck',
+    hp: 150,
+    armor: 3,
+    speed: 3.8,
+    turnRate: 2.6,
+    radius: 0.85,
+    sight: 17,
+    turret: true,
+    turretTurnRate: 4,
+    weapon: weapon({ name: 'Pom-pom', range: 13, damage: 9, cooldown: 1.6, burst: 4, burstGap: 0.18, projectile: 'bullet', speed: 55, spread: 0.06, muzzleHeight: 1.1, targets: 'both' }),
+    wreckTime: 20,
+    siege: false,
+  },
+  // A marine: a sailor soldier in a round cap with a square collar, with a bayoneted rifle that reaches a little further
+  // and a little harder than a trooper's, and a little tougher. Fewer of them (the infantry cap is lower).
+  marine: {
+    id: 'marine',
+    name: 'Marine',
+    class: 'infantry',
+    category: 'infantry',
+    move: 'foot',
+    role: 'frontline',
+    model: 'marine',
+    hp: 24,
+    armor: 0,
+    speed: 1.6,
+    turnRate: 6,
+    radius: 0.3,
+    sight: 14,
+    turret: false,
+    turretTurnRate: 6,
+    weapon: weapon({ name: 'Service rifle', range: 10, damage: 5, cooldown: 1.4, burst: 3, burstGap: 0.12, projectile: 'bullet', speed: 60, spread: 0.07, muzzleHeight: 0.4 }),
+    wreckTime: 0,
+    siege: false,
+  },
+  // The Flagship: a land battleship twice a cruiser's length, two big twin turrets forward (one raised over the other)
+  // and one aft, pom-poms either side of the bridge against aircraft. It fights side on like the cruisers, and leads
+  // their line of battle: cruisers near it form up on it (see behemoth.ts).
+  flagship: {
+    id: 'flagship',
+    name: 'Flagship',
+    class: 'vehicle',
+    category: 'super',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'flagship',
+    hp: 1500,
+    armor: 16,
+    speed: 1.2,
+    turnRate: 0.5,
+    radius: 3.0,
+    sight: 22,
+    turret: true,
+    turretTurnRate: 0.9,
+    weapon: weapon({ name: 'A turret', range: 19, damage: 22, cooldown: 4.2, burst: 2, burstGap: 0.35, projectile: 'shell', speed: 40, splash: 1.8, spread: 0.04, muzzleHeight: 1.9, pierce: 0.4 }),
+    mounts: [
+      { weapon: weapon({ name: 'B turret', range: 19, damage: 22, cooldown: 4.2, burst: 2, burstGap: 0.35, projectile: 'shell', speed: 40, splash: 1.8, spread: 0.04, muzzleHeight: 2.6, pierce: 0.4 }), mount: 'flagship#b', turnRate: 0.9 },
+      { weapon: weapon({ name: 'Y turret', range: 19, damage: 22, cooldown: 4.2, burst: 2, burstGap: 0.35, projectile: 'shell', speed: 40, splash: 1.8, spread: 0.04, muzzleHeight: 1.9, pierce: 0.4 }), mount: 'flagship#y', turnRate: 0.9 },
+      { weapon: weapon({ name: 'Pom-pom', range: 14, damage: 8, cooldown: 1.4, burst: 4, burstGap: 0.15, projectile: 'bullet', speed: 55, spread: 0.06, muzzleHeight: 3.0, targets: 'both' }), mount: 'flagship#port', turnRate: 3 },
+      { weapon: weapon({ name: 'Pom-pom', range: 14, damage: 8, cooldown: 1.4, burst: 4, burstGap: 0.15, projectile: 'bullet', speed: 55, spread: 0.06, muzzleHeight: 3.0, targets: 'both' }), mount: 'flagship#starboard', turnRate: 3 },
+    ],
+    broadside: true,
     wreckTime: 50,
     siege: true,
   },

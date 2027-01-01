@@ -4,6 +4,7 @@ import { MODEL_SIZE, mountOf } from '../../game/mounts';
 import { BEAT, RIPPLE } from '../../game/horologe';
 import './kits';
 import './ironclad';
+import './behemoth';
 import { AnimState, ModelRig, barrelPivot, box, cylinder, glowBox, glowMaterial, factionColors, flatMaterial, markShared, mounted, registerModel, registerModelFamily, setRig } from '../models';
 import { PLATING, RACK_CHAR, Tag } from '../../game/overseer';
 
@@ -376,7 +377,7 @@ function gunPost(turret: THREE.Object3D, pivot: THREE.Object3D, width = 0.07, co
   turret.add(box(width, y + 0.06, width, color, x, y / 2 - 0.03, z));
 }
 
-function wheels(xs: number[], gap: number, size: number): THREE.Object3D[] {
+export function wheels(xs: number[], gap: number, size: number): THREE.Object3D[] {
   return xs.flatMap((x) => [-1, 1].map((side) => box(size, size, size * 0.45, DARK, x, size / 2, side * gap)));
 }
 
@@ -655,7 +656,7 @@ const TROOPER_H = 12;
 
 /** Pixel-art soldier, two walk frames side by side. Coloured per faction. */
 /** What an infantry sprite carries: a rifle, an AT launcher on the shoulder, a mortar tube, a flamethrower and its fuel tank, or an engineer's wrench (with a hard hat). */
-type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit' | 'shotgun' | 'spotter' | 'mantis' | 'shoulder' | 'clockwork' | 'sapper' | 'legionary' | 'crossbowman' | 'deckhand' | 'deckhandB' | 'deckhandC';
+type Kit = 'rifle' | 'launcher' | 'mortar' | 'flamer' | 'cryo' | 'operator' | 'wrench' | 'civilian0' | 'civilian1' | 'civilian2' | 'militia' | 'cultist' | 'zealot' | 'hmg' | 'cutlass' | 'arc' | 'suit' | 'shotgun' | 'spotter' | 'mantis' | 'shoulder' | 'clockwork' | 'sapper' | 'legionary' | 'crossbowman' | 'deckhand' | 'deckhandB' | 'deckhandC' | 'marine';
 
 /** A sheet's frame size in pixels: Armsmaster's power suits are bigger than a soldier (3 px taller, 3 wider for the halberd). */
 function sheetSize(kit: Kit): [number, number] {
@@ -861,6 +862,23 @@ function drawSheet(canvas: HTMLCanvasElement, primary: number, secondary: number
       px(5, 5, 3, 1, '#222'); // rifle
       px(1, 4, 1, 3, hex(primary)); // arm
       for (const [x, y, w, h] of step === 0 ? [[2, 8, 2, 3], [4, 8, 2, 3]] : [[1, 8, 2, 3], [5, 8, 2, 2]]) px(x, y, w, h, '#3a3e44');
+      px(1, 11, 3, 1, '#1d1d1d');
+      px(4, 11, 3, 1, '#1d1d1d');
+      continue;
+    }
+    if (kit === 'marine') {
+      // Behemoth's marine: a white round cap with a band in the side's colour, a white square collar over the
+      // shoulders, a jumper in the side's colour and a rifle with a fixed bayonet.
+      px(2, 0, 4, 2, '#ece8de'); // round cap
+      px(2, 1, 4, 1, hex(secondary)); // its band
+      px(3, 2, 2, 1, '#e0b48a'); // face
+      px(2, 3, 4, 4, hex(primary)); // jumper
+      px(1, 3, 2, 2, '#ece8de'); // the square collar, hanging down the back
+      px(4, 3, 1, 1, '#ece8de'); // its edge at the front
+      px(5, 5, 3, 1, '#2a2a2a'); // rifle
+      px(7, 4, 1, 1, '#c8ccd2'); // bayonet
+      px(1, 5, 1, 2, hex(primary)); // arm
+      for (const [x, y, w, h] of step === 0 ? [[2, 7, 2, 4], [4, 7, 2, 4]] : [[1, 7, 2, 4], [5, 7, 2, 3]]) px(x, y, w, h, '#2a3040');
       px(1, 11, 3, 1, '#1d1d1d');
       px(4, 11, 3, 1, '#1d1d1d');
       continue;
@@ -1716,6 +1734,8 @@ registerModel('engineer', (faction) => infantry(faction, 'wrench'));
 registerModel('deckhand', (faction) => infantry(faction, 'deckhand'));
 registerModel('deckhand~b', (faction) => infantry(faction, 'deckhandB'));
 registerModel('deckhand~c', (faction) => infantry(faction, 'deckhandC'));
+// Behemoth's marines.
+registerModel('marine', (faction) => infantry(faction, 'marine'));
 // Townsfolk (see game/towns.ts): three sets of everyday clothes, and the militia.
 registerModel('civilian:0', (faction) => infantry(faction, 'civilian0'));
 registerModel('civilian:1', (faction) => infantry(faction, 'civilian1'));

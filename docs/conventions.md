@@ -81,6 +81,12 @@ replays, the page's view of the worker's battle, and who fights whom.
   the turret where the original has it. The stage sets them per side with
   `setSideLooks` (`render/models.ts`), and the model viewer shows a
   doctrine's looks in its list.
+- **A doctrine's own stats for a shared unit** (`DoctrineDef.overrides`):
+  per-side overrides (`overrides.ts`) every side of that doctrine gets,
+  applied before techs (`sideMods` in `techs.ts`), so two doctrines can
+  field one unit with different numbers without a second def (Behemoth's
+  land cruisers take three slots, the Ironclad's two). Spawn from
+  `ctx.units`, not `UNIT_DEFS`, or the side's version isn't used.
 - **Dropships** (`UnitDef.carries.home`, `systems/carriers.ts`): an
   aircraft carrier with `home` drops its squad, then goes home to rearm
   like any aircraft out of ammunition (it needs `UnitDef.ammo`), and is
