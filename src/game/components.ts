@@ -80,6 +80,8 @@ export interface GroundFollow {
   lift?: number;
   /** An aircraft setting down on its airpad to rearm (see Ammo): it sinks to just above the ground. */
   landing?: boolean;
+  /** How far a lift beam has raised it off the ground (Apogee; see apogee.ts). */
+  aloft?: number;
 }
 export const GroundFollow = defineComponent<GroundFollow>('GroundFollow');
 
@@ -507,6 +509,34 @@ export interface Moods {
   rattled: number;
 }
 export const Moods = defineComponent<Moods>('Moods');
+
+/**
+ * Lift built up on a vehicle by lift beams, and its time in the air once it
+ * went up (Apogee; see apogee.ts). Copied to the page, which turns it over
+ * in the air.
+ */
+export interface Lifted {
+  /** Lift built up so far; it goes up once this reaches its health. */
+  charge: number;
+  /** The lift over its health right now, 0 to 1 (1 while it's up). */
+  share: number;
+  /** When a beam last touched it. */
+  touched: number;
+  /** Who lifted it, for the credit; and where the last beam came from. */
+  by: Hit | null;
+  fromX: number;
+  fromZ: number;
+  /** When it left the ground, or 0 while it's still on it. */
+  up: number;
+  /** Where it went up from, and where it's thrown to. */
+  ox: number;
+  oz: number;
+  tx: number;
+  tz: number;
+  /** Until when it can't be lifted again, after it lands. */
+  calm: number;
+}
+export const Lifted = defineComponent<Lifted>('Lifted');
 
 /**
  * Led by an aura (UnitDef.aura; see auras.ts): the best of each multiplier

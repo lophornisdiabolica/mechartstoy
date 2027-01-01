@@ -1,4 +1,5 @@
 import { cowed, raged, RAGED_SPEED } from '../moods';
+import { aloft } from '../apogee';
 import { woodland } from '../doctrines';
 import { Entity, System, World } from '../../core/ecs';
 import { Battlefield } from '../../world/battlefield';
@@ -408,6 +409,8 @@ export function movementSystem(ctx: SimContext): System {
         if (world.has(e, Pinned)) speed *= PIN_PACE;
         // Intimidated, down on the ground, it stays where it is (see moods.ts).
         if (world.has(e, Moods) && cowed(world, e)) speed = 0;
+        // Up in the air off a lift beam (see apogee.ts): its throw carries it.
+        if (aloft(world, e)) speed = 0;
         // Enraged (see moods.ts), it runs.
         else if (world.has(e, Moods) && raged(world, e)) speed *= RAGED_SPEED;
         // A salvage truck dragging a hulk home (see salvage.ts).
@@ -727,7 +730,7 @@ export function groundFollowSystem(field: Battlefield, ctx?: SimContext): System
           const lift = g.lift ?? 0;
           g.lift = roof > lift ? Math.min(roof, lift + CLIMB_SPEED * dt) : Math.max(roof, lift - DROP_SPEED * dt);
         }
-        t.y = floor + g.offset + (g.lift ?? 0);
+        t.y = floor + g.offset + (g.lift ?? 0) + (g.aloft ?? 0);
       }
     },
   };

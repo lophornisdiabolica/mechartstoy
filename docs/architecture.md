@@ -147,7 +147,7 @@ src/
     segments.ts      segmented units: a front and a line of segments that hang behind it (Myriad) or keep to its path (Railhead)
     mines.ts         Minefield's mines and the red flags on fields a side has found, from ctx.mines (mirrored)
     beams.ts         Lumen's beams that build up on one target
-    hive.ts, nomad.ts, zenith.ts, mirage.ts, lodestar.ts, leviathan.ts, verdant.ts, corsair.ts, salvage.ts (Patchwork), myriad.ts, railhead.ts, tempest.ts, salvo.ts, breacher.ts, pivot.ts, howl.ts, serum.ts, horologe.ts, minefield.ts, bulwark.ts, maelstrom.ts, ironclad.ts (the Ironclad boss's sandbox doctrine), overseer.ts  one doctrine each
+    hive.ts, nomad.ts, zenith.ts, mirage.ts, lodestar.ts, leviathan.ts, verdant.ts, corsair.ts, salvage.ts (Patchwork), myriad.ts, railhead.ts, tempest.ts, salvo.ts, breacher.ts, pivot.ts, howl.ts, serum.ts, horologe.ts, minefield.ts, bulwark.ts, maelstrom.ts, ironclad.ts (the Ironclad boss's sandbox doctrine), overseer.ts, apogee.ts  one doctrine each
     moods.ts         timed states on units with a cooldown after (Howl's intimidation, Serum's enrage)
     parts.ts         breakable unit parts (UnitDef.parts): shields, decks, racks; placed hits land on the side facing the shooter, worn parts break as the hull's health falls
     auras.ts         units that lead the allies round them (UnitDef.aura): best-of multipliers, element filter, rings; marks in render/auraMarks.ts

@@ -1370,6 +1370,33 @@ registerModel('bld:kennels', (faction) => {
   return g;
 });
 
+// Apogee's lift spire: a low hall at the foot of a slender spire, two rings held out on struts round its top, a small glow at the tip.
+registerModel('bld:liftSpire', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const g = new THREE.Group();
+  g.add(box(4.8, 0.25, 4.8, CONCRETE, 0, 0.12, 0));
+  g.add(box(3.0, 1.2, 2.6, WALLS[2], -0.6, 0.85, -0.5)); // the hall
+  g.add(box(3.1, 0.14, 2.7, secondary, -0.6, 1.5, -0.5)); // its roof
+  g.add(cylinder(0.45, 0.7, 0.5, 12, primary, 1.0, 0.5, 1.0)); // the spire's foot
+  g.add(cylinder(0.18, 0.42, 3.4, 12, primary, 1.0, 2.4, 1.0)); // the spire
+  for (const [y, r] of [[3.2, 0.8], [3.8, 0.55]] as const) {
+    const ring = new THREE.Mesh(markShared(new THREE.TorusGeometry(r, 0.07, 6, 24)), flatMaterial(secondary));
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(1.0, y, 1.0);
+    g.add(ring);
+    for (const k of [0, 1]) {
+      const strut = box(r * 2, 0.06 - k * 0.015, 0.06 - k * 0.015, DARK, 1.0, y, 1.0); // struts across the ring, through the spire
+      strut.rotation.y = k * Math.PI / 2;
+      g.add(strut);
+    }
+  }
+  const tip = glowBox(0.16, 0.16, 0.16, 0xe0b0ff);
+  tip.position.set(1.0, 4.15, 1.0);
+  g.add(tip);
+  g.add(box(1.2, 0.02, 1.2, secondary, -1.6, 0.26, 1.6)); // apron marking
+  return g;
+});
+
 // Tempest's arc pylon (its field tower): a tapering four-legged lattice on a pad, an arc ball on top (the turret).
 registerModel('bld:arcPylon', (faction) => {
   const { primary, secondary } = factionColors(faction);

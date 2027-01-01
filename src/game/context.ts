@@ -180,6 +180,12 @@ export type GameEvents = {
   studied: { fx: number; fy: number; fz: number; x: number; y: number; z: number; faction: number };
   /** A dart landing on an ally (see serum.ts). */
   dosed: { entity: Entity; x: number; y: number; z: number };
+  /** A vehicle a lift beam has raised off the ground (see apogee.ts). */
+  lifted: { entity: Entity; x: number; y: number; z: number };
+  /** A thrown vehicle coming down (see apogee.ts), `radius` its size. */
+  thrownDown: { entity: Entity; x: number; y: number; z: number; radius: number };
+  /** A gravity shell dragging the ground round (x, z) in, as far out as `reach` (see apogee.ts). */
+  pulled: { x: number; y: number; z: number; reach: number };
   /** A vehicle shoved by a sonic hit (see howl.ts), `distance` at most. */
   shoved: { entity: Entity; x: number; z: number; distance: number };
   /** A unit that changed shape (see pivot.ts): it's now `def`. */

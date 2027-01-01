@@ -27,7 +27,7 @@ describe('calibration', () => {
   it('fits numbers that explain the battles better than the ones it started from', () => {
     // The last base factor well clear of QUICK's, so sampling noise (the provinces rolled change whenever a doctrine is added) can't hide it.
     const truth: QuickParams = { ...structuredClone(QUICK), exponent: 2.4, baseFactor: [0.4, 0.7, 1.4, 1.8, 3.4] };
-    const points = synthetic(truth, 300);
+    const points = synthetic(truth, 500);
     const fit = fitQuick(points);
     expect(fit.after).toBeGreaterThan(fit.before);
     expect(fit.params.exponent).toBeGreaterThan(QUICK.exponent);

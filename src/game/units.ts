@@ -214,6 +214,15 @@ export interface WeaponDef {
    * aim shakes, so its shots scatter wider, soldiers' more than vehicles'.
    */
   rattles?: number;
+  /**
+   * A lift beam (Apogee; see apogee.ts): each hit builds this much lift on
+   * the vehicle it lands on, and once the lift reaches the vehicle's health
+   * it rises, turns over and is thrown. Give it `ramps` (most 1) so it's
+   * drawn as one held beam.
+   */
+  lifts?: number;
+  /** A gravity shell (Apogee): the ground units round where it lands are dragged this far in toward it (less for big ones). */
+  pulls?: number;
   /** Only ever aims at what's on foot (Howl's loudspeakers: noise is wasted on a tank). */
   footOnly?: boolean;
   /**
@@ -5923,6 +5932,96 @@ export const UNIT_DEFS = {
     racks: true,
     // The six memory racks, which wear away with its health (see overseer.ts).
     parts: [{ wears: true }, { wears: true }, { wears: true }, { wears: true }, { wears: true }, { wears: true }],
+    wreckTime: 35,
+    siege: false,
+  },
+  // Apogee: gravity. Lift projectors raise vehicles off the ground and throw them, float tanks, gravity mortars
+  // that drag the ground in, and the Well (see apogee.ts).
+  liftProjector: {
+    id: 'liftProjector',
+    name: 'Lift Projector',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'wheeled',
+    role: 'frontline',
+    model: 'liftProjector',
+    hp: 170,
+    armor: 3,
+    speed: 2.8,
+    turnRate: 2.2,
+    radius: 1.0,
+    sight: 17,
+    turret: true,
+    turretTurnRate: 2.2,
+    // A beam held on a vehicle: it barely hurts, but builds lift until the vehicle goes up and is thrown.
+    weapon: weapon({ name: 'Lift beam', range: 14, damage: 3, cooldown: 0.4, projectile: 'ray', speed: 120, spread: 0.01, muzzleHeight: 1.7, lifts: 16, ramps: { most: 1, time: 3 }, unitsOnly: true, notFoot: true }),
+    // A light machine gun on the cab, for the soldiers the beam can't lift.
+    mounts: [{ weapon: weapon({ name: 'Cab machine gun', range: 12, damage: 4, cooldown: 0.5, projectile: 'bullet', speed: 60, spread: 0.06, muzzleHeight: 1.4 }), mount: 'liftProjector#gun', turnRate: 3 }],
+    wreckTime: 15,
+    siege: false,
+  },
+  floatTank: {
+    id: 'floatTank',
+    name: 'Float Tank',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'hover',
+    role: 'frontline',
+    model: 'floatTank',
+    hp: 230,
+    armor: 5,
+    speed: 3.2,
+    turnRate: 2.0,
+    radius: 1.05,
+    sight: 17,
+    turret: true,
+    turretTurnRate: 2.0,
+    weapon: weapon({ name: 'Cannon', range: 14, damage: 34, cooldown: 2.1, projectile: 'shell', speed: 40, splash: 0.9, spread: 0.05, muzzleHeight: 1.05 }),
+    wreckTime: 20,
+    siege: false,
+  },
+  gravityMortar: {
+    id: 'gravityMortar',
+    name: 'Gravity Mortar',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'hover',
+    role: 'artillery',
+    model: 'gravityMortar',
+    hp: 150,
+    armor: 3,
+    speed: 2.6,
+    turnRate: 2.0,
+    radius: 1.0,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 1.6,
+    // Its shells drag the ground units round where they land in toward the burst, bunching them for the throws.
+    weapon: weapon({ name: 'Gravity mortar', range: 22, minRange: 6, damage: 22, cooldown: 5.5, projectile: 'artillery', speed: 14, splash: 2, spread: 0.1, arc: true, muzzleHeight: 1.2, pulls: 2.2 }),
+    wreckTime: 15,
+    siege: false,
+  },
+  // Apogee's super: a great floating ring round a glowing core, with a heavy lift beam under it and a gravity pulse on top.
+  well: {
+    id: 'well',
+    name: 'The Well',
+    class: 'vehicle',
+    category: 'super',
+    move: 'hover',
+    role: 'frontline',
+    model: 'well',
+    hp: 1400,
+    armor: 12,
+    speed: 1.4,
+    turnRate: 0.8,
+    radius: 2.0,
+    sight: 22,
+    turret: true,
+    turretTurnRate: 1.4,
+    // A heavy lift beam: a tank goes up in a couple of seconds, another super in a dozen.
+    weapon: weapon({ name: 'Well beam', range: 16, damage: 8, cooldown: 0.3, projectile: 'ray', speed: 120, spread: 0.01, muzzleHeight: 2.4, lifts: 30, ramps: { most: 1, time: 3 }, unitsOnly: true, notFoot: true }),
+    // A gravity pulse lobbed from the top of the ring, dragging whole groups in.
+    mounts: [{ weapon: weapon({ name: 'Gravity pulse', range: 20, minRange: 5, damage: 35, cooldown: 6, projectile: 'artillery', speed: 14, splash: 2.6, spread: 0.08, arc: true, muzzleHeight: 3.4, pulls: 3 }), mount: 'well#pulse', turnRate: 1.6 }],
     wreckTime: 35,
     siege: false,
   },

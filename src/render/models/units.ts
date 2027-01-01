@@ -6772,3 +6772,137 @@ function archiveCore(faction: number, style: 'a' | 'b' | 'c'): THREE.Object3D {
 registerModel('archiveCore', (faction) => archiveCore(faction, 'a'));
 registerModel('archiveCore~b', (faction) => archiveCore(faction, 'b'));
 registerModel('archiveCore~c', (faction) => archiveCore(faction, 'c'));
+
+// Apogee: the lift projector (a truck with a lift dish on a post on its bed, a light gun on the cab), the float tank and
+// the gravity mortar (hulls riding a little off the ground on glowing lift pads) and the Well (a great ring held out on
+// spokes round a floating core, a lift beam hanging under it and a pulse mortar on top). Glowing bits are kept small.
+const LIFT_GLOW = 0xe0b0ff;
+/** Glowing lift pads under a floating hull whose skirt's underside is at `y`, at the four corners of a `length` by `width` hull. */
+function liftPads(hull: THREE.Object3D, length: number, width: number, y: number): void {
+  for (const x of [-length * 0.3, length * 0.3]) {
+    for (const side of [-1, 1]) {
+      const pad = glowBox(0.45, 0.05, 0.28, LIFT_GLOW);
+      pad.position.set(x, y - 0.02, side * width * 0.3);
+      hull.add(pad);
+    }
+  }
+}
+/** A lift dish facing +x on its pivot: a yoke, the dish, a rod to a small glowing emitter. */
+function liftDish(pivot: THREE.Object3D, size: number, color: number): void {
+  pivot.add(box(0.2 * size, 0.2 * size, 0.24 * size, DARK, 0, 0, 0)); // the yoke
+  pivot.add(cylinder(0.42 * size, 0.12 * size, 0.18 * size, 14, color, 0.2 * size, 0, 0).rotateZ(-Math.PI / 2)); // the dish, mouth forward
+  pivot.add(cylinder(0.03 * size, 0.03 * size, 0.3 * size, 6, METAL, 0.38 * size, 0, 0).rotateZ(-Math.PI / 2)); // the rod
+  const tip = glowBox(0.1 * size, 0.1 * size, 0.1 * size, LIFT_GLOW);
+  tip.position.set(0.52 * size, 0, 0);
+  pivot.add(tip);
+}
+registerModel('liftProjector', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  root.add(...wheels([-0.75, 0.15, 0.85], 0.48, 0.46));
+  root.add(box(2.3, 0.25, 1.0, METAL, 0, 0.52, 0));
+  root.add(box(0.6, 0.6, 0.98, primary, 0.85, 0.95, 0)); // cab
+  root.add(box(0.06, 0.25, 0.7, GLASS, 1.16, 1.05, 0));
+  root.add(box(1.3, 0.32, 0.95, primary, -0.35, 0.8, 0)); // the bed, with the generator in it
+  for (const z of [-0.3, 0, 0.3]) root.add(box(0.9, 0.06, 0.08, secondary, -0.4, 0.99, z)); // generator fins
+  const turret = new THREE.Group();
+  turret.position.set(-0.45, 1.0, 0);
+  turret.add(cylinder(0.32, 0.38, 0.14, 12, DARK, 0, 0, 0)); // the turntable
+  turret.add(box(0.16, 0.34, 0.16, METAL, 0, 0.2, 0)); // the post
+  const dish = barrelPivot('liftProjector', turret);
+  liftDish(dish, 1, secondary);
+  root.add(turret);
+  const gun = ownMount(root, 'liftProjector#gun', (t) => {
+    t.add(box(0.26, 0.14, 0.26, METAL, 0, 0.07, 0));
+  }, (pivot) => {
+    pivot.add(box(0.5, 0.06, 0.06, DARK, 0.25, 0, 0));
+  });
+  return setRig(root, { turret, ...mounted('liftProjector', root, turret, [dish]), mounts: [gun] });
+});
+registerModel('floatTank', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const hull = new THREE.Group();
+  root.add(hull);
+  hull.add(box(2.1, 0.2, 1.3, DARK, 0, 0.35, 0)); // the skirt, riding off the ground
+  liftPads(hull, 2.1, 1.3, 0.25);
+  hull.add(box(2.0, 0.4, 1.15, primary, 0, 0.62, 0));
+  hull.add(box(0.45, 0.25, 1.2, secondary, 0.85, 0.55, 0)); // nose
+  for (const side of [-1, 1]) hull.add(box(1.4, 0.1, 0.05, secondary, -0.1, 0.7, side * 0.6)); // side stripe
+  const turret = new THREE.Group();
+  turret.position.set(-0.1, 0.95, 0);
+  turret.add(box(1.0, 0.32, 0.85, secondary, -0.05, 0.02, 0));
+  turret.add(box(0.2, 0.06, 0.2, DARK, -0.25, 0.2, 0.2)); // hatch
+  const gun = barrelPivot('floatTank', turret);
+  gun.add(box(0.25, 0.22, 0.4, primary, 0, 0, 0)); // the mantlet
+  gun.add(cylinder(0.07, 0.07, 1.2, 8, DARK, 0.6, 0, 0).rotateZ(-Math.PI / 2));
+  hull.add(turret);
+  return setRig(root, { turret, ...mounted('floatTank', root, turret, [gun]), animate: bob(hull, 0.05, 0.01) });
+});
+registerModel('gravityMortar', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const hull = new THREE.Group();
+  root.add(hull);
+  hull.add(box(2.0, 0.2, 1.25, DARK, 0, 0.35, 0)); // the skirt
+  liftPads(hull, 2.0, 1.25, 0.25);
+  hull.add(box(1.9, 0.35, 1.1, primary, 0, 0.6, 0));
+  hull.add(box(0.5, 0.2, 1.12, secondary, 0.68, 0.72, 0)); // the cab's roof
+  const turret = new THREE.Group();
+  turret.position.set(-0.2, 0.85, 0);
+  turret.add(box(0.7, 0.3, 0.7, secondary, 0, 0.05, 0));
+  const tube = barrelPivot('gravityMortar', turret);
+  tube.add(box(0.25, 0.25, 0.5, DARK, 0, 0, 0)); // trunnions
+  tube.add(cylinder(0.16, 0.2, 0.8, 10, METAL, 0.35, 0, 0).rotateZ(-Math.PI / 2)); // the tube
+  for (const x of [0.25, 0.55]) tube.add(cylinder(0.2, 0.2, 0.05, 10, secondary, x, 0, 0).rotateZ(-Math.PI / 2)); // its rings
+  const band = glowBox(0.04, 0.3, 0.3, LIFT_GLOW);
+  band.position.set(0.72, 0, 0); // a glow just inside the mouth
+  tube.add(band);
+  hull.add(turret);
+  return setRig(root, { turret, ...mounted('gravityMortar', root, turret, [tube]), animate: bob(hull, 0.05, 0.01) });
+});
+registerModel('well', (faction) => {
+  const { primary, secondary } = factionColors(faction);
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  root.add(body);
+  body.add(cylinder(0.8, 0.55, 1.6, 14, primary, 0, 1.7, 0)); // the core, narrowing down
+  body.add(cylinder(0.85, 0.85, 0.12, 14, secondary, 0, 2.5, 0)); // its cap
+  body.add(cylinder(0.6, 0.6, 0.12, 14, secondary, 0, 1.2, 0)); // a band lower down
+  for (let k = 0; k < 4; k++) {
+    const a = (k / 4) * Math.PI * 2 + Math.PI / 4;
+    const win = glowBox(0.08, 0.45, 0.22, LIFT_GLOW); // small windows onto the glowing heart
+    win.position.set(Math.cos(a) * 0.7, 1.85, Math.sin(a) * 0.7);
+    win.rotation.y = -a;
+    body.add(win);
+  }
+  const ring = new THREE.Mesh(markShared(new THREE.TorusGeometry(2.1, 0.18, 8, 32)), flatMaterial(secondary));
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = 2.0;
+  body.add(ring);
+  for (let k = 0; k < 4; k++) {
+    const a = (k / 4) * Math.PI * 2;
+    const spoke = box(1.5, 0.12, 0.14, DARK, 0, 0, 0); // a spoke from the core out to the ring
+    spoke.position.set(Math.cos(a) * 1.4, 2.0, -Math.sin(a) * 1.4);
+    spoke.rotation.y = a;
+    body.add(spoke);
+    const pad = glowBox(0.3, 0.05, 0.3, LIFT_GLOW); // lift pads under the ring
+    pad.position.set(Math.cos(a + Math.PI / 4) * 2.1, 1.8, -Math.sin(a + Math.PI / 4) * 2.1);
+    body.add(pad);
+  }
+  const turret = new THREE.Group();
+  turret.position.set(0, 0.75, 0);
+  turret.add(box(0.5, 0.3, 0.5, DARK, 0, 0, 0)); // the pod the beam hangs from
+  turret.add(box(0.3, 0.16, 0.2, METAL, 0.25, 0, 0)); // its arm
+  const dish = barrelPivot('well', turret);
+  liftDish(dish, 1.2, secondary);
+  body.add(turret);
+  const pulse = ownMount(body, 'well#pulse', (t) => {
+    t.add(cylinder(0.4, 0.45, 0.3, 12, DARK, 0, 0, 0));
+  }, (pivot) => {
+    pivot.add(box(0.3, 0.3, 0.5, METAL, 0, 0, 0)); // trunnions
+    pivot.add(cylinder(0.18, 0.22, 0.9, 10, METAL, 0.35, 0, 0).rotateZ(-Math.PI / 2));
+    pivot.add(cylinder(0.23, 0.23, 0.06, 10, secondary, 0.75, 0, 0).rotateZ(-Math.PI / 2));
+  });
+  return setRig(root, { turret, ...mounted('well', root, turret, [dish]), mounts: [pulse], animate: bob(body, 0.06, 0.01) });
+});
