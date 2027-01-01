@@ -166,7 +166,9 @@ limit is the scarce resource. These rules save the most:
     the cloud and say in the PR which bigger run is still owed.
 - **Never wait on a PC run's reply.** Replies from the PC get lost, and a
   thread that waits for one stalls for hours after the run has finished.
-  Start PC runs with `--name <topic>` so the report lands in
+  Start PC runs detached with `Start-Process` (a run left as the PC
+  session's background command dies when the idle session is torn down,
+  within the hour), and with `--name <topic>` so the report lands in
   `sims-results/<topic>.txt`, ask the PC for only a short summary back, and
   in the same turn schedule a check-in (`send_later`) for the expected
   runtime plus about 15 minutes. When it fires, read the report file
