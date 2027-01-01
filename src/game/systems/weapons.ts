@@ -1,4 +1,5 @@
 import { moodPace, moodSpread } from '../moods';
+import { aloft } from '../apogee';
 import { launchMissile } from '../salvo';
 import { reloadPace } from '../hacking';
 import { Entity, System, World } from '../../core/ecs';
@@ -316,6 +317,8 @@ export function weaponSystem(ctx: SimContext): System {
     update(world, dt) {
       for (const e of world.query(Armed, Transform)) {
         if (world.has(e, Construction)) continue;
+        // Nothing fires while it's up in the air off a lift beam (see apogee.ts).
+        if (aloft(world, e)) continue;
         turnAbout(world, e, dt);
         operate(world, ctx, e, world.req(e, Armed), dt, true);
         const arsenal = world.get(e, Arsenal);

@@ -94,6 +94,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'The elements, each under its banner. Fire, frost, vine and storm teams march out together, each with a banner bearer of its element and a weathervane mortar firing that element, and the teams of each element take their own road. Units fight harder round their banner. Kill the banner bearers and each team fights alone, and bring an army that doesn\'t mind one element in particular.',
   overseer:
     'A boss that learns what you fight it with. Drones printed to counter your army swarm ahead of tall archivist walkers, which study every drone that dies near them; whatever weapon kills enough of them, the next drones come out plated against it, in the colour of that plating. Its curators carry its defences, leaning toward whatever answers what it has learned. Switch weapons once it has learned yours, kill the archivists so it learns nothing, or break the racks on its core walker to make it forget.',
+  apogee:
+    'Gravity. Its lift projectors hold a beam on a vehicle until it rises off the ground, turns over and is thrown onto its own side, and its gravity mortars drag the ground in to give the throws something to land on. Light vehicles go up fastest; a super unit takes several projectors at once. Kill the projectors first, spread out, and bring soldiers: a beam can\'t lift them.',
   overwatch:
     'Shots from far off, on a spotter\'s word. Its sniper drones hang high and well back and fire at what the spotter teams on the ground can see. Kill the spotters, or keep out of their sight, and the drones have to come in close, where flak can reach them.',
   bastionSpider:
@@ -300,6 +302,10 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   domeCurator: 'A low four-legged Overseer walker carrying an energy dome over the army round it, and a projector that throws up hologram drones to draw your fire. Shells and flame fall through the dome; lobbed fire cracks it.',
   screenCurator: 'A low four-legged Overseer walker with point-defence lasers that burn shells and missiles out of the air, and a jamming mast that slows the guns round it. Direct fire is what gets through.',
   glitterCurator: 'A low four-legged Overseer walker that vents a glittering cloud of micro-mirrors round itself: your shots through it go wild, the Archive\'s own don\'t. It projects hologram drones too. Close in, or go round the cloud.',
+  liftProjector: 'A truck with a lift dish on its bed. Its beam barely hurts, but held on a vehicle it builds lift until the vehicle rises off the ground, turns over and is thrown. It can\'t lift soldiers: a machine gun on the cab is for them.',
+  floatTank: 'A tank that floats a little off the ground on its lift pads, over water as well as land, with a plain cannon.',
+  gravityMortar: 'A floating mortar carrier. Its shells drag the ground units round where they land in toward the burst, bunching them up for the lift projectors\' throws.',
+  well: 'Apogee\'s super unit: a great floating ring round a glowing core. A heavy lift beam under it throws a tank in seconds, and a gravity pulse from the top of the ring drags whole groups together.',
   archiveCore: 'The Overseer\'s super unit: a filing tower on legs, six glowing memory racks down its sides, each lit in the colour of a lesson. Every sixth of its health shot away breaks a rack, and the drones forget that lesson.',
   wolf: 'A mutant wolf from the kennels, in packs of four. Fast and fragile; it runs down infantry and bites.',
   tiger: 'A mutant tiger, let out of a pen truck one at a time. Tough for a beast, it leaps in and claws vehicles and soldiers alike.',

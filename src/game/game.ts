@@ -82,6 +82,7 @@ import { bulwarkSystem } from './bulwark';
 import { ironcladSystem } from './ironclad';
 import { pivotSystem } from './pivot';
 import { moodsSystem } from './moods';
+import { apogeeSystem } from './apogee';
 import { toppleSystem, windUpSystem } from './windup';
 import { mirageSystem } from './mirage';
 import { Groves, TANGLE_RULES } from './verdant';
@@ -267,6 +268,8 @@ export class Game {
       movementSystem(ctx),
       separationSystem(ctx),
       laneKeepSystem(ctx),
+      // Lifted vehicles rising and being thrown, after everything that moves units (see apogee.ts).
+      apogeeSystem(ctx),
       // Segments follow their front once it has moved (see segments.ts).
       segmentSystem(ctx),
       groundFollowSystem(this.field, ctx),

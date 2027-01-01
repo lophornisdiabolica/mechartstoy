@@ -267,6 +267,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Broadside on that {unit}.', 'All turrets, the {unit}.'],
     lost: ['We lost the {unit}.', 'The {unit} is gone. Stamp another.'],
   },
+  apogee: {
+    attack: ['Rise. Advance on {enemy}.', 'Beams forward. Lift {enemy} off the field.'],
+    regroup: ['Come down and fall back.', 'Pull the projectors back to the line.'],
+    defend: ['They are at the spire! Lift them out!', 'Every beam to the base. Hold!'],
+    took: ['{where} is ours.', 'Took {where}. Nothing left on the ground.'],
+    hunt: ['Beams on that {unit}.', 'Lift the {unit} and throw it back at them.'],
+    lost: ['The {unit} has fallen.', 'Lost the {unit}. Gravity wins one.'],
+  },
   overseer: {
     attack: ['Proceed against {enemy}. Record everything.', 'Print the drones. Engage {enemy}.'],
     regroup: ['Withdraw to the archive. Index the losses.', 'Return. Consolidate what was learned.'],

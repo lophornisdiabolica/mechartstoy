@@ -105,6 +105,17 @@ replays, the page's view of the worker's battle, and who fights whom.
   shape, 1 the other), so the new model starts where the old one ended.
   `doctrineUnits` lists both shapes. Who switches when is the Commander's
   (`commander/modes.ts`), by `modes.kind`.
+- **Lifting and throwing** (`WeaponDef.lifts`, `.pulls`, `game/apogee.ts`):
+  a lift beam (a `ray` with `ramps` of `most: 1`, so it's drawn as one
+  held beam and hurts as usual) builds `Lifted.charge` on the vehicle it
+  hits; at the vehicle's health it goes up. A unit that's up (`aloft`)
+  doesn't move (`systems/movement.ts`) or fire (`systems/weapons.ts`);
+  `apogeeSystem`, after everything that moves units, carries it through
+  the air itself and raises it by `GroundFollow.aloft`. Code that moves
+  units on its own should leave `aloft` ones alone. Only ground vehicles,
+  mechs and supers can be lifted (`liftable`), never infantry, aircraft,
+  trains or segments. A gravity shell (`pulls`) pulls with Howl's dash,
+  inward. `Lifted` is copied to the page, which rolls the unit over.
 - **Sound and moods** (`WeaponDef.shoves`, `.intimidates`, `game/howl.ts`,
   `game/moods.ts`): a sonic shot hurts like any other, then shoves the
   vehicles it hit or caught in its splash away from the shooter (a dash

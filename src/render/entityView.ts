@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { Entity, World } from '../core/ecs';
 import { beatOf } from '../game/horologe';
-import { Armed, Arsenal, Building, Collider, Construction, Faction, Morph, Nomad, Parts, Racks, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment, Moods, Decks } from '../game/components';
+import { Armed, Arsenal, Building, Collider, Construction, Faction, Morph, Nomad, Parts, Racks, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment, Moods, Decks, Lifted } from '../game/components';
+import { liftPhase } from '../game/apogee';
 import { UNIT_DEFS, UnitDef } from '../game/units';
 import { hullMatrix, mountOf, turretYaw } from '../game/mounts';
 import { Batcher } from './batcher';
@@ -359,6 +360,16 @@ export class EntityView {
       if (tilt) {
         obj.rotation.z = tilt.ppitch + (tilt.pitch - tilt.ppitch) * alpha;
         obj.rotation.x = tilt.proll + (tilt.roll - tilt.proll) * alpha;
+      }
+      // Up in the air off a lift beam (see game/apogee.ts): it rolls right over once, nose dipping, by the time it lands.
+      const lifted = w.get(e, Lifted);
+      if (lifted) {
+        const k = liftPhase(lifted, w.time);
+        if (k >= 0) {
+          const way = e % 2 === 0 ? 1 : -1;
+          obj.rotation.x += way * k * k * Math.PI * 2;
+          obj.rotation.z += Math.sin(k * Math.PI) * 0.5;
+        }
       }
 
       if (rig?.bank) {

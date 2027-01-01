@@ -596,6 +596,19 @@ export const BUILDING_DEFS = {
     rebuildDelay: 40,
     buildTime: 10,
   },
+  // Apogee: a slender spire with rings floating round its tip, turning out lift projectors.
+  liftSpire: {
+    id: 'liftSpire',
+    name: 'Lift Spire',
+    model: 'bld:liftSpire',
+    hp: 900,
+    armor: 8,
+    radius: 2.4,
+    height: 4.2,
+    production: { table: [{ unit: 'liftProjector', weight: 1, count: 1 }], interval: 30 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
   // Maelstrom: a tall weather mast with a vane at the top, which turns out weathervane mortars.
   weatherMast: {
     id: 'weatherMast',

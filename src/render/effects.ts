@@ -230,6 +230,11 @@ export class Effects {
     events.on('partBroke', (e) => this.partBroke(e.x, e.y, e.z));
     // A toy tipped over: a little puff of dust where it lands.
     events.on('toppled', (e) => this.dust(e.x, e.y, e.z, 0.5, 4));
+    // Apogee (game/apogee.ts): a gravity shell's pull, a violet ring closing in on the burst; a thrown hull's dust where it lands.
+    events.on('pulled', (e) => {
+      this.shocks.spawn({ x: e.x, y: e.y + 0.2, z: e.z, life: 0.6, size: e.reach, endSize: 0.3, color: 0xc89cf0, endColor: 0x000000 });
+    });
+    events.on('thrownDown', (e) => this.dust(e.x, e.y, e.z, e.radius * 1.5, 10));
     // A seed pod sprouting: leaves and earth thrown up as the thicket springs up.
     events.on('grove', (e) => {
       this.dust(e.x, e.y, e.z, e.radius, 8);

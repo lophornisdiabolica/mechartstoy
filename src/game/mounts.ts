@@ -266,6 +266,13 @@ export const MOUNTS: Record<string, Mount> = {
   'loudspeakerTruck#gun': { turret: [0.85, 1.25, 0], pivot: [0.05, 0.12, 0], muzzles: [[0.5, 0, 0]], elev: GUN },
   sonicCannon: { turret: [-0.1, 0.83, 0], pivot: [0.35, 0.3, 0], muzzles: [[1.3, 0, 0]], elev: GUN },
   shatterbird: { turret: [0.3, -0.05, 0], muzzles: [[0.5, 0.27, 0]], hull: true },
+  // Apogee: a truck with a lift dish on its bed, a float tank, a floating mortar carrier, and the Well (its lift beam hangs under the core, the pulse mortar sits on top).
+  liftProjector: { turret: [-0.45, 1.0, 0], pivot: [0, 0.35, 0], muzzles: [[0.55, 0, 0]], elev: [-0.3, 0.6] },
+  'liftProjector#gun': { turret: [0.85, 1.25, 0], pivot: [0.05, 0.12, 0], muzzles: [[0.5, 0, 0]], elev: GUN },
+  floatTank: { turret: [-0.1, 0.95, 0], pivot: [0.35, 0.22, 0], muzzles: [[1.2, 0, 0]], elev: GUN },
+  gravityMortar: { turret: [-0.2, 0.85, 0], pivot: [0.1, 0.25, 0], muzzles: [[0.75, 0, 0]], elev: [0, 1.2], rest: 0.8 },
+  well: { turret: [0, 0.75, 0], pivot: [0.35, 0, 0], muzzles: [[0.62, 0, 0]], elev: [-0.6, 0.5] },
+  'well#pulse': { turret: [0, 2.65, 0], pivot: [0.1, 0.2, 0], muzzles: [[0.85, 0, 0]], elev: [0.3, 1.3], rest: 0.9 },
   // Serum: beasts that bite from the snout, a pen truck with a cab-roof machine gun, the dart truck (a lobbing
   // launcher on the van roof at the back and a long cannon on the cab roof) and the gorilla, which hits with its fist.
   wolf: { turret: [0, 0, 0], muzzles: [[0.71, 0.47, 0]], hull: true },

@@ -837,6 +837,30 @@ A map style re-roll gives most maps a trait or two (the link key is
     lesson's colour. Every sixth of its health shot away breaks a rack and
     its lesson is forgotten, newest first; the rack stays dark while that
     Core lives, and opens again, empty, for the next one.
+  - *Apogee* (first draft): gravity (`game/apogee.ts`), in Orchid Ascent
+    colours (orchid with a pale silver trim). Its **lift projectors**
+    (trucks with a lift dish on a post, from the factory and its **Lift
+    Spire**) hold a violet beam on a vehicle (never a soldier; a machine
+    gun on the cab is for them). The beam barely hurts, but builds lift
+    on what it's held on, 40 a second, and once the lift reaches the
+    vehicle's health (what it has left) the vehicle rises off the ground,
+    rolls over in the air, and is thrown: onto the thickest knot of its
+    own side within its throw (8 for a battle tank, further for small
+    ones, less for big), or straight away from its lifter. The fall takes
+    a fifth of its health, and whatever it lands on that isn't Apogee's is
+    hurt by a third of the thrown vehicle's full health; thrown into deep
+    water, it drowns. While the lift builds, the vehicle rises a hand's
+    breadth off the ground; lift nobody keeps up ebbs away. So trucks go up
+    in a few seconds, tanks in five or six, and a super unit takes several
+    projectors at once. A landed vehicle can't be lifted again for 6
+    seconds. **Gravity mortars** (floating carriers) drag the ground
+    units round where their shells land in toward the burst (a violet
+    ring closing in), bunching them up for the throws. **Float tanks**
+    ride a little off the ground on glowing lift pads, over land and
+    water, with a plain cannon. Flak tanks, scout copters and ordinary
+    infantry fight beside them. Super unit: **the Well**, a great ring
+    held out on spokes round a floating core, with a heavy lift beam
+    under it (100 lift a second) and a gravity pulse mortar on top.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:

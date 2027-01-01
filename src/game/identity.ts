@@ -89,6 +89,7 @@ export const DOCTRINE_WORDS: Record<Exclude<DoctrineId, 'bastionSpider'>, readon
   maelstrom: ['Unbound', 'Squall', 'Gyre', 'Eye'],
   ironclad: ['Sovereignty', 'Foundry', 'Works', 'Admiralty'],
   overseer: ['Archive', 'Index', 'Record', 'Ledger'],
+  apogee: ['Ascent', 'Apsis', 'Orbit', 'Concord'],
   overwatch: ['Vigil', 'Watch', 'Lookout', 'Sentinel'],
 };
 

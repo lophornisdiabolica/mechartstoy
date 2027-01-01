@@ -1,5 +1,6 @@
 import { dose, onPatient } from '../serum';
 import { sonicHit } from '../howl';
+import { gravityPull, liftHit } from '../apogee';
 import { hitTaker } from '../segments';
 import { platedShare } from '../overseer';
 import { chainArcs } from '../tempest';
@@ -146,6 +147,8 @@ export function projectileSystem(ctx: SimContext): System {
             // A hack turns what it lands on rather than hurting it (see hacking.ts).
             // A harpoon pins the vehicle it lands in, as well as hurting it (see corsair.ts).
             if (w.harpoon) pin(world, ctx, p.target, p.from, p.faction, w.harpoon);
+            // A lift beam builds lift on what it touches (see apogee.ts).
+            if (w.lifts) liftHit(world, ctx, p.target, w.lifts, by, p.sx, p.sz);
             if (w.hack) hack(world, ctx, p.target, p.faction, w.hack);
             else {
               const dealt = boosted(p, shattered ? w.damage * w.shatter! : w.damage);
@@ -180,6 +183,8 @@ export function projectileSystem(ctx: SimContext): System {
         }
         // Sound shoves vehicles and flattens infantry where it lands (see howl.ts).
         if (w.shoves || w.intimidates || w.rattles) sonicHit(world, ctx, w, by, p.sx, p.sz, p.ex, p.ez, hit);
+        // A gravity shell drags the ground round it in (see apogee.ts).
+        if (w.pulls && p.ey < ctx.field.surfaceAt(p.ex, p.ez) + 2) gravityPull(world, ctx, w, by, p.ex, p.ez);
         // Cryo shots lay frost where they land (see frost.ts), on land or water; not in the air.
         if (w.frost && p.ey < ctx.field.surfaceAt(p.ex, p.ez) + 2) ctx.frost.add(p.ex, p.ez, Math.max(1.6, w.splash), w.frost, p.faction);
         // Water soaks the ground where it lands (see tempest.ts).
