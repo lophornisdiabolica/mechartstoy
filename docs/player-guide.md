@@ -895,6 +895,26 @@ A map style re-roll gives most maps a trait or two (the link key is
     deck is drawn as a burnt shell and builds nothing more. Its own side's
     aircraft rearm over it as over an airpad, and on an attack no
     vehicles are kept back round it as escorts.
+  - *Behemoth:* land battleships (`game/behemoth.ts`), in Iron Admiralty
+    colours (navy with a signal-red trim); a first draft. Its factory
+    makes **land cruisers** (the ones the Ironclad shares, but three
+    vehicle slots each here, not two), pairs of **gun trucks** (open trucks with a quick-firing
+    pom-pom, 0.7 of a slot, that shoot at aircraft too: its only flak)
+    and a few scout copters; its signature building, the **dry dock**,
+    launches another cruiser every 90 seconds. Its barracks makes squads
+    of four **marines** (a little tougher than troopers, with a service
+    rifle of range 10) and an AT trooper. No battle tanks. A fifth less
+    infantry cap than usual. Its
+    cruisers fight in a **line of battle**: cruisers fighting within 18
+    of each other form one line on a guide (the Flagship if it's near,
+    else the oldest), the others keeping station nose to tail ahead and
+    astern of it, all on its heading, so the line wheels side on together
+    and every turret bears; the guide comes in to 65% of its range rather
+    than 85%, so the ends of the line reach too. One whose station would put its target out
+    of reach fights on its own. Super unit: the **Flagship**, a land
+    battleship twice a cruiser's length with A and B turrets forward (B
+    raised to fire over A) and Y aft, all twin heavy guns of range 19,
+    and a pom-pom on each beam; it fights side on and leads the line.
   - *Tempest:* arcs and wet ground (`game/tempest.ts`), in Electrum League
     colours. Its arc troopers, arc tanks, pylon and the Thunderhead fire
     bolts that, after a direct hit, jump on to the nearest enemy unit close

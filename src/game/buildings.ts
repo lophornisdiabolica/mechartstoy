@@ -583,6 +583,19 @@ export const BUILDING_DEFS = {
     rebuildDelay: 40,
     buildTime: 10,
   },
+  // Behemoth: a dry dock, a long slipway under a travelling gantry, launching a land cruiser now and then.
+  dryDock: {
+    id: 'dryDock',
+    name: 'Dry Dock',
+    model: 'bld:dryDock',
+    hp: 1000,
+    armor: 9,
+    radius: 3.0,
+    height: 3.2,
+    production: { table: [{ unit: 'landCruiser', weight: 1, count: 1 }], interval: 90 },
+    rebuildDelay: 45,
+    buildTime: 12,
+  },
   // Howl: a hall with a great horn on its roof, turning out sonic cannons.
   echoHall: {
     id: 'echoHall',

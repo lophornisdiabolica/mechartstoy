@@ -63,7 +63,16 @@ reads the battle, so its decisions take effect next tick.
   to it, then stops side on so every car's guns bear (`broadside` in
   `game/systems/ai.ts`); its rocket racks lob, so the cars never block
   each other's shots. A Land-train whose lead car died is led by the next
-  car, which keeps the broadside.
+  car, which keeps the broadside. A doctrine with a line of battle
+  (`DoctrineDef.lineOfBattle`, Behemoth; `game/behemoth.ts`) forms its
+  broadside units fighting within 18 of each other into one line: the
+  guide (a super if one is near, else the oldest) wheels as above, and up
+  to six others keep station nose to tail ahead of and astern of it by
+  turns, on its heading. The guide comes round to 65% of its range, not
+  85%, so the stations along its line are in reach. A member holds its
+  station while its target is in reach from there (even past where it
+  would close to alone); one whose station is out of reach, or that can't
+  drive there, fights on its own.
   Railhead's trains and track layers have none: `railhead.ts` drives them
   along the line. When the offensive counts whether a team fields enough of
   its army to attack, segments don't count as units (they go with their

@@ -147,7 +147,7 @@ src/
     segments.ts      segmented units: a front and a line of segments that hang behind it (Myriad) or keep to its path (Railhead)
     mines.ts         Minefield's mines and the red flags on fields a side has found, from ctx.mines (mirrored)
     beams.ts         Lumen's beams that build up on one target
-    hive.ts, nomad.ts, zenith.ts, mirage.ts, lodestar.ts, leviathan.ts, verdant.ts, corsair.ts, salvage.ts (Patchwork), myriad.ts, railhead.ts, tempest.ts, salvo.ts, breacher.ts, pivot.ts, howl.ts, serum.ts, horologe.ts, minefield.ts, bulwark.ts, maelstrom.ts, ironclad.ts (the Ironclad boss's sandbox doctrine), overseer.ts  one doctrine each
+    hive.ts, nomad.ts, zenith.ts, mirage.ts, lodestar.ts, leviathan.ts, verdant.ts, corsair.ts, salvage.ts (Patchwork), myriad.ts, railhead.ts, tempest.ts, salvo.ts, breacher.ts, pivot.ts, howl.ts, serum.ts, horologe.ts, minefield.ts, bulwark.ts, maelstrom.ts, ironclad.ts (the Ironclad boss's sandbox doctrine), overseer.ts, behemoth.ts (its line of battle, read by systems/ai.ts)  one doctrine each
     moods.ts         timed states on units with a cooldown after (Howl's intimidation, Serum's enrage)
     parts.ts         breakable unit parts (UnitDef.parts): shields, decks, racks; placed hits land on the side facing the shooter, worn parts break as the hull's health falls
     auras.ts         units that lead the allies round them (UnitDef.aura): best-of multipliers, element filter, rings; marks in render/auraMarks.ts
@@ -170,7 +170,7 @@ src/
     bench.ts · leaks.ts · mapTool.ts   tools behind npm run bench / leaks / map
   render/    three.js view
     stage.ts         renderer, scene, lights, post-processing; load(game) swaps battles
-    entityView.ts, batcher.ts, models.ts, models/   ECS entities into posed, instanced models (models/kits.ts draws kits from their keys; models/ironclad.ts the Ironclad's, and Behemoth's land cruiser)
+    entityView.ts, batcher.ts, models.ts, models/   ECS entities into posed, instanced models (models/kits.ts draws kits from their keys; models/ironclad.ts the Ironclad's, and Behemoth's land cruiser; models/behemoth.ts Behemoth's gun truck and Flagship)
     terrainMesh.ts, woodsMesh.ts, propsMesh.ts, plantLod.ts, roadTops.ts   the ground and scenery
     effects.ts, wrecks.ts, wreckageGround.ts, and one file per ground effect (fire, frost, smoke, ice...)
     beams.ts         Lumen's steady beams, drawn from what Armed says a beam weapon is held on

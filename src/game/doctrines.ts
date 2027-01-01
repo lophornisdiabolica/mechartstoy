@@ -3,6 +3,7 @@ import { UNIT_DEFS, UnitCategory, UnitDef, UnitId } from './units';
 import type { SimContext } from './context';
 import type { BuildingDef } from './buildings';
 import { teamFor } from './maelstrom';
+import type { SideOverrides } from './overrides';
 
 /**
  * Doctrines: what kind of army a side fields. Every side picks one freely
@@ -14,7 +15,7 @@ import { teamFor } from './maelstrom';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark' | 'maelstrom' | 'ironclad' | 'overseer';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark' | 'maelstrom' | 'ironclad' | 'overseer' | 'behemoth';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -81,6 +82,19 @@ export interface DoctrineDef {
    * a grey copy of another doctrine's.
    */
   archive?: { own: UnitId[] };
+  /**
+   * A line of battle (Behemoth; see behemoth.ts): its broadside units
+   * (UnitDef.broadside) fighting near each other form up in one line on a
+   * guide, all on the guide's heading, so the line wheels side on together.
+   * Works on any broadside unit the side fields.
+   */
+  lineOfBattle?: boolean;
+  /**
+   * Changes to units this doctrine shares with another, for its own sides
+   * only, as per-side overrides (see overrides.ts; applied before techs):
+   * Behemoth's land cruisers take more of the cap than the Ironclad's.
+   */
+  overrides?: SideOverrides;
 }
 
 const rifleSquad = (riflemen: number, weight = 1, at = 1): ProductionEntry => ({ unit: 'trooper', weight, count: riflemen, with: { unit: 'atTrooper', count: at } });
@@ -99,6 +113,9 @@ const clockSquad = (troopers: number, weight = 1): ProductionEntry => ({ unit: '
 
 /** Minefield's sapper teams: two sappers, who bury mines near the front, with two riflemen. */
 const sapperTeam = (weight = 1): ProductionEntry => ({ unit: 'sapper', weight, count: 1, with: { unit: 'trooper', count: 3 } });
+
+/** Behemoth's squads: marines and an AT trooper. */
+const marineSquad = (marines: number, weight = 1): ProductionEntry => ({ unit: 'marine', weight, count: marines, with: { unit: 'atTrooper', count: 1 } });
 
 /** Pivot's squads: mantis troopers and a shoulder rocketeer. */
 const mantisSquad = (troopers: number, weight = 1): ProductionEntry => ({ unit: 'mantisTrooper', weight, count: troopers, with: { unit: 'shoulderTrooper', count: 1 } });
@@ -956,6 +973,31 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     looks: { crawler: 'crawler@ironclad', 'bld:crawlerCamp': 'bld:crawlerCamp@ironclad', 'bld:crawlerYard': 'bld:crawlerYard@ironclad' },
     waves: [rifleSquad(4, 2), { unit: 'stampedTank', weight: 3, count: 2 }, { unit: 'landCruiser', weight: 0.6, count: 1 }, { unit: 'deckhand', weight: 1, count: 2 }],
   },
+  behemoth: {
+    id: 'behemoth',
+    name: 'Behemoth',
+    blurb: 'Land battleships. Land cruisers, three-turreted land battleships that each take three slots, are its main force, in ordinary numbers rather than one or two: in a fight the cruisers near each other form a line of battle on one guide, all side on the same way so every turret bears, each turret picking its own target. Gun trucks with quick-firing pom-poms run round them, its only flak, and squads of marines with longer rifles follow. No battle tanks. Its dry dock launches another cruiser now and then. Super unit: the Flagship, a land battleship twice a cruiser\'s length with three big twin turrets, which leads the line when it is near.',
+    caps: { infantry: 0.8, vehicle: 1 },
+    production: {
+      barracks: { table: [marineSquad(4, 2)] },
+      hq: { table: [marineSquad(4, 1)] },
+      barracksBlock: { table: [marineSquad(4, 1)] },
+      factory: {
+        table: [
+          { unit: 'landCruiser', weight: 1, count: 1 },
+          { unit: 'gunTruck', weight: 2.4, count: 2 },
+          { unit: 'scout', weight: 0.6, count: 1 },
+        ],
+      },
+      dryDock: { table: [{ unit: 'landCruiser', weight: 1, count: 1 }], interval: 90 },
+      mechbay: { table: [{ unit: 'flagship', weight: 1, count: 1 }] },
+    },
+    signature: 'dryDock',
+    lineOfBattle: true,
+    // Its cruisers are its main force, so they cost what they're worth: three slots, where the Ironclad's take two.
+    overrides: { units: [{ match: { units: ['landCruiser'] }, set: { capCost: 3 } }] },
+    waves: [marineSquad(4, 2), { unit: 'landCruiser', weight: 1.5, count: 1 }, { unit: 'gunTruck', weight: 1.5, count: 2 }],
+  },
   horologe: {
     id: 'horologe',
     name: 'Horologe',
@@ -1110,7 +1152,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark', 'maelstrom', 'ironclad', 'overseer'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark', 'maelstrom', 'ironclad', 'overseer', 'behemoth'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

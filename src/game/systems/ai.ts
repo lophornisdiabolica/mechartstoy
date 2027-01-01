@@ -7,6 +7,7 @@ import { objectiveIn } from '../spawn';
 import { hillOf } from '../hill';
 import { Role, UnitId } from '../units';
 import { doctrineOf } from '../doctrines';
+import { leadsLine, lineStation } from '../behemoth';
 import { distanceToTarget, effectiveRange } from './targeting';
 import { wrapAngle } from './movement';
 import { MOVE_RULES, MoveClass } from '../../world/moveClasses';
@@ -399,7 +400,16 @@ export function aiSystem(ctx: SimContext): System {
             // Square up to whatever we're fighting. Artillery stops near its longest range.
             mover.faceX = tt.x;
             mover.faceZ = tt.z;
-            if (armed.blocked) {
+            // In a line of battle (Behemoth; see behemoth.ts): keep station on the guide, on its heading, even a little
+            // out of the range it would close to on its own.
+            const station = def?.broadside ? lineStation(world, ctx, e, tt, reach, (x, z) => sweepable(ctx, mover.move, t, x, z)) : null;
+            if (station) {
+              const close = D.hypot(station.x - t.x, station.z - t.z) < LINE_SLACK;
+              mover.targetX = close ? null : station.x;
+              mover.targetZ = close ? null : station.z;
+              mover.faceX = close ? t.x + D.cos(station.heading) * 10 : station.x;
+              mover.faceZ = close ? t.z - D.sin(station.heading) * 10 : station.z;
+            } else if (armed.blocked) {
               // Something's in the way: go round to a spot with a clear shot, or failing that, close in.
               const spotted = armed.spotX !== null && armed.spotZ !== null;
               mover.targetX = spotted ? armed.spotX : tt.x;
@@ -1099,6 +1109,10 @@ function moveTo(mover: Mover, t: Transform, x: number, z: number, faceX: number,
 
 /** How far off square to the target a broadside train's front and last car may lie and still count as lined up (cosine of the angle off the line to it). */
 const BROADSIDE_SQUARE = 0.42;
+/** How near its station in a line of battle a unit counts as on it (see behemoth.ts). */
+const LINE_SLACK = 1.5;
+/** How far into its reach a line of battle's guide comes round its target, where a lone broadside unit stops at 0.85. */
+const LINE_CLOSE = 0.65;
 /** How far ahead along its circle round the target a broadside train drives to come round. */
 const BROADSIDE_STEP = 7;
 
@@ -1107,7 +1121,8 @@ const BROADSIDE_STEP = 7;
  * alongside what it's fighting, so every car's guns bear: it drives round
  * the target at range until its front and its last car both lie across the
  * line to it, then stops there, side on. Round whichever way it's already
- * facing; on ground it can't drive round on, it stands where it is.
+ * facing; on ground it can't drive round on, it stands where it is. In a
+ * line of battle it keeps station on the line's guide instead.
  */
 function broadside(world: World, ctx: SimContext, e: Entity, mover: Mover, t: Transform, tt: Transform, reach: number): void {
   const fx = D.cos(t.heading);
@@ -1121,7 +1136,9 @@ function broadside(world: World, ctx: SimContext, e: Entity, mover: Mover, t: Tr
     const l = Math.max(1e-3, D.hypot(tt.x - x, tt.z - z));
     return Math.abs((D.cos(h) * (tt.x - x) - D.sin(h) * (tt.z - z)) / l) < BROADSIDE_SQUARE;
   };
-  if (square(t.x, t.z, t.heading) && (!last || square(last.x, last.z, last.heading))) {
+  const leading = leadsLine(world, ctx, e);
+  const closeIn = !leading || d < reach * LINE_CLOSE * 1.15;
+  if (closeIn && square(t.x, t.z, t.heading) && (!last || square(last.x, last.z, last.heading))) {
     // Lined up: stop side on, and hold the heading.
     mover.targetX = mover.targetZ = null;
     mover.faceX = t.x + fx * 10;
@@ -1132,8 +1149,9 @@ function broadside(world: World, ctx: SimContext, e: Entity, mover: Mover, t: Tr
   const side = fx * -dz + fz * dx >= 0 ? 1 : -1;
   const px = t.x + (-dz / d) * side * BROADSIDE_STEP;
   const pz = t.z + (dx / d) * side * BROADSIDE_STEP;
-  // At range: back off from a target that's come in close, rather than circle on top of it.
-  const r = Math.min(Math.max(d, reach * 0.6), reach * 0.85);
+  // At range: back off from a target that's come in close, rather than circle on top of it. A line of battle's guide
+  // comes in closer, so the far ends of its line reach too (see behemoth.ts).
+  const r = Math.min(Math.max(d, reach * 0.6), reach * (leading ? LINE_CLOSE : 0.85));
   const q = Math.max(1e-3, D.hypot(px - tt.x, pz - tt.z));
   const ox = tt.x + ((px - tt.x) / q) * r;
   const oz = tt.z + ((pz - tt.z) / q) * r;

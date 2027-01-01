@@ -16,6 +16,17 @@ history, not a baseline.
 
 ---
 
+### 2027-01-01 · Behemoth first-draft probes (branch `claude/project-thread-khzru5`) · cloud · 6 × 42 battles
+
+Cloud, `--latin --only 1v1 --involving behemoth` (medium maps, same seeds each time), a smoke check of the draft, not a balance pass:
+
+- First build (cruisers 2 slots, vehicle cap 1.3, Flagship 2200 hp / 40 damage / range 21): **100%**, battles about 5 minutes; cruisers traded 3.8.
+- Vehicle cap 0.9, fewer cruisers from the factory, dry dock every 90 s: 98%. Vehicle cap 0.7 and Flagship 1700 / 32: 85%; the same with the line of battle turned off: 85% (the line isn't what wins).
+- Cruisers 3 slots for Behemoth only (`DoctrineDef.overrides`), vehicle cap back to 1: 83%; the Flagship did 37% of the side's damage, 64% of it to buildings.
+- Flagship 1500 hp, 22 damage, range 19: **60% ±15** (24 of 40 decided), strength 1.24x, median 16 minutes. Shipped as the draft.
+
+Owed before merge: a PC pass across the map mix (`--latin --only 1v1 --involving behemoth --maps medium,wet,dry,hilly,rugged`), fresh seeds to confirm.
+
 ### 2026-12-30 · Overseer round 2: curators, Archive Core trim (branch `claude/project-thread-5n4upm`) · PC · 3 × 205 battles
 `npm run sims -- --latin --only 1v1 --involving overseer --maps medium,wet,dry,hilly,rugged --niche --workers 5` (pc3 adds `--offset 10000`).
 - pc1 `bc2db7c` (Archive Core lance 46): **57% ±7**, strength 1.02x (medium 40, wet 59, dry 50, hilly 61, rugged 76), 21 undecided, median 17.3 min. Core 667 dmg per slot-minute, trade 2.45.
