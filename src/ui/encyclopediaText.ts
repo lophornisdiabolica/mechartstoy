@@ -94,6 +94,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'The elements, each under its banner. Fire, frost, vine and storm teams march out together, each with a banner bearer of its element and a weathervane mortar firing that element, and the teams of each element take their own road. Units fight harder round their banner. Kill the banner bearers and each team fights alone, and bring an army that doesn\'t mind one element in particular.',
   overseer:
     'A boss that learns what you fight it with. Drones printed to counter your army swarm ahead of tall archivist walkers, which study every drone that dies near them; whatever weapon kills enough of them, the next drones come out plated against it, in the colour of that plating. Its curators carry its defences, leaning toward whatever answers what it has learned. Switch weapons once it has learned yours, kill the archivists so it learns nothing, or break the racks on its core walker to make it forget.',
+  tether:
+    'An army on cables. Mast trucks raise pylons past the end of its web, and gun gondolas and cable cars run out along the cables, over rivers and walls, to fight from above and let squads down near the front. They go only where the cables go, and when a pylon falls, everything on its cables falls with it: shoot the pylons near the front, and hunt the mast trucks before the web reaches you.',
   overwatch:
     'Shots from far off, on a spotter\'s word. Its sniper drones hang high and well back and fire at what the spotter teams on the ground can see. Kill the spotters, or keep out of their sight, and the drones have to come in close, where flak can reach them.',
   bastionSpider:
@@ -102,6 +104,12 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
 
 /** A line or two on each unit: what it is and what it's for. */
 export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
+  mastTruck: 'A truck with a folded lattice mast on its bed. It drives out past the end of its side\'s cable web, stands, and raises its mast into a pylon that hangs cables to the nearest others.',
+  gunGondola: 'An armoured car hanging from a cable, with a twin autocannon slung underneath. It runs along the web to wherever the enemy comes near it and fires down from above, over walls and rivers, but it can go only where the cables go, and falls if its pylon does.',
+  cableCar: 'A boxy cabin on a cable, carrying a squad of riflemen. It runs them out along the web to just short of the fighting, lets them down on ropes, and goes back to the works for another squad.',
+  barrageBalloon: 'A fat balloon moored over a pylon near the front, a light flak gun in its basket. An aircraft that flies into its mooring cable is torn at.',
+  winchTank: 'A tank with a harpoon on its hull and a winch drum behind the turret. What the harpoon catches is reeled in toward it, under the gondolas.',
+  skyhook: 'Tether\'s super unit: a tall walker with a mast on its back and a hook on a long boom. The nearest pylon hangs a cable to its mast, so gondolas follow it into the fight; its hook catches vehicles and reels them in, and its twin heavy cannon finishes them.',
   // Shared by most doctrines.
   trooper: 'Rifle infantry, the backbone of most squads. Cheap and many; they hold towns and woods and screen the tanks.',
   atTrooper: 'Carries a missile launcher, one to a squad: the squad’s answer to tanks, and its missiles bring down aircraft too.',

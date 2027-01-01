@@ -98,6 +98,10 @@ export interface BuildingDef {
   yard?: UnitId;
   /** A Railhead rail yard (see railhead.ts): it plans a line of track toward the enemy and keeps track layers laying it. */
   railYard?: boolean;
+  /** A node of Tether's cable web (see tether.ts): cables hang `top` over its foot. */
+  pylon?: number;
+  /** Tether's cable works (see tether.ts): the root of the web, where cable cars take on squads and hurt gondolas mend; it keeps mast trucks planting pylons. */
+  cableWorks?: boolean;
   /** A Mirage projector (see mirage.ts). */
   projects?: ProjectsDef;
   /** Its crew, drawn at its slits, who bolt out when it's destroyed (Bulwark's bunkers; see bulwark.ts). */
@@ -663,6 +667,36 @@ export const BUILDING_DEFS = {
     railYard: true,
     rebuildDelay: 40,
     buildTime: 10,
+  },
+  // Tether: a winch house under a tall mast, the root of the cable web; gondolas and cable cars come out of it onto the cables.
+  cableWorks: {
+    id: 'cableWorks',
+    name: 'Cable Works',
+    model: 'bld:cableWorks',
+    hp: 900,
+    armor: 8,
+    radius: 2.5,
+    height: 7,
+    production: { table: [{ unit: 'gunGondola', weight: 2, count: 1 }, { unit: 'cableCar', weight: 1, count: 1 }], interval: 26 },
+    pylon: 7.2,
+    cableWorks: true,
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
+  // Tether: a lattice mast a mast truck raised, its cables hung from the arms at the top.
+  pylon: {
+    id: 'pylon',
+    name: 'Pylon',
+    model: 'bld:pylon',
+    hp: 450,
+    armor: 8,
+    radius: 0.8,
+    height: 7.4,
+    pylon: 7.2,
+    // Raised in battle: no rubble, never rebuilt (the trucks raise another).
+    field: true,
+    rebuildDelay: 0,
+    buildTime: 4,
   },
   // Myriad: a sunken pit the young myriads crawl out of.
   broodPit: {

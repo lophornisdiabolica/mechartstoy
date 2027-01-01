@@ -1,6 +1,7 @@
 import { System, World } from '../core/ecs';
 import { Armed, Arsenal, Faction, Guard, Health, Mover, Segment, Transform, Unit } from './components';
 import { onRails } from './railhead';
+import { onCable } from './tether';
 import { UNIT_DEFS, UnitDef, UnitId, WeaponDef } from './units';
 import { SimContext } from './context';
 import { AttackTiming, MAP_SIZES } from './settings';
@@ -269,7 +270,7 @@ export class Offensive {
       // can anyway, so it counts toward whether the side is strong enough to attack: its strength, cars and all, and as
       // many units as the cap room it takes.
       if (world.has(e, Segment) || world.req(e, Unit).def.warhead) continue;
-      count[f] += onRails(world, e) ? capCost(world.req(e, Unit).def) : 1;
+      count[f] += onRails(world, e) || onCable(world, e) ? capCost(world.req(e, Unit).def) : 1;
     }
     for (const [team, plan] of this.plans) {
       const members = sides.standing().filter((f) => sides.teams[f] === team);
@@ -336,7 +337,7 @@ export class Offensive {
         plan.target = target;
         plan.roster = [];
         for (const e of world.query(Unit, Faction, Armed, Health)) {
-          if (!world.has(e, Guard) && members.includes(world.req(e, Faction).id) && !onRails(world, e) && !world.req(e, Unit).def.warhead) plan.roster.push(e);
+          if (!world.has(e, Guard) && members.includes(world.req(e, Faction).id) && !onRails(world, e) && !onCable(world, e) && !world.req(e, Unit).def.warhead) plan.roster.push(e);
         }
         plan.launch = plan.roster.reduce((s, e) => s + fightingStrength(world, e), 0);
       }

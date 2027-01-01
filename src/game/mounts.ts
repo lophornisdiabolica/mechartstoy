@@ -326,6 +326,16 @@ export const MOUNTS: Record<string, Mount> = {
   skitterTank: { turret: [-0.075, 0.915, 0], pivot: [0.2625, 0.15, 0], muzzles: [[0.75, 0, 0]], elev: GUN },
   // Corsair.
   harpoonTruck: { turret: [-0.55, 1.2, 0], pivot: [0, 0.32, 0], muzzles: [[1.2, 0, 0]], elev: GUN },
+  // Tether: the mast truck's cab gun; guns slung under the gondola, the cable car and the balloon's basket, which look
+  // down on what's below; the winch tank's gun and its hull harpoon; the Skyhook's twin cannon and the hook on its boom.
+  mastTruck: { turret: [0, 0, 0], muzzles: [[1.15, 1.25, 0]], hull: true },
+  gunGondola: { turret: [0.3, -0.5, 0], pivot: [0.15, -0.05, 0], muzzles: pair(0.9, 0, 0.12), elev: [-1.2, 0.3] },
+  cableCar: { turret: [0.95, -0.3, 0], pivot: [0.05, 0, 0], muzzles: [[0.5, 0, 0]], elev: [-1.0, 0.3] },
+  barrageBalloon: { turret: [0, -0.85, 0], pivot: [0, -0.05, 0], muzzles: pair(0.5, 0, 0.06), elev: AA },
+  winchTank: { turret: [-0.1, 0.83, 0], pivot: [0.4, 0.22, 0], muzzles: [[1.3, 0, 0]], elev: GUN },
+  'winchTank#harpoon': { turret: [0.7, 0.82, 0.36], pivot: [0, 0.12, 0], muzzles: [[0.75, 0, 0]], elev: GUN },
+  skyhook: { turret: [0.3, 3.3, 0], pivot: [0.5, 0.25, 0], muzzles: pair(1.9, 0, 0.25), elev: GUN },
+  'skyhook#hook': { turret: [-0.7, 6.4, 0], pivot: [0.1, 0, 0], muzzles: [[2.9, 0, 0]], elev: [-0.9, 0.6] },
   gunboat: { turret: [0.55, 0.28, 0], pivot: [0, 0.28, 0], muzzles: [[0.695, 0, 0]], elev: [-0.15, 0.6], rest: 0.1 },
   boardingBuggy: { turret: [-0.52, 0.86, 0], pivot: [0, 0.1, 0], muzzles: [[0.45, 0, 0]], elev: GUN },
   galleon: { turret: [1.5, 3.85, 0], pivot: [0.4, 0.25, 0], muzzles: pair(1.0, 0, 0.35), elev: GUN },

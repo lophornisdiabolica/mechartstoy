@@ -14,7 +14,7 @@ import { teamFor } from './maelstrom';
  * missiles also bring down aircraft), the Scout Copter, a heavy unit that can
  * stand up to super units and buildings, the HQ and towers.
  */
-export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark' | 'maelstrom' | 'ironclad' | 'overseer';
+export type DoctrineId = 'armour' | 'raiders' | 'legion' | 'bastion' | 'talon' | 'skyline' | 'tidewater' | 'firestorm' | 'aegis' | 'rime' | 'sabre' | 'cipher' | 'veil' | 'zenith' | 'hive' | 'nomad' | 'antiquity' | 'tin' | 'mirage' | 'verdant' | 'lodestar' | 'leviathan' | 'lumen' | 'quartermaster' | 'corsair' | 'patchwork' | 'myriad' | 'railhead' | 'tempest' | 'salvo' | 'armsmaster' | 'breacher' | 'overwatch' | 'bastionSpider' | 'pivot' | 'howl' | 'serum' | 'horologe' | 'minefield' | 'bulwark' | 'maelstrom' | 'ironclad' | 'overseer' | 'tether';
 
 export interface DoctrineDef {
   id: DoctrineId;
@@ -1046,6 +1046,28 @@ const CANONICAL: Record<Exclude<DoctrineId, 'bastionSpider'>, DoctrineDef> = {
     archive: { own: ['lanceDrone', 'needleDrone', 'ringDrone', 'archivist', 'domeCurator', 'screenCurator', 'glitterCurator', 'kiteDrone', 'archiveCore'] },
   },
 
+  tether: {
+    id: 'tether',
+    name: 'Tether',
+    blurb: 'An army on cables. Its mast trucks drive out past the end of its web and raise pylons, each hung with cables to the nearest ones, so a web of cables grows from its cable works toward the enemy. Gun gondolas run out along the cables to wherever the enemy comes near the web and fire down from above; cable cars run squads of riflemen out to just short of the fighting and let them down. What rides the cables goes over walls, rivers, mines and tangle, but only where the cables go, and it is shot at like any vehicle: when a pylon falls, what hangs from its cables falls with it. Barrage balloons are moored over the web near the front, a light flak gun in each basket, and an aircraft that flies into a mooring cable is torn at. Winch tanks harpoon enemy vehicles and reel them in under the gondolas. Rifle squads from the barracks; no battle tanks. Super unit: the Skyhook, a tall walker with a mast on its back that the nearest pylon hangs a cable to, so the gondolas follow it into the fight, and a hook on a boom that reels in what it catches.',
+    caps: { infantry: 1, vehicle: 1 },
+    production: {
+      barracks: { table: [rifleSquad(4, 1)] },
+      hq: { table: [rifleSquad(4, 1)] },
+      barracksBlock: { table: [rifleSquad(4, 1)] },
+      factory: {
+        table: [
+          { unit: 'winchTank', weight: 2, count: 1 },
+          { unit: 'barrageBalloon', weight: 0.7, count: 1 },
+        ],
+      },
+      cableWorks: { table: [{ unit: 'gunGondola', weight: 2, count: 1 }, { unit: 'cableCar', weight: 1, count: 1 }], interval: 22 },
+      mechbay: { table: [{ unit: 'skyhook', weight: 1, count: 1 }] },
+    },
+    signature: 'cableWorks',
+    waves: [rifleSquad(4, 3), { unit: 'winchTank', weight: 2, count: 1 }],
+  },
+
   maelstrom: {
     id: 'maelstrom',
     name: 'Maelstrom',
@@ -1110,7 +1132,7 @@ export const DOCTRINES: Record<DoctrineId, DoctrineDef> = { ...CANONICAL, bastio
 } };
 
 /** Doctrines in the order the setup screen lists them; the order of the design notes, and of the faction slots. */
-export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark', 'maelstrom', 'ironclad', 'overseer'];
+export const DOCTRINE_IDS: DoctrineId[] = ['armour', 'raiders', 'legion', 'bastion', 'talon', 'skyline', 'tidewater', 'firestorm', 'aegis', 'rime', 'sabre', 'cipher', 'veil', 'zenith', 'hive', 'nomad', 'antiquity', 'tin', 'mirage', 'verdant', 'lodestar', 'leviathan', 'lumen', 'quartermaster', 'corsair', 'patchwork', 'myriad', 'railhead', 'tempest', 'salvo', 'armsmaster', 'breacher', 'overwatch', 'pivot', 'howl', 'serum', 'horologe', 'minefield', 'bulwark', 'maelstrom', 'ironclad', 'overseer', 'tether'];
 
 /** Variants to try out (see DoctrineDef.testOf): pickable per side, but nowhere by default. */
 export const TEST_DOCTRINE_IDS: DoctrineId[] = ['bastionSpider'];

@@ -88,6 +88,7 @@ import { Groves, TANGLE_RULES } from './verdant';
 import { lodestarSystem } from './lodestar';
 import { leviathanSystem } from './leviathan';
 import { retreatSystem } from './retreat';
+import { tetherSystem } from './tether';
 import { partsSystem } from './parts';
 import { auraSystem } from './auras';
 import { dashSystem } from './systems/melee';
@@ -271,6 +272,8 @@ export class Game {
       segmentSystem(ctx),
       groundFollowSystem(this.field, ctx),
       tiltSystem(ctx),
+      // Tether's cables: riders moved along them (up in the air before anyone shoots), pylons planted, balloons moored (see tether.ts); only in a battle with a Tether side.
+      ...(settings.factions.some((f) => f.doctrine === 'tether') ? [tetherSystem(ctx)] : []),
       toppleSystem(),
       shieldSystem(ctx),
       weaponSystem(ctx),

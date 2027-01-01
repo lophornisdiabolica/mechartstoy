@@ -164,6 +164,8 @@ export type GameEvents = {
   strikeCalled: { x: number; y: number; z: number; radius: number; delay: number; fromX: number; fromY: number; fromZ: number; faction: number };
   /** A Nomad crawler setting up camp (`up`) or packing up (see nomad.ts). */
   camp: { x: number; y: number; z: number; up: boolean };
+  /** A Tether rider dropping off a cable that's gone (see tether.ts). */
+  cableFell: { x: number; y: number; z: number };
   /** A shot glancing off a shield, a part that soaks hits (see parts.ts). */
   blocked: { x: number; y: number; z: number };
   /** One of a unit's breakable parts knocked out (see parts.ts): `part` is its place in UnitDef.parts. */

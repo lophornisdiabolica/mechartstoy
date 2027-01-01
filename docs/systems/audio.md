@@ -398,3 +398,6 @@ something to draw a spectrogram. The method is what matters:
 - Budget how many sounds play at once, and let everything that doesn't
   fit feed an ambient bed.
 - Leave the final call to someone with ears.
+
+A Tether rider coming down with a fallen cable (`cableFell`, see
+`game/tether.ts`) lands with a heavy `thud`.

@@ -275,6 +275,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Study the {unit}. Then remove it.', 'Drones to the {unit}. Note its weapons.'],
     lost: ['The {unit} is lost. Its record remains.', 'Lost the {unit}. Noted.'],
   },
+  tether: {
+    attack: ['Run the cables out. Gondolas on {enemy}.', 'String the web to {enemy}.'],
+    regroup: ['Reel in. Back to the works.', 'Pull back along the lines.'],
+    defend: ['They are at the works! Every car on the lines!', 'Hold the works. Keep the cables up.'],
+    took: ['{where} is on the web.', 'Pylon up over {where}.'],
+    hunt: ['Hook that {unit}.', 'Gondolas over the {unit}.'],
+    lost: ['Lost the {unit}.', 'The {unit} fell. Hang another.'],
+  },
   serum: {
     attack: ['Open the pens. Loose them on {enemy}.', 'Let the pack run. Take {enemy}.'],
     regroup: ['Call them back. Back to the trucks.', 'Whistle them in. Regroup.'],
