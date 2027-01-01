@@ -583,6 +583,19 @@ export const BUILDING_DEFS = {
     rebuildDelay: 40,
     buildTime: 10,
   },
+  // Vault: a launch gantry over a blast pad, where jump walkers are fuelled and go up, turning out more of them.
+  jetGantry: {
+    id: 'jetGantry',
+    name: 'Jet Gantry',
+    model: 'bld:jetGantry',
+    hp: 900,
+    armor: 8,
+    radius: 2.4,
+    height: 4.6,
+    production: { table: [{ unit: 'jumpWalker', weight: 1, count: 1 }], interval: 34 },
+    rebuildDelay: 40,
+    buildTime: 10,
+  },
   // Howl: a hall with a great horn on its roof, turning out sonic cannons.
   echoHall: {
     id: 'echoHall',

@@ -837,6 +837,34 @@ A map style re-roll gives most maps a trait or two (the link key is
     lesson's colour. Every sixth of its health shot away breaks a rack and
     its lesson is forgotten, newest first; the rack stays dark while that
     Core lives, and opens again, empty, for the next one.
+  - *Vault:* an army that jumps (`game/leaps.ts`, which works for any unit
+    given a `UnitDef.leap`), in Ivory Vanguard colours (white with red
+    trim). Its **jump walkers** (autocannon, leaps up to 14), **heavy jump
+    walkers** (heavy cannon, leaps up to 11), **jump mortar walkers** (leap
+    up to 12) and **jump troopers** (carbines, leap up to 9) leap on jets:
+    each crouches, a shadow appears where it will come down, and it arcs
+    over whatever is in the way (rivers, walls, cliffs, the enemy's front
+    line) to land in a puff of dust and a ring of scorch that fades over
+    about 14 seconds. A leap's jets take 11 to 17 seconds to recharge (a
+    circle in the inspect panel), and until then it walks. In the air it
+    can't shoot and nothing pushes it about, but it can be shot. Where it
+    leaps: jump walkers and troopers look for an enemy gun or support unit
+    (artillery, trucks, engineers) in reach that isn't crowded by more than
+    two enemy fighting units, and land a few steps from it; heavy jump
+    walkers come down right beside anything on the ground, preferring the
+    thickest knot of enemies, and hurt what's under them (45 round 2.6;
+    jump walkers 18 round 1.8). Otherwise each leaps along its way,
+    straight toward where it's going if it can stand there and that spot
+    is joined by land to where it's going (over a river to the far bank),
+    or else to the furthest point of its route in reach. Mortar walkers
+    never leap at the enemy, only away from one inside their minimum range
+    or along their way. Its **jet gantry** turns out more jump walkers
+    every 34 seconds. Barracks squads are four jump troopers and an AT
+    trooper (who walks); the factory also makes flak tanks and scout
+    copters, no battle tanks. Super unit: the **Comet Lance**, a tall
+    walker with a long lance cannon (range 19) and a great jet pack: it
+    leaps up to 30 into the thick of the enemy every 24 seconds and lands
+    like a comet, 110 damage to everything within 4.5.
   - *Overwatch:* sniper drones and spotters (no module of its own:
     `UnitDef.hangs` and `altitude`, spotting in `systems/targeting.ts`), in
     Coral Vigil colours. Its **drone loft** turns out **sniper drones**:

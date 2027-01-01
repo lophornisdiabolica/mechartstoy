@@ -809,6 +809,29 @@ export interface WindUp {
 }
 export const WindUp = defineComponent<WindUp>('WindUp');
 
+/**
+ * A unit that leaps on jets (UnitDef.leap; see leaps.ts): when its jets are
+ * charged again; the leap under way, if any (crouched from `crouchAt`, in
+ * the air from `launchAt` to `landAt`, from one point to the other, its arc
+ * `apex` high); and when it next looks for somewhere to leap. Copied to the
+ * page, which draws the landing shadow and the arc from it.
+ */
+export interface Leap {
+  readyAt: number;
+  crouchAt: number;
+  launchAt: number;
+  landAt: number;
+  fromX: number;
+  fromY: number;
+  fromZ: number;
+  toX: number;
+  toY: number;
+  toZ: number;
+  apex: number;
+  checkAt: number;
+}
+export const Leap = defineComponent<Leap>('Leap');
+
 /** A Mirage hologram (see mirage.ts): when it fizzles out. */
 export interface Decoy {
   until: number;

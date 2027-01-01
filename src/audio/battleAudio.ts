@@ -179,6 +179,9 @@ export class BattleAudio {
     on('shieldHit', (e) => this.cue('shieldHit', 'cannons', e.x, e.z, 1));
     // Horologe's beat: one tick of the escapement for a side's volley, not one for every gun (see game/horologe.ts).
     on('volley', (e) => this.cue('tock', 'cannons', e.x, e.z, 1));
+    // A leap (see game/leaps.ts): the jets' whoosh going up, and a thud coming down, heavier for a bigger landing.
+    on('leapt', (e) => this.cue('launch', 'cannons', e.x, e.z, 0.45));
+    on('landed', (e) => this.cue('thud', 'cannons', e.x, e.z, Math.min(1.2, 0.5 + e.radius * 0.15)));
     on('shieldDown', (e) => this.cue('collapse', 'explosions', e.x, e.z, 0.7));
     on('constructionStarted', (e) => this.cue('build', 'buildings', e.x, e.z, 1));
     on('earthwork', (e) => this.cue('dig', 'buildings', e.x, e.z, 1));

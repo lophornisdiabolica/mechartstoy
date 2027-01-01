@@ -226,6 +226,18 @@ export class Effects {
       const color = new THREE.Color(e.color).multiplyScalar(PULSE_DIM).getHex();
       this.shocks.spawn({ x: e.x, y: g + 0.12, z: e.z, life: 0.9, size: 1, endSize: e.radius, color, endColor: 0x000000 });
     });
+    // A leaper taking off on its jets (game/leaps.ts): a flare and a kick of dust under it; and coming down,
+    // dust thrown out and a shock ring the width of its landing.
+    events.on('leapt', (e) => {
+      this.dust(e.x, e.y, e.z, 1.2, 6);
+      for (let i = 0; i < 4; i++) this.flashes.spawn({ x: e.x + rand(-0.3, 0.3), y: e.y + 0.3, z: e.z + rand(-0.3, 0.3), vy: rand(-1, 0), life: rand(0.2, 0.35), size: rand(0.3, 0.5), endSize: 0.9, color: 0xffc070, endColor: 0x000000 });
+    });
+    events.on('landed', (e) => {
+      const g = this.groundAt(e.x, e.z, e.y);
+      this.dust(e.x, g, e.z, e.radius, Math.round(4 + e.radius * 3));
+      this.shocks.spawn({ x: e.x, y: g + 0.1, z: e.z, life: 0.45, size: 0.4, endSize: e.radius * 1.3, color: 0xd8b890, endColor: 0x000000 });
+      if (e.radius >= 3) this.shake = Math.max(this.shake, 0.25);
+    });
     events.on('pellet', (e) => this.pellet(e.x, e.y, e.z));
     events.on('partBroke', (e) => this.partBroke(e.x, e.y, e.z));
     // A toy tipped over: a little puff of dust where it lands.

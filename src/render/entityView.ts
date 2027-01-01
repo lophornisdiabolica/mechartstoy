@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { Entity, World } from '../core/ecs';
 import { beatOf } from '../game/horologe';
-import { Armed, Arsenal, Building, Collider, Construction, Faction, Morph, Nomad, Parts, Racks, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment, Moods, Decks } from '../game/components';
+import { aloft } from '../game/leaps';
+import { Armed, Arsenal, Building, Collider, Construction, Faction, Morph, Nomad, Parts, Racks, Unit, Renderable, Tilt, Transform, Veiled, Wreck, Segment, Moods, Decks, Leap } from '../game/components';
 import { UNIT_DEFS, UnitDef } from '../game/units';
 import { hullMatrix, mountOf, turretYaw } from '../game/mounts';
 import { Batcher } from './batcher';
@@ -407,9 +408,17 @@ export class EntityView {
         rig?.strike?.(k, s.style);
         if (k >= 1) entry.strike = null;
       }
+      // A leaper on its jets (see game/leaps.ts): it doesn't walk in the air, it crouches and tucks its legs.
+      const leap = w.get(e, Leap);
+      const drawn = leap ? (this.drawTime ?? w.time - (1 - alpha) / SIM_HZ) : 0;
+      const flying = leap !== undefined && aloft(leap, drawn);
       if (rig?.animate) {
         const moved = Math.hypot(x - entry.lastX, z - entry.lastZ);
-        rig.animate({ dt, speed: dt > 0 ? moved / dt : 0 });
+        rig.animate({ dt, speed: dt > 0 && !flying ? moved / dt : 0 });
+      }
+      if (rig?.leap && leap) {
+        const crouch = drawn >= leap.crouchAt && drawn < leap.launchAt ? Math.min(1, (drawn - leap.crouchAt) / Math.max(0.05, leap.launchAt - leap.crouchAt)) : 0;
+        rig.leap(crouch, flying ? 1 : 0);
       }
       // Clockwork that keeps its side's beat (Horologe; see game/horologe.ts): the beat is a function of the time
       // drawn, so the hands and rings turn as smoothly as the units move.
