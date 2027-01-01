@@ -16,6 +16,7 @@ import { hack } from '../hacking';
 import { pin } from '../corsair';
 import { partHit, partSoak, hurtPart, wearParts } from '../parts';
 import { plantGrove, TANGLE_RADIUS } from '../verdant';
+import { glance } from '../glacis';
 
 /** Whether an infantryman is crouched in ancient ruins (paving, see world/traits.ts), and the burst at (x, z) is outside them. */
 function inRuins(world: World, ctx: SimContext, e: Entity, x: number, z: number): boolean {
@@ -138,8 +139,14 @@ export function projectileSystem(ctx: SimContext): System {
           // A sound wave is wide: it still finds a target that another pulse has just shoved (see howl.ts).
           const r = world.req(p.target, Collider).radius + (w.arc ? 0.4 : UNIT_HIT_SLACK + 0.5) + (w.shoves ? SONIC_SLACK : 0);
           const victim = world.req(p.target, Faction).id;
-          const friendly = ctx.sides.allied(victim, p.faction);
+          // A shot that glanced off a glacis hits whoever it lands on (see glacis.ts).
+          const friendly = ctx.sides.allied(victim, p.faction) && !p.stray;
           if (!friendly && D.sq(tt.x - p.ex) + D.sq(tt.z - p.ez) <= r * r) {
+            // A sloped front may turn it: it sparks off and flies on, and nothing here is hurt (see glacis.ts).
+            if (glance(world, ctx, p, p.target, boosted(p, w.damage))) {
+              world.destroy(e);
+              continue;
+            }
             // Shard guns shatter what's frozen: anything standing on its enemies' frost (see frost.ts).
             const shattered = w.shatter !== undefined && ctx.frost.hostileAt(ctx, tt.x, tt.z, victim);
             if (shattered) ctx.events.emit('shatter', { x: tt.x, y: p.ey, z: tt.z });

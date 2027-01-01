@@ -895,6 +895,30 @@ A map style re-roll gives most maps a trait or two (the link key is
     deck is drawn as a burnt shell and builds nothing more. Its own side's
     aircraft rearm over it as over an airpad, and on an attack no
     vehicles are kept back round it as escorts.
+  - *Glacis:* sloped armour (`game/glacis.ts`), in Gunmetal Diet colours
+    (gunmetal with a bone-white trim). Its **wedge tanks**, **shield
+    trucks** and **tank destroyers** have wedge fronts: a direct-fire shot
+    (bullets, shells, rockets fired straight, not lobbed shells, bombs,
+    flame or beams) that lands within about 60 degrees of the nose may
+    glance off, with a spark and a clank, doing no harm. It glances most
+    when it only grazes the plate, which is head-on, where both faces of
+    the wedge slope away from it, and hardly at all when it meets a face
+    square on (from about 55 degrees off the nose); heavy shots glance far
+    less than light ones. Sides and backs never glance. A glanced shot
+    isn't lost: it skips on, off the face it struck, for up to about 14
+    metres at body height, and hits the first thing in its way, of any
+    side, its own shooter's side and the Glacis side included, with 60% of
+    its damage (it can glance once more off another plate). Its tanks and
+    shield trucks turn their noses to what they're shooting at once
+    they've stopped, and the turret-less tank destroyers turn their whole
+    hull to aim, so the fronts meet the fire. Shield trucks carry a great
+    sloped plate ahead of the cab (the best plate in the army, with a
+    light machine gun); **flank scouts** are quick light cars with no
+    plate at all. Flak tanks and scout copters are its anti-air and aircraft; infantry is ordinary
+    troopers. Its **Proving Ground** turns out more tank destroyers.
+    Super unit: the Prow, a four-legged walker whose body is one great
+    wedge, which walks into a line and rams through it, throwing vehicles
+    aside, while the twin cannons on its back fire on.
   - *Tempest:* arcs and wet ground (`game/tempest.ts`), in Electrum League
     colours. Its arc troopers, arc tanks, pylon and the Thunderhead fire
     bolts that, after a direct hit, jump on to the nearest enemy unit close

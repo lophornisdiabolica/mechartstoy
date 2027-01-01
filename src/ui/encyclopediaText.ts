@@ -94,6 +94,8 @@ export const PLAYSTYLE: Record<DoctrineId, string> = {
     'The elements, each under its banner. Fire, frost, vine and storm teams march out together, each with a banner bearer of its element and a weathervane mortar firing that element, and the teams of each element take their own road. Units fight harder round their banner. Kill the banner bearers and each team fights alone, and bring an army that doesn\'t mind one element in particular.',
   overseer:
     'A boss that learns what you fight it with. Drones printed to counter your army swarm ahead of tall archivist walkers, which study every drone that dies near them; whatever weapon kills enough of them, the next drones come out plated against it, in the colour of that plating. Its curators carry its defences, leaning toward whatever answers what it has learned. Switch weapons once it has learned yours, kill the archivists so it learns nothing, or break the racks on its core walker to make it forget.',
+  glacis:
+    'Armour that shells skip off. Its tanks, trucks and tank destroyers wear wedge fronts that light shots glance off, most of all from straight ahead, and a glanced shot flies on into whoever is next in its way, friend or foe. Its sides and backs are thin: come at it from the flank, or bring big guns, which glance far less.',
   overwatch:
     'Shots from far off, on a spotter\'s word. Its sniper drones hang high and well back and fire at what the spotter teams on the ground can see. Kill the spotters, or keep out of their sight, and the drones have to come in close, where flak can reach them.',
   bastionSpider:
@@ -300,6 +302,11 @@ export const UNIT_TEXT: Partial<Record<UnitId, string>> = {
   domeCurator: 'A low four-legged Overseer walker carrying an energy dome over the army round it, and a projector that throws up hologram drones to draw your fire. Shells and flame fall through the dome; lobbed fire cracks it.',
   screenCurator: 'A low four-legged Overseer walker with point-defence lasers that burn shells and missiles out of the air, and a jamming mast that slows the guns round it. Direct fire is what gets through.',
   glitterCurator: 'A low four-legged Overseer walker that vents a glittering cloud of micro-mirrors round itself: your shots through it go wild, the Archive\'s own don\'t. It projects hologram drones too. Close in, or go round the cloud.',
+  wedgeTank: 'A tank with a wedge for a nose, both faces sloped back from a sharp prow. Light shots glance off the front and skip away, most of all head-on, so it keeps its nose to what it fights; its sides and back are thin.',
+  shieldTruck: 'A truck behind a great sloped plate, with a machine gun over the cab. It leads the line and takes the fire: most shots glance off its plate, even quite heavy ones, and skip away into whoever is next.',
+  tankDestroyer: 'A long gun in a low sloped casemate, with no turret: the whole hull swings round to aim, so its sloped front always meets what it shoots at. Hits hard and far, but a flank it can\'t turn to in time is its weak side.',
+  flankScout: 'A light, quick scout car with a twin autocannon and no sloped plate at all. It swings wide round the sides of a fight, where its side\'s heavy armour can\'t face.',
+  prow: 'Glacis\'s super unit: a great walker whose whole front is one wedge, sparking as shells glance off it. It walks into a line and rams through, throwing tanks aside, while the twin cannons on its back fire on.',
   archiveCore: 'The Overseer\'s super unit: a filing tower on legs, six glowing memory racks down its sides, each lit in the colour of a lesson. Every sixth of its health shot away breaks a rack, and the drones forget that lesson.',
   wolf: 'A mutant wolf from the kennels, in packs of four. Fast and fragile; it runs down infantry and bites.',
   tiger: 'A mutant tiger, let out of a pen truck one at a time. Tough for a beast, it leaps in and claws vehicles and soldiers alike.',

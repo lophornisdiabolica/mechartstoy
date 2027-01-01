@@ -1,5 +1,6 @@
 import { MoveClass } from '../world/moveClasses';
 import { assemble, Kit, MAIN_GUNS } from './kits';
+import type { GlacisDef } from './glacis';
 
 /**
  * Unit and weapon definitions. Adding a unit type is a new entry here plus a
@@ -648,6 +649,12 @@ export interface UnitDef {
   rearms?: boolean;
   /** Leads the allies round it (see auras.ts): they fight better while they're within its radius. */
   aura?: AuraDef;
+  /**
+   * A sloped front that direct-fire shots can glance off (Glacis; see
+   * glacis.ts): more often when they only graze it, less for heavy shots,
+   * never from the side or behind. A glanced shot flies on and can hit anyone.
+   */
+  glacis?: GlacisDef;
 }
 
 /** The four elements a unit can fight in, from what it fires (see auras.ts elementOf). */
@@ -5923,6 +5930,117 @@ export const UNIT_DEFS = {
     racks: true,
     // The six memory racks, which wear away with its health (see overseer.ts).
     parts: [{ wears: true }, { wears: true }, { wears: true }, { wears: true }, { wears: true }, { wears: true }],
+    wreckTime: 35,
+    siege: false,
+  },
+  // Glacis: wedge-fronted armour that shells glance off (UnitDef.glacis; see glacis.ts). Its sides and backs are thin.
+  wedgeTank: {
+    id: 'wedgeTank',
+    name: 'Wedge Tank',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'wedgeTank',
+    hp: 210,
+    armor: 6,
+    speed: 2.6,
+    turnRate: 1.7,
+    radius: 1.1,
+    sight: 18,
+    turret: true,
+    turretTurnRate: 1.8,
+    weapon: weapon({ name: 'Cannon', range: 15, damage: 42, cooldown: 3, projectile: 'shell', speed: 32, splash: 1.3, spread: 0.05, muzzleHeight: 1.0 }),
+    glacis: { arc: 1.1, chance: 0.6, heavy: 45 },
+    wreckTime: 25,
+    siege: false,
+  },
+  // A truck carrying a great sloped plate ahead of its cab: it leads the line and takes the fire, with a light gun.
+  shieldTruck: {
+    id: 'shieldTruck',
+    name: 'Shield Truck',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'wheeled',
+    role: 'frontline',
+    model: 'shieldTruck',
+    hp: 240,
+    armor: 4,
+    speed: 3.4,
+    turnRate: 2.2,
+    radius: 1.0,
+    sight: 16,
+    turret: true,
+    turretTurnRate: 4,
+    weapon: weapon({ name: 'Machine gun', range: 11, damage: 6, cooldown: 1.3, burst: 5, burstGap: 0.08, projectile: 'bullet', speed: 60, spread: 0.07, muzzleHeight: 1.3, targets: 'both' }),
+    glacis: { arc: 1.2, chance: 0.8, heavy: 70 },
+    wreckTime: 18,
+    siege: false,
+  },
+  // A turret-less tank destroyer: a long gun in a sloped casemate, the whole hull swinging round to aim.
+  tankDestroyer: {
+    id: 'tankDestroyer',
+    name: 'Tank Destroyer',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'tracked',
+    role: 'frontline',
+    model: 'tankDestroyer',
+    hp: 190,
+    armor: 6,
+    speed: 2.4,
+    turnRate: 1.9,
+    radius: 1.1,
+    sight: 19,
+    turret: false,
+    turretTurnRate: 1.9,
+    weapon: weapon({ name: 'Long gun', range: 19, damage: 75, cooldown: 4.2, projectile: 'shell', speed: 45, splash: 0.8, spread: 0.035, muzzleHeight: 0.9, pierce: 0.35 }),
+    glacis: { arc: 0.9, chance: 0.6, heavy: 45 },
+    wreckTime: 25,
+    siege: false,
+  },
+  // A light, quick scout car with a twin autocannon: no sloped armour, so it swings round the flanks instead.
+  flankScout: {
+    id: 'flankScout',
+    name: 'Flank Scout',
+    class: 'vehicle',
+    category: 'vehicle',
+    move: 'wheeled',
+    role: 'frontline',
+    model: 'flankScout',
+    hp: 75,
+    armor: 1,
+    speed: 5.8,
+    turnRate: 3.6,
+    radius: 0.65,
+    sight: 21,
+    turret: true,
+    turretTurnRate: 6,
+    weapon: weapon({ name: 'Twin autocannon', range: 12, damage: 10, cooldown: 1.6, burst: 3, burstGap: 0.12, projectile: 'bullet', speed: 55, spread: 0.06, muzzleHeight: 0.8 }),
+    wreckTime: 12,
+    siege: false,
+  },
+  // Glacis's super: the Prow, a great walker whose whole front is one wedge. It walks into a line and rams through it,
+  // throwing tanks aside, the shells sparking off its bow, while the twin cannons on its back fire on.
+  prow: {
+    id: 'prow',
+    name: 'The Prow',
+    class: 'mech',
+    category: 'super',
+    move: 'walker',
+    role: 'frontline',
+    model: 'prow',
+    hp: 1150,
+    armor: 12,
+    speed: 1.7,
+    turnRate: 1.1,
+    radius: 1.9,
+    sight: 21,
+    turret: false,
+    turretTurnRate: 1.1,
+    weapon: weapon({ name: 'Ram', range: 2.2, damage: 60, cooldown: 1.6, projectile: 'shell', speed: 1, muzzleHeight: 1.2, pierce: 0.3, melee: { style: 'thrust', lunge: 1, knock: 1.4, sweep: 0.8, sweepMost: 3, charge: 1.35 } }),
+    mounts: [{ weapon: weapon({ name: 'Twin cannon', range: 16, damage: 44, cooldown: 3, burst: 2, burstGap: 0.25, projectile: 'shell', speed: 36, splash: 1.4, spread: 0.05, muzzleHeight: 3.4, pierce: 0.3 }), mount: 'prow#guns' }],
+    glacis: { arc: 1.2, chance: 0.75, heavy: 90 },
     wreckTime: 35,
     siege: false,
   },

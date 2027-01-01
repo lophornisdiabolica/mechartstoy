@@ -254,6 +254,14 @@ export const MOUNTS: Record<string, Mount> = {
   atGun: { turret: [0, 0, 0], muzzles: [[1.02, 0.55, 0]], hull: true },
   flailTank: { turret: [0, 0, 0], muzzles: [[2.65, 0.64, 0]], hull: true },
   sower: { turret: [1.0, 2.75, 0], muzzles: pair(1.45, -0.05, 0.28), salvo: 'together' },
+  // Glacis: the wedge tank, the shield truck's machine gun over its cab, the tank destroyer's hull gun, the flank scout's
+  // twin autocannon, and the Prow (its ram on the nose, the twin guns in the turret on its deckhouse).
+  wedgeTank: { turret: [-0.2, 0.82, 0], pivot: [0.45, 0.16, 0], muzzles: [[1.2, 0, 0]], elev: GUN },
+  shieldTruck: { turret: [0.05, 1.06, 0], pivot: [0, 0.32, 0], muzzles: [[0.65, 0, 0]], elev: [-0.1, 1.3] },
+  tankDestroyer: { turret: [0, 0, 0], muzzles: [[2.38, 0.72, 0]], hull: true },
+  flankScout: { turret: [-0.1, 0.74, 0], pivot: [0.15, 0.08, 0], muzzles: pair(0.5, 0, 0.07), elev: GUN },
+  prow: { turret: [0, 0, 0], muzzles: [[2.45, 1.7, 0]], hull: true },
+  'prow#guns': { turret: [-0.8, 3.45, 0], pivot: [0.3, 0.2, 0], muzzles: pair(1.1, 0, 0.22), elev: GUN },
   // Horologe: a walker with a cannon either side of its clock-face chest, a mortar walker, and the Grand Orrery
   // (its planet guns fire from the barrels on its eight planets, one for each of the nova's directions in turn, its sun
   // gun from a mount on top).

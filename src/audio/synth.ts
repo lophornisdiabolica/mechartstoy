@@ -24,6 +24,7 @@ export type SoundId =
   | 'glitch'
   | 'shieldHit'
   | 'tock'
+  | 'ricochet'
   | 'blast'
   | 'wreck'
   | 'collapse'
@@ -479,6 +480,14 @@ const SOUNDS: Record<SoundId, Render> = {
     const ring = envelope(sweep(n, rate, 2100 + v * 70, 2050 + v * 70), rate, 0.001, 0.06);
     const body = envelope(sweep(n, rate, 700 + v * 30, 650), rate, 0.001, 0.03);
     return tail(normalize(mix(mix(click, ring, 0.35), body, 0.4)), rate);
+  },
+  // A shot glancing off sloped armour (Glacis): a hard metallic clank, then the whine of the round skipping away, falling in pitch.
+  ricochet: (rate, rnd, v) => {
+    const n = Math.round(0.45 * rate);
+    const clank = envelope(bandpass(white(n, rnd), rate, () => 2600 + v * 80, 1.2), rate, 0.0002, 0.012);
+    const f = 3200 + v * 120;
+    const whine = envelope(sweep(n, rate, f, f * 0.55), rate, 0.004, 0.16);
+    return tail(normalize(mix(clank, whine, 0.45)), rate);
   },
   // Engineers digging: a dry scrape and spill of earth.
   dig: (rate, rnd, v) => {

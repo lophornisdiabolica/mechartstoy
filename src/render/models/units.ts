@@ -4,6 +4,7 @@ import { MODEL_SIZE, mountOf } from '../../game/mounts';
 import { BEAT, RIPPLE } from '../../game/horologe';
 import './kits';
 import './ironclad';
+import './glacis';
 import { AnimState, ModelRig, barrelPivot, box, cylinder, glowBox, glowMaterial, factionColors, flatMaterial, markShared, mounted, registerModel, registerModelFamily, setRig } from '../models';
 import { PLATING, RACK_CHAR, Tag } from '../../game/overseer';
 
@@ -28,7 +29,7 @@ interface Leg {
 const sideOf = (leg: Leg) => (leg.hip.position.z < 0 ? -1 : 1);
 const endOf = (leg: Leg) => Math.sign(leg.hip.position.x);
 
-function makeLeg(thigh: number, shin: number, thickness: number, color: number, footColor: number): Leg {
+export function makeLeg(thigh: number, shin: number, thickness: number, color: number, footColor: number): Leg {
   const hip = new THREE.Group();
   hip.name = 'leg';
   hip.add(box(thickness, thigh, thickness, color, 0, -thigh / 2, 0));
@@ -44,7 +45,7 @@ function makeLeg(thigh: number, shin: number, thickness: number, color: number, 
  * A walker's rig: the walk cycle, legs swinging in opposite phase with the
  * amplitude easing in with speed, and how it falls when wrecked.
  */
-function walker(legs: Leg[], body: THREE.Object3D, stride: number, swing: number) {
+export function walker(legs: Leg[], body: THREE.Object3D, stride: number, swing: number) {
   return { animate: walkCycle(legs, body, stride, swing), wreck: walkerWreck(legs, body) };
 }
 
@@ -371,12 +372,12 @@ registerModel('howitzer', (faction) => {
  * or a raised mount stands on something. The barrel turns about the pivot,
  * which stays inside it, so they touch however it's aimed.
  */
-function gunPost(turret: THREE.Object3D, pivot: THREE.Object3D, width = 0.07, color = DARK): void {
+export function gunPost(turret: THREE.Object3D, pivot: THREE.Object3D, width = 0.07, color = DARK): void {
   const { x, y, z } = pivot.position;
   turret.add(box(width, y + 0.06, width, color, x, y / 2 - 0.03, z));
 }
 
-function wheels(xs: number[], gap: number, size: number): THREE.Object3D[] {
+export function wheels(xs: number[], gap: number, size: number): THREE.Object3D[] {
   return xs.flatMap((x) => [-1, 1].map((side) => box(size, size, size * 0.45, DARK, x, size / 2, side * gap)));
 }
 

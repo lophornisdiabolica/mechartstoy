@@ -23,6 +23,11 @@ reads the battle, so its decisions take effect next tick.
   they have something to shoot at, have fired or have been hit (for six
   seconds after), so a big infantry army fits on its rally ground but one
   shell still doesn't catch a whole squad in a fight. A civilian town sits in no-man's land.
+- **Noses to the enemy** (`noseToward` in `game/glacis.ts`, run by the
+  weapons system): a unit with a sloped front (`UnitDef.glacis`) and a
+  turret, once it has stopped with something to shoot at, turns its hull
+  toward that target so the front takes the fire; a turret-less one
+  (Glacis's tank destroyers) already turns its whole hull to aim.
 - **Units that break off on their own** (in `game/systems/ai.ts`, before
   any order): a unit with `retreats` falls back to mend when beaten
   (`retreat.ts`), and a unit with a ground `magazine` that is nearly dry

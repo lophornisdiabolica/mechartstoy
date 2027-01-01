@@ -267,6 +267,14 @@ const VOICES: Partial<Record<DoctrineId, Lines>> = {
     hunt: ['Broadside on that {unit}.', 'All turrets, the {unit}.'],
     lost: ['We lost the {unit}.', 'The {unit} is gone. Stamp another.'],
   },
+  glacis: {
+    attack: ['Noses to the front. Advance on {enemy}.', 'Plates forward. Take {enemy}.'],
+    regroup: ['Fall back, faces to the enemy.', 'Back to the line. Keep the plates on them.'],
+    defend: ['They are at the proving ground! Turn and face them!', 'Hold the base. Plates out.'],
+    took: ['{where} is ours.', 'Took {where}. Angle in and hold it.'],
+    hunt: ['Destroyers, swing round onto that {unit}.', 'Long guns on the {unit}.'],
+    lost: ['Lost the {unit}. Something got through.', 'The {unit} is down. Cover that flank.'],
+  },
   overseer: {
     attack: ['Proceed against {enemy}. Record everything.', 'Print the drones. Engage {enemy}.'],
     regroup: ['Withdraw to the archive. Index the losses.', 'Return. Consolidate what was learned.'],

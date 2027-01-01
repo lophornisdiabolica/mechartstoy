@@ -16,6 +16,14 @@ history, not a baseline.
 
 ---
 
+### 2027-01-01 · Glacis first draft (branch `claude/project-thread-gx8lt5`) · cloud · 42 battles
+
+`npm run sims -- --latin --involving glacis --only 1v1 --niche` (medium maps only, untuned draft, a smoke check; played before scout copters joined its factory):
+
+- **Glacis 62% ±15** (26 of 42), strength 1.04x, median 12.4 min, none undecided. Over band, no tuning done yet.
+- Tank destroyers carry it: most built (1,307, the proving ground adds them), most kills (4,935), trade 2.23, and take the least damage of its vehicles (160 a unit). The Prow trades 1.84 (ram 70% of its damage); wedge tanks 1.44; shield trucks 0.77 (they soak: 215 taken a unit); flank scouts 0.61.
+- Owed before merge: a tuning round (likely the proving ground's interval or the destroyer's gun), then the PC 5-terrain pass on fresh seeds.
+
 ### 2026-12-30 · Overseer round 2: curators, Archive Core trim (branch `claude/project-thread-5n4upm`) · PC · 3 × 205 battles
 `npm run sims -- --latin --only 1v1 --involving overseer --maps medium,wet,dry,hilly,rugged --niche --workers 5` (pc3 adds `--offset 10000`).
 - pc1 `bc2db7c` (Archive Core lance 46): **57% ±7**, strength 1.02x (medium 40, wet 59, dry 50, hilly 61, rugged 76), 21 undecided, median 17.3 min. Core 667 dmg per slot-minute, trade 2.45.

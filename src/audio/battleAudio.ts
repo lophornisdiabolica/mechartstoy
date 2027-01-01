@@ -21,6 +21,7 @@ const LOUDNESS: Record<SoundId, number> = {
   glitch: 0.3,
   shieldHit: 0.3,
   tock: 0.28,
+  ricochet: 0.26,
   blast: 0.95,
   wreck: 0.65,
   collapse: 0.75,
@@ -179,6 +180,8 @@ export class BattleAudio {
     on('shieldHit', (e) => this.cue('shieldHit', 'cannons', e.x, e.z, 1));
     // Horologe's beat: one tick of the escapement for a side's volley, not one for every gun (see game/horologe.ts).
     on('volley', (e) => this.cue('tock', 'cannons', e.x, e.z, 1));
+    // A shot glancing off a glacis (see game/glacis.ts): a clank and a whine, louder for a heavy one.
+    on('glanced', (e) => this.cue('ricochet', 'gunfire', e.x, e.z, 0.6 + 0.6 * e.heavy));
     on('shieldDown', (e) => this.cue('collapse', 'explosions', e.x, e.z, 0.7));
     on('constructionStarted', (e) => this.cue('build', 'buildings', e.x, e.z, 1));
     on('earthwork', (e) => this.cue('dig', 'buildings', e.x, e.z, 1));

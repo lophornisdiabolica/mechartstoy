@@ -119,6 +119,16 @@ replays, the page's view of the worker's battle, and who fights whom.
   `moods.ts`): add the next one there, and have the systems it changes
   read it (reload pace in `systems/weapons.ts`, speed in
   `systems/movement.ts`, the look in `render/entityView.ts`).
+- **Sloped fronts** (`UnitDef.glacis`, `game/glacis.ts`): a hull
+  property, so any unit given one has it on any side (Glacis's armour,
+  a borrowed unit or two elsewhere; never every hull). The glance is
+  decided in the projectile system, in the direct-hit branch before any
+  damage, from the shot's direction against the unit's heading: a glanced
+  shot is dropped there (no splash, no ground effects) and a new
+  projectile with `stray` flies on, whose direct hit lands on any side
+  (`traceShot` with faction -1 finds it). Which shots can glance is
+  `canGlance`; a new kind of round that is solid direct fire belongs in its
+  `GLANCES` list. Rolls come from `ctx.rng` only when a glacis unit is hit.
 - **Breakable parts** (`UnitDef.parts`, `game/parts.ts`): the one way
   for a piece of a unit to be knocked out on its own (a shield, a factory
   deck, a memory rack); don't build another. `parts.ts` only keeps each

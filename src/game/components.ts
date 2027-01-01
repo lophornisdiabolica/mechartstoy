@@ -596,6 +596,10 @@ export interface Projectile {
   dome?: Entity;
   /** Its damage times this, from an aura leading the shooter when it fired (see auras.ts). */
   boost?: number;
+  /** A shot that glanced off a glacis and flies on (see glacis.ts): it hits whoever it lands on, of any side. */
+  stray?: boolean;
+  /** How many times it has glanced (see glacis.ts). */
+  bounces?: number;
   elapsed: number;
   duration: number;
 }
