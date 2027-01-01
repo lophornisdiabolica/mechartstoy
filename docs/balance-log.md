@@ -16,6 +16,10 @@ history, not a baseline.
 
 ---
 
+### 2027-01-01 · Apogee first draft smoke (branch `claude/project-thread-0v590r`) · cloud · 33 battles
+
+Question: is the first draft of Apogee anywhere near the band? Cloud `--latin --involving apogee --only 1v1 --maps medium --niche` (42 planned; the container restarted twice, 33 finished). Apogee **3 of 33 (9%)**, wins only against Firestorm, Tidewater and Tin; most losses in 5 to 12 minutes. A duel probe had three lift projectors lose every round to three battle tanks (about 3 lifts a round): the beam barely hurts and a lift takes 5 to 6 s, so the projectors die first. Untuned draft; a PC `--involving apogee` pass on five grounds is owed once it's developed.
+
 ### 2026-12-30 · Overseer round 2: curators, Archive Core trim (branch `claude/project-thread-5n4upm`) · PC · 3 × 205 battles
 `npm run sims -- --latin --only 1v1 --involving overseer --maps medium,wet,dry,hilly,rugged --niche --workers 5` (pc3 adds `--offset 10000`).
 - pc1 `bc2db7c` (Archive Core lance 46): **57% ±7**, strength 1.02x (medium 40, wet 59, dry 50, hilly 61, rugged 76), 21 undecided, median 17.3 min. Core 667 dmg per slot-minute, trade 2.45.
